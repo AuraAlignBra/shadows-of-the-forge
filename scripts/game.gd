@@ -275,37 +275,41 @@ func _start_wave() -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(player):
-		var desired := player.global_position + Vector3(0, 8.2, 12.0)
-		var shake := Vector3.ZERO
+		var desired: Vector3 = player.global_position + Vector3(0, 8.2, 12.0)
+		var shake: Vector3 = Vector3.ZERO
 		if camera_shake > 0.0:
-			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0)
+			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0.0)
 		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 4.5))
 		camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
-	if game_state == "playing":
-		combo_timer = maxf(0.0, combo_timer - delta)
-		if combo_timer <= 0.0:
-			combo_count = 0
-		combo_label.text = ("COMBO x%d" % combo_count) if combo_count > 1 else ""
-		if camera_shake > 0.0:
-			camera_shake = maxf(0.0, camera_shake - delta * 2.8)
-		if wave_remaining > 0:
-			spawn_timer -= delta
-			if spawn_timer <= 0.0:
-				_spawn_enemy()
-				wave_remaining -= 1
-				spawn_timer = maxf(0.45, 1.25 - wave * 0.035)
-		if wave == 5 and not boss_spawned and wave_remaining == 0:
-			_spawn_boss()
-				if wave_remaining == 0 and enemies.is_empty() and (wave < 5 or boss_spawned) and not wave_transition:
-			wave_transition = true
-			if wave >= 5:
-				_win_game()
-			else:
-				_start_wave()
-		wave_label.text = "WAVE  %02d" % wave
-		if wave == 5 and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
-			boss_bar.value = enemies[0].health
-		kills_label.text = "SOULS  %03d" % total_kills
+	if game_state != "playing":
+		return
+	combo_timer = maxf(0.0, combo_timer - delta)
+	if combo_timer <= 0.0:
+		combo_count = 0
+	if combo_count > 1:
+		combo_label.text = "COMBO x%d" % combo_count
+	else:
+		combo_label.text = ""
+	if camera_shake > 0.0:
+		camera_shake = maxf(0.0, camera_shake - delta * 2.8)
+	if wave_remaining > 0:
+		spawn_timer -= delta
+		if spawn_timer <= 0.0:
+			_spawn_enemy()
+			wave_remaining -= 1
+			spawn_timer = maxf(0.45, 1.25 - wave * 0.035)
+	if wave == 5 and not boss_spawned and wave_remaining == 0:
+		_spawn_boss()
+	if wave_remaining == 0 and enemies.is_empty() and (wave < 5 or boss_spawned) and not wave_transition:
+		wave_transition = true
+		if wave >= 5:
+			_win_game()
+		else:
+			_start_wave()
+	wave_label.text = "WAVE  %02d" % wave
+	kills_label.text = "SOULS  %03d" % total_kills
+	if wave == 5 and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
+		boss_bar.value = enemies[0].health
 
 func _spawn_enemy() -> void:
 	if not is_instance_valid(player):
