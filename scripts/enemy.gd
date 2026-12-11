@@ -10,33 +10,44 @@ var attack_timer := 0.0
 var stagger_timer := 0.0
 var dead := false
 var tint := Color(0.36, 0.12, 0.19)
+var is_boss := false
 
-func setup(player: Node3D, owner_game: Node3D, strength: int = 0) -> void:
+func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false) -> void:
 	target = player
 	game = owner_game
-	health += strength * 12
-	damage += strength * 2
-	speed += minf(0.8, strength * 0.12)
+	is_boss = boss
+	if is_boss:
+		health = 520
+		damage = 22
+		speed = 2.15
+		tint = Color(0.16, 0.035, 0.12)
+	if not is_boss:
+		health += strength * 12
+		damage += strength * 2
+		speed += minf(0.8, strength * 0.12)
 	_build_enemy()
 
 func _build_enemy() -> void:
 	var torso := MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.58
-	mesh.height = 1.85
+	mesh.radius = 0.58 if not is_boss else 1.05
+	mesh.height = 1.85 if not is_boss else 3.25
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = tint
+	mat.emission_enabled = is_boss
+	mat.emission = Color(0.45, 0.015, 0.12) if is_boss else Color.BLACK
+	mat.emission_energy_multiplier = 0.8
 	mat.metallic = 0.35
 	mat.roughness = 0.62
 	mesh.material = mat
 	torso.mesh = mesh
-	torso.position.y = 1.0
+	torso.position.y = 1.0 if not is_boss else 1.65
 	add_child(torso)
 
 	var skull := MeshInstance3D.new()
 	var skull_mesh := SphereMesh.new()
-	skull_mesh.radius = 0.37
-	skull_mesh.height = 0.74
+	skull_mesh.radius = 0.37 if not is_boss else 0.65
+	skull_mesh.height = 0.74 if not is_boss else 1.3
 	var skull_mat := StandardMaterial3D.new()
 	skull_mat.albedo_color = Color(0.12, 0.035, 0.06)
 	skull_mat.emission_enabled = true
@@ -44,7 +55,7 @@ func _build_enemy() -> void:
 	skull_mat.emission_energy_multiplier = 1.5
 	skull_mesh.material = skull_mat
 	skull.mesh = skull_mesh
-	skull.position = Vector3(0, 2.05, -0.03)
+	skull.position = Vector3(0, 2.05 if not is_boss else 3.35, -0.03)
 	add_child(skull)
 
 	for side in [-1.0, 1.0]:
@@ -59,15 +70,15 @@ func _build_enemy() -> void:
 		eye_mat.emission_energy_multiplier = 3.0
 		eye_mesh.material = eye_mat
 		eye.mesh = eye_mesh
-		eye.position = Vector3(side * 0.14, 2.08, -0.32)
+		eye.position = Vector3(side * (0.14 if not is_boss else 0.27), 2.08 if not is_boss else 3.38, -0.58 if is_boss else -0.32)
 		add_child(eye)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
-	shape.radius = 0.55
-	shape.height = 1.9
+	shape.radius = 0.55 if not is_boss else 0.95
+	shape.height = 1.9 if not is_boss else 3.2
 	collision.shape = shape
-	collision.position.y = 0.95
+	collision.position.y = 0.95 if not is_boss else 1.6
 	add_child(collision)
 
 func _physics_process(delta: float) -> void:
@@ -82,7 +93,7 @@ func _physics_process(delta: float) -> void:
 		var offset := target.global_position - global_position
 		offset.y = 0.0
 		var distance := offset.length()
-		if distance > 1.65:
+		if distance > (1.8 if is_boss else 1.65):
 			var direction := offset.normalized()
 			velocity.x = direction.x * speed
 			velocity.z = direction.z * speed
@@ -91,7 +102,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
 			if attack_timer <= 0.0:
-				attack_timer = 1.25
+				attack_timer = 1.15 if is_boss else 1.25
 				if target.has_method("take_damage"):
 					target.take_damage(damage)
 	velocity.y -= 22.0 * delta
