@@ -207,6 +207,8 @@ func _physics_process(delta: float) -> void:
 		dash_time = 0.2
 		dash_cooldown = 1.1
 		invulnerable_time = 0.28
+		if game and game.has_method("player_dash"):
+			game.player_dash(global_position, facing)
 
 	if dash_time > 0.0:
 		velocity.x = facing.x * DASH_SPEED
