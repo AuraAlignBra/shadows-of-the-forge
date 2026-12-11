@@ -17,6 +17,9 @@ var enemy_variant := 0
 var animation_clock := 0.0
 var torso_visual: MeshInstance3D
 var arm_visuals: Array[MeshInstance3D] = []
+var hit_flash := 0.0
+var base_tint := Color.WHITE
+var body_material: StandardMaterial3D
 
 func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false, variant: int = 0) -> void:
 	target = player
@@ -51,6 +54,8 @@ func _build_enemy() -> void:
 	mesh.radius = 0.58 if not is_boss else 1.05
 	mesh.height = 1.85 if not is_boss else 3.25
 	var mat := SURFACES.make_material(tint, 0.48, 0.38, 91 + enemy_variant, 1.35)
+	body_material = mat
+	base_tint = tint
 	mat.emission_enabled = is_boss
 	mat.emission = Color(0.45, 0.015, 0.12) if is_boss else Color.BLACK
 	mat.emission_energy_multiplier = 0.8
@@ -176,6 +181,8 @@ func _physics_process(delta: float) -> void:
 					target.take_damage(damage if not is_boss else damage + (8 if offset.length() < 2.2 else 0))
 				if is_boss and game and game.has_method("boss_slam"):
 					game.boss_slam(global_position, 5.2, damage)
+				elif enemy_variant == 1 and distance < 2.8 and game and game.has_method("enemy_lunge"):
+					game.enemy_lunge(self, direction)
 	velocity.y -= 22.0 * delta
 	if is_on_floor():
 		velocity.y = -0.5
@@ -185,6 +192,9 @@ func _process(delta: float) -> void:
 	if dead:
 		return
 	animation_clock += delta
+	hit_flash = maxf(0.0, hit_flash - delta * 3.8)
+	if is_instance_valid(body_material):
+		body_material.albedo_color = base_tint.lerp(Color(1.0, 0.78, 0.68), hit_flash)
 	var movement := Vector2(velocity.x, velocity.z).length()
 	var stride := sin(animation_clock * 8.0) * clampf(movement / maxf(speed, 0.1), 0.0, 1.4)
 	if is_instance_valid(torso_visual):
@@ -199,6 +209,7 @@ func take_hit(amount: int, knockback: Vector3) -> void:
 	if dead:
 		return
 	health -= amount
+	hit_flash = 1.0
 	stagger_timer = 0.18
 	velocity += knockback * 5.0
 	if health <= 0:
