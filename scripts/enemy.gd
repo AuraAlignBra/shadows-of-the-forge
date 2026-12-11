@@ -107,6 +107,36 @@ func _build_enemy() -> void:
 		horn.rotation.z = side * -0.45
 		add_child(horn)
 
+
+	# Arms and digitigrade lower limbs create a complete creature silhouette.
+	for side in [-1.0, 1.0]:
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.2 if not is_boss else 0.34
+		arm_mesh.height = 0.95 if not is_boss else 1.55
+		arm_mesh.material = mat
+		arm.mesh = arm_mesh
+		arm.position = Vector3(side * (0.57 if not is_boss else 1.02), 1.05 if not is_boss else 1.85, 0.02)
+		arm.rotation.z = side * -0.22
+		add_child(arm)
+		var claw := MeshInstance3D.new()
+		var claw_mesh := ConeMesh.new()
+		claw_mesh.bottom_radius = 0.13 if not is_boss else 0.22
+		claw_mesh.height = 0.42 if not is_boss else 0.7
+		claw_mesh.material = SURFACES.make_material(Color(0.12, 0.10, 0.12), 0.42, 0.28, 133, 1.0)
+		claw.mesh = claw_mesh
+		claw.position = Vector3(side * (0.7 if not is_boss else 1.28), 0.48 if not is_boss else 0.82, -0.12)
+		claw.rotation.z = PI
+		add_child(claw)
+		var leg := MeshInstance3D.new()
+		var leg_mesh := CapsuleMesh.new()
+		leg_mesh.radius = 0.22 if not is_boss else 0.38
+		leg_mesh.height = 0.92 if not is_boss else 1.4
+		leg_mesh.material = mat
+		leg.mesh = leg_mesh
+		leg.position = Vector3(side * 0.25, 0.4 if not is_boss else 0.62, 0.0)
+		add_child(leg)
+
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.55 if not is_boss else 0.95
