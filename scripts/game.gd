@@ -11,11 +11,18 @@ var total_kills := 0
 var game_state := "menu"
 var spawn_timer := 0.0
 var wave_remaining := 0
+var boss_spawned := false
 var hud: CanvasLayer
 var health_bar: ProgressBar
 var status_label: Label
 var wave_label: Label
 var kills_label: Label
+var boss_bar: ProgressBar
+var combo_label: Label
+var combo_count := 0
+var combo_timer := 0.0
+var camera_shake := 0.0
+var upgrade_panel: PanelContainer
 var message_label: Label
 var camera: Camera3D
 var arena_radius := 23.0
@@ -68,6 +75,20 @@ func _build_world() -> void:
 
 	_make_box("Forge dais", Vector3(0, 0.15, -7.0), Vector3(6.0, 0.3, 4.0), Color(0.18, 0.15, 0.17), false)
 	_make_glow(Vector3(0, 0.45, -7.0), Color(0.12, 0.48, 1.0), 2.2)
+	_make_box("Forge altar", Vector3(0, 1.3, -7.0), Vector3(1.4, 2.3, 1.4), Color(0.08, 0.1, 0.16), true)
+	for i in range(4):
+		var rune := MeshInstance3D.new()
+		var rune_mesh := BoxMesh.new()
+		rune_mesh.size = Vector3(0.18, 2.0, 0.18)
+		var rune_mat := StandardMaterial3D.new()
+		rune_mat.albedo_color = Color(0.08, 0.65, 1.0)
+		rune_mat.emission_enabled = true
+		rune_mat.emission = Color(0.04, 0.4, 1.0)
+		rune_mat.emission_energy_multiplier = 2.4
+		rune_mesh.material = rune_mat
+		rune.mesh = rune_mesh
+		rune.position = Vector3(cos(TAU * i / 4.0) * 1.15, 1.2, -7.0 + sin(TAU * i / 4.0) * 1.15)
+		add_child(rune)
 	for i in range(4):
 		var angle := TAU * float(i) / 4.0
 		var flame := OmniLight3D.new()
@@ -141,6 +162,17 @@ func _build_hud() -> void:
 	kills_label = Label.new()
 	kills_label.add_theme_font_size_override("font_size", 18)
 	top.add_child(kills_label)
+	combo_label = Label.new()
+	combo_label.add_theme_font_size_override("font_size", 18)
+	combo_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
+	top.add_child(combo_label)
+	boss_bar = ProgressBar.new()
+	boss_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	boss_bar.position = Vector2(-260, 90)
+	boss_bar.size = Vector2(520, 18)
+	boss_bar.max_value = 520
+	boss_bar.visible = false
+	root.add_child(boss_bar)
 
 	var bottom := VBoxContainer.new()
 	bottom.position = Vector2(28, 620)
@@ -174,6 +206,7 @@ func _build_hud() -> void:
 	_add_touch_button(root, "→", "move_right", Vector2(188, 570), Vector2(68, 58))
 	_add_touch_button(root, "STRIKE", "attack", Vector2(1080, 570), Vector2(150, 82))
 	_add_touch_button(root, "DASH", "dash", Vector2(1000, 475), Vector2(112, 64))
+	_add_touch_button(root, "NOVA", "special", Vector2(1170, 465), Vector2(92, 64))
 
 func _add_touch_button(parent: Control, caption: String, action: String, pos: Vector2, dimensions: Vector2) -> void:
 	var button := Button.new()
@@ -217,7 +250,9 @@ func _start_game() -> void:
 
 func _start_wave() -> void:
 	wave += 1
-	wave_remaining = 4 + wave * 2
+	wave_remaining = 0 if wave == 5 else 4 + wave * 2
+	boss_spawned = false
+	boss_bar.visible = false
 	spawn_timer = 0.35
 	message_label.text = "WAVE %d\nTHE HOLLOW AWAKENS" % wave
 	get_tree().create_timer(1.7).timeout.connect(func():
@@ -231,18 +266,28 @@ func _process(delta: float) -> void:
 		camera.global_position = camera.global_position.lerp(desired, minf(1.0, delta * 4.5))
 		camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
 	if game_state == "playing":
+		combo_timer = maxf(0.0, combo_timer - delta)
+		if combo_timer <= 0.0:
+			combo_count = 0
+		combo_label.text = ("COMBO x%d" % combo_count) if combo_count > 1 else ""
+		if camera_shake > 0.0:
+			camera_shake = maxf(0.0, camera_shake - delta * 2.8)
 		if wave_remaining > 0:
 			spawn_timer -= delta
 			if spawn_timer <= 0.0:
 				_spawn_enemy()
 				wave_remaining -= 1
 				spawn_timer = maxf(0.45, 1.25 - wave * 0.035)
-		if wave_remaining == 0 and enemies.is_empty():
+		if wave == 5 and not boss_spawned and wave_remaining == 0:
+			_spawn_boss()
+		if wave_remaining == 0 and enemies.is_empty() and (wave < 5 or boss_spawned):
 			if wave >= 5:
 				_win_game()
 			else:
 				_start_wave()
 		wave_label.text = "WAVE  %02d" % wave
+		if wave == 5 and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
+			boss_bar.value = enemies[0].health
 		kills_label.text = "SOULS  %03d" % total_kills
 
 func _spawn_enemy() -> void:
@@ -252,9 +297,63 @@ func _spawn_enemy() -> void:
 	var angle := rng.randf_range(0.0, TAU)
 	var radius := rng.randf_range(14.0, 20.0)
 	enemy.position = Vector3(cos(angle) * radius, 0.2, sin(angle) * radius)
-	enemy.setup(player, self, maxi(0, wave - 1))
+	enemy.setup(player, self, maxi(0, wave - 1), false)
 	add_child(enemy)
 	enemies.append(enemy)
+
+
+func _spawn_boss() -> void:
+	if not is_instance_valid(player):
+		return
+	boss_spawned = true
+	var boss: ForgeEnemy = ENEMY_SCRIPT.new()
+	boss.position = Vector3(0, 0.2, -19.0)
+	boss.setup(player, self, 0, true)
+	add_child(boss)
+	enemies.append(boss)
+	boss_bar.max_value = 520
+	boss_bar.value = 520
+	boss_bar.visible = true
+	message_label.text = "THE HOLLOW KING\\nTHE LAST FLAME WILL BE MINE"
+	get_tree().create_timer(2.2).timeout.connect(func():
+		if game_state == "playing": message_label.text = ""
+	)
+
+func player_special(origin: Vector3, radius: float, damage: int) -> void:
+	camera_shake = 0.6
+	_spawn_burst(origin + Vector3.UP, Color(0.12, 0.62, 1.0), 36)
+	for enemy: ForgeEnemy in enemies.duplicate():
+		if is_instance_valid(enemy) and enemy.global_position.distance_to(origin) <= radius:
+			enemy.take_hit(damage, (enemy.global_position - origin).normalized() * 1.6)
+
+func _spawn_burst(pos: Vector3, tint: Color, amount: int) -> void:
+	var particles := GPUParticles3D.new()
+	var material := ParticleProcessMaterial.new()
+	material.direction = Vector3(0, 1, 0)
+	material.spread = 180.0
+	material.initial_velocity_min = 2.0
+	material.initial_velocity_max = 8.0
+	material.gravity = Vector3(0, -5, 0)
+	material.scale_min = 0.06
+	material.scale_max = 0.2
+	particles.process_material = material
+	var particle_mesh := SphereMesh.new()
+	particle_mesh.radius = 0.08
+	particle_mesh.height = 0.16
+	var particle_mat := StandardMaterial3D.new()
+	particle_mat.albedo_color = tint
+	particle_mat.emission_enabled = true
+	particle_mat.emission = tint
+	particle_mat.emission_energy_multiplier = 2.0
+	particle_mesh.material = particle_mat
+	particles.draw_pass_1 = particle_mesh
+	particles.amount = amount
+	particles.lifetime = 0.75
+	particles.one_shot = true
+	particles.position = pos
+	add_child(particles)
+	particles.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(func(): particles.queue_free())
 
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int) -> void:
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
@@ -267,10 +366,26 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 		if distance <= reach and (distance < 0.1 or direction.dot(offset.normalized()) > -0.05):
 			var knock: Vector3 = offset.normalized()
 			enemy.take_hit(damage, knock)
+			combo_count += 1
+			combo_timer = 2.2
+			camera_shake = maxf(camera_shake, 0.12)
+			_spawn_burst(enemy.global_position + Vector3.UP, Color(0.2, 0.7, 1.0), 7)
 
 func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
 	total_kills += 1
+	if enemy.is_boss:
+		boss_bar.visible = false
+		message_label.text = "THE HOLLOW KING HAS FALLEN\\nTHE FORGE REMEMBERS"
+		get_tree().create_timer(2.4).timeout.connect(func():
+			if game_state == "playing": message_label.text = ""
+		)
+		if is_instance_valid(player):
+			player.heal(100)
+			player.attack_damage += 8
+			player.max_health += 20
+			player.health = player.max_health
+			_on_health_changed(player.health, player.max_health)
 	if is_instance_valid(player) and rng.randf() < 0.22:
 		player.heal(12)
 
