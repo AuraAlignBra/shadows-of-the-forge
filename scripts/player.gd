@@ -20,6 +20,7 @@ var dash_time := 0.0
 var invulnerable_time := 0.0
 var facing := Vector3.FORWARD
 var game: Node3D
+var blade: MeshInstance3D
 
 func _ready() -> void:
 	_build_body()
@@ -61,7 +62,7 @@ func _build_body() -> void:
 	mantle.position = Vector3(0, 1.48, 0.08)
 	add_child(mantle)
 
-	var blade := MeshInstance3D.new()
+	blade = MeshInstance3D.new()
 	var blade_mesh := BoxMesh.new()
 	blade_mesh.size = Vector3(0.12, 1.25, 0.18)
 	var blade_mat := StandardMaterial3D.new()
@@ -122,6 +123,11 @@ func attack() -> void:
 	if attack_cooldown > 0.0 or health <= 0:
 		return
 	attack_cooldown = 0.48
+	if is_instance_valid(blade):
+		var slash := create_tween()
+		blade.rotation.z = -0.2
+		slash.tween_property(blade, "rotation:z", 1.05, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		slash.tween_property(blade, "rotation:z", -0.2, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	if game and game.has_method("player_attack"):
 		game.player_attack(global_position, facing, ATTACK_RANGE, attack_damage)
 
