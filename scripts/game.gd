@@ -437,6 +437,29 @@ func boss_slam(origin: Vector3, radius: float, damage: int) -> void:
 		camera_shake = 0.8
 		_spawn_burst(origin + Vector3.UP, Color(1.0, 0.16, 0.08), 24)
 
+
+func player_dash(origin: Vector3, direction: Vector3) -> void:
+	camera_shake = maxf(camera_shake, 0.22)
+	_spawn_burst(origin + Vector3.UP * 0.65, Color(0.12, 0.62, 1.0), 14)
+	var trail := MeshInstance3D.new()
+	var trail_mesh := BoxMesh.new()
+	trail_mesh.size = Vector3(0.75, 0.12, 1.9)
+	var trail_mat := StandardMaterial3D.new()
+	trail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	trail_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	trail_mat.albedo_color = Color(0.12, 0.58, 1.0, 0.36)
+	trail_mat.emission_enabled = true
+	trail_mat.emission = Color(0.04, 0.35, 1.0)
+	trail_mat.emission_energy_multiplier = 1.5
+	trail.mesh = trail_mesh
+	trail.position = origin + Vector3.UP * 0.9 - direction * 0.8
+	trail.rotation.y = atan2(-direction.x, -direction.z)
+	add_child(trail)
+	var tween := create_tween()
+	tween.tween_property(trail, "scale", Vector3(0.15, 0.15, 1.25), 0.22)
+	tween.parallel().tween_property(trail, "transparency", 1.0, 0.22)
+	tween.tween_callback(trail.queue_free)
+
 func player_special(origin: Vector3, radius: float, damage: int) -> void:
 	camera_shake = 0.6
 	_spawn_burst(origin + Vector3.UP, Color(0.12, 0.62, 1.0), 36)
