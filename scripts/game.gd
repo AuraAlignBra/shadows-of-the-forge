@@ -24,6 +24,9 @@ var combo_count := 0
 var combo_timer := 0.0
 var camera_shake := 0.0
 var upgrade_panel: PanelContainer
+var best_wave := 0
+var best_souls := 0
+var save_path := "user://forge_save.cfg"
 var message_label: Label
 var camera: Camera3D
 var arena_radius := 23.0
@@ -31,6 +34,7 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
+	_load_save()
 	_build_world()
 	_build_camera()
 	_build_hud()
@@ -176,15 +180,15 @@ func _build_hud() -> void:
 	root.add_child(boss_bar)
 
 	var bottom := VBoxContainer.new()
-	bottom.position = Vector2(28, 620)
-	bottom.size = Vector2(360, 78)
+	bottom.position = Vector2(28, 92)
+	bottom.size = Vector2(320, 64)
 	root.add_child(bottom)
 	status_label = Label.new()
 	status_label.text = "VITALITY"
 	status_label.add_theme_color_override("font_color", Color(0.8, 0.86, 0.95))
 	bottom.add_child(status_label)
 	health_bar = ProgressBar.new()
-	health_bar.custom_minimum_size = Vector2(320, 20)
+	health_bar.custom_minimum_size = Vector2(280, 18)
 	health_bar.max_value = 100
 	health_bar.value = 100
 	health_bar.show_percentage = false
@@ -221,7 +225,7 @@ func _add_touch_button(parent: Control, caption: String, action: String, pos: Ve
 	parent.add_child(button)
 
 func _show_title() -> void:
-	message_label.text = "SHADOWS OF THE FORGE\n\nA realm consumed by the Hollow.\nOne last flame remains.\n\nTap to enter  •  WASD to move  •  SPACE to strike"
+	message_label.text = "SHADOWS OF THE FORGE\n\nA realm consumed by the Hollow.\nOne last flame remains.\n\nBEST: WAVE %d  •  SOULS %d\nMOVE • STRIKE • DASH • NOVA" % [best_wave, best_souls]
 	var start := Button.new()
 	start.text = "ENTER THE FORGE"
 	start.position = Vector2(510, 505)
@@ -251,12 +255,17 @@ func _start_game() -> void:
 
 func _start_wave() -> void:
 	wave_transition = false
+	if wave > 0 and is_instance_valid(player):
+		player.max_health += 8
+		player.heal(24)
+		player.attack_damage += 5
+		player.movement_bonus += 0.15
 	wave += 1
 	wave_remaining = 0 if wave == 5 else 4 + wave * 2
 	boss_spawned = false
 	boss_bar.visible = false
 	spawn_timer = 0.35
-	message_label.text = "WAVE %d\nTHE HOLLOW AWAKENS" % wave
+	message_label.text = ("WAVE %d\nFORGE BLESSING: +HEALTH +POWER +SPEED" % wave) if wave > 1 else "WAVE 1\nTHE HOLLOW AWAKENS"
 	get_tree().create_timer(1.7).timeout.connect(func():
 		if game_state == "playing":
 			message_label.text = ""
@@ -410,6 +419,7 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 func _on_player_died() -> void:
 	game_state = "over"
+	_save_run()
 	message_label.text = "THE FORGE FALLS\n\nSouls claimed: %d\nReach wave 5 to reclaim the flame." % total_kills
 	var retry := Button.new()
 	retry.text = "RISE AGAIN"
@@ -420,6 +430,7 @@ func _on_player_died() -> void:
 
 func _win_game() -> void:
 	game_state = "won"
+	_save_run()
 	message_label.text = "THE FLAME ENDURES\n\nThe Hollow is broken.\nSouls claimed: %d" % total_kills
 	var retry := Button.new()
 	retry.text = "PLAY AGAIN"
@@ -427,6 +438,20 @@ func _win_game() -> void:
 	retry.size = Vector2(200, 64)
 	retry.pressed.connect(_restart_game)
 	hud.add_child(retry)
+
+func _load_save() -> void:
+	var data := ConfigFile.new()
+	if data.load(save_path) == OK:
+		best_wave = int(data.get_value("records", "best_wave", 0))
+		best_souls = int(data.get_value("records", "best_souls", 0))
+
+func _save_run() -> void:
+	best_wave = maxi(best_wave, wave)
+	best_souls = maxi(best_souls, total_kills)
+	var data := ConfigFile.new()
+	data.set_value("records", "best_wave", best_wave)
+	data.set_value("records", "best_souls", best_souls)
+	data.save(save_path)
 
 func _restart_game() -> void:
 	get_tree().reload_current_scene()
