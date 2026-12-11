@@ -2,6 +2,7 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
+const SURFACES = preload("res://scripts/surface_factory.gd")
 
 var player: Variant
 var enemies: Array[ForgeEnemy] = []
@@ -34,6 +35,8 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
+	if OS.has_feature("android"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	_load_save()
 	_build_world()
 	_build_camera()
@@ -111,10 +114,7 @@ func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, solid: 
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.92
-	mat.metallic = 0.18
+	var mat := SURFACES.make_material(color, 0.94, 0.08, abs(label.hash()), 0.8)
 	box.material = mat
 	mesh.mesh = box
 	body.add_child(mesh)
@@ -136,6 +136,8 @@ func _make_glow(pos: Vector3, color: Color, power: float) -> void:
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
+	camera.keep_aspect = Camera3D.KEEP_HEIGHT
+	camera.fov = 68.0
 	camera.position = Vector3(0, 8.5, 12.5)
 	camera.current = true
 	camera.fov = 68.0
@@ -150,8 +152,12 @@ func _build_hud() -> void:
 	hud.add_child(root)
 
 	var top := HBoxContainer.new()
-	top.position = Vector2(28, 22)
-	top.size = Vector2(1220, 62)
+	top.anchor_left = 0.0
+	top.anchor_right = 1.0
+	top.offset_left = 28
+	top.offset_top = 22
+	top.offset_right = -28
+	top.offset_bottom = 62
 	root.add_child(top)
 	var title := Label.new()
 	title.text = "SHADOWS  /  THE FORGE"
@@ -180,8 +186,12 @@ func _build_hud() -> void:
 	root.add_child(boss_bar)
 
 	var bottom := VBoxContainer.new()
-	bottom.position = Vector2(28, 92)
-	bottom.size = Vector2(320, 64)
+	bottom.anchor_top = 1.0
+	bottom.anchor_bottom = 1.0
+	bottom.offset_left = 28
+	bottom.offset_top = -104
+	bottom.offset_right = 348
+	bottom.offset_bottom = -34
 	root.add_child(bottom)
 	status_label = Label.new()
 	status_label.text = "VITALITY"
@@ -216,8 +226,17 @@ func _build_hud() -> void:
 func _add_touch_button(parent: Control, caption: String, action: String, pos: Vector2, dimensions: Vector2) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.position = pos
 	button.size = dimensions
+	var anchor_x := 0.075 if pos.x < 300.0 else 0.925
+	var anchor_y := 0.82 if pos.y > 400.0 else 0.68
+	button.anchor_left = anchor_x
+	button.anchor_right = anchor_x
+	button.anchor_top = anchor_y
+	button.anchor_bottom = anchor_y
+	button.offset_left = -dimensions.x * 0.5
+	button.offset_right = dimensions.x * 0.5
+	button.offset_top = -dimensions.y * 0.5
+	button.offset_bottom = dimensions.y * 0.5
 	button.modulate = Color(0.75, 0.85, 1.0, 0.78)
 	button.add_theme_font_size_override("font_size", 19)
 	button.button_down.connect(func(): Input.action_press(action))
@@ -228,8 +247,11 @@ func _show_title() -> void:
 	message_label.text = "SHADOWS OF THE FORGE\n\nA realm consumed by the Hollow.\nOne last flame remains.\n\nBEST: WAVE %d  •  SOULS %d\nMOVE • STRIKE • DASH • NOVA" % [best_wave, best_souls]
 	var start := Button.new()
 	start.text = "ENTER THE FORGE"
-	start.position = Vector2(510, 505)
-	start.size = Vector2(260, 64)
+	start.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	start.offset_left = -130
+	start.offset_top = 110
+	start.offset_right = 130
+	start.offset_bottom = 174
 	start.add_theme_font_size_override("font_size", 22)
 	start.pressed.connect(_start_game)
 	hud.add_child(start)
@@ -427,8 +449,11 @@ func _on_player_died() -> void:
 	message_label.text = "THE FORGE FALLS\n\nSouls claimed: %d\nReach wave 5 to reclaim the flame." % total_kills
 	var retry := Button.new()
 	retry.text = "RISE AGAIN"
-	retry.position = Vector2(540, 500)
-	retry.size = Vector2(200, 64)
+	retry.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	retry.offset_left = -100
+	retry.offset_top = 110
+	retry.offset_right = 100
+	retry.offset_bottom = 174
 	retry.pressed.connect(_restart_game)
 	hud.add_child(retry)
 
