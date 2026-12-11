@@ -1,0 +1,112 @@
+extends CharacterBody3D
+class_name ForgeEnemy
+
+var target: Node3D
+var game: Node3D
+var health := 68
+var speed := 2.7
+var damage := 10
+var attack_timer := 0.0
+var stagger_timer := 0.0
+var dead := false
+var tint := Color(0.36, 0.12, 0.19)
+
+func setup(player: Node3D, owner_game: Node3D, strength: int = 0) -> void:
+	target = player
+	game = owner_game
+	health += strength * 12
+	damage += strength * 2
+	speed += minf(0.8, strength * 0.12)
+	_build_enemy()
+
+func _build_enemy() -> void:
+	var torso := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.58
+	mesh.height = 1.85
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.metallic = 0.35
+	mat.roughness = 0.62
+	mesh.material = mat
+	torso.mesh = mesh
+	torso.position.y = 1.0
+	add_child(torso)
+
+	var skull := MeshInstance3D.new()
+	var skull_mesh := SphereMesh.new()
+	skull_mesh.radius = 0.37
+	skull_mesh.height = 0.74
+	var skull_mat := StandardMaterial3D.new()
+	skull_mat.albedo_color = Color(0.12, 0.035, 0.06)
+	skull_mat.emission_enabled = true
+	skull_mat.emission = Color(0.65, 0.025, 0.06)
+	skull_mat.emission_energy_multiplier = 1.5
+	skull_mesh.material = skull_mat
+	skull.mesh = skull_mesh
+	skull.position = Vector3(0, 2.05, -0.03)
+	add_child(skull)
+
+	for side in [-1.0, 1.0]:
+		var eye := MeshInstance3D.new()
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.065
+		eye_mesh.height = 0.13
+		var eye_mat := StandardMaterial3D.new()
+		eye_mat.albedo_color = Color(1.0, 0.08, 0.025)
+		eye_mat.emission_enabled = true
+		eye_mat.emission = Color(1.0, 0.025, 0.0)
+		eye_mat.emission_energy_multiplier = 3.0
+		eye_mesh.material = eye_mat
+		eye.mesh = eye_mesh
+		eye.position = Vector3(side * 0.14, 2.08, -0.32)
+		add_child(eye)
+
+	var collision := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.55
+	shape.height = 1.9
+	collision.shape = shape
+	collision.position.y = 0.95
+	add_child(collision)
+
+func _physics_process(delta: float) -> void:
+	if dead or not is_instance_valid(target):
+		return
+	attack_timer = maxf(0.0, attack_timer - delta)
+	stagger_timer = maxf(0.0, stagger_timer - delta)
+	if stagger_timer > 0.0:
+		velocity.x = move_toward(velocity.x, 0.0, 16.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
+	else:
+		var offset := target.global_position - global_position
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance > 1.65:
+			var direction := offset.normalized()
+			velocity.x = direction.x * speed
+			velocity.z = direction.z * speed
+			rotation.y = atan2(-direction.x, -direction.z)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
+			velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
+			if attack_timer <= 0.0:
+				attack_timer = 1.25
+				if target.has_method("take_damage"):
+					target.take_damage(damage)
+	velocity.y -= 22.0 * delta
+	if is_on_floor():
+		velocity.y = -0.5
+	move_and_slide()
+
+func take_hit(amount: int, knockback: Vector3) -> void:
+	if dead:
+		return
+	health -= amount
+	stagger_timer = 0.18
+	velocity += knockback * 5.0
+	if health <= 0:
+		dead = true
+		if game and game.has_method("enemy_killed"):
+			game.enemy_killed(self)
+		queue_free()
