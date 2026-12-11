@@ -52,6 +52,15 @@ func _build_world() -> void:
 	env.ambient_light_color = Color(0.27, 0.31, 0.48)
 	env.ambient_light_energy = 0.65
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.08
+	env.ssao_enabled = true
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 1.35
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.075, 0.10, 0.17)
+	env.fog_density = 0.006
 	world_env.environment = env
 	add_child(world_env)
 
@@ -227,8 +236,8 @@ func _add_touch_button(parent: Control, caption: String, action: String, pos: Ve
 	var button := Button.new()
 	button.text = caption
 	button.size = dimensions
-	var anchor_x := 0.075 if pos.x < 300.0 else 0.925
-	var anchor_y := 0.82 if pos.y > 400.0 else 0.68
+	var anchor_x := pos.x / 1280.0
+	var anchor_y := pos.y / 720.0
 	button.anchor_left = anchor_x
 	button.anchor_right = anchor_x
 	button.anchor_top = anchor_y
