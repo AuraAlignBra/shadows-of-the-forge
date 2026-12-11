@@ -22,6 +22,11 @@ var invulnerable_time := 0.0
 var facing := Vector3.FORWARD
 var game: Node3D
 var blade: MeshInstance3D
+var body_visual: MeshInstance3D
+var head_visual: MeshInstance3D
+var arm_parts: Array[MeshInstance3D] = []
+var leg_parts: Array[MeshInstance3D] = []
+var animation_clock := 0.0
 
 func _ready() -> void:
 	_build_body()
@@ -33,11 +38,13 @@ func _build_body() -> void:
 	var material := SURFACES.make_material(Color(0.12, 0.16, 0.23), 0.28, 0.78, 41, 1.15)
 	capsule.material = material
 	var body_mesh := MeshInstance3D.new()
+	body_visual = body_mesh
 	body_mesh.mesh = capsule
 	body_mesh.position.y = 1.0
 	add_child(body_mesh)
 
 	var head := MeshInstance3D.new()
+	head_visual = head
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.32
 	head_mesh.height = 0.64
@@ -147,6 +154,7 @@ func _build_body() -> void:
 		upper_arm.position = Vector3(side * 0.55, 1.12, -0.02)
 		upper_arm.rotation.z = side * -0.28
 		add_child(upper_arm)
+		arm_parts.append(upper_arm)
 		var leg := MeshInstance3D.new()
 		var leg_mesh := CapsuleMesh.new()
 		leg_mesh.radius = 0.19
@@ -155,6 +163,7 @@ func _build_body() -> void:
 		leg.mesh = leg_mesh
 		leg.position = Vector3(side * 0.23, 0.38, 0.0)
 		add_child(leg)
+		leg_parts.append(leg)
 		var boot := MeshInstance3D.new()
 		var boot_mesh := BoxMesh.new()
 		boot_mesh.size = Vector3(0.38, 0.22, 0.56)
@@ -214,6 +223,24 @@ func _physics_process(delta: float) -> void:
 		attack()
 	if Input.is_action_just_pressed("special"):
 		special_attack()
+
+
+func _process(delta: float) -> void:
+	animation_clock += delta
+	var planar_speed := Vector2(velocity.x, velocity.z).length()
+	var gait := clampf(planar_speed / (SPEED + movement_bonus), 0.0, 1.5)
+	var stride := sin(animation_clock * 10.5) * gait
+	if is_instance_valid(body_visual):
+		body_visual.position.y = 1.0 + absf(stride) * 0.045 + sin(animation_clock * 2.2) * 0.018
+	if is_instance_valid(head_visual):
+		head_visual.rotation.z = sin(animation_clock * 2.2) * 0.025
+	for i in range(arm_parts.size()):
+		if is_instance_valid(arm_parts[i]):
+			arm_parts[i].rotation.x = stride * (0.42 if i == 0 else -0.42)
+			arm_parts[i].rotation.z = (-1.0 if i == 0 else 1.0) * -0.28
+	for i in range(leg_parts.size()):
+		if is_instance_valid(leg_parts[i]):
+			leg_parts[i].rotation.x = stride * (-0.55 if i == 0 else 0.55)
 
 func attack() -> void:
 	if attack_cooldown > 0.0 or health <= 0:
