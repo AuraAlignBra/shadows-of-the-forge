@@ -135,6 +135,43 @@ func _build_body() -> void:
 	crest.position = Vector3(0, 1.53, -0.48)
 	add_child(crest)
 
+
+	# Visible articulated limbs give the hero a readable human silhouette.
+	for side in [-1.0, 1.0]:
+		var upper_arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.16
+		arm_mesh.height = 0.78
+		arm_mesh.material = material
+		upper_arm.mesh = arm_mesh
+		upper_arm.position = Vector3(side * 0.55, 1.12, -0.02)
+		upper_arm.rotation.z = side * -0.28
+		add_child(upper_arm)
+		var leg := MeshInstance3D.new()
+		var leg_mesh := CapsuleMesh.new()
+		leg_mesh.radius = 0.19
+		leg_mesh.height = 0.82
+		leg_mesh.material = SURFACES.make_material(Color(0.075, 0.09, 0.13), 0.62, 0.32, 83, 0.9)
+		leg.mesh = leg_mesh
+		leg.position = Vector3(side * 0.23, 0.38, 0.0)
+		add_child(leg)
+		var boot := MeshInstance3D.new()
+		var boot_mesh := BoxMesh.new()
+		boot_mesh.size = Vector3(0.38, 0.22, 0.56)
+		boot_mesh.material = SURFACES.make_material(Color(0.09, 0.055, 0.04), 0.82, 0.08, 88, 0.7)
+		boot.mesh = boot_mesh
+		boot.position = Vector3(side * 0.23, 0.12, -0.12)
+		add_child(boot)
+	var neck := MeshInstance3D.new()
+	var neck_mesh := CylinderMesh.new()
+	neck_mesh.top_radius = 0.16
+	neck_mesh.bottom_radius = 0.19
+	neck_mesh.height = 0.22
+	neck_mesh.material = head_mat
+	neck.mesh = neck_mesh
+	neck.position = Vector3(0, 1.82, 0)
+	add_child(neck)
+
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.48
