@@ -73,6 +73,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
           godot --headless --path . --export-debug "Android" build/shadows-of-the-forge.apk
           test -s build/shadows-of-the-forge.apk
           file build/shadows-of-the-forge.apk
