@@ -7,11 +7,14 @@ signal died
 const SPEED := 7.2
 const DASH_SPEED := 17.0
 const ATTACK_RANGE := 3.15
-const ATTACK_DAMAGE := 34
+const STARTING_ATTACK_DAMAGE := 34
 
 var max_health := 100
 var health := 100
 var attack_cooldown := 0.0
+var special_cooldown := 0.0
+var attack_damage := STARTING_ATTACK_DAMAGE
+var movement_bonus := 0.0
 var dash_cooldown := 0.0
 var dash_time := 0.0
 var invulnerable_time := 0.0
@@ -82,6 +85,7 @@ func _build_body() -> void:
 
 func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	special_cooldown = maxf(0.0, special_cooldown - delta)
 	dash_cooldown = maxf(0.0, dash_cooldown - delta)
 	dash_time = maxf(0.0, dash_time - delta)
 	invulnerable_time = maxf(0.0, invulnerable_time - delta)
@@ -102,8 +106,8 @@ func _physics_process(delta: float) -> void:
 		velocity.x = facing.x * DASH_SPEED
 		velocity.z = facing.z * DASH_SPEED
 	else:
-		velocity.x = direction.x * SPEED
-		velocity.z = direction.z * SPEED
+		velocity.x = direction.x * (SPEED + movement_bonus)
+		velocity.z = direction.z * (SPEED + movement_bonus)
 	velocity.y -= 22.0 * delta
 	if is_on_floor():
 		velocity.y = -0.5
@@ -111,13 +115,22 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("attack"):
 		attack()
+	if Input.is_action_just_pressed("special"):
+		special_attack()
 
 func attack() -> void:
 	if attack_cooldown > 0.0 or health <= 0:
 		return
 	attack_cooldown = 0.48
 	if game and game.has_method("player_attack"):
-		game.player_attack(global_position, facing, ATTACK_RANGE, ATTACK_DAMAGE)
+		game.player_attack(global_position, facing, ATTACK_RANGE, attack_damage)
+
+func special_attack() -> void:
+	if special_cooldown > 0.0 or health <= 0:
+		return
+	special_cooldown = 7.0
+	if game and game.has_method("player_special"):
+		game.player_special(global_position, 5.8, attack_damage * 2)
 
 func take_damage(amount: int) -> void:
 	if invulnerable_time > 0.0 or health <= 0:
