@@ -14,6 +14,9 @@ var dead := false
 var tint := Color(0.36, 0.12, 0.19)
 var is_boss := false
 var enemy_variant := 0
+var animation_clock := 0.0
+var torso_visual: MeshInstance3D
+var arm_visuals: Array[MeshInstance3D] = []
 
 func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false, variant: int = 0) -> void:
 	target = player
@@ -43,6 +46,7 @@ func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = f
 
 func _build_enemy() -> void:
 	var torso := MeshInstance3D.new()
+	torso_visual = torso
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.58 if not is_boss else 1.05
 	mesh.height = 1.85 if not is_boss else 3.25
@@ -119,6 +123,7 @@ func _build_enemy() -> void:
 		arm.position = Vector3(side * (0.57 if not is_boss else 1.02), 1.05 if not is_boss else 1.85, 0.02)
 		arm.rotation.z = side * -0.22
 		add_child(arm)
+		arm_visuals.append(arm)
 		var claw := MeshInstance3D.new()
 		var claw_mesh := ConeMesh.new()
 		claw_mesh.bottom_radius = 0.13 if not is_boss else 0.22
@@ -175,6 +180,20 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		velocity.y = -0.5
 	move_and_slide()
+
+func _process(delta: float) -> void:
+	if dead:
+		return
+	animation_clock += delta
+	var movement := Vector2(velocity.x, velocity.z).length()
+	var stride := sin(animation_clock * 8.0) * clampf(movement / maxf(speed, 0.1), 0.0, 1.4)
+	if is_instance_valid(torso_visual):
+		torso_visual.position.y = (1.0 if not is_boss else 1.65) + absf(stride) * 0.06 + sin(animation_clock * 2.0) * 0.025
+	for i in range(arm_visuals.size()):
+		if is_instance_valid(arm_visuals[i]):
+			arm_visuals[i].rotation.x = stride * (0.35 if i == 0 else -0.35)
+	if is_boss and is_instance_valid(torso_visual):
+		torso_visual.rotation.z = sin(animation_clock * 1.3) * 0.035
 
 func take_hit(amount: int, knockback: Vector3) -> void:
 	if dead:
