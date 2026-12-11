@@ -118,8 +118,6 @@ func _physics_process(delta: float) -> void:
 		attack()
 	if Input.is_action_just_pressed("special"):
 		special_attack()
-	if Input.is_action_just_pressed("special"):
-		special_attack()
 
 func attack() -> void:
 	if attack_cooldown > 0.0 or health <= 0:
@@ -140,12 +138,6 @@ func special_attack() -> void:
 	if game and game.has_method("player_special"):
 		game.player_special(global_position, 5.8, attack_damage * 2)
 
-func special_attack() -> void:
-	if special_cooldown > 0.0 or health <= 0:
-		return
-	special_cooldown = 7.0
-	if game and game.has_method("player_special"):
-		game.player_special(global_position, 5.8, attack_damage * 2)
 
 func take_damage(amount: int) -> void:
 	if invulnerable_time > 0.0 or health <= 0:
