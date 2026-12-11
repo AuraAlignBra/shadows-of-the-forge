@@ -438,6 +438,15 @@ func boss_slam(origin: Vector3, radius: float, damage: int) -> void:
 		_spawn_burst(origin + Vector3.UP, Color(1.0, 0.16, 0.08), 24)
 
 
+
+func enemy_lunge(enemy: Node3D, direction: Vector3) -> void:
+	if not is_instance_valid(enemy):
+		return
+	enemy.velocity.x = direction.x * 10.5
+	enemy.velocity.z = direction.z * 10.5
+	camera_shake = maxf(camera_shake, 0.08)
+	_spawn_burst(enemy.global_position + Vector3.UP, Color(0.18, 0.42, 0.95), 5)
+
 func player_dash(origin: Vector3, direction: Vector3) -> void:
 	camera_shake = maxf(camera_shake, 0.22)
 	_spawn_burst(origin + Vector3.UP * 0.65, Color(0.12, 0.62, 1.0), 14)
