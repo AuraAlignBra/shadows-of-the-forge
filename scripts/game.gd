@@ -3,7 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 
-var player: ForgePlayer
+var player: Variant
 var enemies: Array[ForgeEnemy] = []
 var wave := 0
 var kills := 0
