@@ -45,3 +45,7 @@ dash={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":4194325)]
 }
+special={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":81)]
+}
