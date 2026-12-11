@@ -12,6 +12,7 @@ var game_state := "menu"
 var spawn_timer := 0.0
 var wave_remaining := 0
 var boss_spawned := false
+var wave_transition := false
 var hud: CanvasLayer
 var health_bar: ProgressBar
 var status_label: Label
@@ -249,6 +250,7 @@ func _start_game() -> void:
 	_start_wave()
 
 func _start_wave() -> void:
+	wave_transition = false
 	wave += 1
 	wave_remaining = 0 if wave == 5 else 4 + wave * 2
 	boss_spawned = false
@@ -263,7 +265,10 @@ func _start_wave() -> void:
 func _process(delta: float) -> void:
 	if is_instance_valid(player):
 		var desired := player.global_position + Vector3(0, 8.2, 12.0)
-		camera.global_position = camera.global_position.lerp(desired, minf(1.0, delta * 4.5))
+		var shake := Vector3.ZERO
+		if camera_shake > 0.0:
+			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0)
+		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 4.5))
 		camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
 	if game_state == "playing":
 		combo_timer = maxf(0.0, combo_timer - delta)
@@ -280,7 +285,8 @@ func _process(delta: float) -> void:
 				spawn_timer = maxf(0.45, 1.25 - wave * 0.035)
 		if wave == 5 and not boss_spawned and wave_remaining == 0:
 			_spawn_boss()
-		if wave_remaining == 0 and enemies.is_empty() and (wave < 5 or boss_spawned):
+				if wave_remaining == 0 and enemies.is_empty() and (wave < 5 or boss_spawned) and not wave_transition:
+			wave_transition = true
 			if wave >= 5:
 				_win_game()
 			else:
@@ -297,7 +303,8 @@ func _spawn_enemy() -> void:
 	var angle := rng.randf_range(0.0, TAU)
 	var radius := rng.randf_range(14.0, 20.0)
 	enemy.position = Vector3(cos(angle) * radius, 0.2, sin(angle) * radius)
-	enemy.setup(player, self, maxi(0, wave - 1), false)
+	var variant := rng.randi_range(0, 2) if wave >= 2 else 0
+	enemy.setup(player, self, maxi(0, wave - 1), false, variant)
 	add_child(enemy)
 	enemies.append(enemy)
 
@@ -318,6 +325,13 @@ func _spawn_boss() -> void:
 	get_tree().create_timer(2.2).timeout.connect(func():
 		if game_state == "playing": message_label.text = ""
 	)
+
+
+func boss_slam(origin: Vector3, radius: float, damage: int) -> void:
+	if is_instance_valid(player) and player.global_position.distance_to(origin) <= radius:
+		player.take_damage(damage)
+		camera_shake = 0.8
+		_spawn_burst(origin + Vector3.UP, Color(1.0, 0.16, 0.08), 24)
 
 func player_special(origin: Vector3, radius: float, damage: int) -> void:
 	camera_shake = 0.6
