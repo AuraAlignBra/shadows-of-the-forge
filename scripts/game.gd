@@ -3,8 +3,8 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 
-var player: CharacterBody3D
-var enemies: Array[Node3D] = []
+var player: ForgePlayer
+var enemies: Array[ForgeEnemy] = []
 var wave := 0
 var kills := 0
 var total_kills := 0
@@ -113,6 +113,7 @@ func _build_camera() -> void:
 	camera.position = Vector3(0, 8.5, 12.5)
 	camera.current = true
 	camera.fov = 68.0
+	camera.look_at(Vector3.ZERO, Vector3.UP)
 	add_child(camera)
 
 func _build_hud() -> void:
@@ -247,7 +248,7 @@ func _process(delta: float) -> void:
 func _spawn_enemy() -> void:
 	if not is_instance_valid(player):
 		return
-	var enemy := ENEMY_SCRIPT.new()
+	var enemy: ForgeEnemy = ENEMY_SCRIPT.new()
 	var angle := rng.randf_range(0.0, TAU)
 	var radius := rng.randf_range(14.0, 20.0)
 	enemy.position = Vector3(cos(angle) * radius, 0.2, sin(angle) * radius)
@@ -266,7 +267,7 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 			var knock := offset.normalized()
 			enemy.take_hit(damage, knock)
 
-func enemy_killed(enemy: Node3D) -> void:
+func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
 	total_kills += 1
 	if is_instance_valid(player) and rng.randf() < 0.22:
