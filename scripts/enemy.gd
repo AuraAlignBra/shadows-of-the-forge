@@ -1,4 +1,6 @@
 extends CharacterBody3D
+
+const SURFACES = preload("res://scripts/surface_factory.gd")
 class_name ForgeEnemy
 
 var target: Node3D
@@ -44,8 +46,7 @@ func _build_enemy() -> void:
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.58 if not is_boss else 1.05
 	mesh.height = 1.85 if not is_boss else 3.25
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = tint
+	var mat := SURFACES.make_material(tint, 0.48, 0.38, 91 + enemy_variant, 1.35)
 	mat.emission_enabled = is_boss
 	mat.emission = Color(0.45, 0.015, 0.12) if is_boss else Color.BLACK
 	mat.emission_energy_multiplier = 0.8
@@ -84,6 +85,27 @@ func _build_enemy() -> void:
 		eye.mesh = eye_mesh
 		eye.position = Vector3(side * (0.14 if not is_boss else 0.27), 2.08 if not is_boss else 3.38, -0.58 if is_boss else -0.32)
 		add_child(eye)
+
+
+	# Broken iron shoulder plates and bone-like horns distinguish each Hollow class.
+	for side in [-1.0, 1.0]:
+		var plate := MeshInstance3D.new()
+		var plate_mesh := BoxMesh.new()
+		plate_mesh.size = Vector3(0.42, 0.28, 0.62) if not is_boss else Vector3(0.78, 0.46, 0.9)
+		plate_mesh.material = SURFACES.make_material(Color(0.12, 0.13, 0.18) if enemy_variant != 2 else Color(0.31, 0.16, 0.075), 0.38, 0.72, 101 + int(side * 3) + enemy_variant, 1.2)
+		plate.mesh = plate_mesh
+		plate.position = Vector3(side * (0.48 if not is_boss else 0.88), 1.55 if not is_boss else 2.55, 0.02)
+		plate.rotation.z = side * -0.16
+		add_child(plate)
+		var horn := MeshInstance3D.new()
+		var horn_mesh := ConeMesh.new()
+		horn_mesh.bottom_radius = 0.15 if not is_boss else 0.25
+		horn_mesh.height = 0.62 if not is_boss else 1.0
+		horn_mesh.material = SURFACES.make_material(Color(0.24, 0.19, 0.16), 0.72, 0.12, 118, 1.0)
+		horn.mesh = horn_mesh
+		horn.position = Vector3(side * (0.25 if not is_boss else 0.48), 2.38 if not is_boss else 3.82, 0.0)
+		horn.rotation.z = side * -0.45
+		add_child(horn)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
