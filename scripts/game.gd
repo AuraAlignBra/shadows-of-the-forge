@@ -26,8 +26,6 @@ var camera_shake := 0.0
 var upgrade_panel: PanelContainer
 var best_wave := 0
 var best_souls := 0
-var wave_transition := false
-var boss_spawned := false
 var save_path := "user://forge_save.cfg"
 var message_label: Label
 var camera: Camera3D
