@@ -257,14 +257,15 @@ func _spawn_enemy() -> void:
 	enemies.append(enemy)
 
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int) -> void:
-	for enemy in enemies.duplicate():
+	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
+	for enemy: ForgeEnemy in active_enemies:
 		if not is_instance_valid(enemy):
 			enemies.erase(enemy)
 			continue
-		var offset := enemy.global_position - origin
-		var distance := offset.length()
+		var offset: Vector3 = enemy.global_position - origin
+		var distance: float = offset.length()
 		if distance <= reach and (distance < 0.1 or direction.dot(offset.normalized()) > -0.05):
-			var knock := offset.normalized()
+			var knock: Vector3 = offset.normalized()
 			enemy.take_hit(damage, knock)
 
 func enemy_killed(enemy: ForgeEnemy) -> void:
