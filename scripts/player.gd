@@ -118,6 +118,8 @@ func _physics_process(delta: float) -> void:
 		attack()
 	if Input.is_action_just_pressed("special"):
 		special_attack()
+	if Input.is_action_just_pressed("special"):
+		special_attack()
 
 func attack() -> void:
 	if attack_cooldown > 0.0 or health <= 0:
@@ -130,6 +132,13 @@ func attack() -> void:
 		slash.tween_property(blade, "rotation:z", -0.2, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	if game and game.has_method("player_attack"):
 		game.player_attack(global_position, facing, ATTACK_RANGE, attack_damage)
+
+func special_attack() -> void:
+	if special_cooldown > 0.0 or health <= 0:
+		return
+	special_cooldown = 7.0
+	if game and game.has_method("player_special"):
+		game.player_special(global_position, 5.8, attack_damage * 2)
 
 func special_attack() -> void:
 	if special_cooldown > 0.0 or health <= 0:
