@@ -1,5 +1,4 @@
 extends CharacterBody3D
-class_name ForgePlayer
 
 signal health_changed(current: int, maximum: int)
 signal died
