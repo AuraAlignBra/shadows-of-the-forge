@@ -55,9 +55,6 @@ func _build_world() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.55
 	env.glow_bloom = 0.08
-	env.ssao_enabled = true
-	env.ssao_radius = 1.2
-	env.ssao_intensity = 1.35
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.075, 0.10, 0.17)
 	env.fog_density = 0.006
@@ -112,6 +109,7 @@ func _build_world() -> void:
 		flame.position = Vector3(cos(angle) * 3.1, 1.4, -7.0 + sin(angle) * 2.1)
 		flame.light_color = Color(0.12, 0.42, 1.0)
 		flame.light_energy = 1.8
+		flame.shadow_enabled = false
 		flame.omni_range = 8.0
 		add_child(flame)
 
