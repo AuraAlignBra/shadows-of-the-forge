@@ -2,7 +2,12 @@ extends RefCounted
 ## Lightweight procedural PBR surfaces. Textures are generated once per material
 ## at startup, so the APK ships without external texture downloads.
 
+static var _cache: Dictionary = {}
+
 static func make_material(base: Color, roughness: float, metallic: float, seed: int, detail: float = 1.0) -> StandardMaterial3D:
+	var cache_key := "%s|%.3f|%.3f|%d|%.2f" % [base.to_html(false), roughness, metallic, seed, detail]
+	if _cache.has(cache_key):
+		return _cache[cache_key]
 	const SIZE := 128
 	var albedo := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	var normal := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
@@ -43,4 +48,5 @@ static func make_material(base: Color, roughness: float, metallic: float, seed: 
 	material.roughness = roughness
 	material.metallic = metallic
 	material.uv1_scale = Vector3(3.0, 3.0, 1.0)
+	_cache[cache_key] = material
 	return material
