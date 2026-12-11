@@ -89,6 +89,68 @@ func _build_world() -> void:
 
 	_make_box("Forge dais", Vector3(0, 0.15, -7.0), Vector3(6.0, 0.3, 4.0), Color(0.18, 0.15, 0.17), false)
 	_make_glow(Vector3(0, 0.45, -7.0), Color(0.12, 0.48, 1.0), 2.2)
+	# Inlaid forge circles and rune stones give the arena a readable ancient layout.
+	for ring_index in range(2):
+		var ring := MeshInstance3D.new()
+		var ring_mesh := TorusMesh.new()
+		ring_mesh.inner_radius = 8.7 + float(ring_index) * 3.4
+		ring_mesh.outer_radius = ring_mesh.inner_radius + 0.055
+		ring_mesh.rings = 8
+		ring_mesh.ring_segments = 96
+		var ring_mat := StandardMaterial3D.new()
+		ring_mat.albedo_color = Color(0.035, 0.22, 0.34) if ring_index == 0 else Color(0.18, 0.09, 0.035)
+		ring_mat.emission_enabled = true
+		ring_mat.emission = Color(0.015, 0.16, 0.28) if ring_index == 0 else Color(0.12, 0.045, 0.012)
+		ring_mat.emission_energy_multiplier = 0.75
+		ring_mat.roughness = 0.42
+		ring.mesh = ring_mesh
+		ring.position.y = 0.035 + float(ring_index) * 0.012
+		add_child(ring)
+	for i in range(24):
+		var angle := TAU * float(i) / 24.0
+		var rune_stone := MeshInstance3D.new()
+		var rune_mesh := BoxMesh.new()
+		rune_mesh.size = Vector3(0.55, 0.09, 0.16)
+		var rune_mat := StandardMaterial3D.new()
+		rune_mat.albedo_color = Color(0.12, 0.17, 0.22)
+		rune_mat.emission_enabled = true
+		rune_mat.emission = Color(0.015, 0.18, 0.29)
+		rune_mat.emission_energy_multiplier = 0.45
+		rune_mesh.material = rune_mat
+		rune_stone.mesh = rune_mesh
+		rune_stone.position = Vector3(cos(angle) * 16.0, 0.12, sin(angle) * 16.0)
+		rune_stone.rotation.y = -angle
+		add_child(rune_stone)
+	# Sparse drifting cinders add depth without expensive transparent overdraw.
+	var cinders := GPUParticles3D.new()
+	var cinder_process := ParticleProcessMaterial.new()
+	cinder_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	cinder_process.emission_sphere_radius = 18.0
+	cinder_process.direction = Vector3(0.0, 1.0, 0.0)
+	cinder_process.spread = 24.0
+	cinder_process.initial_velocity_min = 0.08
+	cinder_process.initial_velocity_max = 0.32
+	cinder_process.gravity = Vector3(0.0, 0.04, 0.0)
+	cinder_process.scale_min = 0.025
+	cinder_process.scale_max = 0.07
+	cinders.process_material = cinder_process
+	var cinder_mesh := SphereMesh.new()
+	cinder_mesh.radius = 0.045
+	cinder_mesh.height = 0.09
+	var cinder_mat := StandardMaterial3D.new()
+	cinder_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cinder_mat.albedo_color = Color(0.18, 0.55, 1.0, 0.78)
+	cinder_mat.emission_enabled = true
+	cinder_mat.emission = Color(0.05, 0.35, 1.0)
+	cinder_mat.emission_energy_multiplier = 1.2
+	cinder_mesh.material = cinder_mat
+	cinders.draw_pass_1 = cinder_mesh
+	cinders.amount = 28
+	cinders.lifetime = 7.0
+	cinders.position = Vector3(0.0, 1.4, 0.0)
+	add_child(cinders)
+	cinders.emitting = true
+
 	_make_box("Forge altar", Vector3(0, 1.3, -7.0), Vector3(1.4, 2.3, 1.4), Color(0.08, 0.1, 0.16), true)
 	for i in range(4):
 		var rune := MeshInstance3D.new()
