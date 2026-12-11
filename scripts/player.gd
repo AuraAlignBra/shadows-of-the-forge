@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const SURFACES = preload("res://scripts/surface_factory.gd")
+
 signal health_changed(current: int, maximum: int)
 signal died
 
@@ -28,10 +30,7 @@ func _build_body() -> void:
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.48
 	capsule.height = 1.9
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.12, 0.16, 0.23)
-	material.metallic = 0.72
-	material.roughness = 0.3
+	var material := SURFACES.make_material(Color(0.12, 0.16, 0.23), 0.28, 0.78, 41, 1.15)
 	capsule.material = material
 	var body_mesh := MeshInstance3D.new()
 	body_mesh.mesh = capsule
@@ -44,7 +43,7 @@ func _build_body() -> void:
 	head_mesh.height = 0.64
 	var head_mat := StandardMaterial3D.new()
 	head_mat.albedo_color = Color(0.72, 0.55, 0.39)
-	head_mat.roughness = 0.8
+	head_mat.roughness = 0.78
 	head_mesh.material = head_mat
 	head.mesh = head_mesh
 	head.position = Vector3(0, 2.02, 0)
@@ -74,6 +73,67 @@ func _build_body() -> void:
 	blade.position = Vector3(0.62, 1.0, -0.1)
 	blade.rotation.z = -0.2
 	add_child(blade)
+
+
+	# Layered forged-steel armour: chest plate, pauldrons, bracers, greaves and belt.
+	var chest := MeshInstance3D.new()
+	var chest_mesh := BoxMesh.new()
+	chest_mesh.size = Vector3(0.72, 0.76, 0.22)
+	var chest_mat := SURFACES.make_material(Color(0.19, 0.24, 0.32), 0.32, 0.82, 44, 1.3)
+	chest_mesh.material = chest_mat
+	chest.mesh = chest_mesh
+	chest.position = Vector3(0, 1.12, -0.34)
+	add_child(chest)
+	for side in [-1.0, 1.0]:
+		var pauldron := MeshInstance3D.new()
+		var pauldron_mesh := SphereMesh.new()
+		pauldron_mesh.radius = 0.32
+		pauldron_mesh.height = 0.42
+		pauldron_mesh.radial_segments = 12
+		pauldron_mesh.rings = 6
+		pauldron_mesh.material = SURFACES.make_material(Color(0.24, 0.29, 0.38), 0.3, 0.86, 51, 1.0)
+		pauldron.mesh = pauldron_mesh
+		pauldron.position = Vector3(side * 0.53, 1.56, 0.0)
+		add_child(pauldron)
+		var bracer := MeshInstance3D.new()
+		var bracer_mesh := CylinderMesh.new()
+		bracer_mesh.top_radius = 0.14
+		bracer_mesh.bottom_radius = 0.19
+		bracer_mesh.height = 0.48
+		bracer_mesh.material = chest_mat
+		bracer.mesh = bracer_mesh
+		bracer.position = Vector3(side * 0.56, 0.91, -0.02)
+		bracer.rotation.z = side * -0.16
+		add_child(bracer)
+	var belt := MeshInstance3D.new()
+	var belt_mesh := BoxMesh.new()
+	belt_mesh.size = Vector3(0.88, 0.14, 0.56)
+	var belt_mat := SURFACES.make_material(Color(0.24, 0.12, 0.065), 0.82, 0.12, 62, 0.7)
+	belt_mesh.material = belt_mat
+	belt.mesh = belt_mesh
+	belt.position = Vector3(0, 0.72, 0.02)
+	add_child(belt)
+	var cape := MeshInstance3D.new()
+	var cape_mesh := BoxMesh.new()
+	cape_mesh.size = Vector3(0.92, 1.22, 0.12)
+	var cape_mat := SURFACES.make_material(Color(0.055, 0.025, 0.07), 0.96, 0.0, 73, 0.9)
+	cape_mesh.material = cape_mat
+	cape.mesh = cape_mesh
+	cape.position = Vector3(0, 1.12, 0.43)
+	cape.rotation.x = -0.12
+	add_child(cape)
+	var crest := MeshInstance3D.new()
+	var crest_mesh := BoxMesh.new()
+	crest_mesh.size = Vector3(0.12, 0.48, 0.08)
+	var crest_mat := StandardMaterial3D.new()
+	crest_mat.albedo_color = Color(0.18, 0.68, 1.0)
+	crest_mat.emission_enabled = true
+	crest_mat.emission = Color(0.05, 0.38, 1.0)
+	crest_mat.emission_energy_multiplier = 1.4
+	crest_mesh.material = crest_mat
+	crest.mesh = crest_mesh
+	crest.position = Vector3(0, 1.53, -0.48)
+	add_child(crest)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
