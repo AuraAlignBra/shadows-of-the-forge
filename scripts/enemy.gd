@@ -11,11 +11,13 @@ var stagger_timer := 0.0
 var dead := false
 var tint := Color(0.36, 0.12, 0.19)
 var is_boss := false
+var enemy_variant := 0
 
-func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false) -> void:
+func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false, variant: int = 0) -> void:
 	target = player
 	game = owner_game
 	is_boss = boss
+	enemy_variant = variant
 	if is_boss:
 		health = 520
 		damage = 22
@@ -25,6 +27,16 @@ func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = f
 		health += strength * 12
 		damage += strength * 2
 		speed += minf(0.8, strength * 0.12)
+		if enemy_variant == 1:
+			health = int(health * 0.72)
+			speed += 1.8
+			damage = maxi(7, damage - 2)
+			tint = Color(0.12, 0.28, 0.48)
+		elif enemy_variant == 2:
+			health += 65
+			speed = maxf(1.5, speed - 0.8)
+			damage += 5
+			tint = Color(0.42, 0.19, 0.07)
 	_build_enemy()
 
 func _build_enemy() -> void:
@@ -93,7 +105,7 @@ func _physics_process(delta: float) -> void:
 		var offset := target.global_position - global_position
 		offset.y = 0.0
 		var distance := offset.length()
-		if distance > (1.8 if is_boss else 1.65):
+		if distance > (4.2 if is_boss else 1.65):
 			var direction := offset.normalized()
 			velocity.x = direction.x * speed
 			velocity.z = direction.z * speed
@@ -102,9 +114,11 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
 			if attack_timer <= 0.0:
-				attack_timer = 1.15 if is_boss else 1.25
+				attack_timer = 2.0 if is_boss else 1.25
 				if target.has_method("take_damage"):
-					target.take_damage(damage)
+					target.take_damage(damage if not is_boss else damage + (8 if offset.length() < 2.2 else 0))
+				if is_boss and game and game.has_method("boss_slam"):
+					game.boss_slam(global_position, 5.2, damage)
 	velocity.y -= 22.0 * delta
 	if is_on_floor():
 		velocity.y = -0.5
