@@ -183,7 +183,7 @@ func _physics_process(delta: float) -> void:
 				if is_boss and game and game.has_method("boss_slam"):
 					game.boss_slam(global_position, 5.2, damage)
 				elif enemy_variant == 1 and distance < 2.8 and game and game.has_method("enemy_lunge"):
-					game.enemy_lunge(self, direction)
+					game.enemy_lunge(self, offset.normalized())
 	velocity.y -= 22.0 * delta
 	if is_on_floor():
 		velocity.y = -0.5
