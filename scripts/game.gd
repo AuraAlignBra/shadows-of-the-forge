@@ -672,29 +672,61 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	status_label.text = "VITALITY  %d / %d" % [current, maximum]
 
 func _on_player_died() -> void:
+	if game_state != "playing":
+		return
 	game_state = "over"
 	_save_run()
-	message_label.text = "THE FORGE FALLS\n\nSouls claimed: %d\nReach wave 5 to reclaim the flame." % total_kills
-	var retry := Button.new()
-	retry.text = "RISE AGAIN"
-	retry.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	retry.offset_left = -100
-	retry.offset_top = 110
-	retry.offset_right = 100
-	retry.offset_bottom = 174
-	retry.pressed.connect(_restart_game)
-	hud.add_child(retry)
+	_show_result_panel("THE FORGE FALLS", "Souls claimed: %d\\nYou reached wave %d.\\nThe flame is not extinguished." % [total_kills, wave], "RISE AGAIN")
 
 func _win_game() -> void:
+	if game_state == "won":
+		return
 	game_state = "won"
 	_save_run()
-	message_label.text = "THE FLAME ENDURES\n\nThe Hollow is broken.\nSouls claimed: %d" % total_kills
-	var retry := Button.new()
-	retry.text = "PLAY AGAIN"
-	retry.position = Vector2(540, 500)
-	retry.size = Vector2(200, 64)
-	retry.pressed.connect(_restart_game)
-	hud.add_child(retry)
+	_show_result_panel("THE FLAME ENDURES", "The Hollow King has fallen.\\nSouls claimed: %d\\nBest wave: %d" % [total_kills, best_wave], "FORGE AGAIN")
+
+func _show_result_panel(heading: String, details: String, button_text: String) -> void:
+	message_label.text = ""
+	if is_instance_valid(result_panel):
+		result_panel.queue_free()
+	result_panel = PanelContainer.new()
+	result_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	result_panel.offset_left = -230
+	result_panel.offset_top = -126
+	result_panel.offset_right = 230
+	result_panel.offset_bottom = 126
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.018, 0.03, 0.06, 0.96)
+	style.border_color = Color(0.12, 0.48, 0.82, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 24
+	style.content_margin_right = 24
+	style.content_margin_top = 18
+	style.content_margin_bottom = 18
+	result_panel.add_theme_stylebox_override("panel", style)
+	hud.add_child(result_panel)
+	var stack := VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 12)
+	result_panel.add_child(stack)
+	var title := Label.new()
+	title.text = heading
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 25)
+	title.add_theme_color_override("font_color", Color(0.65, 0.86, 1.0))
+	stack.add_child(title)
+	var detail := Label.new()
+	detail.text = details
+	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	detail.add_theme_font_size_override("font_size", 17)
+	detail.add_theme_color_override("font_color", Color(0.88, 0.92, 1.0))
+	stack.add_child(detail)
+	var again := Button.new()
+	again.text = button_text
+	again.custom_minimum_size = Vector2(190, 48)
+	again.pressed.connect(_restart_game)
+	stack.add_child(again)
 
 func _load_save() -> void:
 	var data := ConfigFile.new()
