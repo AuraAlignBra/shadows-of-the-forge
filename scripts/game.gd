@@ -115,7 +115,10 @@ func _build_world() -> void:
 	# Monumental twin statues flank the forge, built from sculptural primitive forms.
 	_build_guardian_statue(Vector3(-8.5, 0.0, -11.5), -0.55)
 	_build_guardian_statue(Vector3(8.5, 0.0, -11.5), 0.55)
+
 	_build_ruined_gate(Vector3(0.0, 0.0, -22.0))
+	_build_arena_details()
+
 
 	for i in range(8):
 		var angle := TAU * float(i) / 8.0 + 0.2
@@ -211,6 +214,77 @@ func _build_world() -> void:
 		flame.omni_range = 8.0
 		add_child(flame)
 
+
+
+func _build_arena_details() -> void:
+	# Broken paving rings and radial seams make the arena floor read as carved stone.
+	for i in range(32):
+		var angle := TAU * float(i) / 32.0
+		var radius := 7.0 + float(i % 4) * 2.7
+		var slab := MeshInstance3D.new()
+		var slab_mesh := BoxMesh.new()
+		slab_mesh.size = Vector3(2.1 + float(i % 3) * 0.35, 0.12, 0.52)
+		slab_mesh.material = SURFACES.make_material(Color(0.105 + float(i % 3) * 0.012, 0.12, 0.17), 0.96, 0.04, 600 + i, 1.3)
+		slab.mesh = slab_mesh
+		slab.position = Vector3(cos(angle) * radius, 0.045, sin(angle) * radius)
+		slab.rotation.y = -angle
+		add_child(slab)
+	# Scattered fractured masonry gives the outer ring scale and depth.
+	for i in range(34):
+		var angle := rng.randf_range(0.0, TAU)
+		var radius := rng.randf_range(12.0, 19.0)
+		var rubble := MeshInstance3D.new()
+		var rubble_mesh := BoxMesh.new()
+		rubble_mesh.size = Vector3(rng.randf_range(0.35, 1.25), rng.randf_range(0.2, 0.75), rng.randf_range(0.35, 1.0))
+		rubble_mesh.material = SURFACES.make_material(Color(0.12, 0.14, 0.19), 0.98, 0.02, 700 + i, 1.1)
+		rubble.mesh = rubble_mesh
+		rubble.position = Vector3(cos(angle) * radius, rubble_mesh.size.y * 0.5, sin(angle) * radius)
+		rubble.rotation = Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(0.0, TAU), rng.randf_range(-0.3, 0.3))
+		add_child(rubble)
+	# Four broken obelisks frame the central forge and add a vertical silhouette.
+	for i in range(4):
+		var angle := TAU * float(i) / 4.0 + PI * 0.25
+		var obelisk := Node3D.new()
+		obelisk.position = Vector3(cos(angle) * 13.8, 0.0, sin(angle) * 13.8)
+		obelisk.rotation.y = -angle
+		add_child(obelisk)
+		_add_cylinder(obelisk, 0.0, 0.72, 0.92, 0.65, Color(0.13, 0.15, 0.21), 8)
+		var shaft := MeshInstance3D.new()
+		var shaft_mesh := BoxMesh.new()
+		shaft_mesh.size = Vector3(0.72, 3.8, 0.72)
+		shaft_mesh.material = SURFACES.make_material(Color(0.17, 0.19, 0.25), 0.84, 0.16, 741, 1.4)
+		shaft.mesh = shaft_mesh
+		shaft.position.y = 2.45
+		shaft.rotation.z = rng.randf_range(-0.1, 0.1)
+		obelisk.add_child(shaft)
+		var rune := MeshInstance3D.new()
+		var rune_mesh := BoxMesh.new()
+		rune_mesh.size = Vector3(0.12, 1.5, 0.08)
+		var rune_mat := StandardMaterial3D.new()
+		rune_mat.albedo_color = Color(0.04, 0.45, 0.9)
+		rune_mat.emission_enabled = true
+		rune_mat.emission = Color(0.02, 0.3, 1.0)
+		rune_mat.emission_energy_multiplier = 1.5
+		rune_mesh.material = rune_mat
+		rune.mesh = rune_mesh
+		rune.position = Vector3(0.0, 2.5, -0.39)
+		obelisk.add_child(rune)
+		_make_glow(obelisk.position + Vector3.UP * 2.4, Color(0.06, 0.32, 1.0), 0.7)
+	# A ring of low braziers casts warm counter-light against the cold forge.
+	for i in range(6):
+		var angle := TAU * float(i) / 6.0
+		var brazier := Node3D.new()
+		brazier.position = Vector3(cos(angle) * 17.0, 0.0, sin(angle) * 17.0)
+		add_child(brazier)
+		_add_cylinder(brazier, 0.0, 0.32, 0.48, 0.72, Color(0.16, 0.12, 0.11), 8)
+		_add_cylinder(brazier, 0.65, 0.5, 0.32, 0.18, Color(0.28, 0.19, 0.11), 8)
+		var fire := OmniLight3D.new()
+		fire.position.y = 1.1
+		fire.light_color = Color(1.0, 0.31, 0.09)
+		fire.light_energy = 1.4
+		fire.omni_range = 6.5
+		fire.shadow_enabled = false
+		brazier.add_child(fire)
 
 func _add_cylinder(parent: Node3D, y: float, top_radius: float, bottom_radius: float, height: float, color: Color, sides: int = 16) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
@@ -330,8 +404,8 @@ func _make_glow(pos: Vector3, color: Color, power: float) -> void:
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.keep_aspect = Camera3D.KEEP_HEIGHT
-	camera.fov = 48.0
-	camera.position = Vector3(0, 4.8, 6.4)
+	camera.fov = 43.0
+	camera.position = Vector3(0, 4.2, 5.6)
 	camera.current = true
 	camera.fov = 56.0
 	camera.look_at(Vector3.ZERO, Vector3.UP)
@@ -489,7 +563,7 @@ func _start_wave() -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(player):
-		var desired: Vector3 = player.global_position + Vector3(0, 4.6, 6.1)
+		var desired: Vector3 = player.global_position + Vector3(0, 4.0, 5.5)
 		var shake: Vector3 = Vector3.ZERO
 		if camera_shake > 0.0:
 			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0.0)
