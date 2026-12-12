@@ -71,6 +71,7 @@ jobs:
           set -euo pipefail
           godot --version
           godot --headless --editor --path . --quit
+          godot --headless --path . --quit-after 5
 
       - name: Export Android APK
         shell: bash
