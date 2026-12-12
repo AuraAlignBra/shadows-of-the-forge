@@ -453,28 +453,34 @@ func _build_hud() -> void:
 	root.add_child(boss_bar)
 
 	var bottom := VBoxContainer.new()
+	bottom.anchor_left = 0.0
 	bottom.anchor_top = 1.0
 	bottom.anchor_bottom = 1.0
-	bottom.offset_left = 28
-	bottom.offset_top = -104
-	bottom.offset_right = 348
-	bottom.offset_bottom = -34
+	bottom.offset_left = 26
+	bottom.offset_top = -82
+	bottom.offset_right = 300
+	bottom.offset_bottom = -24
 	root.add_child(bottom)
 	status_label = Label.new()
 	status_label.text = "VITALITY"
 	status_label.add_theme_color_override("font_color", Color(0.8, 0.86, 0.95))
 	bottom.add_child(status_label)
 	health_bar = ProgressBar.new()
-	health_bar.custom_minimum_size = Vector2(280, 18)
+	health_bar.custom_minimum_size = Vector2(250, 16)
 	health_bar.max_value = 100
 	health_bar.value = 100
 	health_bar.show_percentage = false
 	bottom.add_child(health_bar)
 
 	message_label = Label.new()
-	message_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	message_label.position = Vector2(-300, -130)
-	message_label.size = Vector2(600, 260)
+	message_label.anchor_left = 0.5
+	message_label.anchor_top = 0.18
+	message_label.anchor_right = 0.5
+	message_label.anchor_bottom = 0.18
+	message_label.offset_left = -300
+	message_label.offset_top = 0
+	message_label.offset_right = 300
+	message_label.offset_bottom = 180
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -482,13 +488,13 @@ func _build_hud() -> void:
 	message_label.add_theme_color_override("font_color", Color(0.84, 0.9, 1.0))
 	root.add_child(message_label)
 
-	_add_touch_button(root, "↑", "move_forward", Vector2(115, 500), Vector2(68, 68))
-	_add_touch_button(root, "↓", "move_back", Vector2(115, 638), Vector2(68, 58))
-	_add_touch_button(root, "←", "move_left", Vector2(42, 570), Vector2(68, 58))
-	_add_touch_button(root, "→", "move_right", Vector2(188, 570), Vector2(68, 58))
-	_add_touch_button(root, "STRIKE", "attack", Vector2(1080, 570), Vector2(150, 82))
-	_add_touch_button(root, "DASH", "dash", Vector2(1000, 475), Vector2(112, 64))
-	_add_touch_button(root, "NOVA", "special", Vector2(1170, 465), Vector2(92, 64))
+	_add_touch_button(root, "↑", "move_forward", Vector2(112, 505), Vector2(64, 64))
+	_add_touch_button(root, "↓", "move_back", Vector2(112, 635), Vector2(64, 58))
+	_add_touch_button(root, "←", "move_left", Vector2(42, 570), Vector2(64, 58))
+	_add_touch_button(root, "→", "move_right", Vector2(182, 570), Vector2(64, 58))
+	_add_touch_button(root, "STRIKE", "attack", Vector2(1150, 585), Vector2(142, 76))
+	_add_touch_button(root, "DASH", "dash", Vector2(1015, 485), Vector2(104, 60))
+	_add_touch_button(root, "NOVA", "special", Vector2(1190, 475), Vector2(88, 60))
 
 func _add_touch_button(parent: Control, caption: String, action: String, pos: Vector2, dimensions: Vector2) -> void:
 	var button := Button.new()
@@ -504,8 +510,17 @@ func _add_touch_button(parent: Control, caption: String, action: String, pos: Ve
 	button.offset_right = dimensions.x * 0.5
 	button.offset_top = -dimensions.y * 0.5
 	button.offset_bottom = dimensions.y * 0.5
-	button.modulate = Color(0.75, 0.85, 1.0, 0.78)
-	button.add_theme_font_size_override("font_size", 19)
+	button.modulate = Color(0.85, 0.92, 1.0, 0.94)
+	button.add_theme_font_size_override("font_size", 17)
+	var button_style := StyleBoxFlat.new()
+	button_style.bg_color = Color(0.025, 0.055, 0.10, 0.82)
+	button_style.border_color = Color(0.20, 0.52, 0.78, 0.9)
+	button_style.set_border_width_all(2)
+	button_style.set_corner_radius_all(12)
+	button.add_theme_stylebox_override("normal", button_style)
+	var pressed_style := button_style.duplicate() as StyleBoxFlat
+	pressed_style.bg_color = Color(0.08, 0.25, 0.42, 0.95)
+	button.add_theme_stylebox_override("pressed", pressed_style)
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	parent.add_child(button)
