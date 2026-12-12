@@ -57,14 +57,17 @@ func _build_world() -> void:
 	env.glow_bloom = 0.08
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.075, 0.10, 0.17)
-	env.fog_density = 0.006
+	env.fog_density = 0.009
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.12
+	env.adjustment_saturation = 1.08
 	world_env.environment = env
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
 	sun.light_color = Color(0.52, 0.61, 0.86)
-	sun.light_energy = 0.7
+	sun.light_energy = 1.05
 	sun.shadow_enabled = true
 	add_child(sun)
 
@@ -74,12 +77,43 @@ func _build_world() -> void:
 	_make_box("Outer wall east", Vector3(25.5, 2.2, 0), Vector3(1.5, 5.5, 52), Color(0.12, 0.13, 0.17), true)
 	_make_box("Outer wall west", Vector3(-25.5, 2.2, 0), Vector3(1.5, 5.5, 52), Color(0.12, 0.13, 0.17), true)
 
-	for i in range(12):
-		var angle := TAU * float(i) / 12.0
-		var x := cos(angle) * 19.0
-		var z := sin(angle) * 19.0
-		_make_box("Ruined pillar", Vector3(x, 2.2, z), Vector3(1.5, 5.2, 1.5), Color(0.16, 0.17, 0.21), true)
-		_make_glow(Vector3(x, 4.95, z), Color(0.08, 0.55, 1.0), 0.8)
+	# Monumental broken colonnade: fluted shafts, carved plinths and fractured capitals.
+	for i in range(14):
+		var angle := TAU * float(i) / 14.0
+		var x := cos(angle) * 20.5
+		var z := sin(angle) * 20.5
+		var column := StaticBody3D.new()
+		column.position = Vector3(x, 0.0, z)
+		column.rotation.y = -angle
+		add_child(column)
+		_add_cylinder(column, 0.0, 0.72, 0.55, 0.72, Color(0.16, 0.18, 0.23), 12)
+		_add_cylinder(column, 0.55, 0.43, 0.48, 4.5, Color(0.19, 0.21, 0.27), 12)
+		_add_cylinder(column, 4.88, 0.62, 0.68, 0.42, Color(0.23, 0.24, 0.29), 12)
+		_add_cylinder(column, 5.18, 0.52, 0.42, 0.28, Color(0.12, 0.15, 0.22), 8)
+		_make_glow(Vector3(x, 4.45, z), Color(0.08, 0.42, 1.0), 0.45)
+		if i % 2 == 0:
+			_make_box("Broken capital", Vector3(x + cos(angle) * 0.55, 5.28, z + sin(angle) * 0.55), Vector3(1.15, 0.28, 0.62), Color(0.14, 0.16, 0.22), false)
+	# Radial lintels join the pillars into the remains of a colossal circular temple.
+	for i in range(14):
+		var angle := TAU * (float(i) + 0.5) / 14.0
+		var x := cos(angle) * 20.5
+		var z := sin(angle) * 20.5
+		var lintel := MeshInstance3D.new()
+		var lintel_mesh := BoxMesh.new()
+		lintel_mesh.size = Vector3(5.6, 0.52, 0.72)
+		lintel_mesh.material = SURFACES.make_material(Color(0.12, 0.15, 0.21), 0.88, 0.12, 301 + i, 1.25)
+		lintel.mesh = lintel_mesh
+		lintel.position = Vector3(x, 5.12, z)
+		lintel.rotation.y = -angle
+		add_child(lintel)
+	# Floor inlays and a broad stepped dais establish a strong arena focal point.
+	_add_cylinder(self, -0.18, 7.8, 8.3, 0.34, Color(0.095, 0.12, 0.18), 64)
+	_add_cylinder(self, -0.02, 6.4, 7.2, 0.12, Color(0.16, 0.18, 0.25), 64)
+	_add_cylinder(self, 0.08, 4.8, 5.7, 0.10, Color(0.09, 0.13, 0.21), 64)
+	# Monumental twin statues flank the forge, built from sculptural primitive forms.
+	_build_guardian_statue(Vector3(-8.5, 0.0, -11.5), -0.55)
+	_build_guardian_statue(Vector3(8.5, 0.0, -11.5), 0.55)
+	_build_ruined_gate(Vector3(0.0, 0.0, -22.0))
 
 	for i in range(8):
 		var angle := TAU * float(i) / 8.0 + 0.2
@@ -175,6 +209,94 @@ func _build_world() -> void:
 		flame.omni_range = 8.0
 		add_child(flame)
 
+
+func _add_cylinder(parent: Node3D, y: float, top_radius: float, bottom_radius: float, height: float, color: Color, sides: int = 16) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top_radius
+	mesh.bottom_radius = bottom_radius
+	mesh.height = height
+	mesh.radial_segments = sides
+	mesh.rings = 2
+	mesh.material = SURFACES.make_material(color, 0.88, 0.1, int(absf(y * 100.0)) + sides, 1.15)
+	part.mesh = mesh
+	part.position.y = y + height * 0.5
+	parent.add_child(part)
+	return part
+
+func _build_guardian_statue(origin: Vector3, lean: float) -> void:
+	var statue := Node3D.new()
+	statue.position = origin
+	statue.rotation.y = lean
+	add_child(statue)
+	_add_cylinder(statue, 0.0, 1.25, 1.5, 0.8, Color(0.12, 0.14, 0.2), 12)
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.72
+	torso_mesh.height = 3.0
+	torso_mesh.radial_segments = 12
+	torso_mesh.material = SURFACES.make_material(Color(0.19, 0.2, 0.25), 0.82, 0.2, 440, 1.3)
+	torso.mesh = torso_mesh
+	torso.position.y = 2.55
+	statue.add_child(torso)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.58
+	head_mesh.height = 0.9
+	head_mesh.material = SURFACES.make_material(Color(0.25, 0.27, 0.32), 0.72, 0.28, 441, 1.0)
+	head.mesh = head_mesh
+	head.position = Vector3(0, 4.45, -0.08)
+	statue.add_child(head)
+	for side in [-1.0, 1.0]:
+		var shoulder := MeshInstance3D.new()
+		var shoulder_mesh := SphereMesh.new()
+		shoulder_mesh.radius = 0.56
+		shoulder_mesh.height = 0.62
+		shoulder_mesh.material = torso_mesh.material
+		shoulder.mesh = shoulder_mesh
+		shoulder.position = Vector3(side * 0.82, 3.55, 0.0)
+		statue.add_child(shoulder)
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.24
+		arm_mesh.height = 2.25
+		arm_mesh.material = torso_mesh.material
+		arm.mesh = arm_mesh
+		arm.position = Vector3(side * 1.0, 2.25, 0.12)
+		arm.rotation.z = side * -0.18
+		statue.add_child(arm)
+	var eye_line := MeshInstance3D.new()
+	var eye_mesh := BoxMesh.new()
+	eye_mesh.size = Vector3(0.72, 0.07, 0.12)
+	var eye_mat := StandardMaterial3D.new()
+	eye_mat.albedo_color = Color(0.08, 0.5, 1.0)
+	eye_mat.emission_enabled = true
+	eye_mat.emission = Color(0.04, 0.35, 1.0)
+	eye_mat.emission_energy_multiplier = 2.0
+	eye_mesh.material = eye_mat
+	eye_line.mesh = eye_mesh
+	eye_line.position = Vector3(0, 4.48, -0.57)
+	statue.add_child(eye_line)
+
+func _build_ruined_gate(origin: Vector3) -> void:
+	var gate := Node3D.new()
+	gate.position = origin
+	add_child(gate)
+	for side in [-1.0, 1.0]:
+		var pillar := StaticBody3D.new()
+		pillar.position.x = side * 5.2
+		gate.add_child(pillar)
+		_add_cylinder(pillar, 0.0, 0.82, 1.05, 7.2, Color(0.16, 0.18, 0.24), 12)
+		_add_cylinder(pillar, 6.9, 1.2, 0.9, 0.55, Color(0.23, 0.23, 0.28), 12)
+		_make_glow(origin + Vector3(side * 5.2, 5.9, 0.0), Color(0.06, 0.42, 1.0), 1.2)
+	var crown := MeshInstance3D.new()
+	var crown_mesh := BoxMesh.new()
+	crown_mesh.size = Vector3(12.5, 0.7, 1.0)
+	crown_mesh.material = SURFACES.make_material(Color(0.12, 0.14, 0.2), 0.82, 0.18, 452, 1.2)
+	crown.mesh = crown_mesh
+	crown.position = Vector3(0, 7.0, 0)
+	gate.add_child(crown)
+
 func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, solid: bool) -> void:
 	var body := StaticBody3D.new() if solid else Node3D.new()
 	body.name = label
@@ -206,10 +328,10 @@ func _make_glow(pos: Vector3, color: Color, power: float) -> void:
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.keep_aspect = Camera3D.KEEP_HEIGHT
-	camera.fov = 68.0
-	camera.position = Vector3(0, 8.5, 12.5)
+	camera.fov = 56.0
+	camera.position = Vector3(0, 6.8, 9.2)
 	camera.current = true
-	camera.fov = 68.0
+	camera.fov = 56.0
 	camera.look_at(Vector3.ZERO, Vector3.UP)
 	add_child(camera)
 
@@ -364,12 +486,12 @@ func _start_wave() -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(player):
-		var desired: Vector3 = player.global_position + Vector3(0, 8.2, 12.0)
+		var desired: Vector3 = player.global_position + Vector3(0, 6.1, 8.4)
 		var shake: Vector3 = Vector3.ZERO
 		if camera_shake > 0.0:
 			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0.0)
-		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 4.5))
-		camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
+		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 6.5))
+		camera.look_at(player.global_position + Vector3(0, 1.25, -0.4), Vector3.UP)
 	if game_state != "playing":
 		return
 	combo_timer = maxf(0.0, combo_timer - delta)
