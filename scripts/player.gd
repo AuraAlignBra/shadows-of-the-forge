@@ -22,6 +22,8 @@ var invulnerable_time := 0.0
 var facing := Vector3.FORWARD
 var game: Node3D
 var blade: MeshInstance3D
+var blade_pivot: Node3D
+var body_root: Node3D
 var body_visual: MeshInstance3D
 var head_visual: MeshInstance3D
 var arm_parts: Array[MeshInstance3D] = []
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_build_body()
 
 func _build_body() -> void:
+	body_root = Node3D.new()
+	add_child(body_root)
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.48
 	capsule.height = 1.9
@@ -41,7 +45,7 @@ func _build_body() -> void:
 	body_visual = body_mesh
 	body_mesh.mesh = capsule
 	body_mesh.position.y = 1.0
-	add_child(body_mesh)
+	body_root.add_child(body_mesh)
 
 	var head := MeshInstance3D.new()
 	head_visual = head
@@ -54,7 +58,7 @@ func _build_body() -> void:
 	head_mesh.material = head_mat
 	head.mesh = head_mesh
 	head.position = Vector3(0, 2.02, 0)
-	add_child(head)
+	body_root.add_child(head)
 
 	var mantle := MeshInstance3D.new()
 	var mantle_mesh := BoxMesh.new()
@@ -65,8 +69,11 @@ func _build_body() -> void:
 	mantle.mesh = mantle_mesh
 	mantle.material_override = mantle_mat
 	mantle.position = Vector3(0, 1.48, 0.08)
-	add_child(mantle)
+	body_root.add_child(mantle)
 
+	blade_pivot = Node3D.new()
+	blade_pivot.position = Vector3(0.58, 1.05, -0.12)
+	body_root.add_child(blade_pivot)
 	blade = MeshInstance3D.new()
 	var blade_mesh := BoxMesh.new()
 	blade_mesh.size = Vector3(0.12, 1.25, 0.18)
@@ -77,9 +84,9 @@ func _build_body() -> void:
 	blade_mat.emission_energy_multiplier = 1.8
 	blade.mesh = blade_mesh
 	blade.material_override = blade_mat
-	blade.position = Vector3(0.62, 1.0, -0.1)
+	blade.position = Vector3(0.0, 0.56, 0.0)
 	blade.rotation.z = -0.2
-	add_child(blade)
+	blade_pivot.add_child(blade)
 
 
 	# Layered forged-steel armour: chest plate, pauldrons, bracers, greaves and belt.
@@ -90,7 +97,7 @@ func _build_body() -> void:
 	chest_mesh.material = chest_mat
 	chest.mesh = chest_mesh
 	chest.position = Vector3(0, 1.12, -0.34)
-	add_child(chest)
+	body_root.add_child(chest)
 	for side in [-1.0, 1.0]:
 		var pauldron := MeshInstance3D.new()
 		var pauldron_mesh := SphereMesh.new()
@@ -101,7 +108,7 @@ func _build_body() -> void:
 		pauldron_mesh.material = SURFACES.make_material(Color(0.24, 0.29, 0.38), 0.3, 0.86, 51, 1.0)
 		pauldron.mesh = pauldron_mesh
 		pauldron.position = Vector3(side * 0.53, 1.56, 0.0)
-		add_child(pauldron)
+		body_root.add_child(pauldron)
 		var bracer := MeshInstance3D.new()
 		var bracer_mesh := CylinderMesh.new()
 		bracer_mesh.top_radius = 0.14
@@ -111,7 +118,7 @@ func _build_body() -> void:
 		bracer.mesh = bracer_mesh
 		bracer.position = Vector3(side * 0.56, 0.91, -0.02)
 		bracer.rotation.z = side * -0.16
-		add_child(bracer)
+		body_root.add_child(bracer)
 	var belt := MeshInstance3D.new()
 	var belt_mesh := BoxMesh.new()
 	belt_mesh.size = Vector3(0.88, 0.14, 0.56)
@@ -119,7 +126,7 @@ func _build_body() -> void:
 	belt_mesh.material = belt_mat
 	belt.mesh = belt_mesh
 	belt.position = Vector3(0, 0.72, 0.02)
-	add_child(belt)
+	body_root.add_child(belt)
 	var cape := MeshInstance3D.new()
 	var cape_mesh := BoxMesh.new()
 	cape_mesh.size = Vector3(0.92, 1.22, 0.12)
@@ -128,7 +135,7 @@ func _build_body() -> void:
 	cape.mesh = cape_mesh
 	cape.position = Vector3(0, 1.12, 0.43)
 	cape.rotation.x = -0.12
-	add_child(cape)
+	body_root.add_child(cape)
 	var crest := MeshInstance3D.new()
 	var crest_mesh := BoxMesh.new()
 	crest_mesh.size = Vector3(0.12, 0.48, 0.08)
@@ -140,7 +147,7 @@ func _build_body() -> void:
 	crest_mesh.material = crest_mat
 	crest.mesh = crest_mesh
 	crest.position = Vector3(0, 1.53, -0.48)
-	add_child(crest)
+	body_root.add_child(crest)
 
 
 	# Visible articulated limbs give the hero a readable human silhouette.
@@ -153,7 +160,7 @@ func _build_body() -> void:
 		upper_arm.mesh = arm_mesh
 		upper_arm.position = Vector3(side * 0.55, 1.12, -0.02)
 		upper_arm.rotation.z = side * -0.28
-		add_child(upper_arm)
+		body_root.add_child(upper_arm)
 		arm_parts.append(upper_arm)
 		var leg := MeshInstance3D.new()
 		var leg_mesh := CapsuleMesh.new()
@@ -162,7 +169,7 @@ func _build_body() -> void:
 		leg_mesh.material = SURFACES.make_material(Color(0.075, 0.09, 0.13), 0.62, 0.32, 83, 0.9)
 		leg.mesh = leg_mesh
 		leg.position = Vector3(side * 0.23, 0.38, 0.0)
-		add_child(leg)
+		body_root.add_child(leg)
 		leg_parts.append(leg)
 		var boot := MeshInstance3D.new()
 		var boot_mesh := BoxMesh.new()
@@ -170,7 +177,7 @@ func _build_body() -> void:
 		boot_mesh.material = SURFACES.make_material(Color(0.09, 0.055, 0.04), 0.82, 0.08, 88, 0.7)
 		boot.mesh = boot_mesh
 		boot.position = Vector3(side * 0.23, 0.12, -0.12)
-		add_child(boot)
+		body_root.add_child(boot)
 	var neck := MeshInstance3D.new()
 	var neck_mesh := CylinderMesh.new()
 	neck_mesh.top_radius = 0.16
@@ -179,7 +186,7 @@ func _build_body() -> void:
 	neck_mesh.material = head_mat
 	neck.mesh = neck_mesh
 	neck.position = Vector3(0, 1.82, 0)
-	add_child(neck)
+	body_root.add_child(neck)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -250,9 +257,9 @@ func attack() -> void:
 	attack_cooldown = 0.48
 	if is_instance_valid(blade):
 		var slash := create_tween()
-		blade.rotation.z = -0.2
-		slash.tween_property(blade, "rotation:z", 1.05, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		slash.tween_property(blade, "rotation:z", -0.2, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		blade_pivot.rotation = Vector3(0, -0.45, -0.75)
+		slash.tween_property(blade_pivot, "rotation", Vector3(0.0, 0.95, 0.8), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		slash.tween_property(blade_pivot, "rotation", Vector3.ZERO, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	if game and game.has_method("player_attack"):
 		game.player_attack(global_position, facing, ATTACK_RANGE, attack_damage)
 
