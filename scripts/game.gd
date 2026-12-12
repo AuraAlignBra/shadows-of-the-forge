@@ -13,6 +13,8 @@ var game_state := "menu"
 var spawn_timer := 0.0
 var wave_remaining := 0
 var boss_spawned := false
+var boss_defeated := false
+var result_panel: PanelContainer
 var wave_transition := false
 var hud: CanvasLayer
 var health_bar: ProgressBar
@@ -328,8 +330,8 @@ func _make_glow(pos: Vector3, color: Color, power: float) -> void:
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.keep_aspect = Camera3D.KEEP_HEIGHT
-	camera.fov = 56.0
-	camera.position = Vector3(0, 6.8, 9.2)
+	camera.fov = 48.0
+	camera.position = Vector3(0, 4.8, 6.4)
 	camera.current = true
 	camera.fov = 56.0
 	camera.look_at(Vector3.ZERO, Vector3.UP)
@@ -476,6 +478,7 @@ func _start_wave() -> void:
 	wave += 1
 	wave_remaining = 0 if wave == 5 else 4 + wave * 2
 	boss_spawned = false
+	boss_defeated = false
 	boss_bar.visible = false
 	spawn_timer = 0.35
 	message_label.text = ("WAVE %d\nFORGE BLESSING: +HEALTH +POWER +SPEED" % wave) if wave > 1 else "WAVE 1\nTHE HOLLOW AWAKENS"
@@ -486,12 +489,12 @@ func _start_wave() -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(player):
-		var desired: Vector3 = player.global_position + Vector3(0, 6.1, 8.4)
+		var desired: Vector3 = player.global_position + Vector3(0, 4.6, 6.1)
 		var shake: Vector3 = Vector3.ZERO
 		if camera_shake > 0.0:
 			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0.0)
 		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 6.5))
-		camera.look_at(player.global_position + Vector3(0, 1.25, -0.4), Vector3.UP)
+		camera.look_at(player.global_position + Vector3(0, 1.35, -0.7), Vector3.UP)
 	if game_state != "playing":
 		return
 	combo_timer = maxf(0.0, combo_timer - delta)
@@ -511,12 +514,13 @@ func _process(delta: float) -> void:
 			spawn_timer = maxf(0.45, 1.25 - wave * 0.035)
 	if wave == 5 and not boss_spawned and wave_remaining == 0:
 		_spawn_boss()
-	if wave_remaining == 0 and enemies.is_empty() and (wave < 5 or boss_spawned) and not wave_transition:
-		wave_transition = true
-		if wave >= 5:
-			_win_game()
-		else:
+	if wave_remaining == 0 and enemies.is_empty() and not wave_transition:
+		if wave < 5:
+			wave_transition = true
 			_start_wave()
+		elif wave == 5 and boss_defeated:
+			wave_transition = true
+			_win_game()
 	wave_label.text = "WAVE  %02d" % wave
 	kills_label.text = "SOULS  %03d" % total_kills
 	if wave == 5 and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
@@ -647,6 +651,7 @@ func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
 	total_kills += 1
 	if enemy.is_boss:
+		boss_defeated = true
 		boss_bar.visible = false
 		message_label.text = "THE HOLLOW KING HAS FALLEN\\nTHE FORGE REMEMBERS"
 		get_tree().create_timer(2.4).timeout.connect(func():
