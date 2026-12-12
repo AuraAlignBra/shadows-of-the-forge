@@ -54,15 +54,14 @@ func _build_enemy() -> void:
 	mesh.radius = 0.58 if not is_boss else 1.05
 	mesh.height = 1.85 if not is_boss else 3.25
 	var mat := SURFACES.make_material(tint, 0.48, 0.38, 91 + enemy_variant, 1.35)
-	body_material = mat.duplicate() as StandardMaterial3D
-	mesh.material = body_material
-	base_tint = tint
 	mat.emission_enabled = is_boss
 	mat.emission = Color(0.45, 0.015, 0.12) if is_boss else Color.BLACK
 	mat.emission_energy_multiplier = 0.8
 	mat.metallic = 0.35
 	mat.roughness = 0.62
-	mesh.material = mat
+	body_material = mat.duplicate() as StandardMaterial3D
+	mesh.material = body_material
+	base_tint = tint
 	torso.mesh = mesh
 	torso.position.y = 1.0 if not is_boss else 1.65
 	add_child(torso)
