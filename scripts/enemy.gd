@@ -1,7 +1,7 @@
 extends CharacterBody3D
+class_name ForgeEnemy
 
 const SURFACES = preload("res://scripts/surface_factory.gd")
-class_name ForgeEnemy
 
 var target: Node3D
 var game: Node3D
