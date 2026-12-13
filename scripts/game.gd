@@ -873,7 +873,35 @@ func _spawn_burst(pos: Vector3, tint: Color, amount: int) -> void:
 	particles.emitting = true
 	get_tree().create_timer(1.2).timeout.connect(func(): particles.queue_free())
 
+func _spawn_slash_arc(origin: Vector3, direction: Vector3) -> void:
+	var arc := MeshInstance3D.new()
+	var arc_mesh := TorusMesh.new()
+	arc_mesh.inner_radius = 0.92
+	arc_mesh.outer_radius = 1.04
+	arc_mesh.rings = 8
+	arc_mesh.ring_segments = 48
+	var arc_mat := StandardMaterial3D.new()
+	arc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	arc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	arc_mat.albedo_color = Color(0.12, 0.72, 1.0, 0.0)
+	arc_mat.emission_enabled = true
+	arc_mat.emission = Color(0.04, 0.48, 1.0)
+	arc_mat.emission_energy_multiplier = 2.4
+	arc_mesh.material = arc_mat
+	arc.mesh = arc_mesh
+	arc.position = origin + direction.normalized() * 1.1 + Vector3.UP * 1.12
+	arc.rotation.x = PI * 0.5
+	arc.rotation.y = atan2(-direction.x, -direction.z)
+	arc.scale = Vector3(0.55, 0.55, 0.55)
+	add_child(arc)
+	var slash_tween := create_tween()
+	slash_tween.tween_property(arc_mat, "albedo_color:a", 0.82, 0.035)
+	slash_tween.tween_property(arc, "scale", Vector3(1.25, 1.25, 1.25), 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	slash_tween.parallel().tween_property(arc_mat, "albedo_color:a", 0.0, 0.2)
+	slash_tween.tween_callback(arc.queue_free)
+
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int) -> void:
+	_spawn_slash_arc(origin, direction)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
 	for enemy: ForgeEnemy in active_enemies:
 		if not is_instance_valid(enemy):
