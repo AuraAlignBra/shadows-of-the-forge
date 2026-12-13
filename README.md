@@ -12,7 +12,7 @@ A native 3D dark-fantasy arena action game built with Godot 4.
 ## Build an Android APK
 The repository includes a GitHub Actions workflow at **Actions → Build Android APK → Run workflow**. The workflow exports a debug-installable APK and stores it as the `shadows-of-the-forge-android` artifact.
 
-The project targets Android 6.0+ (min SDK 23), with ARMv7 and ARM64 builds enabled. Rendering uses Godot's mobile-compatible GL Compatibility renderer.
+The export preset targets ARM64 Android devices and uses Godot's GL Compatibility renderer. The workflow runs a headless editor import, exports a debug APK, and uploads it as a downloadable workflow artifact. A successful workflow run is required before treating the APK as verified.
 
 ## Project
 - Engine: Godot 4.4.1
