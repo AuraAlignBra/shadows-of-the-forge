@@ -304,6 +304,7 @@ func take_hit(amount: int, knockback: Vector3) -> void:
 		impact_tween.tween_property(self, "scale", Vector3.ONE, 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		if is_instance_valid(torso_visual):
 			torso_visual.rotation.z = 0.12 if knockback.x > 0.0 else -0.12
+			impact_tween.parallel().tween_property(torso_visual, "rotation:z", 0.0, 0.16).set_trans(Tween.TRANS_CUBIC)
 	if health <= 0:
 		dead = true
 		set_physics_process(false)
