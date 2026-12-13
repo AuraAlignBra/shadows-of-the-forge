@@ -647,10 +647,32 @@ func _spawn_boss() -> void:
 
 
 func boss_slam(origin: Vector3, radius: float, damage: int) -> void:
+	camera_shake = maxf(camera_shake, 0.72)
+	_spawn_burst(origin + Vector3.UP * 0.25, Color(1.0, 0.16, 0.08), 24)
+	var shockwave := MeshInstance3D.new()
+	var shock_mesh := TorusMesh.new()
+	shock_mesh.inner_radius = 0.72
+	shock_mesh.outer_radius = 1.0
+	shock_mesh.rings = 8
+	shock_mesh.ring_segments = 64
+	var shock_mat := StandardMaterial3D.new()
+	shock_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shock_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shock_mat.albedo_color = Color(1.0, 0.12, 0.035, 0.78)
+	shock_mat.emission_enabled = true
+	shock_mat.emission = Color(1.0, 0.055, 0.015)
+	shock_mat.emission_energy_multiplier = 2.2
+	shock_mesh.material = shock_mat
+	shockwave.mesh = shock_mesh
+	shockwave.position = Vector3(origin.x, 0.12, origin.z)
+	shockwave.scale = Vector3.ONE * 0.5
+	add_child(shockwave)
+	var wave_tween := create_tween()
+	wave_tween.tween_property(shockwave, "scale", Vector3.ONE * radius, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	wave_tween.parallel().tween_property(shock_mat, "albedo_color:a", 0.0, 0.42)
+	wave_tween.tween_callback(shockwave.queue_free)
 	if is_instance_valid(player) and player.global_position.distance_to(origin) <= radius:
 		player.take_damage(damage)
-		camera_shake = 0.8
-		_spawn_burst(origin + Vector3.UP, Color(1.0, 0.16, 0.08), 24)
 
 
 
