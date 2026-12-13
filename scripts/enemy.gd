@@ -210,21 +210,27 @@ func _build_enemy() -> void:
 	collision.position.y = 0.95 if not is_boss else 1.6
 	add_child(collision)
 
+func _update_boss_phase() -> void:
+	if not is_boss or dead:
+		return
+	var next_phase := 3 if health <= 130 else (2 if health <= 285 else 1)
+	if next_phase <= boss_phase:
+		return
+	boss_phase = next_phase
+	speed = 2.15 + float(boss_phase - 1) * 0.72
+	damage = 22 + (boss_phase - 1) * 5
+	attack_timer = 0.45
+	hit_flash = 1.0
+	if game and game.has_method("boss_telegraph"):
+		game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else 6.0)
+
 func _physics_process(delta: float) -> void:
 	if dead or not is_instance_valid(target):
 		return
 	attack_timer = maxf(0.0, attack_timer - delta)
 	stagger_timer = maxf(0.0, stagger_timer - delta)
 	if is_boss:
-		var next_phase := 3 if health <= 130 else (2 if health <= 285 else 1)
-		if next_phase > boss_phase:
-			boss_phase = next_phase
-			speed = 2.15 + float(boss_phase - 1) * 0.72
-			damage = 22 + (boss_phase - 1) * 5
-			attack_timer = 0.45
-			hit_flash = 1.0
-			if game and game.has_method("boss_telegraph"):
-				game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else 6.0)
+		_update_boss_phase()
 	if stagger_timer > 0.0:
 		velocity.x = move_toward(velocity.x, 0.0, 16.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
