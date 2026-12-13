@@ -822,6 +822,15 @@ func _spawn_boss() -> void:
 	boss.setup(player, self, 0, true)
 	add_child(boss)
 	enemies.append(boss)
+	# The King is protected by two elite remnants; clearing them opens room to
+	# read and punish his phase attacks instead of turning the finale into a duel
+	# against a stationary damage sponge.
+	for guard_index in range(2):
+		var guard: ForgeEnemy = ENEMY_SCRIPT.new()
+		guard.position = Vector3(-6.0 if guard_index == 0 else 6.0, 0.2, -15.0)
+		guard.setup(player, self, 4, false, 1 if guard_index == 0 else 2)
+		add_child(guard)
+		enemies.append(guard)
 	boss_bar.max_value = 520
 	boss_bar.value = 520
 	boss_bar.visible = true
