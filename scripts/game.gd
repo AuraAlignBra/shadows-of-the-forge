@@ -27,6 +27,7 @@ var combo_label: Label
 var combo_count := 0
 var combo_timer := 0.0
 var camera_shake := 0.0
+var camera_fov_kick := 0.0
 var upgrade_panel: PanelContainer
 var best_wave := 0
 var best_souls := 0
@@ -755,6 +756,8 @@ func _process(delta: float) -> void:
 		if camera_shake > 0.0:
 			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0.0)
 		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 6.5))
+		camera_fov_kick = move_toward(camera_fov_kick, 0.0, delta * 7.0)
+		camera.fov = lerpf(camera.fov, 56.0 + camera_fov_kick, minf(1.0, delta * 9.0))
 		camera.look_at(player.global_position + Vector3(0, 1.35, -0.7), Vector3.UP)
 	if game_state != "playing":
 		return
@@ -1004,6 +1007,7 @@ func player_dash(origin: Vector3, direction: Vector3) -> void:
 
 func player_special(origin: Vector3, radius: float, damage: int) -> void:
 	camera_shake = 0.6
+	camera_fov_kick = maxf(camera_fov_kick, 5.0)
 	_spawn_burst(origin + Vector3.UP, Color(0.12, 0.62, 1.0), 36)
 	# A ground-hugging rune pulse makes the area attack readable on a busy mobile screen.
 	var pulse := MeshInstance3D.new()
@@ -1064,7 +1068,7 @@ func _spawn_burst(pos: Vector3, tint: Color, amount: int) -> void:
 	particles.emitting = true
 	get_tree().create_timer(1.2).timeout.connect(func(): particles.queue_free())
 
-func _spawn_slash_arc(origin: Vector3, direction: Vector3) -> void:
+func _spawn_slash_arc(origin: Vector3, direction: Vector3, finisher: bool = false) -> void:
 	# Tapered crescent mesh creates a readable blade trail instead of a full circular ring.
 	const SEGMENTS := 24
 	const INNER_RADIUS := 0.72
@@ -1099,25 +1103,26 @@ func _spawn_slash_arc(origin: Vector3, direction: Vector3) -> void:
 	arc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	arc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	arc_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	arc_mat.albedo_color = Color(0.10, 0.66, 1.0, 0.0)
+	var slash_color := Color(1.0, 0.40, 0.10) if finisher else Color(0.10, 0.66, 1.0)
+	arc_mat.albedo_color = Color(slash_color.r, slash_color.g, slash_color.b, 0.0)
 	arc_mat.emission_enabled = true
-	arc_mat.emission = Color(0.025, 0.38, 1.0)
-	arc_mat.emission_energy_multiplier = 2.8
+	arc_mat.emission = slash_color
+	arc_mat.emission_energy_multiplier = 3.2 if finisher else 2.8
 	arc_mesh.surface_set_material(0, arc_mat)
 	var arc := MeshInstance3D.new()
 	arc.mesh = arc_mesh
 	arc.position = origin + direction.normalized() * 0.72 + Vector3.UP * 0.16
 	arc.rotation.y = atan2(-direction.x, -direction.z)
-	arc.scale = Vector3(0.62, 1.0, 0.62)
+	arc.scale = Vector3(0.68, 1.0, 0.68) if finisher else Vector3(0.62, 1.0, 0.62)
 	add_child(arc)
 	var slash_tween := create_tween()
 	slash_tween.tween_property(arc_mat, "albedo_color:a", 0.86, 0.035)
-	slash_tween.tween_property(arc, "scale", Vector3(1.12, 1.0, 1.12), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	slash_tween.tween_property(arc, "scale", Vector3(1.32, 1.0, 1.32) if finisher else Vector3(1.12, 1.0, 1.12), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	slash_tween.parallel().tween_property(arc_mat, "albedo_color:a", 0.0, 0.19)
 	slash_tween.tween_callback(arc.queue_free)
 
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int, finisher: bool = false) -> void:
-	_spawn_slash_arc(origin, direction)
+	_spawn_slash_arc(origin, direction, finisher)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
 	for enemy: ForgeEnemy in active_enemies:
 		if not is_instance_valid(enemy):
@@ -1131,7 +1136,9 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 			enemy.take_hit(damage, knock * (2.0 if finisher else 1.0))
 			combo_count += 1
 			combo_timer = 2.2
-			camera_shake = maxf(camera_shake, 0.28 if finisher else 0.12)
+			camera_shake = maxf(camera_shake, 0.34 if finisher else 0.12)
+			if finisher:
+				camera_fov_kick = maxf(camera_fov_kick, 3.0)
 			_spawn_burst(enemy.global_position + Vector3.UP, Color(1.0, 0.48, 0.16) if finisher else Color(0.2, 0.7, 1.0), 16 if finisher else 7)
 
 func enemy_killed(enemy: ForgeEnemy) -> void:
