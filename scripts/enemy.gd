@@ -147,6 +147,54 @@ func _build_enemy() -> void:
 		leg.position = Vector3(side * 0.25, 0.4 if not is_boss else 0.62, 0.0)
 		add_child(leg)
 
+
+	# Layered rib cage and a heavy iron breastplate create a readable Hollow silhouette.
+	var breastplate := MeshInstance3D.new()
+	var breast_mesh := BoxMesh.new()
+	breast_mesh.size = Vector3(0.78, 0.62, 0.22) if not is_boss else Vector3(1.42, 1.05, 0.34)
+	breast_mesh.material = SURFACES.make_material(Color(0.075, 0.085, 0.12), 0.3, 0.88, 150 + enemy_variant, 1.5)
+	breastplate.mesh = breast_mesh
+	breastplate.position = Vector3(0.0, 1.15 if not is_boss else 1.95, -0.49 if not is_boss else -0.87)
+	add_child(breastplate)
+	for rib in range(3):
+		var rib_bar := MeshInstance3D.new()
+		var rib_mesh := BoxMesh.new()
+		rib_mesh.size = Vector3(0.9, 0.055, 0.08) if not is_boss else Vector3(1.55, 0.09, 0.12)
+		rib_mesh.material = SURFACES.make_material(Color(0.29, 0.12, 0.15), 0.72, 0.32, 155 + rib, 0.8)
+		rib_bar.mesh = rib_mesh
+		rib_bar.position = Vector3(0.0, (0.92 if not is_boss else 1.48) + rib * (0.18 if not is_boss else 0.28), -0.62 if not is_boss else -1.02)
+		add_child(rib_bar)
+	# A jagged spine crown makes the fifth-wave king visibly larger and more dangerous.
+	if is_boss:
+		for spine in range(5):
+			var spike := MeshInstance3D.new()
+			var spike_mesh := ConeMesh.new()
+			spike_mesh.bottom_radius = 0.28
+			spike_mesh.height = 1.35 + float(spine % 2) * 0.5
+			spike_mesh.material = SURFACES.make_material(Color(0.17, 0.075, 0.12), 0.58, 0.42, 160 + spine, 1.1)
+			spike.mesh = spike_mesh
+			spike.position = Vector3((float(spine) - 2.0) * 0.42, 3.35, 0.34)
+			spike.rotation.z = (float(spine) - 2.0) * -0.18
+			add_child(spike)
+	# Weapons and claw gauntlets are attached to each forearm, not floating beside it.
+	for side in [-1.0, 1.0]:
+		var weapon := MeshInstance3D.new()
+		var weapon_mesh := BoxMesh.new()
+		weapon_mesh.size = Vector3(0.12, 1.05 if not is_boss else 1.65, 0.16)
+		weapon_mesh.material = SURFACES.make_material(Color(0.28, 0.29, 0.34), 0.25, 0.92, 170, 1.0)
+		weapon.mesh = weapon_mesh
+		weapon.position = Vector3(side * (0.73 if not is_boss else 1.35), 0.38 if not is_boss else 0.62, -0.12)
+		weapon.rotation.z = side * -0.22
+		add_child(weapon)
+		var pommel := MeshInstance3D.new()
+		var pommel_mesh := SphereMesh.new()
+		pommel_mesh.radius = 0.13 if not is_boss else 0.2
+		pommel_mesh.height = 0.26 if not is_boss else 0.4
+		pommel_mesh.material = weapon_mesh.material
+		pommel.mesh = pommel_mesh
+		pommel.position = weapon.position + Vector3(0.0, -0.58 if not is_boss else -0.88, 0.0)
+		add_child(pommel)
+
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.55 if not is_boss else 0.95
