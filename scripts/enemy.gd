@@ -232,11 +232,11 @@ func _physics_process(delta: float) -> void:
 		if attack_windup > 0.0:
 			attack_windup = maxf(0.0, attack_windup - delta)
 			if attack_windup <= 0.0 and distance <= (5.2 if is_boss else 2.0):
-				if target.has_method("take_damage"):
-					target.take_damage(damage if not is_boss else damage + (8 if distance < 2.2 else 0))
 				if is_boss and game and game.has_method("boss_slam"):
 					game.boss_slam(global_position, 5.2, damage)
-				elif enemy_variant == 1 and distance < 2.8 and game and game.has_method("enemy_lunge"):
+				elif target.has_method("take_damage"):
+					target.take_damage(damage)
+				if not is_boss and enemy_variant == 1 and distance < 2.8 and game and game.has_method("enemy_lunge"):
 					game.enemy_lunge(self, (target.global_position - global_position).normalized())
 	velocity.y -= 22.0 * delta
 	if is_on_floor():
