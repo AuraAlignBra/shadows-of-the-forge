@@ -53,12 +53,54 @@ func _build_body() -> void:
 	head_mesh.radius = 0.32
 	head_mesh.height = 0.64
 	var head_mat := StandardMaterial3D.new()
-	head_mat.albedo_color = Color(0.72, 0.55, 0.39)
-	head_mat.roughness = 0.78
+	head_mat.albedo_color = Color(0.045, 0.065, 0.095)
+	head_mat.metallic = 0.78
+	head_mat.roughness = 0.34
 	head_mesh.material = head_mat
 	head.mesh = head_mesh
 	head.position = Vector3(0, 2.02, 0)
 	body_root.add_child(head)
+
+	# Closed knight helm with brow ridge, narrow luminous eye slit and cheek guards.
+	var helm := MeshInstance3D.new()
+	var helm_mesh := SphereMesh.new()
+	helm_mesh.radius = 0.365
+	helm_mesh.height = 0.78
+	helm_mesh.radial_segments = 16
+	helm_mesh.rings = 8
+	helm_mesh.material = SURFACES.make_material(Color(0.095, 0.13, 0.19), 0.26, 0.88, 911, 1.4)
+	helm.mesh = helm_mesh
+	helm.position = Vector3(0.0, 2.05, -0.035)
+	body_root.add_child(helm)
+	var visor := MeshInstance3D.new()
+	var visor_mesh := BoxMesh.new()
+	visor_mesh.size = Vector3(0.48, 0.075, 0.055)
+	var visor_mat := StandardMaterial3D.new()
+	visor_mat.albedo_color = Color(0.035, 0.52, 0.95)
+	visor_mat.emission_enabled = true
+	visor_mat.emission = Color(0.02, 0.35, 1.0)
+	visor_mat.emission_energy_multiplier = 2.2
+	visor.mesh = visor_mesh
+	visor.material_override = visor_mat
+	visor.position = Vector3(0.0, 2.08, -0.35)
+	body_root.add_child(visor)
+	for side in [-1.0, 1.0]:
+		var cheek := MeshInstance3D.new()
+		var cheek_mesh := BoxMesh.new()
+		cheek_mesh.size = Vector3(0.16, 0.42, 0.18)
+		cheek_mesh.material = helm_mesh.material
+		cheek.mesh = cheek_mesh
+		cheek.position = Vector3(side * 0.25, 1.86, -0.12)
+		cheek.rotation.z = side * -0.18
+		body_root.add_child(cheek)
+	var crown_spike := MeshInstance3D.new()
+	var spike_mesh := ConeMesh.new()
+	spike_mesh.bottom_radius = 0.13
+	spike_mesh.height = 0.48
+	spike_mesh.material = helm_mesh.material
+	crown_spike.mesh = spike_mesh
+	crown_spike.position = Vector3(0.0, 2.48, 0.02)
+	body_root.add_child(crown_spike)
 
 	var mantle := MeshInstance3D.new()
 	var mantle_mesh := BoxMesh.new()
@@ -87,6 +129,23 @@ func _build_body() -> void:
 	blade.position = Vector3(0.0, 0.56, 0.0)
 	blade.rotation.z = -0.2
 	blade_pivot.add_child(blade)
+
+	var crossguard := MeshInstance3D.new()
+	var guard_mesh := BoxMesh.new()
+	guard_mesh.size = Vector3(0.46, 0.09, 0.12)
+	guard_mesh.material = SURFACES.make_material(Color(0.55, 0.34, 0.12), 0.32, 0.84, 912, 0.8)
+	crossguard.mesh = guard_mesh
+	crossguard.position = Vector3(0.0, 0.15, 0.0)
+	blade_pivot.add_child(crossguard)
+	var grip := MeshInstance3D.new()
+	var grip_mesh := CylinderMesh.new()
+	grip_mesh.top_radius = 0.055
+	grip_mesh.bottom_radius = 0.055
+	grip_mesh.height = 0.34
+	grip_mesh.material = SURFACES.make_material(Color(0.11, 0.055, 0.035), 0.82, 0.05, 913, 0.7)
+	grip.mesh = grip_mesh
+	grip.position = Vector3(0.0, -0.18, 0.0)
+	blade_pivot.add_child(grip)
 
 
 	# Layered forged-steel armour: chest plate, pauldrons, bracers, greaves and belt.
