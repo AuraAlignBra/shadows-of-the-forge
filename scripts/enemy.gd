@@ -261,7 +261,16 @@ func _process(delta: float) -> void:
 	animation_clock += delta
 	hit_flash = maxf(0.0, hit_flash - delta * 3.8)
 	if is_instance_valid(body_material):
-		body_material.albedo_color = base_tint.lerp(Color(1.0, 0.78, 0.68), hit_flash)
+		var phase_tint := base_tint
+		if is_boss and boss_phase == 2:
+			phase_tint = Color(0.30, 0.055, 0.12)
+		elif is_boss and boss_phase == 3:
+			phase_tint = Color(0.42, 0.045, 0.035)
+		body_material.albedo_color = phase_tint.lerp(Color(1.0, 0.78, 0.68), hit_flash)
+		if is_boss:
+			var pulse := 0.85 + (sin(animation_clock * (2.0 + float(boss_phase))) + 1.0) * 0.24
+			body_material.emission = Color(0.42, 0.012, 0.08) if boss_phase == 1 else (Color(0.9, 0.045, 0.12) if boss_phase == 2 else Color(1.0, 0.12, 0.015))
+			body_material.emission_energy_multiplier = pulse * float(boss_phase) * 0.72
 	var movement := Vector2(velocity.x, velocity.z).length()
 	var stride := sin(animation_clock * 8.0) * clampf(movement / maxf(speed, 0.1), 0.0, 1.4)
 	var windup_pose := clampf(attack_windup / (0.72 if is_boss else 0.38), 0.0, 1.0)
@@ -278,8 +287,8 @@ func take_hit(amount: int, knockback: Vector3) -> void:
 		return
 	health -= amount
 	hit_flash = 1.0
-	stagger_timer = 0.18
-	velocity += knockback * 5.0
+	stagger_timer = 0.10 if is_boss else 0.18
+	velocity += knockback * (2.2 if is_boss else 5.0)
 	if health <= 0:
 		dead = true
 		set_physics_process(false)
