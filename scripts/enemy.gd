@@ -9,6 +9,7 @@ var health := 68
 var speed := 2.7
 var damage := 10
 var attack_timer := 0.0
+var attack_windup := 0.0
 var stagger_timer := 0.0
 var dead := false
 var tint := Color(0.36, 0.12, 0.19)
@@ -223,14 +224,20 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
-			if attack_timer <= 0.0:
-				attack_timer = 2.0 if is_boss else 1.25
+			if attack_timer <= 0.0 and attack_windup <= 0.0:
+				attack_timer = 2.25 if is_boss else 1.35
+				attack_windup = 0.72 if is_boss else 0.38
+				if is_boss and game and game.has_method("boss_telegraph"):
+					game.boss_telegraph(global_position, 5.2)
+		if attack_windup > 0.0:
+			attack_windup = maxf(0.0, attack_windup - delta)
+			if attack_windup <= 0.0 and distance <= (5.2 if is_boss else 2.0):
 				if target.has_method("take_damage"):
-					target.take_damage(damage if not is_boss else damage + (8 if offset.length() < 2.2 else 0))
+					target.take_damage(damage if not is_boss else damage + (8 if distance < 2.2 else 0))
 				if is_boss and game and game.has_method("boss_slam"):
 					game.boss_slam(global_position, 5.2, damage)
 				elif enemy_variant == 1 and distance < 2.8 and game and game.has_method("enemy_lunge"):
-					game.enemy_lunge(self, offset.normalized())
+					game.enemy_lunge(self, (target.global_position - global_position).normalized())
 	velocity.y -= 22.0 * delta
 	if is_on_floor():
 		velocity.y = -0.5
@@ -245,11 +252,12 @@ func _process(delta: float) -> void:
 		body_material.albedo_color = base_tint.lerp(Color(1.0, 0.78, 0.68), hit_flash)
 	var movement := Vector2(velocity.x, velocity.z).length()
 	var stride := sin(animation_clock * 8.0) * clampf(movement / maxf(speed, 0.1), 0.0, 1.4)
+	var windup_pose := clampf(attack_windup / (0.72 if is_boss else 0.38), 0.0, 1.0)
 	if is_instance_valid(torso_visual):
 		torso_visual.position.y = (1.0 if not is_boss else 1.65) + absf(stride) * 0.06 + sin(animation_clock * 2.0) * 0.025
 	for i in range(arm_visuals.size()):
 		if is_instance_valid(arm_visuals[i]):
-			arm_visuals[i].rotation.x = stride * (0.35 if i == 0 else -0.35)
+			arm_visuals[i].rotation.x = stride * (0.35 if i == 0 else -0.35) - windup_pose * (0.62 if is_boss else 0.35)
 	if is_boss and is_instance_valid(torso_visual):
 		torso_visual.rotation.z = sin(animation_clock * 1.3) * 0.035
 
