@@ -298,6 +298,12 @@ func take_hit(amount: int, knockback: Vector3) -> void:
 	hit_flash = 1.0
 	stagger_timer = 0.10 if is_boss else 0.18
 	velocity += knockback * (2.2 if is_boss else 5.0)
+	if health > 0:
+		var impact_tween := create_tween()
+		impact_tween.tween_property(self, "scale", Vector3(1.055, 0.94, 1.055), 0.055).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		impact_tween.tween_property(self, "scale", Vector3.ONE, 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		if is_instance_valid(torso_visual):
+			torso_visual.rotation.z = 0.12 if knockback.x > 0.0 else -0.12
 	if health <= 0:
 		dead = true
 		set_physics_process(false)
