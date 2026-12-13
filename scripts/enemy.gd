@@ -247,7 +247,7 @@ func _physics_process(delta: float) -> void:
 			var slam_radius := 5.2 + float(boss_phase - 1) * 0.8
 			if attack_windup <= 0.0 and distance <= (slam_radius if is_boss else (2.9 if enemy_variant == 2 else 2.0)):
 				if is_boss and game and game.has_method("boss_slam"):
-					game.boss_slam(global_position, slam_radius, damage)
+					game.boss_slam(global_position, slam_radius, damage, boss_phase)
 				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_slam"):
 					game.enemy_heavy_slam(global_position, 2.9, damage)
 				elif target.has_method("take_damage"):
