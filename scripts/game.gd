@@ -797,6 +797,58 @@ func boss_slam(origin: Vector3, radius: float, damage: int) -> void:
 
 
 
+func enemy_heavy_telegraph(origin: Vector3, radius: float) -> void:
+	var warning := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = radius - 0.13
+	ring.outer_radius = radius
+	ring.rings = 6
+	ring.ring_segments = 48
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1.0, 0.48, 0.08, 0.52)
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.24, 0.025)
+	material.emission_energy_multiplier = 1.1
+	ring.material = material
+	warning.mesh = ring
+	warning.position = Vector3(origin.x, 0.13, origin.z)
+	warning.scale = Vector3.ONE * 0.78
+	add_child(warning)
+	var tween := create_tween()
+	tween.tween_property(warning, "scale", Vector3.ONE, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.62)
+	tween.tween_callback(warning.queue_free)
+
+
+func enemy_heavy_slam(origin: Vector3, radius: float, damage: int) -> void:
+	camera_shake = maxf(camera_shake, 0.32)
+	_spawn_burst(origin + Vector3.UP * 0.2, Color(1.0, 0.34, 0.055), 14)
+	var impact := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = radius
+	disc.bottom_radius = radius
+	disc.height = 0.055
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1.0, 0.28, 0.035, 0.34)
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.16, 0.015)
+	disc.material = material
+	impact.mesh = disc
+	impact.position = Vector3(origin.x, 0.09, origin.z)
+	impact.scale = Vector3.ONE * 0.28
+	add_child(impact)
+	var tween := create_tween()
+	tween.tween_property(impact, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.34)
+	tween.tween_callback(impact.queue_free)
+	if is_instance_valid(player) and player.global_position.distance_to(origin) <= radius:
+		player.take_damage(damage)
+
+
 func enemy_lunge(enemy: Node3D, direction: Vector3) -> void:
 	if not is_instance_valid(enemy):
 		return
