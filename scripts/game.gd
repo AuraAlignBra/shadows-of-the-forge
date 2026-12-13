@@ -654,6 +654,81 @@ func _start_game() -> void:
 	total_kills = 0
 	_start_wave()
 
+func _show_upgrade_choice() -> void:
+	if is_instance_valid(upgrade_panel):
+		upgrade_panel.queue_free()
+	upgrade_panel = PanelContainer.new()
+	upgrade_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	upgrade_panel.offset_left = -270
+	upgrade_panel.offset_top = -170
+	upgrade_panel.offset_right = 270
+	upgrade_panel.offset_bottom = 170
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.012, 0.024, 0.048, 0.97)
+	panel_style.border_color = Color(0.18, 0.56, 0.92, 0.98)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(14)
+	panel_style.content_margin_left = 22
+	panel_style.content_margin_right = 22
+	panel_style.content_margin_top = 18
+	panel_style.content_margin_bottom = 18
+	upgrade_panel.add_theme_stylebox_override("panel", panel_style)
+	hud.add_child(upgrade_panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 10)
+	upgrade_panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "THE FORGE OFFERS A BLESSING"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 22)
+	heading.add_theme_color_override("font_color", Color(0.62, 0.84, 1.0))
+	stack.add_child(heading)
+	var subheading := Label.new()
+	subheading.text = "Choose one permanent upgrade before the next wave."
+	subheading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subheading.add_theme_font_size_override("font_size", 14)
+	subheading.add_theme_color_override("font_color", Color(0.68, 0.75, 0.88))
+	stack.add_child(subheading)
+	var choices := [
+		{"name": "TEMPEST EDGE", "description": "+10 sword damage and a longer combo link.", "kind": "edge"},
+		{"name": "AEGIS HEART", "description": "+25 maximum vitality and restore 35 health.", "kind": "aegis"},
+		{"name": "PHANTOM STEP", "description": "+0.65 movement speed and faster dash recovery.", "kind": "step"},
+		{"name": "STORMHEART", "description": "Nova grows larger, hits harder and recharges faster.", "kind": "nova"}
+	]
+	choices.shuffle()
+	for i in range(3):
+		var choice: Dictionary = choices[i]
+		var button := Button.new()
+		button.text = "%s   —   %s" % [choice["name"], choice["description"]]
+		button.custom_minimum_size = Vector2(490, 54)
+		button.add_theme_font_size_override("font_size", 15)
+		button.pressed.connect(_choose_upgrade.bind(choice))
+		stack.add_child(button)
+
+
+func _choose_upgrade(choice: Dictionary) -> void:
+	if not is_instance_valid(player) or game_state != "playing":
+		return
+	match str(choice.get("kind", "")):
+		"edge":
+			player.attack_damage += 10
+			player.combo_chain_timer = maxf(player.combo_chain_timer, 0.15)
+		"aegis":
+			player.max_health += 25
+			player.heal(35)
+		"step":
+			player.movement_bonus += 0.65
+			player.dash_cooldown_duration = maxf(0.62, player.dash_cooldown_duration - 0.18)
+		"nova":
+			player.special_radius_bonus += 0.8
+			player.special_damage_bonus += 20
+			player.special_cooldown_duration = maxf(4.0, player.special_cooldown_duration - 1.0)
+	if is_instance_valid(upgrade_panel):
+		upgrade_panel.queue_free()
+	upgrade_panel = null
+	_start_wave()
+
+
 func _start_wave() -> void:
 	wave_transition = false
 	if wave > 0 and is_instance_valid(player):
@@ -703,7 +778,7 @@ func _process(delta: float) -> void:
 	if wave_remaining == 0 and enemies.is_empty() and not wave_transition:
 		if wave < 5:
 			wave_transition = true
-			_start_wave()
+			_show_upgrade_choice()
 		elif wave == 5 and boss_defeated:
 			wave_transition = true
 			_win_game()
