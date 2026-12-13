@@ -20,6 +20,7 @@ var wave_transition := false
 var hud: CanvasLayer
 var health_bar: ProgressBar
 var status_label: Label
+var ability_label: Label
 var wave_label: Label
 var kills_label: Label
 var boss_bar: ProgressBar
@@ -562,6 +563,11 @@ func _build_hud() -> void:
 	health_bar.show_percentage = false
 	_style_bar(health_bar, Color(0.035, 0.045, 0.075), Color(0.08, 0.68, 0.92))
 	bottom.add_child(health_bar)
+	ability_label = Label.new()
+	ability_label.add_theme_font_size_override("font_size", 13)
+	ability_label.add_theme_color_override("font_color", Color(0.58, 0.78, 0.98))
+	ability_label.text = "DASH READY   •   NOVA READY"
+	bottom.add_child(ability_label)
 
 	message_label = Label.new()
 	message_label.anchor_left = 0.5
@@ -768,6 +774,10 @@ func _process(delta: float) -> void:
 		combo_label.text = "COMBO x%d" % combo_count
 	else:
 		combo_label.text = ""
+	if is_instance_valid(player) and is_instance_valid(ability_label):
+		var dash_text := "READY" if player.dash_cooldown <= 0.0 else "%.1fs" % player.dash_cooldown
+		var nova_text := "READY" if player.special_cooldown <= 0.0 else "%.1fs" % player.special_cooldown
+		ability_label.text = "DASH %s   •   NOVA %s" % [dash_text, nova_text]
 	if camera_shake > 0.0:
 		camera_shake = maxf(0.0, camera_shake - delta * 2.8)
 	if wave_remaining > 0:
