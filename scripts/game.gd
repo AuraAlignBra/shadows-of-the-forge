@@ -118,6 +118,7 @@ func _build_world() -> void:
 
 	_build_ruined_gate(Vector3(0.0, 0.0, -22.0))
 	_build_arena_details()
+	_build_hanging_relics()
 
 
 	for i in range(8):
@@ -215,6 +216,70 @@ func _build_world() -> void:
 		add_child(flame)
 
 
+
+
+func _build_hanging_relics() -> void:
+	# Torn standards hang between the surviving columns and move in the wind.
+	for i in range(8):
+		var angle := TAU * float(i) / 8.0 + PI / 8.0
+		var anchor := Vector3(cos(angle) * 19.2, 4.25, sin(angle) * 19.2)
+		var banner := Node3D.new()
+		banner.position = anchor
+		banner.rotation.y = -angle
+		add_child(banner)
+		var pole := MeshInstance3D.new()
+		var pole_mesh := CylinderMesh.new()
+		pole_mesh.top_radius = 0.055
+		pole_mesh.bottom_radius = 0.075
+		pole_mesh.height = 1.55
+		pole_mesh.material = SURFACES.make_material(Color(0.35, 0.22, 0.11), 0.58, 0.72, 820, 0.8)
+		pole.mesh = pole_mesh
+		pole.position.y = 0.72
+		banner.add_child(pole)
+		var cloth := MeshInstance3D.new()
+		var cloth_mesh := PlaneMesh.new()
+		cloth_mesh.size = Vector2(1.15, 2.15)
+		cloth_mesh.subdivide_width = 8
+		cloth_mesh.subdivide_depth = 12
+		var cloth_mat := SURFACES.make_material(Color(0.12, 0.035, 0.075) if i % 2 == 0 else Color(0.055, 0.095, 0.17), 0.94, 0.0, 830 + i, 1.0)
+		cloth_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		cloth_mesh.material = cloth_mat
+		cloth.mesh = cloth_mesh
+		cloth.position = Vector3(0.0, -1.05, -0.035)
+		cloth.rotation.x = PI * 0.5
+		banner.add_child(cloth)
+		var sigil := MeshInstance3D.new()
+		var sigil_mesh := BoxMesh.new()
+		sigil_mesh.size = Vector3(0.28, 0.58, 0.035)
+		var sigil_mat := StandardMaterial3D.new()
+		sigil_mat.albedo_color = Color(0.18, 0.52, 0.92)
+		sigil_mat.emission_enabled = true
+		sigil_mat.emission = Color(0.025, 0.22, 0.72)
+		sigil_mat.emission_energy_multiplier = 0.8
+		sigil_mesh.material = sigil_mat
+		sigil.mesh = sigil_mesh
+		sigil.position = Vector3(0.0, -1.05, -0.09)
+		banner.add_child(sigil)
+	# Decorative chain runs from the lintels to the broken central supports.
+	for chain_index in range(4):
+		var angle := TAU * float(chain_index) / 4.0 + PI * 0.25
+		var chain_root := Node3D.new()
+		chain_root.position = Vector3(cos(angle) * 14.5, 4.0, sin(angle) * 14.5)
+		chain_root.rotation.y = -angle
+		add_child(chain_root)
+		for link_index in range(15):
+			var link := MeshInstance3D.new()
+			var link_mesh := TorusMesh.new()
+			link_mesh.inner_radius = 0.07
+			link_mesh.outer_radius = 0.105
+			link_mesh.rings = 6
+			link_mesh.ring_segments = 10
+			link_mesh.material = SURFACES.make_material(Color(0.19, 0.21, 0.25), 0.38, 0.88, 850 + link_index % 2, 0.8)
+			link.mesh = link_mesh
+			link.position = Vector3(0.0, -float(link_index) * 0.24, -float(link_index) * 0.23)
+			link.rotation.x = PI * 0.5
+			link.rotation.z = PI * 0.5 if link_index % 2 == 0 else 0.0
+			chain_root.add_child(link)
 
 func _build_arena_details() -> void:
 	# Broken paving rings and radial seams make the arena floor read as carved stone.
@@ -445,9 +510,14 @@ func _build_hud() -> void:
 	combo_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
 	top.add_child(combo_label)
 	boss_bar = ProgressBar.new()
-	boss_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	boss_bar.position = Vector2(-260, 90)
-	boss_bar.size = Vector2(520, 18)
+	boss_bar.anchor_left = 0.5
+	boss_bar.anchor_right = 0.5
+	boss_bar.anchor_top = 0.0
+	boss_bar.anchor_bottom = 0.0
+	boss_bar.offset_left = -230
+	boss_bar.offset_right = 230
+	boss_bar.offset_top = 78
+	boss_bar.offset_bottom = 96
 	boss_bar.max_value = 520
 	boss_bar.visible = false
 	root.add_child(boss_bar)
