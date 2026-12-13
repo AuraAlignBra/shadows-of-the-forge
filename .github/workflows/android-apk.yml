@@ -77,6 +77,7 @@ jobs:
           godot --version
           godot --headless --editor --path . --quit
           godot --headless --path . --quit-after 5
+          godot --headless --path . --script res://tests/gameplay_smoke.gd
 
       - name: Export Android APK
         shell: bash
@@ -89,6 +90,9 @@ jobs:
           godot --headless --verbose --path . --export-debug "Android" build/shadows-of-the-forge.apk
           test -s build/shadows-of-the-forge.apk
           file build/shadows-of-the-forge.apk
+          jarsigner -verify build/shadows-of-the-forge.apk
+          unzip -l build/shadows-of-the-forge.apk | grep -q 'icon.png'
+          unzip -l build/shadows-of-the-forge.apk | grep -q 'icon_foreground.png'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
