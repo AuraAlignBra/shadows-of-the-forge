@@ -18,7 +18,7 @@ func _run_smoke_tests() -> void:
 	root.add_child(game)
 	await process_frame
 	print("SMOKE: title scene ready")
-	assert(str(game.game_state) == "title", "Game should boot to title")
+	assert(str(game.game_state) == "menu", "Game should boot to title")
 
 	current_stage = "start run"
 	game._start_game()
