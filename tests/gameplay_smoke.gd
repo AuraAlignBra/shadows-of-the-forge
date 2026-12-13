@@ -6,7 +6,7 @@ func _initialize() -> void:
 func _run_smoke_tests() -> void:
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	assert(packed != null, "Main scene must load")
-	var game: Node = packed.instantiate()
+	var game: Variant = packed.instantiate()
 	root.add_child(game)
 	await process_frame
 	assert(str(game.game_state) == "title", "Game should boot to title")
@@ -16,7 +16,7 @@ func _run_smoke_tests() -> void:
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
 	assert(is_instance_valid(game.player), "Player must spawn")
 
-	var player: Node = game.player
+	var player: Variant = game.player
 	var starting_health: int = player.health
 	player.dash_time = 0.2
 	player.invulnerable_time = 0.28
@@ -27,7 +27,7 @@ func _run_smoke_tests() -> void:
 	assert(is_equal_approx(player.riposte_bonus, 0.0), "Next attack must consume riposte")
 
 	var enemy_script := load("res://scripts/enemy.gd")
-	var enemy: Node = enemy_script.new()
+	var enemy: Variant = enemy_script.new()
 	enemy.setup(player, game, 0, false, 0)
 	enemy.position = Vector3(2.0, 0.2, 0.0)
 	game.add_child(enemy)
