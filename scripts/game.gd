@@ -712,7 +712,7 @@ func _choose_upgrade(choice: Dictionary) -> void:
 	match str(choice.get("kind", "")):
 		"edge":
 			player.attack_damage += 10
-			player.combo_chain_timer = maxf(player.combo_chain_timer, 0.15)
+			player.combo_window_bonus += 0.12
 		"aegis":
 			player.max_health += 25
 			player.heal(35)
@@ -869,14 +869,18 @@ func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> v
 	wave_tween.tween_callback(shockwave.queue_free)
 	if is_instance_valid(player) and player.global_position.distance_to(origin) <= radius:
 		player.take_damage(damage)
-	if phase >= 3:
-		# The final phase adds a delayed outer aftershock: the first ring is a warning,
-		# the second forces a committed dodge instead of letting the player face-tank.
-		get_tree().create_timer(0.48).timeout.connect(func():
+	if phase >= 2:
+		# Phase two collapses a second ring inward; phase three reverses it into a
+		# larger outer aftershock. Both patterns demand a second movement decision.
+		var follow_delay := 0.34 if phase == 2 else 0.48
+		var follow_radius := radius * 0.62 if phase == 2 else radius * 1.18
+		var follow_damage := 0.35 if phase == 2 else 0.55
+		get_tree().create_timer(follow_delay).timeout.connect(func():
 			if game_state != "playing" or not is_instance_valid(player):
 				return
 			camera_shake = maxf(camera_shake, 0.42)
-			_spawn_burst(origin + Vector3.UP * 0.18, Color(1.0, 0.055, 0.015), 16)
+			var follow_color := Color(1.0, 0.20, 0.025) if phase == 2 else Color(1.0, 0.055, 0.015)
+			_spawn_burst(origin + Vector3.UP * 0.18, follow_color, 16)
 			var aftershock := MeshInstance3D.new()
 			var after_mesh := TorusMesh.new()
 			after_mesh.inner_radius = 0.72
@@ -886,9 +890,9 @@ func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> v
 			var after_mat := StandardMaterial3D.new()
 			after_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			after_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			after_mat.albedo_color = Color(1.0, 0.035, 0.008, 0.72)
+			after_mat.albedo_color = Color(follow_color.r, follow_color.g, follow_color.b, 0.72)
 			after_mat.emission_enabled = true
-			after_mat.emission = Color(1.0, 0.018, 0.0)
+			after_mat.emission = follow_color
 			after_mat.emission_energy_multiplier = 2.8
 			after_mesh.material = after_mat
 			aftershock.mesh = after_mesh
@@ -896,11 +900,11 @@ func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> v
 			aftershock.scale = Vector3.ONE * 0.35
 			add_child(aftershock)
 			var after_tween := create_tween()
-			after_tween.tween_property(aftershock, "scale", Vector3.ONE * radius * 1.18, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			after_tween.tween_property(aftershock, "scale", Vector3.ONE * follow_radius, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			after_tween.parallel().tween_property(after_mat, "albedo_color:a", 0.0, 0.36)
 			after_tween.tween_callback(aftershock.queue_free)
-			if player.global_position.distance_to(origin) <= radius * 1.18:
-				player.take_damage(maxi(1, int(round(float(damage) * 0.55))))
+			if player.global_position.distance_to(origin) <= follow_radius:
+				player.take_damage(maxi(1, int(round(float(damage) * follow_damage))))
 		)
 
 
