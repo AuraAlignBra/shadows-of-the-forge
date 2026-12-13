@@ -241,7 +241,7 @@ func _physics_process(delta: float) -> void:
 				attack_timer = (2.25 - float(boss_phase - 1) * 0.34) if is_boss else (1.85 if enemy_variant == 2 else 1.35)
 				attack_windup = (0.72 - float(boss_phase - 1) * 0.10) if is_boss else (0.62 if enemy_variant == 2 else 0.38)
 				if is_boss and game and game.has_method("boss_telegraph"):
-					game.boss_telegraph(global_position, 5.2 + float(boss_phase - 1) * 0.8)
+					game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else (5.2 + float(boss_phase - 1) * 0.8))
 				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_telegraph"):
 					game.enemy_heavy_telegraph(global_position, 2.9)
 		if attack_windup > 0.0:
