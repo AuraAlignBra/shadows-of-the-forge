@@ -876,30 +876,55 @@ func _spawn_burst(pos: Vector3, tint: Color, amount: int) -> void:
 	get_tree().create_timer(1.2).timeout.connect(func(): particles.queue_free())
 
 func _spawn_slash_arc(origin: Vector3, direction: Vector3) -> void:
-	var arc := MeshInstance3D.new()
-	var arc_mesh := TorusMesh.new()
-	arc_mesh.inner_radius = 0.92
-	arc_mesh.outer_radius = 1.04
-	arc_mesh.rings = 8
-	arc_mesh.ring_segments = 48
+	# Tapered crescent mesh creates a readable blade trail instead of a full circular ring.
+	const SEGMENTS := 24
+	const INNER_RADIUS := 0.72
+	const OUTER_RADIUS := 1.12
+	const HALF_ARC := 1.08
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for i in range(SEGMENTS + 1):
+		var t := float(i) / float(SEGMENTS)
+		var angle := lerpf(-HALF_ARC, HALF_ARC, t)
+		var taper := 0.72 + sin(t * PI) * 0.28
+		vertices.append(Vector3(sin(angle) * INNER_RADIUS, 0.035, -cos(angle) * INNER_RADIUS))
+		vertices.append(Vector3(sin(angle) * OUTER_RADIUS * taper, 0.035, -cos(angle) * OUTER_RADIUS * taper))
+		normals.append(Vector3.UP)
+		normals.append(Vector3.UP)
+		uvs.append(Vector2(t, 0.0))
+		uvs.append(Vector2(t, 1.0))
+		if i < SEGMENTS:
+			var base := i * 2
+			indices.append_array(PackedInt32Array([base, base + 1, base + 2, base + 1, base + 3, base + 2]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var arc_mesh := ArrayMesh.new()
+	arc_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var arc_mat := StandardMaterial3D.new()
 	arc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	arc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	arc_mat.albedo_color = Color(0.12, 0.72, 1.0, 0.0)
+	arc_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	arc_mat.albedo_color = Color(0.10, 0.66, 1.0, 0.0)
 	arc_mat.emission_enabled = true
-	arc_mat.emission = Color(0.04, 0.48, 1.0)
-	arc_mat.emission_energy_multiplier = 2.4
-	arc_mesh.material = arc_mat
+	arc_mat.emission = Color(0.025, 0.38, 1.0)
+	arc_mat.emission_energy_multiplier = 2.8
+	arc_mesh.surface_set_material(0, arc_mat)
+	var arc := MeshInstance3D.new()
 	arc.mesh = arc_mesh
-	arc.position = origin + direction.normalized() * 1.1 + Vector3.UP * 1.12
-	arc.rotation.x = PI * 0.5
+	arc.position = origin + direction.normalized() * 0.72 + Vector3.UP * 0.16
 	arc.rotation.y = atan2(-direction.x, -direction.z)
-	arc.scale = Vector3(0.55, 0.55, 0.55)
+	arc.scale = Vector3(0.62, 1.0, 0.62)
 	add_child(arc)
 	var slash_tween := create_tween()
-	slash_tween.tween_property(arc_mat, "albedo_color:a", 0.82, 0.035)
-	slash_tween.tween_property(arc, "scale", Vector3(1.25, 1.25, 1.25), 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	slash_tween.parallel().tween_property(arc_mat, "albedo_color:a", 0.0, 0.2)
+	slash_tween.tween_property(arc_mat, "albedo_color:a", 0.86, 0.035)
+	slash_tween.tween_property(arc, "scale", Vector3(1.12, 1.0, 1.12), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	slash_tween.parallel().tween_property(arc_mat, "albedo_color:a", 0.0, 0.19)
 	slash_tween.tween_callback(arc.queue_free)
 
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int) -> void:
