@@ -549,7 +549,7 @@ func _build_hud() -> void:
 	bottom.offset_left = 28
 	bottom.offset_top = 68
 	bottom.offset_right = 290
-	bottom.offset_bottom = 124
+	bottom.offset_bottom = 150
 	bottom.add_theme_constant_override("separation", 3)
 	root.add_child(bottom)
 	status_label = Label.new()
