@@ -23,6 +23,8 @@ var special_radius_bonus := 0.0
 var special_damage_bonus := 0
 var dash_time := 0.0
 var invulnerable_time := 0.0
+var perfect_dodge_lockout := 0.0
+var riposte_bonus := 0.0
 var facing := Vector3.FORWARD
 var game: Node3D
 var blade: MeshInstance3D
@@ -275,6 +277,7 @@ func _physics_process(delta: float) -> void:
 	dash_time = maxf(0.0, dash_time - delta)
 	attack_step_time = maxf(0.0, attack_step_time - delta)
 	invulnerable_time = maxf(0.0, invulnerable_time - delta)
+	perfect_dodge_lockout = maxf(0.0, perfect_dodge_lockout - delta)
 
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := Vector3(input.x, 0.0, input.y)
@@ -338,7 +341,9 @@ func attack() -> void:
 		combo_stage = 0
 	combo_stage = (combo_stage % 3) + 1
 	combo_chain_timer = 0.92 + combo_window_bonus
-	var damage_scale := [1.0, 1.12, 1.48][combo_stage - 1]
+	var empowered := riposte_bonus > 0.0
+	var damage_scale := [1.0, 1.12, 1.48][combo_stage - 1] * (1.0 + riposte_bonus)
+	riposte_bonus = 0.0
 	var reach_scale := [1.0, 1.06, 1.18][combo_stage - 1]
 	attack_cooldown = [0.39, 0.40, 0.62][combo_stage - 1]
 	if is_instance_valid(blade):
@@ -352,7 +357,7 @@ func attack() -> void:
 	attack_step_time = 0.105 if combo_stage < 3 else 0.15
 	attack_step_speed = [4.0, 5.0, 7.0][combo_stage - 1]
 	if game and game.has_method("player_attack"):
-		game.player_attack(global_position, facing, ATTACK_RANGE * reach_scale, int(round(float(attack_damage) * damage_scale)), combo_stage == 3)
+		game.player_attack(global_position, facing, ATTACK_RANGE * reach_scale, int(round(float(attack_damage) * damage_scale)), combo_stage == 3 or empowered)
 
 func special_attack() -> void:
 	if special_cooldown > 0.0 or health <= 0:
@@ -363,7 +368,14 @@ func special_attack() -> void:
 
 
 func take_damage(amount: int) -> void:
-	if invulnerable_time > 0.0 or health <= 0:
+	if health <= 0:
+		return
+	if invulnerable_time > 0.0:
+		if dash_time > 0.0 and perfect_dodge_lockout <= 0.0:
+			perfect_dodge_lockout = 0.7
+			riposte_bonus = 0.65
+			if game and game.has_method("player_perfect_dodge"):
+				game.player_perfect_dodge(global_position)
 		return
 	health = maxi(0, health - amount)
 	damage_flash = 1.0
