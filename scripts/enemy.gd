@@ -221,7 +221,7 @@ func _physics_process(delta: float) -> void:
 			attack_timer = 0.45
 			hit_flash = 1.0
 			if game and game.has_method("boss_telegraph"):
-				game.boss_telegraph(global_position, 7.0 if boss_phase == 3 else 6.0)
+				game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else 6.0)
 	if stagger_timer > 0.0:
 		velocity.x = move_toward(velocity.x, 0.0, 16.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
