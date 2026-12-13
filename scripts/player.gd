@@ -31,6 +31,7 @@ var blade: MeshInstance3D
 var blade_pivot: Node3D
 var body_root: Node3D
 var body_visual: MeshInstance3D
+var body_flash_material: StandardMaterial3D
 var head_visual: MeshInstance3D
 var arm_parts: Array[MeshInstance3D] = []
 var leg_parts: Array[MeshInstance3D] = []
@@ -56,6 +57,8 @@ func _build_body() -> void:
 	var body_mesh := MeshInstance3D.new()
 	body_visual = body_mesh
 	body_mesh.mesh = capsule
+	body_flash_material = material.duplicate() as StandardMaterial3D
+	body_mesh.material_override = body_flash_material
 	body_mesh.position.y = 1.0
 	body_root.add_child(body_mesh)
 
@@ -318,7 +321,8 @@ func _process(delta: float) -> void:
 	animation_clock += delta
 	damage_flash = maxf(0.0, damage_flash - delta * 3.2)
 	if is_instance_valid(body_root):
-		body_root.modulate = Color(1.0, 0.45, 0.38) if damage_flash > 0.0 else Color.WHITE
+		if is_instance_valid(body_flash_material):
+			body_flash_material.albedo_color = Color.WHITE.lerp(Color(1.0, 0.45, 0.38), clampf(damage_flash * 1.8, 0.0, 1.0))
 		body_root.visible = invulnerable_time <= 0.0 or int(animation_clock * 18.0) % 2 == 0
 	var planar_speed := Vector2(velocity.x, velocity.z).length()
 	var gait := clampf(planar_speed / (SPEED + movement_bonus), 0.0, 1.5)
