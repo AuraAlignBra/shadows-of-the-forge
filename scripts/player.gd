@@ -30,6 +30,8 @@ var arm_parts: Array[MeshInstance3D] = []
 var leg_parts: Array[MeshInstance3D] = []
 var animation_clock := 0.0
 var damage_flash := 0.0
+var combo_stage := 0
+var combo_chain_timer := 0.0
 
 func _ready() -> void:
 	_build_body()
@@ -258,6 +260,9 @@ func _build_body() -> void:
 
 func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	combo_chain_timer = maxf(0.0, combo_chain_timer - delta)
+	if combo_chain_timer <= 0.0:
+		combo_stage = 0
 	special_cooldown = maxf(0.0, special_cooldown - delta)
 	dash_cooldown = maxf(0.0, dash_cooldown - delta)
 	dash_time = maxf(0.0, dash_time - delta)
@@ -318,14 +323,22 @@ func _process(delta: float) -> void:
 func attack() -> void:
 	if attack_cooldown > 0.0 or health <= 0:
 		return
-	attack_cooldown = 0.48
+	if combo_chain_timer <= 0.0:
+		combo_stage = 0
+	combo_stage = (combo_stage % 3) + 1
+	combo_chain_timer = 0.92
+	var damage_scale := [1.0, 1.12, 1.48][combo_stage - 1]
+	var reach_scale := [1.0, 1.06, 1.18][combo_stage - 1]
+	attack_cooldown = [0.39, 0.40, 0.62][combo_stage - 1]
 	if is_instance_valid(blade):
 		var slash := create_tween()
-		blade_pivot.rotation = Vector3(0, -0.45, -0.75)
-		slash.tween_property(blade_pivot, "rotation", Vector3(0.0, 0.95, 0.8), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		slash.tween_property(blade_pivot, "rotation", Vector3.ZERO, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		var windup := Vector3(0.0, -0.62, -0.95) if combo_stage == 1 else (Vector3(0.0, 0.62, -0.82) if combo_stage == 2 else Vector3(0.0, -0.9, -1.15))
+		var follow_through := Vector3(0.0, 0.95, 0.82) if combo_stage == 1 else (Vector3(0.0, -0.95, 0.82) if combo_stage == 2 else Vector3(0.0, 1.15, 1.05))
+		blade_pivot.rotation = windup
+		slash.tween_property(blade_pivot, "rotation", follow_through, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		slash.tween_property(blade_pivot, "rotation", Vector3.ZERO, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	if game and game.has_method("player_attack"):
-		game.player_attack(global_position, facing, ATTACK_RANGE, attack_damage)
+		game.player_attack(global_position, facing, ATTACK_RANGE * reach_scale, int(round(float(attack_damage) * damage_scale)), combo_stage == 3)
 
 func special_attack() -> void:
 	if special_cooldown > 0.0 or health <= 0:
