@@ -1258,8 +1258,64 @@ func enemy_killed(enemy: ForgeEnemy) -> void:
 			player.max_health += 20
 			player.health = player.max_health
 			_on_health_changed(player.health, player.max_health)
-	if is_instance_valid(player) and rng.randf() < 0.22:
-		player.heal(12)
+	if is_instance_valid(player) and not enemy.is_boss and rng.randf() < 0.28:
+		_spawn_healing_shard(enemy.global_position + Vector3.UP * 0.35)
+
+func _spawn_healing_shard(spawn_position: Vector3) -> void:
+	# A visible, short-lived recovery pickup replaces invisible random healing.
+	var shard := Node3D.new()
+	shard.position = spawn_position
+	add_child(shard)
+	var area := Area3D.new()
+	area.collision_layer = 0
+	area.collision_mask = 1
+	var collision := CollisionShape3D.new()
+	var sphere_shape := SphereShape3D.new()
+	sphere_shape.radius = 1.05
+	collision.shape = sphere_shape
+	area.add_child(collision)
+	shard.add_child(area)
+	var crystal := MeshInstance3D.new()
+	var crystal_mesh := SphereMesh.new()
+	crystal_mesh.radius = 0.25
+	crystal_mesh.height = 0.58
+	var crystal_material := StandardMaterial3D.new()
+	crystal_material.albedo_color = Color(0.12, 0.92, 0.68)
+	crystal_material.emission_enabled = true
+	crystal_material.emission = Color(0.04, 1.0, 0.62)
+	crystal_material.emission_energy_multiplier = 2.4
+	crystal_material.metallic = 0.28
+	crystal_material.roughness = 0.22
+	crystal_mesh.material = crystal_material
+	crystal.mesh = crystal_mesh
+	crystal.position.y = 0.48
+	shard.add_child(crystal)
+	var halo := MeshInstance3D.new()
+	var halo_mesh := TorusMesh.new()
+	halo_mesh.inner_radius = 0.30
+	halo_mesh.outer_radius = 0.39
+	halo_mesh.ring_segments = 32
+	halo_mesh.rings = 8
+	halo_mesh.material = crystal_material
+	halo.mesh = halo_mesh
+	halo.position.y = 0.32
+	shard.add_child(halo)
+	var bob := create_tween().set_loops()
+	bob.tween_property(shard, "position:y", spawn_position.y + 0.32, 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	bob.tween_property(shard, "position:y", spawn_position.y, 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var spin := create_tween().set_loops()
+	spin.tween_property(shard, "rotation:y", TAU, 2.4).from(0.0)
+	area.body_entered.connect(func(body: Node3D):
+		if body != player or not is_instance_valid(player):
+			return
+		player.heal(18)
+		_spawn_burst(shard.global_position + Vector3.UP * 0.45, Color(0.08, 1.0, 0.62), 12)
+		shard.queue_free()
+	)
+	get_tree().create_timer(12.0).timeout.connect(func():
+		if is_instance_valid(shard):
+			shard.queue_free()
+	)
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	health_bar.max_value = maximum
