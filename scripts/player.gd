@@ -36,6 +36,7 @@ var animation_clock := 0.0
 var damage_flash := 0.0
 var combo_stage := 0
 var combo_chain_timer := 0.0
+var combo_window_bonus := 0.0
 var attack_step_time := 0.0
 var attack_step_speed := 0.0
 
@@ -336,7 +337,7 @@ func attack() -> void:
 	if combo_chain_timer <= 0.0:
 		combo_stage = 0
 	combo_stage = (combo_stage % 3) + 1
-	combo_chain_timer = 0.92
+	combo_chain_timer = 0.92 + combo_window_bonus
 	var damage_scale := [1.0, 1.12, 1.48][combo_stage - 1]
 	var reach_scale := [1.0, 1.06, 1.18][combo_stage - 1]
 	attack_cooldown = [0.39, 0.40, 0.62][combo_stage - 1]
