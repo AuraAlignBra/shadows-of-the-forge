@@ -18,6 +18,7 @@ var enemy_variant := 0
 var animation_clock := 0.0
 var torso_visual: MeshInstance3D
 var arm_visuals: Array[MeshInstance3D] = []
+var leg_visuals: Array[MeshInstance3D] = []
 var hit_flash := 0.0
 var base_tint := Color.WHITE
 var body_material: StandardMaterial3D
@@ -148,6 +149,7 @@ func _build_enemy() -> void:
 		leg.mesh = leg_mesh
 		leg.position = Vector3(side * 0.25, 0.4 if not is_boss else 0.62, 0.0)
 		add_child(leg)
+		leg_visuals.append(leg)
 
 
 	# Layered rib cage and a heavy iron breastplate create a readable Hollow silhouette.
@@ -283,6 +285,9 @@ func _process(delta: float) -> void:
 	for i in range(arm_visuals.size()):
 		if is_instance_valid(arm_visuals[i]):
 			arm_visuals[i].rotation.x = stride * (0.35 if i == 0 else -0.35) - windup_pose * (0.62 if is_boss else 0.35)
+	for i in range(leg_visuals.size()):
+		if is_instance_valid(leg_visuals[i]):
+			leg_visuals[i].rotation.x = stride * (0.52 if i == 0 else -0.52)
 	if is_boss and is_instance_valid(torso_visual):
 		torso_visual.rotation.z = sin(animation_clock * 1.3) * 0.035
 
