@@ -834,7 +834,7 @@ func _spawn_boss() -> void:
 	boss_bar.max_value = 520
 	boss_bar.value = 520
 	boss_bar.visible = true
-	message_label.text = "THE HOLLOW KING\nTHE LAST FLAME WILL BE MINE"
+	message_label.text = "THE HOLLOW KING\nHIS LAST GUARD STANDS WITH HIM"
 	get_tree().create_timer(2.2).timeout.connect(func():
 		if game_state == "playing": message_label.text = ""
 	)
