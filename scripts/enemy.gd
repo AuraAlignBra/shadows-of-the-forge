@@ -262,6 +262,11 @@ func take_hit(amount: int, knockback: Vector3) -> void:
 	velocity += knockback * 5.0
 	if health <= 0:
 		dead = true
+		set_physics_process(false)
+		set_process(false)
 		if game and game.has_method("enemy_killed"):
 			game.enemy_killed(self)
-		queue_free()
+		var death_tween := create_tween()
+		death_tween.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		death_tween.parallel().tween_property(self, "rotation:z", rotation.z + 0.55, 0.24)
+		death_tween.tween_callback(queue_free)
