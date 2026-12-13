@@ -7,13 +7,16 @@ A native 3D dark-fantasy arena action game built with Godot 4.
 - Pause: the pause control in the HUD; resume or restart without losing the current session state.
 - Strike: Space / STRIKE. Chain three directional sword strikes into a heavy finisher.
 - Dash: Shift / DASH.
-- Survive five escalating waves. Defeat enemies to earn occasional healing.
+- Survive five escalating waves. Defeat enemies for a chance to earn visible healing shards.
 - Face the Hollow King through three escalating combat phases with faster attacks and wider slam zones.
 - Armored brutes telegraph their area slam; the Hollow King's final phase adds a delayed outer shockwave that rewards a well-timed dash.
 - Choose a permanent forge blessing between waves: stronger combos, greater vitality, faster movement/dashes, or a stronger Nova.
 - Time a dash through an incoming hit to trigger a perfect dodge; your next sword strike becomes a charged riposte.
 - Fallen enemies can leave a glowing healing shard. Collect it before it fades to recover vitality.
 - The Hollow King is protected by two elite royal guards and changes his shockwave pattern as his health falls: phase two collapses inward, while phase three detonates outward.
+
+## Pre-release promotion
+See [PROMOTION_KIT.md](PROMOTION_KIT.md) for the store description, beta announcement, install steps, current release limitations, and launch checklist.
 
 ## Build an Android APK
 The repository includes a GitHub Actions workflow at **Actions → Build Android APK → Run workflow**. The workflow exports a debug-installable APK and stores it as the `shadows-of-the-forge-android` artifact.
