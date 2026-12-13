@@ -52,6 +52,19 @@ func _run_smoke_tests() -> void:
 	assert(not game.enemies.has(enemy), "Dead enemy must leave active enemy list")
 	print("SMOKE: enemy death and cleanup passed")
 
+	current_stage = "boss phase progression"
+	var boss: Variant = enemy_script.new()
+	boss.setup(player, game, 0, true, 0)
+	game.add_child(boss)
+	boss.take_hit(240, Vector3.ZERO)
+	await physics_frame
+	assert(boss.boss_phase == 2, "Boss must enter phase two below 285 health")
+	boss.take_hit(170, Vector3.ZERO)
+	await physics_frame
+	assert(boss.boss_phase == 3, "Boss must enter phase three below 130 health")
+	boss.queue_free()
+	print("SMOKE: boss phase transitions passed")
+
 	current_stage = "upgrade progression"
 	game._show_upgrade_choice()
 	assert(is_instance_valid(game.upgrade_panel), "Wave transition must show upgrade choices")
