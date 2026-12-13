@@ -337,6 +337,10 @@ func attack() -> void:
 		blade_pivot.rotation = windup
 		slash.tween_property(blade_pivot, "rotation", follow_through, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		slash.tween_property(blade_pivot, "rotation", Vector3.ZERO, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	# A measured step-in gives each swing weight without turning attacks into a forced dash.
+	var step_in := [1.15, 1.45, 2.25][combo_stage - 1]
+	velocity.x = facing.x * step_in
+	velocity.z = facing.z * step_in
 	if game and game.has_method("player_attack"):
 		game.player_attack(global_position, facing, ATTACK_RANGE * reach_scale, int(round(float(attack_damage) * damage_scale)), combo_stage == 3)
 
