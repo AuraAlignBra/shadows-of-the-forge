@@ -17,6 +17,10 @@ var special_cooldown := 0.0
 var attack_damage := STARTING_ATTACK_DAMAGE
 var movement_bonus := 0.0
 var dash_cooldown := 0.0
+var dash_cooldown_duration := 1.1
+var special_cooldown_duration := 7.0
+var special_radius_bonus := 0.0
+var special_damage_bonus := 0
 var dash_time := 0.0
 var invulnerable_time := 0.0
 var facing := Vector3.FORWARD
@@ -280,7 +284,7 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("dash") and dash_cooldown <= 0.0:
 		dash_time = 0.2
-		dash_cooldown = 1.1
+		dash_cooldown = dash_cooldown_duration
 		invulnerable_time = 0.28
 		if game and game.has_method("player_dash"):
 			game.player_dash(global_position, facing)
@@ -352,9 +356,9 @@ func attack() -> void:
 func special_attack() -> void:
 	if special_cooldown > 0.0 or health <= 0:
 		return
-	special_cooldown = 7.0
+	special_cooldown = special_cooldown_duration
 	if game and game.has_method("player_special"):
-		game.player_special(global_position, 5.8, attack_damage * 2)
+		game.player_special(global_position, 5.8 + special_radius_bonus, attack_damage * 2 + special_damage_bonus)
 
 
 func take_damage(amount: int) -> void:
