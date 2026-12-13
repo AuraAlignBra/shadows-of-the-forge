@@ -21,6 +21,7 @@ var arm_visuals: Array[MeshInstance3D] = []
 var hit_flash := 0.0
 var base_tint := Color.WHITE
 var body_material: StandardMaterial3D
+var boss_phase := 1
 
 func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false, variant: int = 0) -> void:
 	target = player
@@ -209,6 +210,16 @@ func _physics_process(delta: float) -> void:
 		return
 	attack_timer = maxf(0.0, attack_timer - delta)
 	stagger_timer = maxf(0.0, stagger_timer - delta)
+	if is_boss:
+		var next_phase := 3 if health <= 130 else (2 if health <= 285 else 1)
+		if next_phase > boss_phase:
+			boss_phase = next_phase
+			speed = 2.15 + float(boss_phase - 1) * 0.72
+			damage = 22 + (boss_phase - 1) * 5
+			attack_timer = 0.45
+			hit_flash = 1.0
+			if game and game.has_method("boss_telegraph"):
+				game.boss_telegraph(global_position, 7.0 if boss_phase == 3 else 6.0)
 	if stagger_timer > 0.0:
 		velocity.x = move_toward(velocity.x, 0.0, 16.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
@@ -225,15 +236,16 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
 			if attack_timer <= 0.0 and attack_windup <= 0.0:
-				attack_timer = 2.25 if is_boss else 1.35
-				attack_windup = 0.72 if is_boss else 0.38
+				attack_timer = (2.25 - float(boss_phase - 1) * 0.34) if is_boss else 1.35
+				attack_windup = (0.72 - float(boss_phase - 1) * 0.10) if is_boss else 0.38
 				if is_boss and game and game.has_method("boss_telegraph"):
-					game.boss_telegraph(global_position, 5.2)
+					game.boss_telegraph(global_position, 5.2 + float(boss_phase - 1) * 0.8)
 		if attack_windup > 0.0:
 			attack_windup = maxf(0.0, attack_windup - delta)
-			if attack_windup <= 0.0 and distance <= (5.2 if is_boss else 2.0):
+			var slam_radius := 5.2 + float(boss_phase - 1) * 0.8
+			if attack_windup <= 0.0 and distance <= (slam_radius if is_boss else 2.0):
 				if is_boss and game and game.has_method("boss_slam"):
-					game.boss_slam(global_position, 5.2, damage)
+					game.boss_slam(global_position, slam_radius, damage)
 				elif target.has_method("take_damage"):
 					target.take_damage(damage)
 				if not is_boss and enemy_variant == 1 and distance < 2.8 and game and game.has_method("enemy_lunge"):
