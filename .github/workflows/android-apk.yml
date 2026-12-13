@@ -75,9 +75,19 @@ jobs:
         run: |
           set -euo pipefail
           godot --version
-          godot --headless --editor --path . --quit
-          godot --headless --path . --quit-after 5
-          godot --headless --path . --script res://tests/gameplay_smoke.gd
+          run_godot_checked() {
+            local label="$1"
+            shift
+            local log_file="/tmp/godot-${label}.log"
+            godot "$@" 2>&1 | tee "$log_file"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$log_file"; then
+              echo "Godot reported an engine or script error during: $label"
+              exit 1
+            fi
+          }
+          run_godot_checked editor --headless --editor --path . --quit
+          run_godot_checked boot --headless --path . --quit-after 5
+          run_godot_checked smoke --headless --path . --script res://tests/gameplay_smoke.gd
 
       - name: Export Android APK
         shell: bash
