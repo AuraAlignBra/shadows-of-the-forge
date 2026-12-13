@@ -110,7 +110,8 @@ func _build_enemy() -> void:
 		plate.rotation.z = side * -0.16
 		add_child(plate)
 		var horn := MeshInstance3D.new()
-		var horn_mesh := ConeMesh.new()
+		var horn_mesh := CylinderMesh.new()
+		horn_mesh.top_radius = 0.0
 		horn_mesh.bottom_radius = 0.15 if not is_boss else 0.25
 		horn_mesh.height = 0.62 if not is_boss else 1.0
 		horn_mesh.material = SURFACES.make_material(Color(0.24, 0.19, 0.16), 0.72, 0.12, 118, 1.0)
