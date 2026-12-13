@@ -716,6 +716,30 @@ func _spawn_boss() -> void:
 	)
 
 
+func boss_telegraph(origin: Vector3, radius: float) -> void:
+	var warning := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = radius - 0.12
+	ring.outer_radius = radius
+	ring.rings = 8
+	ring.ring_segments = 72
+	var warning_mat := StandardMaterial3D.new()
+	warning_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	warning_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	warning_mat.albedo_color = Color(1.0, 0.08, 0.025, 0.0)
+	warning_mat.emission_enabled = true
+	warning_mat.emission = Color(1.0, 0.025, 0.005)
+	warning_mat.emission_energy_multiplier = 1.5
+	ring.material = warning_mat
+	warning.mesh = ring
+	warning.position = Vector3(origin.x, 0.14, origin.z)
+	warning.scale = Vector3.ONE * 0.82
+	add_child(warning)
+	var warning_tween := create_tween()
+	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.72, 0.12)
+	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.32, 0.48)
+	warning_tween.tween_callback(warning.queue_free)
+
 func boss_slam(origin: Vector3, radius: float, damage: int) -> void:
 	camera_shake = maxf(camera_shake, 0.72)
 	_spawn_burst(origin + Vector3.UP * 0.25, Color(1.0, 0.16, 0.08), 24)
