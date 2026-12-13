@@ -842,9 +842,35 @@ func player_dash(origin: Vector3, direction: Vector3) -> void:
 func player_special(origin: Vector3, radius: float, damage: int) -> void:
 	camera_shake = 0.6
 	_spawn_burst(origin + Vector3.UP, Color(0.12, 0.62, 1.0), 36)
+	# A ground-hugging rune pulse makes the area attack readable on a busy mobile screen.
+	var pulse := MeshInstance3D.new()
+	var pulse_mesh := TorusMesh.new()
+	pulse_mesh.inner_radius = 0.82
+	pulse_mesh.outer_radius = 1.0
+	pulse_mesh.rings = 8
+	pulse_mesh.ring_segments = 64
+	var pulse_mat := StandardMaterial3D.new()
+	pulse_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pulse_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pulse_mat.albedo_color = Color(0.12, 0.62, 1.0, 0.72)
+	pulse_mat.emission_enabled = true
+	pulse_mat.emission = Color(0.04, 0.42, 1.0)
+	pulse_mat.emission_energy_multiplier = 2.4
+	pulse_mesh.material = pulse_mat
+	pulse.mesh = pulse_mesh
+	pulse.position = Vector3(origin.x, 0.16, origin.z)
+	pulse.scale = Vector3.ONE * 0.3
+	add_child(pulse)
+	var pulse_tween := create_tween()
+	pulse_tween.tween_property(pulse, "scale", Vector3.ONE * radius, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	pulse_tween.parallel().tween_property(pulse_mat, "albedo_color:a", 0.0, 0.38)
+	pulse_tween.tween_callback(pulse.queue_free)
 	for enemy: ForgeEnemy in enemies.duplicate():
-		if is_instance_valid(enemy) and enemy.global_position.distance_to(origin) <= radius:
-			enemy.take_hit(damage, (enemy.global_position - origin).normalized() * 1.6)
+		if is_instance_valid(enemy):
+			var offset := enemy.global_position - origin
+			offset.y = 0.0
+			if offset.length() <= radius:
+				enemy.take_hit(damage, offset.normalized() * 2.8)
 
 func _spawn_burst(pos: Vector3, tint: Color, amount: int) -> void:
 	var particles := GPUParticles3D.new()
