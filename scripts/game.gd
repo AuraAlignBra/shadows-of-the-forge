@@ -1071,6 +1071,19 @@ func player_hit_feedback(origin: Vector3) -> void:
 		tween.tween_property(flash, "modulate:a", 0.0, 0.22)
 		tween.tween_callback(flash.queue_free)
 
+func player_perfect_dodge(origin: Vector3) -> void:
+	# Reward a correctly timed dash with a charged riposte, not just immunity.
+	camera_shake = maxf(camera_shake, 0.16)
+	camera_fov_kick = maxf(camera_fov_kick, 2.2)
+	_spawn_burst(origin + Vector3.UP * 0.9, Color(0.22, 0.82, 1.0), 22)
+	message_label.text = "PERFECT DODGE\nRIPOSTE CHARGED"
+	message_label.add_theme_color_override("font_color", Color(0.48, 0.88, 1.0))
+	get_tree().create_timer(0.9).timeout.connect(func():
+		if is_instance_valid(message_label) and message_label.text == "PERFECT DODGE\nRIPOSTE CHARGED":
+			message_label.text = ""
+			message_label.add_theme_color_override("font_color", Color(0.88, 0.93, 1.0))
+	)
+
 func player_dash(origin: Vector3, direction: Vector3) -> void:
 	camera_shake = maxf(camera_shake, 0.22)
 	_spawn_burst(origin + Vector3.UP * 0.65, Color(0.12, 0.62, 1.0), 14)
