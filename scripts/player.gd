@@ -32,6 +32,8 @@ var animation_clock := 0.0
 var damage_flash := 0.0
 var combo_stage := 0
 var combo_chain_timer := 0.0
+var attack_step_time := 0.0
+var attack_step_speed := 0.0
 
 func _ready() -> void:
 	_build_body()
@@ -266,6 +268,7 @@ func _physics_process(delta: float) -> void:
 	special_cooldown = maxf(0.0, special_cooldown - delta)
 	dash_cooldown = maxf(0.0, dash_cooldown - delta)
 	dash_time = maxf(0.0, dash_time - delta)
+	attack_step_time = maxf(0.0, attack_step_time - delta)
 	invulnerable_time = maxf(0.0, invulnerable_time - delta)
 
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -285,6 +288,9 @@ func _physics_process(delta: float) -> void:
 	if dash_time > 0.0:
 		velocity.x = facing.x * DASH_SPEED
 		velocity.z = facing.z * DASH_SPEED
+	elif attack_step_time > 0.0:
+		velocity.x = facing.x * attack_step_speed
+		velocity.z = facing.z * attack_step_speed
 	else:
 		velocity.x = direction.x * (SPEED + movement_bonus)
 		velocity.z = direction.z * (SPEED + movement_bonus)
@@ -338,9 +344,8 @@ func attack() -> void:
 		slash.tween_property(blade_pivot, "rotation", follow_through, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		slash.tween_property(blade_pivot, "rotation", Vector3.ZERO, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	# A measured step-in gives each swing weight without turning attacks into a forced dash.
-	var step_in := [1.15, 1.45, 2.25][combo_stage - 1]
-	velocity.x = facing.x * step_in
-	velocity.z = facing.z * step_in
+	attack_step_time = 0.105 if combo_stage < 3 else 0.15
+	attack_step_speed = [4.0, 5.0, 7.0][combo_stage - 1]
 	if game and game.has_method("player_attack"):
 		game.player_attack(global_position, facing, ATTACK_RANGE * reach_scale, int(round(float(attack_damage) * damage_scale)), combo_stage == 3)
 
