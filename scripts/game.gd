@@ -767,7 +767,7 @@ func boss_telegraph(origin: Vector3, radius: float) -> void:
 	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.32, 0.48)
 	warning_tween.tween_callback(warning.queue_free)
 
-func boss_slam(origin: Vector3, radius: float, damage: int) -> void:
+func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> void:
 	camera_shake = maxf(camera_shake, 0.72)
 	_spawn_burst(origin + Vector3.UP * 0.25, Color(1.0, 0.16, 0.08), 24)
 	var shockwave := MeshInstance3D.new()
@@ -794,7 +794,39 @@ func boss_slam(origin: Vector3, radius: float, damage: int) -> void:
 	wave_tween.tween_callback(shockwave.queue_free)
 	if is_instance_valid(player) and player.global_position.distance_to(origin) <= radius:
 		player.take_damage(damage)
-
+	if phase >= 3:
+		# The final phase adds a delayed outer aftershock: the first ring is a warning,
+		# the second forces a committed dodge instead of letting the player face-tank.
+		get_tree().create_timer(0.48).timeout.connect(func():
+			if game_state != "playing" or not is_instance_valid(player):
+				return
+			camera_shake = maxf(camera_shake, 0.42)
+			_spawn_burst(origin + Vector3.UP * 0.18, Color(1.0, 0.055, 0.015), 16)
+			var aftershock := MeshInstance3D.new()
+			var after_mesh := TorusMesh.new()
+			after_mesh.inner_radius = 0.72
+			after_mesh.outer_radius = 1.0
+			after_mesh.rings = 8
+			after_mesh.ring_segments = 64
+			var after_mat := StandardMaterial3D.new()
+			after_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			after_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			after_mat.albedo_color = Color(1.0, 0.035, 0.008, 0.72)
+			after_mat.emission_enabled = true
+			after_mat.emission = Color(1.0, 0.018, 0.0)
+			after_mat.emission_energy_multiplier = 2.8
+			after_mesh.material = after_mat
+			aftershock.mesh = after_mesh
+			aftershock.position = Vector3(origin.x, 0.17, origin.z)
+			aftershock.scale = Vector3.ONE * 0.35
+			add_child(aftershock)
+			var after_tween := create_tween()
+			after_tween.tween_property(aftershock, "scale", Vector3.ONE * radius * 1.18, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			after_tween.parallel().tween_property(after_mat, "albedo_color:a", 0.0, 0.36)
+			after_tween.tween_callback(aftershock.queue_free)
+			if player.global_position.distance_to(origin) <= radius * 1.18:
+				player.take_damage(maxi(1, int(round(float(damage) * 0.55))))
+		)
 
 
 func enemy_heavy_telegraph(origin: Vector3, radius: float) -> void:
