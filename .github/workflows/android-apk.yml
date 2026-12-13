@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '**.gd'
+      - '**/*.gd'
       - '**.tscn'
       - '**.godot'
       - 'export_presets.cfg'
