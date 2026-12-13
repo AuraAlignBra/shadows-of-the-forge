@@ -640,7 +640,7 @@ func _spawn_boss() -> void:
 	boss_bar.max_value = 520
 	boss_bar.value = 520
 	boss_bar.visible = true
-	message_label.text = "THE HOLLOW KING\\nTHE LAST FLAME WILL BE MINE"
+	message_label.text = "THE HOLLOW KING\nTHE LAST FLAME WILL BE MINE"
 	get_tree().create_timer(2.2).timeout.connect(func():
 		if game_state == "playing": message_label.text = ""
 	)
@@ -742,7 +742,7 @@ func enemy_killed(enemy: ForgeEnemy) -> void:
 	if enemy.is_boss:
 		boss_defeated = true
 		boss_bar.visible = false
-		message_label.text = "THE HOLLOW KING HAS FALLEN\\nTHE FORGE REMEMBERS"
+		message_label.text = "THE HOLLOW KING HAS FALLEN\nTHE FORGE REMEMBERS"
 		get_tree().create_timer(2.4).timeout.connect(func():
 			if game_state == "playing": message_label.text = ""
 		)
@@ -765,14 +765,14 @@ func _on_player_died() -> void:
 		return
 	game_state = "over"
 	_save_run()
-	_show_result_panel("THE FORGE FALLS", "Souls claimed: %d\\nYou reached wave %d.\\nThe flame is not extinguished." % [total_kills, wave], "RISE AGAIN")
+	_show_result_panel("THE FORGE FALLS", "Souls claimed: %d\nYou reached wave %d.\nThe flame is not extinguished." % [total_kills, wave], "RISE AGAIN")
 
 func _win_game() -> void:
 	if game_state == "won":
 		return
 	game_state = "won"
 	_save_run()
-	_show_result_panel("THE FLAME ENDURES", "The Hollow King has fallen.\\nSouls claimed: %d\\nBest wave: %d" % [total_kills, best_wave], "FORGE AGAIN")
+	_show_result_panel("THE FLAME ENDURES", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "FORGE AGAIN")
 
 func _show_result_panel(heading: String, details: String, button_text: String) -> void:
 	message_label.text = ""
