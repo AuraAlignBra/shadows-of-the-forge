@@ -477,6 +477,18 @@ func _build_camera() -> void:
 	camera.look_at(Vector3.ZERO, Vector3.UP)
 	add_child(camera)
 
+func _style_bar(bar: ProgressBar, background_color: Color, fill_color: Color) -> void:
+	var background := StyleBoxFlat.new()
+	background.bg_color = background_color
+	background.set_corner_radius_all(8)
+	background.border_color = Color(0.22, 0.36, 0.52, 0.85)
+	background.set_border_width_all(1)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = fill_color
+	fill.set_corner_radius_all(8)
+	bar.add_theme_stylebox_override("background", background)
+	bar.add_theme_stylebox_override("fill", fill)
+
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
@@ -496,15 +508,18 @@ func _build_hud() -> void:
 	title.text = "SHADOWS  /  THE FORGE"
 	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", Color(0.62, 0.82, 1.0))
+	title.add_theme_font_size_override("font_size", 20)
 	top.add_child(title)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
 	wave_label = Label.new()
-	wave_label.add_theme_font_size_override("font_size", 20)
+	wave_label.add_theme_font_size_override("font_size", 18)
+	wave_label.add_theme_color_override("font_color", Color(0.78, 0.86, 1.0))
 	top.add_child(wave_label)
 	kills_label = Label.new()
-	kills_label.add_theme_font_size_override("font_size", 18)
+	kills_label.add_theme_font_size_override("font_size", 17)
+	kills_label.add_theme_color_override("font_color", Color(0.58, 0.78, 0.96))
 	top.add_child(kills_label)
 	combo_label = Label.new()
 	combo_label.add_theme_font_size_override("font_size", 18)
@@ -521,6 +536,7 @@ func _build_hud() -> void:
 	boss_bar.offset_bottom = 96
 	boss_bar.max_value = 520
 	boss_bar.visible = false
+	_style_bar(boss_bar, Color(0.19, 0.025, 0.055), Color(0.9, 0.12, 0.16))
 	root.add_child(boss_bar)
 
 	var bottom := VBoxContainer.new()
@@ -541,6 +557,7 @@ func _build_hud() -> void:
 	health_bar.max_value = 100
 	health_bar.value = 100
 	health_bar.show_percentage = false
+	_style_bar(health_bar, Color(0.035, 0.045, 0.075), Color(0.08, 0.68, 0.92))
 	bottom.add_child(health_bar)
 
 	message_label = Label.new()
