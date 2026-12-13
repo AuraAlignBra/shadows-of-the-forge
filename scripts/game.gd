@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 const SURFACES = preload("res://scripts/surface_factory.gd")
+const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 
 var player: Variant
 var enemies: Array[ForgeEnemy] = []
@@ -558,10 +559,17 @@ func _build_hud() -> void:
 	message_label.add_theme_color_override("font_color", Color(0.84, 0.9, 1.0))
 	root.add_child(message_label)
 
-	_add_touch_button(root, "↑", "move_forward", Vector2(112, 505), Vector2(64, 64))
-	_add_touch_button(root, "↓", "move_back", Vector2(112, 635), Vector2(64, 58))
-	_add_touch_button(root, "←", "move_left", Vector2(42, 570), Vector2(64, 58))
-	_add_touch_button(root, "→", "move_right", Vector2(182, 570), Vector2(64, 58))
+	var joystick := JOYSTICK_SCRIPT.new()
+	joystick.name = "MovementJoystick"
+	joystick.anchor_left = 0.0
+	joystick.anchor_top = 1.0
+	joystick.anchor_right = 0.0
+	joystick.anchor_bottom = 1.0
+	joystick.offset_left = 28
+	joystick.offset_top = -206
+	joystick.offset_right = 200
+	joystick.offset_bottom = -34
+	root.add_child(joystick)
 	_add_touch_button(root, "STRIKE", "attack", Vector2(1150, 585), Vector2(142, 76))
 	_add_touch_button(root, "DASH", "dash", Vector2(1015, 485), Vector2(104, 60))
 	_add_touch_button(root, "NOVA", "special", Vector2(1190, 475), Vector2(88, 60))
