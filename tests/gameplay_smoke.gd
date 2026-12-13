@@ -55,12 +55,15 @@ func _run_smoke_tests() -> void:
 	current_stage = "boss phase progression"
 	var boss: Variant = enemy_script.new()
 	boss.setup(player, game, 0, true, 0)
+	boss.target = player
 	game.add_child(boss)
 	boss.take_hit(240, Vector3.ZERO)
-	await physics_frame
+	assert(boss.health == 280, "Boss damage must reduce health before phase transition")
+	boss._physics_process(0.016)
 	assert(boss.boss_phase == 2, "Boss must enter phase two below 285 health")
 	boss.take_hit(170, Vector3.ZERO)
-	await physics_frame
+	assert(boss.health == 110, "Second boss hit must reduce health below phase-three threshold")
+	boss._physics_process(0.016)
 	assert(boss.boss_phase == 3, "Boss must enter phase three below 130 health")
 	boss.queue_free()
 	print("SMOKE: boss phase transitions passed")
