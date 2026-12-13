@@ -662,6 +662,18 @@ func enemy_lunge(enemy: Node3D, direction: Vector3) -> void:
 	camera_shake = maxf(camera_shake, 0.08)
 	_spawn_burst(enemy.global_position + Vector3.UP, Color(0.18, 0.42, 0.95), 5)
 
+func player_hit_feedback(origin: Vector3) -> void:
+	camera_shake = maxf(camera_shake, 0.38)
+	_spawn_burst(origin + Vector3.UP * 1.1, Color(1.0, 0.12, 0.08), 12)
+	if is_instance_valid(camera):
+		var flash := ColorRect.new()
+		flash.color = Color(0.8, 0.06, 0.035, 0.18)
+		flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		hud.add_child(flash)
+		var tween := create_tween()
+		tween.tween_property(flash, "modulate:a", 0.0, 0.22)
+		tween.tween_callback(flash.queue_free)
+
 func player_dash(origin: Vector3, direction: Vector3) -> void:
 	camera_shake = maxf(camera_shake, 0.22)
 	_spawn_burst(origin + Vector3.UP * 0.65, Color(0.12, 0.62, 1.0), 14)
