@@ -477,8 +477,8 @@ func _build_camera() -> void:
 	camera.position = Vector3(0, 4.2, 5.6)
 	camera.current = true
 	camera.fov = 56.0
-	camera.look_at(Vector3.ZERO, Vector3.UP)
 	add_child(camera)
+	camera.look_at(Vector3.ZERO, Vector3.UP)
 
 func _style_bar(bar: ProgressBar, background_color: Color, fill_color: Color) -> void:
 	var background := StyleBoxFlat.new()
