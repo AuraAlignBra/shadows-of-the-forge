@@ -30,6 +30,7 @@ var combo_timer := 0.0
 var camera_shake := 0.0
 var camera_fov_kick := 0.0
 var upgrade_panel: PanelContainer
+var pause_panel: PanelContainer
 var best_wave := 0
 var best_souls := 0
 var save_path := "user://forge_save.cfg"
@@ -493,6 +494,7 @@ func _style_bar(bar: ProgressBar, background_color: Color, fill_color: Color) ->
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(hud)
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -527,6 +529,13 @@ func _build_hud() -> void:
 	combo_label.add_theme_font_size_override("font_size", 18)
 	combo_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
 	top.add_child(combo_label)
+	var pause_button := Button.new()
+	pause_button.text = "Ⅱ"
+	pause_button.custom_minimum_size = Vector2(52, 36)
+	pause_button.add_theme_font_size_override("font_size", 20)
+	pause_button.tooltip_text = "Pause the run"
+	pause_button.pressed.connect(_toggle_pause)
+	top.add_child(pause_button)
 	boss_bar = ProgressBar.new()
 	boss_bar.anchor_left = 0.5
 	boss_bar.anchor_right = 0.5
@@ -628,6 +637,66 @@ func _add_touch_button(parent: Control, caption: String, action: String, pos: Ve
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	parent.add_child(button)
+
+func _toggle_pause() -> void:
+	if game_state != "playing":
+		return
+	if get_tree().paused:
+		_resume_game()
+		return
+	if is_instance_valid(pause_panel):
+		pause_panel.queue_free()
+	pause_panel = PanelContainer.new()
+	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	pause_panel.offset_left = -190
+	pause_panel.offset_top = -112
+	pause_panel.offset_right = 190
+	pause_panel.offset_bottom = 112
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.012, 0.024, 0.048, 0.98)
+	panel_style.border_color = Color(0.18, 0.56, 0.92, 0.98)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(14)
+	panel_style.content_margin_left = 24
+	panel_style.content_margin_right = 24
+	panel_style.content_margin_top = 18
+	panel_style.content_margin_bottom = 18
+	pause_panel.add_theme_stylebox_override("panel", panel_style)
+	hud.add_child(pause_panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 12)
+	pause_panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "FORGE PAUSED"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 24)
+	heading.add_theme_color_override("font_color", Color(0.68, 0.86, 1.0))
+	stack.add_child(heading)
+	var resume := Button.new()
+	resume.text = "RETURN TO BATTLE"
+	resume.custom_minimum_size = Vector2(300, 48)
+	resume.pressed.connect(_resume_game)
+	stack.add_child(resume)
+	var restart := Button.new()
+	restart.text = "RESTART RUN"
+	restart.custom_minimum_size = Vector2(300, 44)
+	restart.pressed.connect(_restart_from_pause)
+	stack.add_child(restart)
+	get_tree().paused = true
+
+
+func _resume_game() -> void:
+	get_tree().paused = false
+	if is_instance_valid(pause_panel):
+		pause_panel.queue_free()
+	pause_panel = null
+
+
+func _restart_from_pause() -> void:
+	get_tree().paused = false
+	_restart_game()
+
 
 func _show_title() -> void:
 	message_label.text = "SHADOWS OF THE FORGE\n\nA realm consumed by the Hollow.\nOne last flame remains.\n\nBEST: WAVE %d  •  SOULS %d\nMOVE • STRIKE • DASH • NOVA" % [best_wave, best_souls]
