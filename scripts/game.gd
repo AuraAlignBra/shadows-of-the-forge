@@ -539,14 +539,16 @@ func _build_hud() -> void:
 	_style_bar(boss_bar, Color(0.19, 0.025, 0.055), Color(0.9, 0.12, 0.16))
 	root.add_child(boss_bar)
 
+	# Vitality sits beneath the title, clear of the left-hand movement pad.
 	var bottom := VBoxContainer.new()
 	bottom.anchor_left = 0.0
-	bottom.anchor_top = 1.0
-	bottom.anchor_bottom = 1.0
-	bottom.offset_left = 26
-	bottom.offset_top = -82
-	bottom.offset_right = 300
-	bottom.offset_bottom = -24
+	bottom.anchor_top = 0.0
+	bottom.anchor_bottom = 0.0
+	bottom.offset_left = 28
+	bottom.offset_top = 68
+	bottom.offset_right = 290
+	bottom.offset_bottom = 124
+	bottom.add_theme_constant_override("separation", 3)
 	root.add_child(bottom)
 	status_label = Label.new()
 	status_label.text = "VITALITY"
