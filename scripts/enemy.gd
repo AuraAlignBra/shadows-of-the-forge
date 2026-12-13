@@ -133,7 +133,8 @@ func _build_enemy() -> void:
 		add_child(arm)
 		arm_visuals.append(arm)
 		var claw := MeshInstance3D.new()
-		var claw_mesh := ConeMesh.new()
+		var claw_mesh := CylinderMesh.new()
+		claw_mesh.top_radius = 0.0
 		claw_mesh.bottom_radius = 0.13 if not is_boss else 0.22
 		claw_mesh.height = 0.42 if not is_boss else 0.7
 		claw_mesh.material = SURFACES.make_material(Color(0.12, 0.10, 0.12), 0.42, 0.28, 133, 1.0)
@@ -172,7 +173,8 @@ func _build_enemy() -> void:
 	if is_boss:
 		for spine in range(5):
 			var spike := MeshInstance3D.new()
-			var spike_mesh := ConeMesh.new()
+			var spike_mesh := CylinderMesh.new()
+			spike_mesh.top_radius = 0.0
 			spike_mesh.bottom_radius = 0.28
 			spike_mesh.height = 1.35 + float(spine % 2) * 0.5
 			spike_mesh.material = SURFACES.make_material(Color(0.17, 0.075, 0.12), 0.58, 0.42, 160 + spine, 1.1)
