@@ -927,7 +927,7 @@ func _spawn_slash_arc(origin: Vector3, direction: Vector3) -> void:
 	slash_tween.parallel().tween_property(arc_mat, "albedo_color:a", 0.0, 0.19)
 	slash_tween.tween_callback(arc.queue_free)
 
-func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int) -> void:
+func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int, finisher: bool = false) -> void:
 	_spawn_slash_arc(origin, direction)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
 	for enemy: ForgeEnemy in active_enemies:
@@ -935,14 +935,15 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 			enemies.erase(enemy)
 			continue
 		var offset: Vector3 = enemy.global_position - origin
+		offset.y = 0.0
 		var distance: float = offset.length()
-		if distance <= reach and (distance < 0.1 or direction.dot(offset.normalized()) > -0.05):
+		if distance <= reach and (distance < 0.1 or direction.dot(offset.normalized()) > 0.12):
 			var knock: Vector3 = offset.normalized()
-			enemy.take_hit(damage, knock)
+			enemy.take_hit(damage, knock * (2.0 if finisher else 1.0))
 			combo_count += 1
 			combo_timer = 2.2
-			camera_shake = maxf(camera_shake, 0.12)
-			_spawn_burst(enemy.global_position + Vector3.UP, Color(0.2, 0.7, 1.0), 7)
+			camera_shake = maxf(camera_shake, 0.28 if finisher else 0.12)
+			_spawn_burst(enemy.global_position + Vector3.UP, Color(1.0, 0.48, 0.16) if finisher else Color(0.2, 0.7, 1.0), 16 if finisher else 7)
 
 func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
