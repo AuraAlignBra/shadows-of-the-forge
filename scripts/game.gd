@@ -1174,7 +1174,7 @@ func _process(delta: float) -> void:
 		elif story_chapter == 2:
 			camera_distance = 10.6
 			camera_height = 8.6
-		if wave == 5 and boss_spawned:
+		if (wave == 5 or (game_mode == "eclipse_siege" and wave == 10)) and boss_spawned:
 			camera_distance += 1.5
 			camera_height += 1.0
 		var desired: Vector3 = player.global_position + Vector3.UP * camera_height + camera_back * camera_distance
@@ -1183,7 +1183,7 @@ func _process(delta: float) -> void:
 			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0.0)
 		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 4.8))
 		camera_fov_kick = move_toward(camera_fov_kick, 0.0, delta * 7.0)
-		var target_fov := 59.0 if wave == 5 and boss_spawned else 56.0
+		var target_fov := 59.0 if (wave == 5 or (game_mode == "eclipse_siege" and wave == 10)) and boss_spawned else 56.0
 		camera.fov = lerpf(camera.fov, target_fov + camera_fov_kick, minf(1.0, delta * 7.0))
 		camera.look_at(player.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)
 	if game_state != "playing":
@@ -2114,7 +2114,7 @@ func enemy_killed(enemy: ForgeEnemy) -> void:
 		_boss_death_impact(enemy.global_position)
 		boss_bar.visible = false
 		boss_status_label.visible = false
-		message_label.text = "THE HOLLOW KING HAS FALLEN\nTHE FORGE REMEMBERS"
+		message_label.text = "%s HAS FALLEN\nTHE FORGE REMEMBERS" % CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)
 		get_tree().create_timer(2.4).timeout.connect(func():
 			if game_state == "playing": message_label.text = ""
 		)
