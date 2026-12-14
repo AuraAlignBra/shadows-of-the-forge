@@ -436,12 +436,7 @@ func _physics_process(delta: float) -> void:
 		var offset := target.global_position - global_position
 		offset.y = 0.0
 		var distance := offset.length()
-		if enemy_variant == 3 and not is_boss and distance < 4.2:
-			var retreat := -offset.normalized()
-			velocity.x = retreat.x * speed * 0.82
-			velocity.z = retreat.z * speed * 0.82
-			rotation.y = lerp_angle(rotation.y, atan2(-retreat.x, -retreat.z), delta * 9.0)
-		elif distance > (4.2 if is_boss else (7.2 if enemy_variant == 3 else 1.65)):
+		if distance > (4.2 if is_boss else 1.65):
 			var direction := offset.normalized()
 			# Enemies avoid occupying the same point. This creates readable lanes
 			# around the player instead of a single overlapping damage pile.
@@ -470,8 +465,8 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
 			if attack_timer <= 0.0 and attack_windup <= 0.0:
-				attack_timer = (2.25 - float(boss_phase - 1) * 0.34) if is_boss else (1.85 if enemy_variant == 2 else (1.75 if enemy_variant == 3 else 1.35))
-				attack_windup = (0.72 - float(boss_phase - 1) * 0.10) if is_boss else (0.62 if enemy_variant == 2 else (0.72 if enemy_variant == 3 else 0.38))
+				attack_timer = (2.25 - float(boss_phase - 1) * 0.34) if is_boss else (1.85 if enemy_variant == 2 else 1.35)
+				attack_windup = (0.72 - float(boss_phase - 1) * 0.10) if is_boss else (0.62 if enemy_variant == 2 else 0.38)
 				if is_boss:
 					boss_attack_count += 1
 					var charge_pattern := boss_phase >= 2 and boss_attack_count % 2 == 0
@@ -483,8 +478,6 @@ func _physics_process(delta: float) -> void:
 							game.boss_charge_telegraph(global_position, target.global_position)
 					elif game and game.has_method("boss_telegraph"):
 						game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else (5.2 + float(boss_phase - 1) * 0.8))
-				elif enemy_variant == 3 and game and game.has_method("enemy_ranged_telegraph"):
-					game.enemy_ranged_telegraph(global_position, target.global_position)
 				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_telegraph"):
 					game.enemy_heavy_telegraph(global_position, 2.9)
 				elif game and game.has_method("enemy_light_telegraph"):
@@ -492,11 +485,7 @@ func _physics_process(delta: float) -> void:
 		if attack_windup > 0.0:
 			attack_windup = maxf(0.0, attack_windup - delta)
 			var slam_radius := 5.2 + float(boss_phase - 1) * 0.8
-			if attack_windup <= 0.0 and enemy_variant == 3 and not is_boss and distance >= 3.5 and distance <= 9.0:
-				if game and game.has_method("spawn_seer_bolt"):
-					var bolt_direction := (target.global_position + Vector3.UP * 0.85 - (global_position + Vector3.UP * 1.35)).normalized()
-					game.spawn_seer_bolt(global_position + Vector3.UP * 1.35, bolt_direction, damage)
-			elif attack_windup <= 0.0 and distance <= (slam_radius if is_boss else (2.9 if enemy_variant == 2 else 2.0)):
+			if attack_windup <= 0.0 and distance <= (slam_radius if is_boss else (2.9 if enemy_variant == 2 else 2.0)):
 				if is_boss and boss_phase >= 2 and boss_attack_count % 2 == 0:
 					boss_charge_time = 0.42
 					boss_charge_hit = false
