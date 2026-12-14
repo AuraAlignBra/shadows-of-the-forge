@@ -1259,6 +1259,29 @@ func _spawn_slash_arc(origin: Vector3, direction: Vector3, finisher: bool = fals
 	slash_tween.parallel().tween_property(arc_mat, "albedo_color:a", 0.0, 0.19)
 	slash_tween.tween_callback(arc.queue_free)
 
+func get_attack_facing(origin: Vector3, current_facing: Vector3) -> Vector3:
+	var best_direction := Vector3.ZERO
+	var best_score := -INF
+	for enemy: ForgeEnemy in enemies:
+		if not is_instance_valid(enemy) or enemy.dead:
+			continue
+		var offset: Vector3 = enemy.global_position - origin
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance < 0.15 or distance > 5.0:
+			continue
+		var direction := offset / distance
+		var alignment := current_facing.normalized().dot(direction)
+		if alignment < -0.2:
+			continue
+		# Prefer close targets but retain a small bias toward the current facing.
+		var score := (5.0 - distance) + alignment * 1.15
+		if score > best_score:
+			best_score = score
+			best_direction = direction
+	return best_direction
+
+
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int, finisher: bool = false) -> void:
 	_spawn_slash_arc(origin, direction, finisher)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
