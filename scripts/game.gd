@@ -1067,7 +1067,7 @@ func _show_upgrade_choice() -> void:
 		{"name": "TEMPEST EDGE", "description": "+10 sword damage and a longer combo link.", "kind": "edge"},
 		{"name": "AEGIS HEART", "description": "+25 maximum vitality and restore 35 health.", "kind": "aegis"},
 		{"name": "PHANTOM STEP", "description": "+0.65 movement speed and faster dash recovery.", "kind": "step"},
-		{"name": "STORMHEART", "description": "Nova grows larger, hits harder and recharges faster.", "kind": "nova"}
+		{"name": "STORMHEART", "description": "Nova grows larger, hits harder and recharges faster.", "kind": "nova"},
 		{"name": "ECLIPSE FEED", "description": "Restore 6 vitality whenever you slay a Hollow.", "kind": "harvest"}
 	]
 	choices.shuffle()
