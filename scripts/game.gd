@@ -58,12 +58,15 @@ func _build_world() -> void:
 	env.ambient_light_color = Color(0.27, 0.31, 0.48)
 	env.ambient_light_energy = 0.65
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.glow_enabled = true
+	var mobile_profile := OS.has_feature("android")
+	# Keep the full cinematic profile on desktop; trim costly post-processing on
+	# mobile GPUs while preserving the arena's fog silhouette and emissive runes.
+	env.glow_enabled = not mobile_profile
 	env.glow_intensity = 0.55
 	env.glow_bloom = 0.08
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.075, 0.10, 0.17)
-	env.fog_density = 0.009
+	env.fog_density = 0.0065 if mobile_profile else 0.009
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.12
 	env.adjustment_saturation = 1.08
@@ -74,7 +77,7 @@ func _build_world() -> void:
 	sun.rotation_degrees = Vector3(-48, -28, 0)
 	sun.light_color = Color(0.52, 0.61, 0.86)
 	sun.light_energy = 1.05
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not OS.has_feature("android")
 	add_child(sun)
 
 	_make_box("Arena floor", Vector3(0, -0.6, 0), Vector3(52, 1.2, 52), Color(0.075, 0.085, 0.11), true)
@@ -189,7 +192,7 @@ func _build_world() -> void:
 	cinder_mat.emission_energy_multiplier = 1.2
 	cinder_mesh.material = cinder_mat
 	cinders.draw_pass_1 = cinder_mesh
-	cinders.amount = 28
+	cinders.amount = 14 if OS.has_feature("android") else 28
 	cinders.lifetime = 7.0
 	cinders.position = Vector3(0.0, 1.4, 0.0)
 	add_child(cinders)
@@ -465,8 +468,8 @@ func _make_glow(pos: Vector3, color: Color, power: float) -> void:
 	var light := OmniLight3D.new()
 	light.position = pos
 	light.light_color = color
-	light.light_energy = power
-	light.omni_range = 7.0
+	light.light_energy = power * (0.72 if OS.has_feature("android") else 1.0)
+	light.omni_range = 5.5 if OS.has_feature("android") else 7.0
 	light.shadow_enabled = false
 	add_child(light)
 
