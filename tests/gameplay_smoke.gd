@@ -297,6 +297,7 @@ func _run_smoke_tests() -> void:
 	game._resume_game()
 	assert(not paused, "Resume action must unpause the scene tree")
 	assert(game.find_child("attack_touch_button", true, false).visible, "Combat controls must return after resuming")
+	assert(game.find_child("ReturnToForgeButton", true, false) != null, "Pause menu must offer a route back to the forge title screen")
 	current_stage = "alternate mode wave setup"
 	game.game_mode = "survival"
 	game.wave = 0
@@ -309,6 +310,10 @@ func _run_smoke_tests() -> void:
 	game._start_wave()
 	assert(game.wave == 5 and game.wave_remaining == 0, "Boss Rush must skip directly to the final encounter")
 	assert(game.message_label.text.begins_with("BOSS RUSH"), "Boss Rush must show its own mode introduction")
+	current_stage = "restart selected mode"
+	game._run_again()
+	assert(game.game_mode == "boss_rush" and game.wave == 5, "Retry must restart the same selected mode")
+	assert(is_instance_valid(game.player), "Retry must create a fresh player")
 	print("GAMEPLAY_SMOKE_TESTS: PASS")
 	game.queue_free()
 	await process_frame
