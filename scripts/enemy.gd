@@ -42,10 +42,22 @@ func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = f
 	is_boss = boss
 	enemy_variant = variant
 	if is_boss:
-		health = 520
-		damage = 22
-		speed = 2.15
-		tint = Color(0.16, 0.035, 0.12)
+		match enemy_variant:
+			0: # Cinder Warden — relentless, aggressive opener.
+				health = 500
+				damage = 24
+				speed = 2.45
+				tint = Color(0.32, 0.075, 0.025)
+			1: # Drowned Matriarch — heavier armor and punishing control.
+				health = 610
+				damage = 22
+				speed = 1.95
+				tint = Color(0.025, 0.20, 0.25)
+			_: # Hollow King — final, most dangerous incarnation.
+				health = 700
+				damage = 25
+				speed = 2.2
+				tint = Color(0.16, 0.035, 0.12)
 	if not is_boss:
 		health += strength * 12
 		damage += strength * 2
@@ -75,7 +87,7 @@ func _build_enemy() -> void:
 	mesh.height = 1.85 if not is_boss else 3.25
 	var mat := SURFACES.make_material(tint, 0.48, 0.38, 91 + enemy_variant, 1.35)
 	mat.emission_enabled = is_boss
-	mat.emission = Color(0.45, 0.015, 0.12) if is_boss else Color.BLACK
+	mat.emission = (Color(1.0, 0.12, 0.015) if enemy_variant == 0 else (Color(0.025, 0.62, 0.78) if enemy_variant == 1 else Color(0.45, 0.015, 0.12))) if is_boss else Color.BLACK
 	mat.emission_energy_multiplier = 0.8
 	mat.metallic = 0.35
 	mat.roughness = 0.62
@@ -103,9 +115,10 @@ func _build_enemy() -> void:
 		var ward_material := StandardMaterial3D.new()
 		ward_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		ward_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		ward_material.albedo_color = Color(0.42, 0.16, 1.0, 0.34)
+		var ward_tint := Color(1.0, 0.18, 0.025) if enemy_variant == 0 else (Color(0.06, 0.72, 0.92) if enemy_variant == 1 else Color(0.42, 0.16, 1.0))
+		ward_material.albedo_color = Color(ward_tint.r, ward_tint.g, ward_tint.b, 0.34)
 		ward_material.emission_enabled = true
-		ward_material.emission = Color(0.30, 0.08, 1.0)
+		ward_material.emission = ward_tint
 		ward_material.emission_energy_multiplier = 1.8
 		ward_mesh.material = ward_material
 		ward_visual.mesh = ward_mesh
@@ -615,13 +628,14 @@ func _process(delta: float) -> void:
 	if is_instance_valid(body_material):
 		var phase_tint := base_tint
 		if is_boss and boss_phase == 2:
-			phase_tint = Color(0.30, 0.055, 0.12)
+			phase_tint = base_tint.lightened(0.16)
 		elif is_boss and boss_phase == 3:
-			phase_tint = Color(0.42, 0.045, 0.035)
+			phase_tint = base_tint.lightened(0.30)
 		body_material.albedo_color = phase_tint.lerp(Color(1.0, 0.78, 0.68), hit_flash)
 		if is_boss:
 			var pulse := 0.85 + (sin(animation_clock * (2.0 + float(boss_phase))) + 1.0) * 0.24
-			body_material.emission = Color(0.42, 0.012, 0.08) if boss_phase == 1 else (Color(0.9, 0.045, 0.12) if boss_phase == 2 else Color(1.0, 0.12, 0.015))
+			var boss_glow := Color(1.0, 0.12, 0.015) if enemy_variant == 0 else (Color(0.025, 0.62, 0.78) if enemy_variant == 1 else Color(0.45, 0.015, 0.12))
+			body_material.emission = boss_glow.darkened(0.25) if boss_phase == 1 else (boss_glow if boss_phase == 2 else boss_glow.lightened(0.35))
 			body_material.emission_energy_multiplier = pulse * float(boss_phase) * 0.72
 	var movement := Vector2(velocity.x, velocity.z).length()
 	var stride := sin(animation_clock * 8.0) * clampf(movement / maxf(speed, 0.1), 0.0, 1.4)
