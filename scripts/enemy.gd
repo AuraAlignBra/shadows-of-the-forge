@@ -329,11 +329,11 @@ func _build_enemy() -> void:
 func _build_imported_model() -> bool:
 	if not is_boss and enemy_variant != 2:
 		return false
-	# Use real rigged, textured GLB characters for the siege brute and final boss.
+	# Use imported, textured GLB characters; the Drowned Matriarch gets the heavier orc silhouette.
 	for child in get_children():
 		if child is MeshInstance3D and child != ward_visual:
 			child.visible = false
-	var packed_model: PackedScene = DEMON_FIEND_SCENE if is_boss else ORC_BRUTE_SCENE
+	var packed_model: PackedScene = ORC_BRUTE_SCENE if (not is_boss or enemy_variant == 1) else DEMON_FIEND_SCENE
 	imported_model = packed_model.instantiate() as Node3D
 	if not is_instance_valid(imported_model):
 		return false
