@@ -945,6 +945,36 @@ func boss_telegraph(origin: Vector3, radius: float) -> void:
 	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.32, 0.48)
 	warning_tween.tween_callback(warning.queue_free)
 
+func boss_charge_telegraph(origin: Vector3, target_position: Vector3) -> void:
+	# A bright floor lane gives the player a readable dodge window.
+	var offset := target_position - origin
+	offset.y = 0.0
+	if offset.length() < 0.1:
+		return
+	var lane := MeshInstance3D.new()
+	var lane_mesh := BoxMesh.new()
+	lane_mesh.size = Vector3(1.25, 0.035, offset.length())
+	var lane_mat := StandardMaterial3D.new()
+	lane_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lane_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	lane_mat.albedo_color = Color(1.0, 0.035, 0.015, 0.48)
+	lane_mat.emission_enabled = true
+	lane_mat.emission = Color(1.0, 0.025, 0.005)
+	lane_mat.emission_energy_multiplier = 2.4
+	lane_mesh.material = lane_mat
+	lane.mesh = lane_mesh
+	lane.position = origin + offset * 0.5 + Vector3.UP * 0.075
+	lane.rotation.y = atan2(-offset.x, -offset.z)
+	add_child(lane)
+	var lane_tween := create_tween()
+	lane_tween.tween_property(lane_mat, "albedo_color:a", 0.12, 0.58)
+	lane_tween.tween_callback(lane.queue_free)
+
+func boss_charge_impact(origin: Vector3) -> void:
+	camera_shake = maxf(camera_shake, 0.58)
+	combat_hitstop(0.055, 0.18)
+	_spawn_burst(origin + Vector3.UP * 0.7, Color(1.0, 0.12, 0.025), 20)
+
 func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> void:
 	camera_shake = maxf(camera_shake, 0.72)
 	_spawn_burst(origin + Vector3.UP * 0.25, Color(1.0, 0.16, 0.08), 24)
