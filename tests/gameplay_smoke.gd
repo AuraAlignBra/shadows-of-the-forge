@@ -36,6 +36,8 @@ func _run_smoke_tests() -> void:
 	await process_frame
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
 	assert(is_instance_valid(game.player), "Player must spawn")
+	var player: Variant = game.player
+	var enemy_script: Script = load("res://scripts/enemy.gd")
 	assert(player.find_child("BladeFuller", true, false) != null, "Hero sword must include its emissive fuller")
 	assert(player.find_child("ForgedGreave", true, false) != null, "Hero must spawn with layered leg armor")
 	var swift_model: Variant = enemy_script.new()
@@ -53,7 +55,6 @@ func _run_smoke_tests() -> void:
 	print("SMOKE: gameplay started")
 
 	current_stage = "perfect dodge and riposte"
-	var player: Variant = game.player
 	var starting_health: int = player.health
 	player.dash_time = 0.2
 	player.invulnerable_time = 0.28
@@ -65,7 +66,6 @@ func _run_smoke_tests() -> void:
 	print("SMOKE: perfect dodge and riposte passed")
 
 	current_stage = "enemy death"
-	var enemy_script: Script = load("res://scripts/enemy.gd")
 	var enemy: Variant = enemy_script.new()
 	enemy.setup(player, game, 0, false, 0)
 	enemy.position = Vector3(2.0, 0.2, 0.0)
