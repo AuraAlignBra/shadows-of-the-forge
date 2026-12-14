@@ -894,8 +894,8 @@ func _show_title() -> void:
 	message_label.anchor_bottom = 0.02
 	message_label.offset_top = 0
 	message_label.offset_bottom = 100
-	var viewport_size := get_viewport_rect().size
-	var compact_layout := viewport_size.x < 620.0
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var compact_layout: bool = viewport_size.x < 620.0
 	var menu_width := minf(480.0, maxf(240.0, viewport_size.x - 32.0))
 	message_label.add_theme_font_size_override("font_size", 20 if compact_layout else 24)
 	var menu := VBoxContainer.new()
