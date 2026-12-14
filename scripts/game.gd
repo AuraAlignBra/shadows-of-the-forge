@@ -1047,7 +1047,7 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 	message_label.anchor_bottom = 0.18
 	message_label.offset_top = 0
 	message_label.offset_bottom = 180
-	message_label.add_theme_font_size_override("font_size", 30)
+	message_label.add_theme_font_size_override("font_size", 22 if hud_compact_layout else 30)
 	_build_world(story_chapter)
 	game_state = "playing"
 	_set_gameplay_controls_visible(true)
