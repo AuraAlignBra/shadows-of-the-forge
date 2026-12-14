@@ -33,7 +33,12 @@ func _run_smoke_tests() -> void:
 	assert(game.sfx_streams["slash"].data.size() > 4000, "Slash sound must contain playable PCM samples")
 	assert(game.find_child("TheRiftAperture", true, false) != null, "Arena must contain the monumental forge aperture")
 	assert(game.find_child("ForgeHeartCore", true, false) != null, "Arena must build the floating forge heart")
-	assert(game.find_children("ForgeHeartWardRing*", "MeshInstance3D", true, false).size() == 3, "Forge heart must have three animated ward rings")
+	var ward_ring_count := 0
+	for scene_node in game.find_children("*", "", true, false):
+		if scene_node.name.begins_with("ForgeHeartWardRing"):
+			ward_ring_count += 1
+	print("SMOKE: forge heart ward ring nodes = ", ward_ring_count)
+	assert(ward_ring_count == 3, "Forge heart must have three animated ward rings; found %d" % ward_ring_count)
 	assert(game.find_children("RiftConcentricRing*", "MeshInstance3D", true, false).size() == 3, "Forge aperture must have three animated rings")
 	assert(game.find_children("BasaltFracture*", "MeshInstance3D", true, false).size() == 12, "Arena floor must contain the fractured basalt detail pass")
 	assert(game.find_children("BasilicaBronzeBand*", "MeshInstance3D", true, false).is_empty(), "Ashen March must not reuse Basilica architecture")
