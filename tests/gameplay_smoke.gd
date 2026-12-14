@@ -305,7 +305,9 @@ func _run_smoke_tests() -> void:
 	game.add_child(boss)
 	boss.setup(player, game, 0, true, 0)
 	boss.target = player
+	boss.attack_windup = 0.5
 	boss.take_hit(240, Vector3.ZERO)
+	assert(is_equal_approx(boss.attack_windup, 0.4), "Bosses must resist full interrupts while still losing a little windup time")
 	assert(boss.health == 280, "Boss damage must reduce health before phase transition")
 	boss._update_boss_phase()
 	assert(boss.boss_phase == 2, "Boss must enter phase two below 285 health")
