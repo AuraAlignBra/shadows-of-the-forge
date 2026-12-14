@@ -89,10 +89,7 @@ func _build_body() -> void:
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.32
 	head_mesh.height = 0.64
-	var head_mat := StandardMaterial3D.new()
-	head_mat.albedo_color = Color(0.045, 0.065, 0.095)
-	head_mat.metallic = 0.78
-	head_mat.roughness = 0.34
+	var head_mat := SURFACES.make_material(Color(0.045, 0.065, 0.095), 0.34, 0.78, 42, 1.1)
 	head_mesh.material = head_mat
 	head.mesh = head_mesh
 	head.position = Vector3(0, 2.02, 0)
@@ -143,9 +140,7 @@ func _build_body() -> void:
 	var mantle := MeshInstance3D.new()
 	var mantle_mesh := BoxMesh.new()
 	mantle_mesh.size = Vector3(1.2, 0.22, 0.72)
-	var mantle_mat := StandardMaterial3D.new()
-	mantle_mat.albedo_color = Color(0.035, 0.045, 0.075)
-	mantle_mat.metallic = 0.5
+	var mantle_mat := SURFACES.make_material(Color(0.035, 0.045, 0.075), 0.88, 0.08, 43, 0.8)
 	mantle.mesh = mantle_mesh
 	mantle.material_override = mantle_mat
 	mantle.position = Vector3(0, 1.48, 0.08)
