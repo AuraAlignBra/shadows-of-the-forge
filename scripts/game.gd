@@ -1376,9 +1376,10 @@ func boss_telegraph(origin: Vector3, radius: float) -> void:
 	var warning_mat := StandardMaterial3D.new()
 	warning_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	warning_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	warning_mat.albedo_color = Color(1.0, 0.08, 0.025, 0.0)
+	var boss_color: Color = [Color(1.0, 0.16, 0.025), Color(0.05, 0.68, 0.92), Color(0.78, 0.045, 0.20)][story_chapter]
+	warning_mat.albedo_color = Color(boss_color.r, boss_color.g, boss_color.b, 0.0)
 	warning_mat.emission_enabled = true
-	warning_mat.emission = Color(1.0, 0.025, 0.005)
+	warning_mat.emission = boss_color
 	warning_mat.emission_energy_multiplier = 1.5
 	ring.material = warning_mat
 	warning.mesh = ring
@@ -1395,7 +1396,8 @@ func boss_entrance_impact(origin: Vector3) -> void:
 	_play_sfx("boss", 0.88)
 	camera_shake = maxf(camera_shake, 0.42)
 	camera_fov_kick = maxf(camera_fov_kick, 4.0)
-	_spawn_burst(origin + Vector3.UP * 0.75, Color(0.42, 0.08, 0.82), 38)
+	var entrance_color: Color = [Color(1.0, 0.16, 0.025), Color(0.05, 0.68, 0.92), Color(0.78, 0.045, 0.20)][story_chapter]
+	_spawn_burst(origin + Vector3.UP * 0.75, entrance_color, 38)
 	var seal := MeshInstance3D.new()
 	var seal_mesh := TorusMesh.new()
 	seal_mesh.inner_radius = 0.7
@@ -1432,9 +1434,10 @@ func boss_charge_telegraph(origin: Vector3, target_position: Vector3) -> void:
 	var lane_mat := StandardMaterial3D.new()
 	lane_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	lane_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	lane_mat.albedo_color = Color(1.0, 0.035, 0.015, 0.48)
+	var charge_color: Color = [Color(1.0, 0.16, 0.025), Color(0.05, 0.68, 0.92), Color(0.78, 0.045, 0.20)][story_chapter]
+	lane_mat.albedo_color = Color(charge_color.r, charge_color.g, charge_color.b, 0.48)
 	lane_mat.emission_enabled = true
-	lane_mat.emission = Color(1.0, 0.025, 0.005)
+	lane_mat.emission = charge_color
 	lane_mat.emission_energy_multiplier = 2.4
 	lane_mesh.material = lane_mat
 	lane.mesh = lane_mesh
@@ -1448,11 +1451,13 @@ func boss_charge_telegraph(origin: Vector3, target_position: Vector3) -> void:
 func boss_charge_impact(origin: Vector3) -> void:
 	camera_shake = maxf(camera_shake, 0.58)
 	combat_hitstop(0.055, 0.18)
-	_spawn_burst(origin + Vector3.UP * 0.7, Color(1.0, 0.12, 0.025), 20)
+	var impact_color: Color = [Color(1.0, 0.16, 0.025), Color(0.05, 0.68, 0.92), Color(0.78, 0.045, 0.20)][story_chapter]
+	_spawn_burst(origin + Vector3.UP * 0.7, impact_color, 20)
 
 func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> void:
 	camera_shake = maxf(camera_shake, 0.72)
-	_spawn_burst(origin + Vector3.UP * 0.25, Color(1.0, 0.16, 0.08), 24)
+	var slam_color: Color = [Color(1.0, 0.16, 0.025), Color(0.05, 0.68, 0.92), Color(0.78, 0.045, 0.20)][story_chapter]
+	_spawn_burst(origin + Vector3.UP * 0.25, slam_color, 24)
 	var shockwave := MeshInstance3D.new()
 	var shock_mesh := TorusMesh.new()
 	shock_mesh.inner_radius = 0.72
@@ -1462,9 +1467,9 @@ func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> v
 	var shock_mat := StandardMaterial3D.new()
 	shock_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	shock_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	shock_mat.albedo_color = Color(1.0, 0.12, 0.035, 0.78)
+	shock_mat.albedo_color = Color(slam_color.r, slam_color.g, slam_color.b, 0.78)
 	shock_mat.emission_enabled = true
-	shock_mat.emission = Color(1.0, 0.055, 0.015)
+	shock_mat.emission = slam_color
 	shock_mat.emission_energy_multiplier = 2.2
 	shock_mesh.material = shock_mat
 	shockwave.mesh = shock_mesh
@@ -1487,7 +1492,7 @@ func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> v
 			if game_state != "playing" or not is_instance_valid(player):
 				return
 			camera_shake = maxf(camera_shake, 0.42)
-			var follow_color := Color(1.0, 0.20, 0.025) if phase == 2 else Color(1.0, 0.055, 0.015)
+			var follow_color := slam_color.lightened(0.18) if phase == 2 else slam_color.darkened(0.08)
 			_spawn_burst(origin + Vector3.UP * 0.18, follow_color, 16)
 			var aftershock := MeshInstance3D.new()
 			var after_mesh := TorusMesh.new()
