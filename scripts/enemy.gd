@@ -179,22 +179,24 @@ func _build_enemy() -> void:
 
 	var skull := MeshInstance3D.new()
 	var skull_mesh := SphereMesh.new()
-	skull_mesh.radius = 0.37 if not is_boss else 0.65
-	skull_mesh.height = 0.74 if not is_boss else 1.3
+	skull_mesh.radius = 0.64 if not is_boss else 0.88
+	skull_mesh.height = 1.24 if not is_boss else 1.68
+	skull_mesh.radial_segments = 28
+	skull_mesh.rings = 18
 	var skull_mat := SURFACES.make_material(Color(0.12, 0.035, 0.06), 0.72, 0.22, 94 + enemy_variant, 1.15)
 	skull_mat.emission_enabled = true
 	skull_mat.emission = Color(0.65, 0.025, 0.06)
 	skull_mat.emission_energy_multiplier = 1.5
 	skull_mesh.material = skull_mat
 	skull.mesh = skull_mesh
-	skull.position = Vector3(0, 2.05 if not is_boss else 3.35, -0.03)
+	skull.position = Vector3(0, 2.12 if not is_boss else 3.48, -0.03)
 	add_child(skull)
 
 	for side in [-1.0, 1.0]:
 		var eye := MeshInstance3D.new()
 		var eye_mesh := SphereMesh.new()
-		eye_mesh.radius = 0.065
-		eye_mesh.height = 0.13
+		eye_mesh.radius = 0.105 if not is_boss else 0.16
+		eye_mesh.height = 0.21 if not is_boss else 0.32
 		var eye_mat := StandardMaterial3D.new()
 		var eye_color := Color(1.0, 0.12, 0.015) if enemy_variant == 0 else (Color(0.05, 0.72, 1.0) if enemy_variant == 1 else Color(1.0, 0.025, 0.12))
 		eye_mat.albedo_color = eye_color
@@ -203,7 +205,7 @@ func _build_enemy() -> void:
 		eye_mat.emission_energy_multiplier = 3.0
 		eye_mesh.material = eye_mat
 		eye.mesh = eye_mesh
-		eye.position = Vector3(side * (0.14 if not is_boss else 0.27), 2.08 if not is_boss else 3.38, -0.58 if is_boss else -0.32)
+		eye.position = Vector3(side * (0.25 if not is_boss else 0.38), 2.16 if not is_boss else 3.52, -0.55 if not is_boss else -0.70)
 		add_child(eye)
 
 
