@@ -151,10 +151,7 @@ func _build_body() -> void:
 	body_root.add_child(blade_pivot)
 	blade = MeshInstance3D.new()
 	var blade_mesh := _make_forged_blade_mesh()
-	var blade_mat := StandardMaterial3D.new()
-	blade_mat.albedo_color = Color(0.42, 0.84, 1.0)
-	blade_mat.metallic = 0.92
-	blade_mat.roughness = 0.19
+	var blade_mat := SURFACES.make_material(Color(0.42, 0.84, 1.0), 0.19, 0.92, 914, 0.42)
 	blade_mat.emission_enabled = true
 	blade_mat.emission = Color(0.035, 0.24, 0.52)
 	blade_mat.emission_energy_multiplier = 0.85
