@@ -65,6 +65,17 @@ func _run_smoke_tests() -> void:
 	assert(boss.health == 110, "Second boss hit must reduce health below phase-three threshold")
 	boss._physics_process(0.016)
 	assert(boss.boss_phase == 3, "Boss must enter phase three below 130 health")
+	current_stage = "boss charge contact"
+	player.invulnerable_time = 0.0
+	player.global_position = Vector3(0.0, 0.2, 0.0)
+	boss.global_position = player.global_position - Vector3(0.0, 0.0, 1.7)
+	boss.boss_charge_direction = Vector3(0.0, 0.0, 1.0)
+	boss.boss_charge_time = 0.2
+	boss.boss_charge_hit = false
+	var health_before_charge: int = player.health
+	boss._physics_process(0.016)
+	assert(boss.boss_charge_hit, "Boss charge must register a single contact")
+	assert(player.health < health_before_charge, "Boss charge contact must damage the player")
 	boss.queue_free()
 	print("SMOKE: boss phase transitions passed")
 
