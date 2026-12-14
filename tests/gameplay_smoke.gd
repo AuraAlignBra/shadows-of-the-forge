@@ -96,6 +96,7 @@ func _run_smoke_tests() -> void:
 	assert(is_instance_valid(game.player), "Player must spawn")
 	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
 	game._toggle_pause()
+	await process_frame
 	assert(get_tree().paused and is_instance_valid(game.pause_panel), "Pause action must open a functioning pause overlay")
 	assert(game.pause_panel.size.x <= game.get_viewport().get_visible_rect().size.x, "Pause panel must fit the active mobile viewport")
 	assert(game.pause_panel.find_child("ReturnToForgeButton", true, false) != null, "Pause overlay must expose a return-to-forge action")
@@ -307,6 +308,7 @@ func _run_smoke_tests() -> void:
 
 	current_stage = "upgrade progression"
 	game._show_upgrade_choice()
+	await process_frame
 	assert(is_instance_valid(game.upgrade_panel), "Wave transition must show upgrade choices")
 	var upgrade_viewport_width: float = game.get_viewport().get_visible_rect().size.x
 	assert(game.upgrade_panel.size.x <= upgrade_viewport_width, "Upgrade panel must fit the active mobile viewport")
