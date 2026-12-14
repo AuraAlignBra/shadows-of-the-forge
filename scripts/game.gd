@@ -661,8 +661,8 @@ func _build_hud() -> void:
 	top.offset_bottom = 62
 	root.add_child(top)
 	var title := Label.new()
+	title.name = "HudBrandLabel"
 	title.text = "FORGE" if hud_compact else "SHADOWS  /  THE FORGE"
-	title.visible = not hud_compact
 	title.add_theme_font_size_override("font_size", 20 if hud_compact else 22)
 	title.add_theme_color_override("font_color", Color(0.62, 0.82, 1.0))
 	top.add_child(title)
