@@ -1245,6 +1245,35 @@ func _resolve_forge_hazard() -> void:
 	if is_instance_valid(message_label):
 		message_label.text = ""
 
+func _roll_enemy_variant() -> int:
+	if wave < 2:
+		return 0
+	var roll := rng.randf()
+	if story_chapter == 0:
+		if wave >= 3 and roll < 0.16:
+			return 3
+		if roll < 0.46:
+			return 2
+		if roll < 0.78:
+			return 1
+		return 0
+	if story_chapter == 1:
+		if wave >= 2 and roll < 0.40:
+			return 3
+		if roll < 0.68:
+			return 1
+		if roll < 0.90:
+			return 2
+		return 0
+	# The final realm fields more brutes and ranged Ash Seers.
+	if wave >= 2 and roll < 0.30:
+		return 3
+	if roll < 0.68:
+		return 2
+	if roll < 0.88:
+		return 1
+	return 0
+
 func _spawn_enemy() -> void:
 	if not is_instance_valid(player):
 		return
@@ -1252,8 +1281,8 @@ func _spawn_enemy() -> void:
 	var angle := rng.randf_range(0.0, TAU)
 	var radius := rng.randf_range(14.0, 20.0)
 	enemy.position = Vector3(cos(angle) * radius, 0.2, sin(angle) * radius)
-	var variant := rng.randi_range(0, 3) if wave >= 3 else (rng.randi_range(0, 2) if wave >= 2 else 0)
-	enemy.setup(player, self, maxi(0, wave - 1), false, variant)
+	var variant := _roll_enemy_variant()
+	enemy.setup(player, self, maxi(0, wave - 1) + story_chapter, false, variant)
 	add_child(enemy)
 	enemies.append(enemy)
 
