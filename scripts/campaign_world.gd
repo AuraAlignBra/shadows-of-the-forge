@@ -124,6 +124,17 @@ func _build_ground() -> void:
 		collar.mesh = ring
 		collar.position.y = 1.0
 		column.add_child(collar)
+		var upper_collar := MeshInstance3D.new()
+		upper_collar.name = "ColonnadeBronzeCollar"
+		var upper_ring := TorusMesh.new()
+		upper_ring.inner_radius = 0.38
+		upper_ring.outer_radius = 0.45
+		upper_ring.rings = 8
+		upper_ring.ring_segments = 24
+		upper_ring.material = SURFACES.make_material(Color(0.42, 0.24, 0.10), 0.36, 0.78, 1450 + i, 0.8)
+		upper_collar.mesh = upper_ring
+		upper_collar.position.y = 4.25
+		column.add_child(upper_collar)
 
 func _build_ashen_march() -> void:
 	# A burnt forest opens around a shattered road and a volcanic watch-fort.
