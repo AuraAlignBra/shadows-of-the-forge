@@ -156,8 +156,8 @@ func _build_ashen_march() -> void:
 		rock.scale = Vector3(1.2 + float(i % 3) * 0.4, 1.0 + float(i % 2) * 0.5, 1.1)
 		rock.position = Vector3(cos(i * 2.4) * 23.0, 0.45, sin(i * 2.4) * 23.0)
 		add_child(rock)
-	_box("AshenWatchFort", Vector3(0.0, 3.0, -20.0), Vector3(15.0, 7.0, 2.2), SURFACES.make_material(stone.lightened(0.12), 0.9, 0.05, 1700, 1.3), true)
-	_box("FortGate", Vector3(0.0, 2.4, -18.75), Vector3(4.8, 5.0, 0.7), SURFACES.make_material(dark, 0.9, 0.1, 1701), false)
+	_box("AshenWatchFort", Vector3(0.0, 3.0, -24.0), Vector3(15.0, 7.0, 2.2), SURFACES.make_material(stone.lightened(0.12), 0.9, 0.05, 1700, 1.3), true)
+	_box("FortGate", Vector3(0.0, 2.4, -22.75), Vector3(4.8, 5.0, 0.7), SURFACES.make_material(dark, 0.9, 0.1, 1701), false)
 	# Broken basalt escarpments close the horizon like a natural canyon, not an arena wall.
 	for side in [-1.0, 1.0]:
 		for segment in range(4):
@@ -170,9 +170,9 @@ func _build_ashen_march() -> void:
 			ridge.position = Vector3(side * 24.0, 2.0, -15.0 + float(segment) * 10.0)
 			ridge.rotation.z = float(segment % 3 - 1) * 0.12
 			add_child(ridge)
-	_tower(Vector3(-7.0, 0.0, -20.0), 5.0, 3.5)
-	_tower(Vector3(7.0, 0.0, -20.0), 5.0, 3.5)
-	_add_beacon(Vector3(0.0, 5.4, -19.0), accent)
+	_tower(Vector3(-7.0, 0.0, -24.0), 5.0, 3.5)
+	_tower(Vector3(7.0, 0.0, -24.0), 5.0, 3.5)
+	_add_beacon(Vector3(0.0, 5.4, -23.0), accent)
 	for i in range(6):
 		_box("CinderRoadSlab", Vector3(float(i - 3) * 2.4, 0.035, 9.0 - float(i) * 3.0), Vector3(2.0, 0.12, 2.4), SURFACES.make_material(Color(0.18, 0.075, 0.045), 0.92, 0.04, 1800 + i, 1.2), false)
 
@@ -251,8 +251,8 @@ func _build_drowned_basilica() -> void:
 		shard.position = Vector3(cos(i * 1.8) * 17.0, 1.1, sin(i * 1.8) * 17.0)
 		shard.rotation.z = float(i % 3 - 1) * 0.2
 		add_child(shard)
-	_box("BasilicaSanctum", Vector3(0.0, 3.2, -20.0), Vector3(13.0, 6.8, 2.0), SURFACES.make_material(stone, 0.86, 0.12, 2050, 1.3), true)
-	_add_beacon(Vector3(0.0, 6.8, -18.7), accent)
+	_box("BasilicaSanctum", Vector3(0.0, 3.2, -24.0), Vector3(13.0, 6.8, 2.0), SURFACES.make_material(stone, 0.86, 0.12, 2050, 1.3), true)
+	_add_beacon(Vector3(0.0, 6.8, -22.7), accent)
 
 func _build_hollow_crown() -> void:
 	# The final chapter is a broken citadel suspended over a lightless gulf.
@@ -275,18 +275,18 @@ func _build_hollow_crown() -> void:
 		shard.position = island.position + Vector3.UP * 2.0
 		add_child(shard)
 	for side in [-1.0, 1.0]:
-		_tower(Vector3(side * 10.0, 0.0, -19.0), 7.0, 4.0)
-	_box("HollowThroneDais", Vector3(0.0, 0.7, -16.0), Vector3(11.0, 1.4, 7.0), SURFACES.make_material(stone.lightened(0.12), 0.72, 0.22, 2200, 1.3), true)
-	_box("HollowThroneBack", Vector3(0.0, 4.1, -19.0), Vector3(6.0, 7.0, 1.1), SURFACES.make_material(dark.lightened(0.12), 0.5, 0.45, 2201, 1.2), true)
+		_tower(Vector3(side * 10.0, 0.0, -24.0), 7.0, 4.0)
+	_box("HollowThroneDais", Vector3(0.0, 0.7, -23.0), Vector3(11.0, 1.4, 4.5), SURFACES.make_material(stone.lightened(0.12), 0.72, 0.22, 2200, 1.3), true)
+	_box("HollowThroneBack", Vector3(0.0, 4.1, -25.0), Vector3(6.0, 7.0, 1.1), SURFACES.make_material(dark.lightened(0.12), 0.5, 0.45, 2201, 1.2), true)
 	for i in range(7):
 		var spike := MeshInstance3D.new()
 		var mesh := PrismMesh.new()
 		mesh.size = Vector3(0.6, 2.8 + float(i % 3) * 0.8, 0.65)
 		mesh.material = SURFACES.make_material(accent.darkened(0.18), 0.34, 0.58, 2210 + i)
 		spike.mesh = mesh
-		spike.position = Vector3(float(i - 3) * 1.0, 7.0 + float(i % 3) * 0.45, -19.0)
+		spike.position = Vector3(float(i - 3) * 1.0, 7.0 + float(i % 3) * 0.45, -25.0)
 		add_child(spike)
-	_add_beacon(Vector3(0.0, 8.0, -18.0), accent)
+	_add_beacon(Vector3(0.0, 8.0, -24.0), accent)
 
 func _build_shared_focal_landmark() -> void:
 	var gate := Node3D.new()
