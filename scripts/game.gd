@@ -5,6 +5,7 @@ const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 const SURFACES = preload("res://scripts/surface_factory.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const PROJECTILE_SCRIPT = preload("res://scripts/forge_soul_bolt.gd")
+const CAMPAIGN_WORLD_SCRIPT = preload("res://scripts/campaign_world.gd")
 
 var player: Variant
 var enemies: Array[ForgeEnemy] = []
@@ -51,6 +52,10 @@ var forge_hazard_timer := 0.0
 var forge_hazard_position := Vector3.ZERO
 var forge_hazard_marker: Node3D
 var forge_hazard_active := false
+var campaign_world: Node3D
+var story_chapter := 0
+var game_mode := "story"
+var unlocked_chapter := 0
 
 func _ready() -> void:
 	rng.randomize()
@@ -136,194 +141,15 @@ func _play_sfx(kind: String, pitch: float = 1.0) -> void:
 	voice.pitch_scale = pitch
 	voice.play()
 
-func _build_world() -> void:
-	var world_env := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.012, 0.018, 0.035)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.27, 0.31, 0.48)
-	env.ambient_light_energy = 0.65
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	var mobile_profile := OS.has_feature("android")
-	# Keep the full cinematic profile on desktop; trim costly post-processing on
-	# mobile GPUs while preserving the arena's fog silhouette and emissive runes.
-	env.glow_enabled = not mobile_profile
-	env.glow_intensity = 0.55
-	env.glow_bloom = 0.08
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.075, 0.10, 0.17)
-	env.fog_density = 0.0065 if mobile_profile else 0.009
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 1.08
-	world_env.environment = env
-	add_child(world_env)
-
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_color = Color(0.52, 0.61, 0.86)
-	sun.light_energy = 1.05
-	sun.shadow_enabled = not OS.has_feature("android")
-	add_child(sun)
-
-	_make_box("Arena floor", Vector3(0, -0.6, 0), Vector3(52, 1.2, 52), Color(0.075, 0.085, 0.11), true)
-	_make_box("Outer wall north", Vector3(0, 2.2, -25.5), Vector3(52, 5.5, 1.5), Color(0.12, 0.13, 0.17), true)
-	_make_box("Outer wall south", Vector3(0, 2.2, 25.5), Vector3(52, 5.5, 1.5), Color(0.12, 0.13, 0.17), true)
-	_make_box("Outer wall east", Vector3(25.5, 2.2, 0), Vector3(1.5, 5.5, 52), Color(0.12, 0.13, 0.17), true)
-	_make_box("Outer wall west", Vector3(-25.5, 2.2, 0), Vector3(1.5, 5.5, 52), Color(0.12, 0.13, 0.17), true)
-
-	# Monumental broken colonnade: fluted shafts, carved plinths and fractured capitals.
-	for i in range(14):
-		var angle := TAU * float(i) / 14.0
-		var x := cos(angle) * 20.5
-		var z := sin(angle) * 20.5
-		var column := StaticBody3D.new()
-		column.position = Vector3(x, 0.0, z)
-		column.rotation.y = -angle
-		add_child(column)
-		_add_cylinder(column, 0.0, 0.72, 0.55, 0.72, Color(0.16, 0.18, 0.23), 12)
-		_add_cylinder(column, 0.55, 0.43, 0.48, 4.5, Color(0.19, 0.21, 0.27), 12)
-		# Hammered bronze collars break up the long shafts and catch the cold rim light.
-		for band_y in [1.12, 4.18]:
-			var collar := MeshInstance3D.new()
-			collar.name = "ColonnadeBronzeCollar"
-			var collar_mesh := TorusMesh.new()
-			collar_mesh.inner_radius = 0.425
-			collar_mesh.outer_radius = 0.49
-			collar_mesh.rings = 8
-			collar_mesh.ring_segments = 24
-			collar_mesh.material = SURFACES.make_material(Color(0.36, 0.22, 0.10), 0.34, 0.86, 310, 0.9)
-			collar.mesh = collar_mesh
-			collar.position.y = band_y
-			column.add_child(collar)
-		_add_cylinder(column, 4.88, 0.62, 0.68, 0.42, Color(0.23, 0.24, 0.29), 12)
-		_add_cylinder(column, 5.18, 0.52, 0.42, 0.28, Color(0.12, 0.15, 0.22), 8)
-		_make_glow(Vector3(x, 4.45, z), Color(0.08, 0.42, 1.0), 0.45)
-		if i % 2 == 0:
-			_make_box("Broken capital", Vector3(x + cos(angle) * 0.55, 5.28, z + sin(angle) * 0.55), Vector3(1.15, 0.28, 0.62), Color(0.14, 0.16, 0.22), false)
-	# Radial lintels join the pillars into the remains of a colossal circular temple.
-	for i in range(14):
-		var angle := TAU * (float(i) + 0.5) / 14.0
-		var x := cos(angle) * 20.5
-		var z := sin(angle) * 20.5
-		var lintel := MeshInstance3D.new()
-		var lintel_mesh := BoxMesh.new()
-		lintel_mesh.size = Vector3(5.6, 0.52, 0.72)
-		lintel_mesh.material = SURFACES.make_material(Color(0.12, 0.15, 0.21), 0.88, 0.12, 301 + i, 1.25)
-		lintel.mesh = lintel_mesh
-		lintel.position = Vector3(x, 5.12, z)
-		lintel.rotation.y = -angle
-		add_child(lintel)
-	# Floor inlays and a broad stepped dais establish a strong arena focal point.
-	_add_cylinder(self, -0.18, 7.8, 8.3, 0.34, Color(0.095, 0.12, 0.18), 64)
-	_add_cylinder(self, -0.02, 6.4, 7.2, 0.12, Color(0.16, 0.18, 0.25), 64)
-	_add_cylinder(self, 0.08, 4.8, 5.7, 0.10, Color(0.09, 0.13, 0.21), 64)
-	# Monumental twin statues flank the forge, built from sculptural primitive forms.
-	_build_guardian_statue(Vector3(-8.5, 0.0, -11.5), -0.55)
-	_build_guardian_statue(Vector3(8.5, 0.0, -11.5), 0.55)
-
-	_build_ruined_gate(Vector3(0.0, 0.0, -22.0))
-	_build_arena_details()
-	_build_hanging_relics()
-
-
-	for i in range(8):
-		var angle := TAU * float(i) / 8.0 + 0.2
-		var x := cos(angle) * 10.5
-		var z := sin(angle) * 10.5
-		_make_box("Broken stone", Vector3(x, 0.35, z), Vector3(2.1, 0.7, 1.2), Color(0.19, 0.19, 0.22), true)
-
-	_make_box("Forge dais", Vector3(0, 0.15, -7.0), Vector3(6.0, 0.3, 4.0), Color(0.18, 0.15, 0.17), false)
-	_make_glow(Vector3(0, 0.45, -7.0), Color(0.12, 0.48, 1.0), 2.2)
-	# Inlaid forge circles and rune stones give the arena a readable ancient layout.
-	for ring_index in range(2):
-		var ring := MeshInstance3D.new()
-		var ring_mesh := TorusMesh.new()
-		ring_mesh.inner_radius = 8.7 + float(ring_index) * 3.4
-		ring_mesh.outer_radius = ring_mesh.inner_radius + 0.055
-		ring_mesh.rings = 8
-		ring_mesh.ring_segments = 96
-		var ring_mat := StandardMaterial3D.new()
-		ring_mat.albedo_color = Color(0.035, 0.22, 0.34) if ring_index == 0 else Color(0.18, 0.09, 0.035)
-		ring_mat.emission_enabled = true
-		ring_mat.emission = Color(0.015, 0.16, 0.28) if ring_index == 0 else Color(0.12, 0.045, 0.012)
-		ring_mat.emission_energy_multiplier = 0.75
-		ring_mat.roughness = 0.42
-		ring.mesh = ring_mesh
-		ring.position.y = 0.035 + float(ring_index) * 0.012
-		add_child(ring)
-	for i in range(24):
-		var angle := TAU * float(i) / 24.0
-		var rune_stone := MeshInstance3D.new()
-		var rune_mesh := BoxMesh.new()
-		rune_mesh.size = Vector3(0.55, 0.09, 0.16)
-		var rune_mat := StandardMaterial3D.new()
-		rune_mat.albedo_color = Color(0.12, 0.17, 0.22)
-		rune_mat.emission_enabled = true
-		rune_mat.emission = Color(0.015, 0.18, 0.29)
-		rune_mat.emission_energy_multiplier = 0.45
-		rune_mesh.material = rune_mat
-		rune_stone.mesh = rune_mesh
-		rune_stone.position = Vector3(cos(angle) * 16.0, 0.12, sin(angle) * 16.0)
-		rune_stone.rotation.y = -angle
-		add_child(rune_stone)
-	# Sparse drifting cinders add depth without expensive transparent overdraw.
-	var cinders := GPUParticles3D.new()
-	var cinder_process := ParticleProcessMaterial.new()
-	cinder_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	cinder_process.emission_sphere_radius = 18.0
-	cinder_process.direction = Vector3(0.0, 1.0, 0.0)
-	cinder_process.spread = 24.0
-	cinder_process.initial_velocity_min = 0.08
-	cinder_process.initial_velocity_max = 0.32
-	cinder_process.gravity = Vector3(0.0, 0.04, 0.0)
-	cinder_process.scale_min = 0.025
-	cinder_process.scale_max = 0.07
-	cinders.process_material = cinder_process
-	var cinder_mesh := SphereMesh.new()
-	cinder_mesh.radius = 0.045
-	cinder_mesh.height = 0.09
-	var cinder_mat := StandardMaterial3D.new()
-	cinder_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cinder_mat.albedo_color = Color(0.18, 0.55, 1.0, 0.78)
-	cinder_mat.emission_enabled = true
-	cinder_mat.emission = Color(0.05, 0.35, 1.0)
-	cinder_mat.emission_energy_multiplier = 1.2
-	cinder_mesh.material = cinder_mat
-	cinders.draw_pass_1 = cinder_mesh
-	cinders.amount = 14 if OS.has_feature("android") else 28
-	cinders.lifetime = 7.0
-	cinders.position = Vector3(0.0, 1.4, 0.0)
-	add_child(cinders)
-	cinders.emitting = true
-
-	_make_box("Forge altar", Vector3(0, 1.3, -7.0), Vector3(1.4, 2.3, 1.4), Color(0.08, 0.1, 0.16), true)
-	_build_forge_heart()
-	for i in range(4):
-		var rune := MeshInstance3D.new()
-		var rune_mesh := BoxMesh.new()
-		rune_mesh.size = Vector3(0.18, 2.0, 0.18)
-		var rune_mat := StandardMaterial3D.new()
-		rune_mat.albedo_color = Color(0.08, 0.65, 1.0)
-		rune_mat.emission_enabled = true
-		rune_mat.emission = Color(0.04, 0.4, 1.0)
-		rune_mat.emission_energy_multiplier = 2.4
-		rune_mesh.material = rune_mat
-		rune.mesh = rune_mesh
-		rune.position = Vector3(cos(TAU * i / 4.0) * 1.15, 1.2, -7.0 + sin(TAU * i / 4.0) * 1.15)
-		add_child(rune)
-	for i in range(4):
-		var angle := TAU * float(i) / 4.0
-		var flame := OmniLight3D.new()
-		flame.position = Vector3(cos(angle) * 3.1, 1.4, -7.0 + sin(angle) * 2.1)
-		flame.light_color = Color(0.12, 0.42, 1.0)
-		flame.light_energy = 1.8
-		flame.shadow_enabled = false
-		flame.omni_range = 8.0
-		add_child(flame)
-
-
+func _build_world(chapter_index: int = -1) -> void:
+	if chapter_index >= 0:
+		story_chapter = clampi(chapter_index, 0, 2)
+	if is_instance_valid(campaign_world):
+		campaign_world.queue_free()
+	campaign_world = CAMPAIGN_WORLD_SCRIPT.new()
+	campaign_world.name = "CampaignLocation_%d" % story_chapter
+	add_child(campaign_world)
+	campaign_world.build(story_chapter)
 
 
 func _build_forge_heart() -> void:
@@ -1055,27 +881,70 @@ func _restart_from_pause() -> void:
 
 
 func _show_title() -> void:
-	message_label.text = "SHADOWS OF THE FORGE\n\nA realm consumed by the Hollow.\nOne last flame remains.\n\nBEST: WAVE %d  •  SOULS %d\nMOVE • STRIKE • DASH • NOVA" % [best_wave, best_souls]
-	var start := Button.new()
-	start.text = "ENTER THE FORGE"
-	start.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	start.offset_left = -130
-	start.offset_top = 110
-	start.offset_right = 130
-	start.offset_bottom = 174
-	start.add_theme_font_size_override("font_size", 22)
-	start.pressed.connect(_start_game)
-	hud.add_child(start)
+	message_label.text = "SHADOWS OF THE FORGE\n\nTHREE REALMS. ONE LAST FLAME.\n\nBEST: WAVE %d  •  SOULS %d\nMOVE • STRIKE • DASH • NOVA" % [best_wave, best_souls]
+	var menu := VBoxContainer.new()
+	menu.name = "CampaignModeMenu"
+	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	menu.offset_left = -250
+	menu.offset_top = 88
+	menu.offset_right = 250
+	menu.offset_bottom = 430
+	menu.add_theme_constant_override("separation", 8)
+	hud.add_child(menu)
+	var story_heading := Label.new()
+	story_heading.text = "STORY CAMPAIGN"
+	story_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	story_heading.add_theme_font_size_override("font_size", 18)
+	story_heading.add_theme_color_override("font_color", Color(0.92, 0.62, 0.32))
+	menu.add_child(story_heading)
+	var chapters := [
+		{"name": "I  THE ASHEN MARCH", "description": "Cinder wastes • The first living flame", "index": 0},
+		{"name": "II  THE DROWNED BASILICA", "description": "Sunken cathedral • The tide seal", "index": 1},
+		{"name": "III  THE HOLLOW CROWN", "description": "Broken citadel • The final king", "index": 2}
+	]
+	for item in chapters:
+		var index := int(item["index"])
+		var button := Button.new()
+		button.name = "ChapterSelect_%d" % index
+		button.text = "%s\n%s" % [item["name"], item["description"]]
+		button.custom_minimum_size = Vector2(480, 58)
+		button.disabled = index > unlocked_chapter
+		button.pressed.connect(_start_game.bind(index, "story"))
+		menu.add_child(button)
+	var mode_heading := Label.new()
+	mode_heading.text = "OTHER MODES"
+	mode_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mode_heading.add_theme_font_size_override("font_size", 16)
+	mode_heading.add_theme_color_override("font_color", Color(0.56, 0.78, 0.98))
+	menu.add_child(mode_heading)
+	var survival := Button.new()
+	survival.text = "RIFT SURVIVAL  •  Five escalating waves"
+	survival.custom_minimum_size = Vector2(480, 48)
+	survival.pressed.connect(_start_game.bind(0, "survival"))
+	menu.add_child(survival)
+	var boss_rush := Button.new()
+	boss_rush.text = "BOSS RUSH  •  Face the Hollow King"
+	boss_rush.custom_minimum_size = Vector2(480, 48)
+	boss_rush.pressed.connect(_start_game.bind(2, "boss_rush"))
+	menu.add_child(boss_rush)
 
-func _start_game() -> void:
+func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 	if game_state == "playing":
 		return
+	game_mode = mode
+	story_chapter = clampi(chapter_index, 0, 2)
+	if game_mode == "story":
+		_build_world(story_chapter)
 	game_state = "playing"
 	_set_gameplay_controls_visible(true)
 	message_label.text = ""
 	for child in hud.get_children():
-		if child is Button and child.text == "ENTER THE FORGE":
+		if child is Control and child.name == "CampaignModeMenu":
 			child.queue_free()
+		elif child is Button and child.text == "ENTER THE FORGE":
+			child.queue_free()
+	if is_instance_valid(result_panel):
+		result_panel.queue_free()
 	player = PLAYER_SCRIPT.new()
 	player.game = self
 	player.position = Vector3(0, 0.2, 5.0)
@@ -1085,6 +954,8 @@ func _start_game() -> void:
 	wave = 0
 	kills = 0
 	total_kills = 0
+	if game_mode == "boss_rush":
+		wave = 4
 	_start_wave()
 
 func _show_upgrade_choice() -> void:
@@ -2098,9 +1969,32 @@ func _win_game() -> void:
 		return
 	game_state = "won"
 	_save_run()
-	_show_result_panel("THE FLAME ENDURES", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "FORGE AGAIN")
+	if game_mode == "story" and story_chapter < 2:
+		unlocked_chapter = maxi(unlocked_chapter, story_chapter + 1)
+		var next_name := CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter + 1)
+		_show_result_panel("CHAPTER CLEARED", "%s\nThe seal is broken. A new realm lies beyond.\nSouls claimed: %d" % [next_name, total_kills], "ENTER NEXT REALM", _continue_campaign)
+	elif game_mode == "story":
+		unlocked_chapter = 2
+		_show_result_panel("THE FLAME ENDURES", "The Hollow King has fallen. The three realms are free.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
+	else:
+		_show_result_panel("RIFT CONQUERED", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "RUN AGAIN")
 
-func _show_result_panel(heading: String, details: String, button_text: String) -> void:
+func _continue_campaign() -> void:
+	story_chapter = mini(2, story_chapter + 1)
+	_build_world(story_chapter)
+	if is_instance_valid(result_panel):
+		result_panel.queue_free()
+	game_state = "playing"
+	boss_defeated = false
+	boss_spawned = false
+	wave = 0
+	wave_transition = false
+	player.global_position = Vector3(0.0, 0.2, 5.0)
+	player.health = player.max_health
+	player.heal(999)
+	_start_wave()
+
+func _show_result_panel(heading: String, details: String, button_text: String, next_action: Callable = Callable()) -> void:
 	message_label.text = ""
 	if is_instance_valid(result_panel):
 		result_panel.queue_free()
@@ -2140,7 +2034,7 @@ func _show_result_panel(heading: String, details: String, button_text: String) -
 	var again := Button.new()
 	again.text = button_text
 	again.custom_minimum_size = Vector2(190, 48)
-	again.pressed.connect(_restart_game)
+	again.pressed.connect(next_action if next_action.is_valid() else _restart_game)
 	stack.add_child(again)
 
 func _load_save() -> void:
