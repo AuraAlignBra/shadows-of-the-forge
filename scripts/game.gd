@@ -1915,6 +1915,39 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 				camera_fov_kick = maxf(camera_fov_kick, 3.0)
 			_spawn_burst(enemy.global_position + Vector3.UP, Color(1.0, 0.48, 0.16) if finisher else Color(0.2, 0.7, 1.0), 16 if finisher else 7)
 
+func _enemy_death_impact(origin: Vector3, variant: int) -> void:
+	var soul_color := Color(0.16, 0.62, 1.0)
+	if variant == 1:
+		soul_color = Color(0.16, 0.82, 1.0)
+	elif variant == 2:
+		soul_color = Color(1.0, 0.34, 0.075)
+	elif variant == 3:
+		soul_color = Color(0.62, 0.25, 1.0)
+	_spawn_burst(origin + Vector3.UP * 0.85, soul_color, 18)
+	var soul_ring := MeshInstance3D.new()
+	soul_ring.name = "SoulReleaseRing"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.28
+	ring_mesh.outer_radius = 0.39
+	ring_mesh.rings = 8
+	ring_mesh.ring_segments = 32
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_mat.albedo_color = Color(soul_color.r, soul_color.g, soul_color.b, 0.82)
+	ring_mat.emission_enabled = true
+	ring_mat.emission = soul_color
+	ring_mat.emission_energy_multiplier = 1.8
+	ring_mesh.material = ring_mat
+	soul_ring.mesh = ring_mesh
+	soul_ring.position = Vector3(origin.x, 0.12, origin.z)
+	soul_ring.scale = Vector3.ONE * 0.35
+	add_child(soul_ring)
+	var release := create_tween()
+	release.tween_property(soul_ring, "scale", Vector3.ONE * 2.7, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	release.parallel().tween_property(ring_mat, "albedo_color:a", 0.0, 0.38)
+	release.tween_callback(soul_ring.queue_free)
+
 func _boss_death_impact(origin: Vector3) -> void:
 	# A final, readable arena-wide punctuation mark for the five-wave run.
 	combat_hitstop(0.14, 0.24)
@@ -1948,6 +1981,8 @@ func _boss_death_impact(origin: Vector3) -> void:
 func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
 	total_kills += 1
+	if not enemy.is_boss:
+		_enemy_death_impact(enemy.global_position, enemy.enemy_variant)
 	if is_instance_valid(player) and soul_leech > 0 and not enemy.is_boss:
 		player.heal(soul_leech)
 	if enemy.is_royal_guard and not boss_is_guarded():
