@@ -39,7 +39,7 @@ This is an early playable build. I'm looking for first players to help uncover d
 - Engine: Godot 4.4.1.
 - Android target: ARM64.
 - Renderer: GL Compatibility.
-- Current build: 1.0.1 debug-signed APK.
+- Current build: 1.0.2 debug-signed APK. Includes original synthesized combat audio, persistent sound toggle, Hollow King phase-three rush, and cinematic boss defeat sequence.
 - Automated Godot headless validation and Android APK export are required by CI.
 - A debug-signed APK is suitable for direct testing / sideloading, not a Google Play production release.
 - A production Play release still requires a private release signing key, a release export (preferably AAB), store assets, and completion of Play Console requirements.
