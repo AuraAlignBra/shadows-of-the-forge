@@ -8,7 +8,8 @@ A native 3D dark-fantasy arena action game built with Godot 4.
 - Strike: Space / STRIKE. Chain three directional sword strikes into a heavy finisher.
 - Dash: Shift / DASH.
 - Survive five escalating waves. Defeat enemies for a chance to earn visible healing shards.
-- Face the Hollow King through three escalating combat phases with faster attacks and wider slam zones.
+- Face the Hollow King through three escalating combat phases with faster attacks, wider shockwaves, and a telegraphed charge rush in later phases.
+- Read floating damage numbers, impact reactions and hit-stop feedback to judge the weight of each sword strike.
 - Armored brutes telegraph their area slam; ordinary melee enemies now show a brief strike warning, while the Hollow King's final phase adds a delayed outer shockwave that rewards a well-timed dash.
 - Swift enemies circle before committing, and enemy squads spread out instead of stacking into one damage pile.
 - The Hollow King's rotating royal ward makes him immune while either royal sentinel remains; defeat both guards to expose him.
