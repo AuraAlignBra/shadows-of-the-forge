@@ -96,6 +96,7 @@ func _run_smoke_tests() -> void:
 	var player: Variant = game.player
 	assert(player.find_child("VinylEyeWhite", true, false) != null, "Hero must use oversized vinyl-figure eyes")
 	assert(player.find_child("VinylEyeIris", true, false) != null, "Hero vinyl eyes must have layered irises")
+	assert(player.find_child("VinylEyeHighlight", true, false) != null, "Hero vinyl eyes must have glossy catchlights")
 	var touch_joystick: Control = game.find_child("MovementJoystick", true, false)
 	var strike_button: Button = game.find_child("attack_touch_button", true, false)
 	var dash_button: Button = game.find_child("dash_touch_button", true, false)
