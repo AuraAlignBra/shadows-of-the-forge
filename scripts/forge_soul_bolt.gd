@@ -7,10 +7,13 @@ var speed := 13.5
 var lifetime := 2.4
 var owner_game: Node3D
 var halo_secondary: MeshInstance3D
+var trail_process: ParticleProcessMaterial
 
 func setup(origin: Vector3, destination: Vector3, hit_damage: int, game_ref: Node3D) -> void:
 	global_position = origin + Vector3.UP * 1.15
 	direction = (destination + Vector3.UP * 0.9 - global_position).normalized()
+	if is_instance_valid(trail_process):
+		trail_process.direction = -direction
 	damage = hit_damage
 	owner_game = game_ref
 
@@ -69,7 +72,7 @@ func _ready() -> void:
 	add_child(halo_secondary)
 	var trail := GPUParticles3D.new()
 	trail.name = "SoulBoltTrail"
-	var trail_process := ParticleProcessMaterial.new()
+	trail_process = ParticleProcessMaterial.new()
 	trail_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	trail_process.emission_sphere_radius = 0.10
 	trail_process.direction = -direction
