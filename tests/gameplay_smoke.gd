@@ -300,6 +300,11 @@ func _run_smoke_tests() -> void:
 	current_stage = "upgrade progression"
 	game._show_upgrade_choice()
 	assert(is_instance_valid(game.upgrade_panel), "Wave transition must show upgrade choices")
+	var upgrade_viewport_width: float = game.get_viewport().get_visible_rect().size.x
+	assert(game.upgrade_panel.size.x <= upgrade_viewport_width, "Upgrade panel must fit the active mobile viewport")
+	var upgrade_stack: VBoxContainer = game.upgrade_panel.get_child(0)
+	var upgrade_button: Button = upgrade_stack.get_child(2)
+	assert(upgrade_button.custom_minimum_size.x <= game.upgrade_panel.size.x - 20.0, "Upgrade choices must fit inside the responsive panel")
 	game._choose_upgrade({"kind": "edge"})
 	assert(game.wave == 2, "Choosing a blessing must advance to the next wave")
 	game._choose_upgrade({"kind": "harvest"})
