@@ -47,6 +47,26 @@ var attack_step_speed := 0.0
 func _ready() -> void:
 	_build_body()
 
+func _make_forged_blade_mesh() -> ArrayMesh:
+	# A tapered diamond-section blade catches light along its raised central ridge.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var left := Vector3(-0.16, 0.0, 0.0)
+	var right := Vector3(0.16, 0.0, 0.0)
+	var tip := Vector3(0.0, 1.28, 0.0)
+	var front_ridge := Vector3(0.0, 0.08, 0.065)
+	var back_ridge := Vector3(0.0, 0.08, -0.065)
+	var faces := [
+		[left, tip, front_ridge], [front_ridge, tip, right],
+		[left, back_ridge, tip], [back_ridge, right, tip],
+		[left, front_ridge, back_ridge], [right, back_ridge, front_ridge]
+	]
+	for face in faces:
+		for vertex in face:
+			surface.add_vertex(vertex)
+	surface.generate_normals()
+	return surface.commit()
+
 func _build_body() -> void:
 	body_root = Node3D.new()
 	add_child(body_root)
@@ -134,18 +154,33 @@ func _build_body() -> void:
 	blade_pivot.position = Vector3(0.58, 1.05, -0.12)
 	body_root.add_child(blade_pivot)
 	blade = MeshInstance3D.new()
-	var blade_mesh := BoxMesh.new()
-	blade_mesh.size = Vector3(0.12, 1.25, 0.18)
+	var blade_mesh := _make_forged_blade_mesh()
 	var blade_mat := StandardMaterial3D.new()
-	blade_mat.albedo_color = Color(0.22, 0.78, 1.0)
+	blade_mat.albedo_color = Color(0.42, 0.84, 1.0)
+	blade_mat.metallic = 0.92
+	blade_mat.roughness = 0.19
 	blade_mat.emission_enabled = true
-	blade_mat.emission = Color(0.08, 0.45, 1.0)
-	blade_mat.emission_energy_multiplier = 1.8
+	blade_mat.emission = Color(0.035, 0.24, 0.52)
+	blade_mat.emission_energy_multiplier = 0.85
 	blade.mesh = blade_mesh
 	blade.material_override = blade_mat
-	blade.position = Vector3(0.0, 0.56, 0.0)
+	blade.position = Vector3(0.0, 0.12, 0.0)
 	blade.rotation.z = -0.2
 	blade_pivot.add_child(blade)
+	var fuller := MeshInstance3D.new()
+	fuller.name = "BladeFuller"
+	var fuller_mesh := BoxMesh.new()
+	fuller_mesh.size = Vector3(0.035, 0.88, 0.018)
+	var fuller_mat := StandardMaterial3D.new()
+	fuller_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fuller_mat.albedo_color = Color(0.08, 0.62, 1.0)
+	fuller_mat.emission_enabled = true
+	fuller_mat.emission = Color(0.025, 0.32, 1.0)
+	fuller_mat.emission_energy_multiplier = 2.4
+	fuller.mesh = fuller_mesh
+	fuller.material_override = fuller_mat
+	fuller.position = Vector3(0.0, 0.72, -0.046)
+	blade_pivot.add_child(fuller)
 
 	var crossguard := MeshInstance3D.new()
 	var guard_mesh := BoxMesh.new()
@@ -195,6 +230,47 @@ func _build_body() -> void:
 		bracer.position = Vector3(side * 0.56, 0.91, -0.02)
 		bracer.rotation.z = side * -0.16
 		body_root.add_child(bracer)
+	# Layered waist faulds and articulated greaves break up the capsule silhouette.
+	for side in [-1.0, 1.0]:
+		var fauld := MeshInstance3D.new()
+		fauld.name = "ArmorFauld"
+		var fauld_mesh := BoxMesh.new()
+		fauld_mesh.size = Vector3(0.31, 0.48, 0.13)
+		fauld_mesh.material = SURFACES.make_material(Color(0.13, 0.18, 0.25), 0.34, 0.86, 930, 1.15)
+		fauld.mesh = fauld_mesh
+		fauld.position = Vector3(side * 0.32, 0.58, -0.22)
+		fauld.rotation.z = side * -0.12
+		body_root.add_child(fauld)
+		var greave := MeshInstance3D.new()
+		greave.name = "ForgedGreave"
+		var greave_mesh := BoxMesh.new()
+		greave_mesh.size = Vector3(0.27, 0.48, 0.14)
+		greave_mesh.material = SURFACES.make_material(Color(0.16, 0.21, 0.29), 0.3, 0.9, 932, 1.2)
+		greave.mesh = greave_mesh
+		greave.position = Vector3(side * 0.23, 0.36, -0.19)
+		body_root.add_child(greave)
+		var knee := MeshInstance3D.new()
+		knee.name = "KneeCop"
+		var knee_mesh := SphereMesh.new()
+		knee_mesh.radius = 0.17
+		knee_mesh.height = 0.23
+		knee_mesh.material = chest_mat
+		knee.mesh = knee_mesh
+		knee.position = Vector3(side * 0.23, 0.61, -0.23)
+		body_root.add_child(knee)
+	var chest_ridge := MeshInstance3D.new()
+	chest_ridge.name = "ChestRidge"
+	var chest_ridge_mesh := BoxMesh.new()
+	chest_ridge_mesh.size = Vector3(0.12, 0.62, 0.055)
+	var chest_ridge_mat := StandardMaterial3D.new()
+	chest_ridge_mat.albedo_color = Color(0.04, 0.34, 0.58)
+	chest_ridge_mat.emission_enabled = true
+	chest_ridge_mat.emission = Color(0.015, 0.18, 0.52)
+	chest_ridge_mat.emission_energy_multiplier = 1.15
+	chest_ridge.mesh = chest_ridge_mesh
+	chest_ridge.material_override = chest_ridge_mat
+	chest_ridge.position = Vector3(0.0, 1.16, -0.47)
+	body_root.add_child(chest_ridge)
 	var belt := MeshInstance3D.new()
 	var belt_mesh := BoxMesh.new()
 	belt_mesh.size = Vector3(0.88, 0.14, 0.56)
