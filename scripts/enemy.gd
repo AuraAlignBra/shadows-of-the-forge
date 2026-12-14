@@ -545,7 +545,7 @@ func _physics_process(delta: float) -> void:
 	# ordinary path steering, and contact can only deal damage once.
 	if boss_charge_time > 0.0:
 		boss_charge_time = maxf(0.0, boss_charge_time - delta)
-		var charge_speed := 11.5 + float(boss_phase - 2) * 1.8
+		var charge_speed := 11.5 + float(boss_phase - 2) * 1.8 + (1.8 if enemy_variant == 0 else 0.0)
 		velocity.x = boss_charge_direction.x * charge_speed
 		velocity.z = boss_charge_direction.z * charge_speed
 		rotation.y = lerp_angle(rotation.y, atan2(-boss_charge_direction.x, -boss_charge_direction.z), delta * 16.0)
@@ -605,7 +605,8 @@ func _physics_process(delta: float) -> void:
 				attack_windup = (0.72 - float(boss_phase - 1) * 0.10) if is_boss else (0.62 if enemy_variant == 2 else 0.38)
 				if is_boss:
 					boss_attack_count += 1
-					var charge_pattern := boss_phase >= 2 and boss_attack_count % 2 == 0
+					var charge_interval := 3 if enemy_variant == 1 else 2
+					var charge_pattern := boss_phase >= 2 and boss_attack_count % charge_interval == 0
 					if charge_pattern:
 						var charge_aim := target.global_position - global_position
 						charge_aim.y = 0.0
@@ -620,14 +621,14 @@ func _physics_process(delta: float) -> void:
 					game.enemy_light_telegraph(global_position, 1.85)
 		if attack_windup > 0.0:
 			attack_windup = maxf(0.0, attack_windup - delta)
-			var slam_radius := 5.2 + float(boss_phase - 1) * 0.8
+			var slam_radius := 5.2 + float(boss_phase - 1) * 0.8 + (1.15 if enemy_variant == 1 else 0.0)
 			if attack_windup <= 0.0 and distance <= (slam_radius if is_boss else (2.9 if enemy_variant == 2 else 2.0)):
-				if is_boss and boss_phase >= 2 and boss_attack_count % 2 == 0:
-					boss_charge_time = 0.42
+				if is_boss and boss_phase >= 2 and boss_attack_count % (3 if enemy_variant == 1 else 2) == 0:
+					boss_charge_time = 0.42 + (0.10 if enemy_variant == 0 else 0.0)
 					boss_charge_hit = false
 					attack_timer = maxf(attack_timer, 1.15)
 				elif is_boss and game and game.has_method("boss_slam"):
-					game.boss_slam(global_position, slam_radius, damage, boss_phase)
+					game.boss_slam(global_position, slam_radius, damage + (2 if enemy_variant == 1 else 0), boss_phase)
 				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_slam"):
 					game.enemy_heavy_slam(global_position, 2.9, damage)
 				elif target.has_method("take_damage"):
