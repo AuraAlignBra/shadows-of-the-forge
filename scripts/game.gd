@@ -1053,7 +1053,14 @@ func _start_wave() -> void:
 	boss_defeated = false
 	boss_bar.visible = false
 	spawn_timer = 0.35
-	message_label.text = ("WAVE %d\nFORGE BLESSING: +HEALTH +POWER +SPEED" % wave) if wave > 1 else "WAVE 1\nTHE HOLLOW AWAKENS"
+	if wave == 1 and game_mode == "story":
+		message_label.text = "%s\n%s" % [CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter), CAMPAIGN_WORLD_SCRIPT.chapter_subtitle(story_chapter)]
+	elif wave == 1 and game_mode == "boss_rush":
+		message_label.text = "BOSS RUSH\nTHE FINAL SEAL IS OPEN"
+	elif wave == 1:
+		message_label.text = "RIFT SURVIVAL\nHOLD THE LINE"
+	else:
+		message_label.text = "WAVE %d\nFORGE BLESSING: +HEALTH +POWER +SPEED" % wave
 	get_tree().create_timer(1.7).timeout.connect(func():
 		if game_state == "playing":
 			message_label.text = ""
@@ -1275,7 +1282,8 @@ func _spawn_boss() -> void:
 	boss_spawned = true
 	var boss: ForgeEnemy = ENEMY_SCRIPT.new()
 	boss.position = Vector3(0, 0.2, -19.0)
-	boss.setup(player, self, 0, true)
+	boss.setup(player, self, 0, true, story_chapter)
+	boss.name = ["CinderWarden", "DrownedMatriarch", "HollowKing"][story_chapter]
 	add_child(boss)
 	boss_entrance_impact(boss.global_position)
 	enemies.append(boss)
@@ -1289,12 +1297,13 @@ func _spawn_boss() -> void:
 		guard.is_royal_guard = true
 		add_child(guard)
 		enemies.append(guard)
-	boss_bar.max_value = 520
-	boss_bar.value = 520
+	boss_bar.max_value = boss.health
+	boss_bar.value = boss.health
 	boss_bar.visible = true
 	boss_status_label.visible = true
 	boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS"
-	message_label.text = "THE HOLLOW KING\nHIS LAST GUARD STANDS WITH HIM"
+	var boss_title := ["THE CINDER WARDEN", "THE DROWNED MATRIARCH", "THE HOLLOW KING"][story_chapter]
+	message_label.text = "%s\nTHE ROYAL WARD STANDS WITH IT" % boss_title
 	get_tree().create_timer(2.2).timeout.connect(func():
 		if game_state == "playing": message_label.text = ""
 	)
@@ -1970,10 +1979,12 @@ func _win_game() -> void:
 	_save_run()
 	if game_mode == "story" and story_chapter < 2:
 		unlocked_chapter = maxi(unlocked_chapter, story_chapter + 1)
+		_save_run()
 		var next_name := CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter + 1)
 		_show_result_panel("CHAPTER CLEARED", "%s\nThe seal is broken. A new realm lies beyond.\nSouls claimed: %d" % [next_name, total_kills], "ENTER NEXT REALM", _continue_campaign)
 	elif game_mode == "story":
 		unlocked_chapter = 2
+		_save_run()
 		_show_result_panel("THE FLAME ENDURES", "The Hollow King has fallen. The three realms are free.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
 	else:
 		_show_result_panel("RIFT CONQUERED", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "RUN AGAIN")
