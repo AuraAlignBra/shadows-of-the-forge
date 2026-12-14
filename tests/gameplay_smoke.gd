@@ -90,6 +90,8 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("HudVitalityBackplate", true, false) != null, "Combat HUD must have a distinct vitality plate")
 	game.hud_compact_layout = true
 	game._process(0.016)
+	var compact_brand := game.find_child("HudBrandLabel", true, false) as Label
+	assert(compact_brand != null and compact_brand.visible and compact_brand.text == "FORGE", "Compact HUD must retain a visible, abbreviated game identity")
 	assert(game.wave_label.text == "CH 1 / W01", "Compact HUD must abbreviate story progress for narrow screens")
 	assert(game.kills_label.text.begins_with("K "), "Compact HUD must shorten the soul counter")
 	game.hud_compact_layout = false
