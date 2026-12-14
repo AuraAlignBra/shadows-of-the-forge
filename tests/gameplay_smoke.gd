@@ -19,7 +19,8 @@ func _run_smoke_tests() -> void:
 	assert(test_surface.roughness_texture != null, "PBR surface must generate a roughness map")
 	assert(test_surface.ao_enabled and test_surface.ao_texture != null, "PBR surface must generate an ambient-occlusion map")
 	assert(test_surface.uv1_triplanar, "Architectural materials must use triplanar mapping to avoid stretched box UVs")
-	assert(surface_script.make_material(Color(0.18, 0.22, 0.28), 0.62, 0.24, 99123, 1.1) == test_surface, "Identical surface signatures must reuse cached textures")
+	var cached_surface: StandardMaterial3D = surface_script.make_material(Color(0.18, 0.22, 0.28), 0.62, 0.24, 99123, 1.1, true)
+	assert(cached_surface.get_instance_id() == test_surface.get_instance_id(), "Identical surface signatures must reuse the same cached material instance")
 	print("SMOKE: procedural PBR surface pipeline passed")
 
 	current_stage = "load main scene"
