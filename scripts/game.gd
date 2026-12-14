@@ -1131,6 +1131,13 @@ func _start_wave() -> void:
 			player.attack_damage += 5
 			player.movement_bonus += 0.15
 	wave += 1
+	# Eclipse Siege crosses into the final campaign realm after its first seal.
+	# This changes the actual level geometry, lighting and atmosphere, not only the HUD tint.
+	if game_mode == "eclipse_siege" and wave == 6:
+		_build_world(2)
+		if is_instance_valid(player):
+			player.global_position = Vector3(0.0, 0.2, 5.0)
+			player.velocity = Vector3.ZERO
 	var is_boss_gate := wave == 5 or (game_mode == "eclipse_siege" and wave == 10)
 	wave_remaining = 0 if is_boss_gate else (6 + wave * 2 if game_mode == "trial" else 4 + wave * 2)
 	forge_hazard_active = false
@@ -1147,6 +1154,8 @@ func _start_wave() -> void:
 		message_label.text = "BOSS RUSH\nTHE FINAL SEAL IS OPEN"
 	elif game_mode == "trial":
 		message_label.text = "RELIC TRIAL\nNO FREE HEALING. ELITE ENEMIES."
+	elif game_mode == "eclipse_siege" and wave == 6:
+		message_label.text = "%s\nTHE SECOND SEAL LIES BEYOND THE VOID" % CAMPAIGN_WORLD_SCRIPT.chapter_title(2)
 	elif game_mode == "eclipse_siege" and (wave == 5 or wave == 10):
 		message_label.text = "SEAL GATE %d  /  %s\nTHE ECLIPSE DEEPENS" % [1 if wave == 5 else 2, CAMPAIGN_WORLD_SCRIPT.chapter_boss(_current_boss_chapter())]
 	elif wave == 1 and game_mode == "story":
@@ -1155,7 +1164,7 @@ func _start_wave() -> void:
 		message_label.text = "RIFT SURVIVAL\nHOLD THE LINE"
 	else:
 		message_label.text = "WAVE %d\nFORGE BLESSING: +HEALTH +POWER +SPEED" % wave
-	var intro_duration := 3.6 if wave == 1 and game_mode == "story" else 1.7
+	var intro_duration := 3.6 if (wave == 1 and game_mode == "story") or (wave == 6 and game_mode == "eclipse_siege") else 1.7
 	get_tree().create_timer(intro_duration).timeout.connect(func():
 		if game_state == "playing" and wave_intro_serial == intro_serial:
 			message_label.text = ""
