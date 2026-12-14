@@ -38,6 +38,7 @@ var message_label: Label
 var camera: Camera3D
 var arena_radius := 23.0
 var rng := RandomNumberGenerator.new()
+var hitstop_serial := 0
 
 func _ready() -> void:
 	rng.randomize()
@@ -1097,6 +1098,7 @@ func enemy_lunge(enemy: Node3D, direction: Vector3) -> void:
 	_spawn_burst(enemy.global_position + Vector3.UP, Color(0.18, 0.42, 0.95), 5)
 
 func player_hit_feedback(origin: Vector3) -> void:
+	combat_hitstop(0.055, 0.18)
 	camera_shake = maxf(camera_shake, 0.38)
 	_spawn_burst(origin + Vector3.UP * 1.1, Color(1.0, 0.12, 0.08), 12)
 	if is_instance_valid(camera):
@@ -1110,6 +1112,7 @@ func player_hit_feedback(origin: Vector3) -> void:
 
 func player_perfect_dodge(origin: Vector3) -> void:
 	# Reward a correctly timed dash with a charged riposte, not just immunity.
+	combat_hitstop(0.075, 0.10)
 	camera_shake = maxf(camera_shake, 0.16)
 	camera_fov_kick = maxf(camera_fov_kick, 2.2)
 	_spawn_burst(origin + Vector3.UP * 0.9, Color(0.22, 0.82, 1.0), 22)
@@ -1282,6 +1285,18 @@ func get_attack_facing(origin: Vector3, current_facing: Vector3) -> Vector3:
 	return best_direction
 
 
+func combat_hitstop(duration: float = 0.045, intensity: float = 0.16) -> void:
+	# Brief real-time hit pause gives impacts weight without freezing UI timers.
+	hitstop_serial += 1
+	var serial := hitstop_serial
+	Engine.time_scale = clampf(intensity, 0.08, 1.0)
+	var release := get_tree().create_timer(duration, true, false, true)
+	release.timeout.connect(func():
+		if serial == hitstop_serial:
+			Engine.time_scale = 1.0
+	)
+
+
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int, finisher: bool = false) -> void:
 	_spawn_slash_arc(origin, direction, finisher)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
@@ -1295,6 +1310,7 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 		if distance <= reach and (distance < 0.1 or direction.dot(offset.normalized()) > 0.12):
 			var knock: Vector3 = offset.normalized()
 			enemy.take_hit(damage, knock * (2.0 if finisher else 1.0))
+			combat_hitstop(0.065 if finisher else 0.038, 0.12 if finisher else 0.22)
 			combo_count += 1
 			combo_timer = 2.2
 			camera_shake = maxf(camera_shake, 0.34 if finisher else 0.12)
