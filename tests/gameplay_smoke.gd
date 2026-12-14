@@ -52,6 +52,8 @@ func _run_smoke_tests() -> void:
 	var enemy_script: Script = load("res://scripts/enemy.gd")
 	assert(player.find_child("BladeFuller", true, false) != null, "Hero sword must include its emissive fuller")
 	assert(player.find_child("ForgedGreave", true, false) != null, "Hero must spawn with layered leg armor")
+	game.player_attack(player.global_position, Vector3.FORWARD, 0.1, 1, false, 2)
+	assert(game.find_child("SlashArc_Stage_2", true, false) != null, "Second combo strike must use its own violet slash arc")
 	assert(player.find_child("HeroWarPauldron", true, false) != null, "Hero must spawn with sculpted shoulder armor")
 	assert(player.find_child("ShoulderLance", true, false) != null, "Hero armor must have a readable shoulder silhouette")
 	assert(player.body_flash_material.roughness_texture != null, "Hero armour must use a roughness map")
