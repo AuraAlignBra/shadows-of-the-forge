@@ -769,6 +769,13 @@ func _set_gameplay_controls_visible(visible: bool) -> void:
 	for control in get_tree().get_nodes_in_group("gameplay_controls"):
 		if control is CanvasItem:
 			control.visible = visible
+		if not visible and control.has_method("_release_all"):
+			control.call("_release_all")
+	if not visible:
+		# Hiding a pressed mobile control must not leave a virtual action stuck
+		# when the player pauses, dies or returns to the forge.
+		for action in ["attack", "dash", "special"]:
+			Input.action_release(action)
 
 func _add_touch_button(parent: Control, caption: String, action: String, pos: Vector2, dimensions: Vector2) -> void:
 	var button := Button.new()
