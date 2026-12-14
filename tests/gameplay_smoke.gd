@@ -158,6 +158,21 @@ func _run_smoke_tests() -> void:
 	game.boss_entrance_impact(Vector3(0.0, 0.2, -19.0))
 	assert(game.camera_fov_kick >= 4.0, "Boss entrance must trigger the camera reveal")
 
+	current_stage = "chapter enemy composition"
+	game.story_chapter = 1
+	game.wave = 3
+	game.rng.seed = 8191
+	var drowned_seer_can_spawn := false
+	for roll_index in range(64):
+		if game._roll_enemy_variant() == 3:
+			drowned_seer_can_spawn = true
+			break
+	assert(drowned_seer_can_spawn, "Drowned Basilica must introduce ranged Ash Seers")
+	game.story_chapter = 0
+	game.wave = 1
+	assert(game._roll_enemy_variant() == 0, "The first Ashen March wave must introduce basic melee enemies")
+	game.story_chapter = 0
+
 	current_stage = "chapter boss identities"
 	var matriarch: Variant = enemy_script.new()
 	matriarch.setup(player, game, 0, true, 1)
