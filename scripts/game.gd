@@ -888,14 +888,18 @@ func _show_title() -> void:
 	message_label.anchor_bottom = 0.02
 	message_label.offset_top = 0
 	message_label.offset_bottom = 100
-	message_label.add_theme_font_size_override("font_size", 24)
+	var viewport_size := get_viewport_rect().size
+	var compact_layout := viewport_size.x < 620.0
+	var menu_width := minf(480.0, maxf(280.0, viewport_size.x - 32.0))
+	message_label.add_theme_font_size_override("font_size", 20 if compact_layout else 24)
 	var menu := VBoxContainer.new()
 	menu.name = "CampaignModeMenu"
 	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	menu.offset_left = -250
-	menu.offset_top = -220
-	menu.offset_right = 250
-	menu.offset_bottom = 225
+	menu.offset_left = -menu_width * 0.5
+	menu.offset_top = -220 if viewport_size.y >= 700.0 else -205
+	menu.offset_right = menu_width * 0.5
+	menu.offset_bottom = 225 if viewport_size.y >= 700.0 else 215
+	menu.add_theme_constant_override("separation", 7 if compact_layout else 8)
 	menu.add_theme_constant_override("separation", 8)
 	hud.add_child(menu)
 	var story_heading := Label.new()
@@ -914,7 +918,8 @@ func _show_title() -> void:
 		var button := Button.new()
 		button.name = "ChapterSelect_%d" % index
 		button.text = "%s\n%s" % [item["name"], item["description"]]
-		button.custom_minimum_size = Vector2(480, 58)
+		button.custom_minimum_size = Vector2(menu_width, 58 if not compact_layout else 54)
+		button.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
 		button.disabled = index > unlocked_chapter
 		button.pressed.connect(_start_game.bind(index, "story"))
 		menu.add_child(button)
@@ -927,13 +932,15 @@ func _show_title() -> void:
 	var survival := Button.new()
 	survival.name = "Mode_RiftSurvival"
 	survival.text = "RIFT SURVIVAL  •  Five escalating waves"
-	survival.custom_minimum_size = Vector2(480, 48)
+	survival.custom_minimum_size = Vector2(menu_width, 46 if compact_layout else 48)
+	survival.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
 	survival.pressed.connect(_start_game.bind(0, "survival"))
 	menu.add_child(survival)
 	var boss_rush := Button.new()
 	boss_rush.name = "Mode_BossRush"
 	boss_rush.text = "BOSS RUSH  •  Face the Hollow King"
-	boss_rush.custom_minimum_size = Vector2(480, 48)
+	boss_rush.custom_minimum_size = Vector2(menu_width, 46 if compact_layout else 48)
+	boss_rush.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
 	boss_rush.pressed.connect(_start_game.bind(2, "boss_rush"))
 	menu.add_child(boss_rush)
 
