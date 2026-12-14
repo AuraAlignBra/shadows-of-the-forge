@@ -904,9 +904,9 @@ func _show_title() -> void:
 	story_heading.add_theme_color_override("font_color", Color(0.92, 0.62, 0.32))
 	menu.add_child(story_heading)
 	var chapters := [
-		{"name": "I  THE ASHEN MARCH", "description": "Cinder wastes • The first living flame", "index": 0},
-		{"name": "II  THE DROWNED BASILICA", "description": "Sunken cathedral • The tide seal", "index": 1},
-		{"name": "III  THE HOLLOW CROWN", "description": "Broken citadel • The final king", "index": 2}
+		{"name": "I  THE ASHEN MARCH", "description": "Burnt forest • Reclaim the First Ember", "index": 0},
+		{"name": "II  THE DROWNED BASILICA", "description": "Flooded nave • Silence the drowned bell", "index": 1},
+		{"name": "III  THE HOLLOW CROWN", "description": "Void citadel • Break the Hollow King's seal", "index": 2}
 	]
 	for item in chapters:
 		var index := int(item["index"])
@@ -1140,7 +1140,8 @@ func _process(delta: float) -> void:
 	if wave == 5 and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
 		boss_bar.value = enemies[0].health
 		var warded := boss_is_guarded()
-		boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS" if warded else "THE HOLLOW KING  •  WARD BROKEN"
+		var guardian_name: String = CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)
+		boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS" if warded else "%s  •  WARD BROKEN" % guardian_name
 		boss_status_label.add_theme_color_override("font_color", Color(0.72, 0.48, 1.0) if warded else Color(1.0, 0.42, 0.22))
 
 func _begin_forge_hazard() -> void:
@@ -1183,6 +1184,45 @@ func _begin_forge_hazard() -> void:
 		shard.position = Vector3(cos(shard_angle) * 2.36, 0.12, sin(shard_angle) * 2.36)
 		shard.rotation.z = -shard_angle
 		forge_hazard_marker.add_child(shard)
+	if story_chapter == 1:
+		for ripple_index in range(3):
+			var surge_ring := MeshInstance3D.new()
+			surge_ring.name = "TideSurgeRing_%d" % ripple_index
+			var surge_mesh := TorusMesh.new()
+			surge_mesh.inner_radius = 0.62 + float(ripple_index) * 0.54
+			surge_mesh.outer_radius = surge_mesh.inner_radius + 0.045
+			surge_mesh.rings = 8
+			surge_mesh.ring_segments = 56
+			surge_mesh.material = ring_mat
+			surge_ring.mesh = surge_mesh
+			surge_ring.position.y = 0.08 + float(ripple_index) * 0.025
+			forge_hazard_marker.add_child(surge_ring)
+	elif story_chapter == 2:
+		var void_eye := MeshInstance3D.new()
+		void_eye.name = "VoidImplosionEye"
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.32
+		eye_mesh.height = 0.64
+		var eye_mat := StandardMaterial3D.new()
+		eye_mat.albedo_color = Color(0.035, 0.008, 0.025)
+		eye_mat.emission_enabled = true
+		eye_mat.emission = hazard_color
+		eye_mat.emission_energy_multiplier = 2.8
+		eye_mesh.material = eye_mat
+		void_eye.mesh = eye_mesh
+		void_eye.position.y = 0.2
+		forge_hazard_marker.add_child(void_eye)
+		for shard_index in range(6):
+			var void_shard := MeshInstance3D.new()
+			void_shard.name = "VoidPullShard_%d" % shard_index
+			var shard_mesh := PrismMesh.new()
+			shard_mesh.size = Vector3(0.16, 0.9, 0.18)
+			shard_mesh.material = ring_mat
+			void_shard.mesh = shard_mesh
+			var shard_angle := TAU * float(shard_index) / 6.0
+			void_shard.position = Vector3(cos(shard_angle) * 2.05, 0.16, sin(shard_angle) * 2.05)
+			void_shard.rotation.z = shard_angle + PI
+			forge_hazard_marker.add_child(void_shard)
 	forge_hazard_timer = 1.8
 	forge_hazard_active = true
 	message_label.text = ["THE CINDER CRACKS\nMOVE!", "THE TIDE IS RISING\nESCAPE THE SURGE!", "THE VOID IS COLLAPSING\nBREAK ITS PULL!"][story_chapter]
@@ -1221,6 +1261,14 @@ func _resolve_forge_hazard() -> void:
 		player.take_damage(18)
 		var knockback: Vector3 = (forge_hazard_position - player.global_position).normalized() if story_chapter == 2 else (player.global_position - forge_hazard_position).normalized()
 		player.velocity += knockback * (8.0 if story_chapter == 2 else 6.0)
+	# Realm hazards can punish enemies too, creating positioning opportunities.
+	for enemy in enemies.duplicate():
+		if not is_instance_valid(enemy) or enemy.dead:
+			continue
+		if enemy.global_position.distance_to(forge_hazard_position) < 2.85:
+			var enemy_knockback: Vector3 = (forge_hazard_position - enemy.global_position).normalized() if story_chapter == 2 else (enemy.global_position - forge_hazard_position).normalized()
+			var hazard_damage := 22 if story_chapter == 0 else (15 if story_chapter == 1 else 18)
+			enemy.take_hit(hazard_damage, enemy_knockback)
 	var scorch := MeshInstance3D.new()
 	var scorch_mesh := TorusMesh.new()
 	scorch_mesh.inner_radius = 1.8
