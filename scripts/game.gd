@@ -866,6 +866,11 @@ func _toggle_pause() -> void:
 	restart.custom_minimum_size = Vector2(300, 44)
 	restart.pressed.connect(_restart_from_pause)
 	stack.add_child(restart)
+	var return_title := Button.new()
+	return_title.text = "RETURN TO FORGE"
+	return_title.custom_minimum_size = Vector2(300, 42)
+	return_title.pressed.connect(_restart_from_pause)
+	stack.add_child(return_title)
 	get_tree().paused = true
 
 
@@ -2170,7 +2175,8 @@ func _show_result_panel(heading: String, details: String, button_text: String, n
 	var again := Button.new()
 	again.text = button_text
 	again.custom_minimum_size = Vector2(190, 48)
-	again.pressed.connect(next_action if next_action.is_valid() else _restart_game)
+	var result_action: Callable = next_action if next_action.is_valid() else (_run_again if button_text in ["RUN AGAIN", "RISE AGAIN"] else _restart_game)
+	again.pressed.connect(result_action)
 	stack.add_child(again)
 
 func _load_save() -> void:
@@ -2196,6 +2202,22 @@ func _save_settings() -> void:
 	data.load(save_path)
 	data.set_value("settings", "sound_enabled", sound_enabled)
 	data.save(save_path)
+
+func _run_again() -> void:
+	if is_instance_valid(player):
+		player.queue_free()
+	player = null
+	for enemy: ForgeEnemy in enemies:
+		if is_instance_valid(enemy):
+			enemy.queue_free()
+	enemies.clear()
+	if is_instance_valid(result_panel):
+		result_panel.queue_free()
+	result_panel = null
+	if is_instance_valid(upgrade_panel):
+		upgrade_panel.queue_free()
+	upgrade_panel = null
+	_start_game(story_chapter, game_mode)
 
 func _restart_game() -> void:
 	get_tree().reload_current_scene()
