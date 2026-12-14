@@ -96,6 +96,16 @@ func _run_smoke_tests() -> void:
 	assert(is_instance_valid(game.player), "Player must spawn")
 	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
 	var player: Variant = game.player
+	player.dash_cooldown = 0.8
+	player.special_cooldown = 2.4
+	game._process(0.016)
+	assert(str(game.find_child("dash_touch_button", true, false).text).contains("0.8"), "Dash button must show remaining cooldown")
+	assert(str(game.find_child("special_touch_button", true, false).text).contains("2.4"), "Nova button must show remaining cooldown")
+	player.dash_cooldown = 0.0
+	player.special_cooldown = 0.0
+	game._process(0.016)
+	assert(game.find_child("dash_touch_button", true, false).text == "DASH", "Dash button must return to ready state")
+	assert(game.find_child("special_touch_button", true, false).text == "NOVA", "Nova button must return to ready state")
 	for frame_index in range(30):
 		await process_frame
 	assert(game.camera.global_position.y > player.global_position.y + 6.0, "Combat camera must frame the hero from an elevated tactical angle")
