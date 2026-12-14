@@ -374,7 +374,7 @@ func _build_drowned_bell_sanctum() -> void:
 	sanctum.add_child(bell_rim)
 	for side in [-1.0, 1.0]:
 		_cylinder(sanctum, "BellSupport", 4.4, 0.14, 0.2, 1.55, stone.lightened(0.24), false)
-		var support := sanctum.get_child(sanctum.get_child_count() - 1)
+		var support := sanctum.get_child(sanctum.get_child_count() - 1) as Node3D
 		support.position.x = side * 2.2
 	_add_beacon(Vector3(0.0, 5.7, -13.5), accent)
 
