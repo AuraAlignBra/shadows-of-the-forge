@@ -206,6 +206,15 @@ func _run_smoke_tests() -> void:
 	current_stage = "boss entrance presentation"
 	game.boss_entrance_impact(Vector3(0.0, 0.2, -19.0))
 	assert(game.camera_fov_kick >= 4.0, "Boss entrance must trigger the camera reveal")
+	current_stage = "cancel stale boss aftershocks on restart"
+	player.invulnerable_time = 0.0
+	var health_before_slam: int = player.health
+	game.boss_slam(player.global_position, 2.0, 12, 2)
+	assert(player.health == health_before_slam - 12, "Boss slam must apply its immediate impact")
+	var health_after_slam: int = player.health
+	game.run_generation += 1
+	await create_timer(0.42, true).timeout
+	assert(player.health == health_after_slam, "A delayed boss aftershock must not damage the next run after its generation changes")
 
 	current_stage = "realm hazard signatures"
 	game.wave = 3
