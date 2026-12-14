@@ -126,6 +126,11 @@ func _run_smoke_tests() -> void:
 	game.enemies.erase(strike_dummy)
 	strike_dummy.queue_free()
 	assert(Input.is_action_pressed("move_right"), "Striking must not cancel the movement finger")
+	var strike_drag := InputEventScreenDrag.new()
+	strike_drag.index = 22
+	strike_drag.position = Vector2(8.0, 8.0)
+	strike_button._gui_input(strike_drag)
+	assert(player.combo_stage == 1, "Dragging a held strike finger must not trigger duplicate swings")
 	var strike_release := InputEventScreenTouch.new()
 	strike_release.index = 22
 	strike_release.pressed = false
