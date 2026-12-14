@@ -421,7 +421,9 @@ func _run_smoke_tests() -> void:
 	player.combo_stage = 2
 	game.game_state = "won"
 	game._continue_campaign()
+	assert(game.find_child("CampaignTransitionFade", true, false) != null, "Story chapter continuation must begin with a cinematic fade")
 	await create_timer(1.1, true).timeout
+	assert(game.find_child("CampaignTransitionFade", true, false) == null, "Story chapter fade must clear before gameplay resumes")
 	assert(game.story_chapter == 1 and game.game_state == "playing", "Campaign continuation must enter the next realm")
 	assert(not game.forge_hazard_active and game.forge_hazard_marker == null, "Campaign transition must clear the previous realm's hazard marker")
 	assert(game.forge_hazard_timer == 0.0 and game.forge_hazard_position == Vector3.ZERO, "Campaign transition must reset realm hazard state")
