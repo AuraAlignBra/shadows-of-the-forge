@@ -313,6 +313,7 @@ func _run_smoke_tests() -> void:
 	assert(game.wave == 5 and game.wave_remaining == 0, "Boss Rush must skip directly to the final encounter")
 	assert(game.message_label.text.begins_with("BOSS RUSH"), "Boss Rush must show its own mode introduction")
 	current_stage = "restart selected mode"
+	game.game_state = "won"
 	game._run_again()
 	assert(game.game_mode == "boss_rush" and game.wave == 5, "Retry must restart the same selected mode")
 	assert(is_instance_valid(game.player), "Retry must create a fresh player")
