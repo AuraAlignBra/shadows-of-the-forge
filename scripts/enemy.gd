@@ -323,6 +323,8 @@ func _build_enemy() -> void:
 		_build_archetype_details()
 	elif enemy_variant == 2:
 		_build_orc_furnace_detail()
+		# Keep the rigged Quaternius brute, then layer our bespoke siege armor over it.
+		_build_archetype_details()
 
 func _build_imported_model() -> bool:
 	if not is_boss and enemy_variant != 2:
