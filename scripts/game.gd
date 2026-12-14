@@ -145,6 +145,28 @@ func _play_sfx(kind: String, pitch: float = 1.0) -> void:
 	voice.pitch_scale = pitch
 	voice.play()
 
+func _transition_to_hollow_crown() -> void:
+	# A short blackout conceals the environment swap and makes the chapter
+	# change feel intentional instead of popping the level geometry in place.
+	var fade := ColorRect.new()
+	fade.name = "RealmTransitionFade"
+	fade.color = Color(0.012, 0.006, 0.022, 0.0)
+	fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.z_index = 100
+	hud.add_child(fade)
+	var transition := create_tween()
+	transition.tween_property(fade, "color:a", 1.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transition.tween_callback(func():
+		_build_world(2)
+		if is_instance_valid(player):
+			player.global_position = Vector3(0.0, 0.2, 5.0)
+			player.velocity = Vector3.ZERO
+			player.facing = Vector3.FORWARD
+	)
+	transition.tween_property(fade, "color:a", 0.0, 0.62).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	transition.tween_callback(fade.queue_free)
+
 func _build_world(chapter_index: int = -1) -> void:
 	if chapter_index >= 0:
 		story_chapter = clampi(chapter_index, 0, 2)
@@ -1141,10 +1163,7 @@ func _start_wave() -> void:
 	# Eclipse Siege crosses into the final campaign realm after its first seal.
 	# This changes the actual level geometry, lighting and atmosphere, not only the HUD tint.
 	if game_mode == "eclipse_siege" and wave == 6:
-		_build_world(2)
-		if is_instance_valid(player):
-			player.global_position = Vector3(0.0, 0.2, 5.0)
-			player.velocity = Vector3.ZERO
+		_transition_to_hollow_crown()
 	var is_boss_gate := wave == 5 or (game_mode == "eclipse_siege" and wave == 10)
 	wave_remaining = 0 if is_boss_gate else (6 + wave * 2 if game_mode == "trial" else 4 + wave * 2)
 	forge_hazard_active = false
