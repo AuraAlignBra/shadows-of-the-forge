@@ -162,6 +162,23 @@ func _run_smoke_tests() -> void:
 	game.boss_entrance_impact(Vector3(0.0, 0.2, -19.0))
 	assert(game.camera_fov_kick >= 4.0, "Boss entrance must trigger the camera reveal")
 
+	current_stage = "realm hazard signatures"
+	game.wave = 3
+	game.story_chapter = 1
+	game._begin_forge_hazard()
+	assert(game.find_child("TideSurgeRing_0", true, false) != null, "Drowned Basilica hazard must telegraph a three-ring tidal surge")
+	if is_instance_valid(game.forge_hazard_marker):
+		game.forge_hazard_marker.queue_free()
+	game.forge_hazard_active = false
+	game.story_chapter = 2
+	game._begin_forge_hazard()
+	assert(game.find_child("VoidImplosionEye", true, false) != null, "Hollow Crown hazard must telegraph a void implosion eye")
+	assert(game.find_child("VoidPullShard_0", true, false) != null, "Void implosion must have inward-facing shard markers")
+	if is_instance_valid(game.forge_hazard_marker):
+		game.forge_hazard_marker.queue_free()
+	game.forge_hazard_active = false
+	game.story_chapter = 0
+
 	current_stage = "chapter enemy composition"
 	game.story_chapter = 1
 	game.wave = 3
