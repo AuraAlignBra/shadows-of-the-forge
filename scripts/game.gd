@@ -984,6 +984,7 @@ func _spawn_boss() -> void:
 	boss.position = Vector3(0, 0.2, -19.0)
 	boss.setup(player, self, 0, true)
 	add_child(boss)
+	boss_entrance_impact(boss.global_position)
 	enemies.append(boss)
 	# The King is protected by two elite remnants; clearing them opens room to
 	# read and punish his phase attacks instead of turning the finale into a duel
@@ -1035,6 +1036,35 @@ func boss_telegraph(origin: Vector3, radius: float) -> void:
 	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.72, 0.12)
 	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.32, 0.48)
 	warning_tween.tween_callback(warning.queue_free)
+
+func boss_entrance_impact(origin: Vector3) -> void:
+	# The King tears into the arena with a low-frequency pulse and a spreading rune.
+	_play_sfx("boss", 0.88)
+	camera_shake = maxf(camera_shake, 0.42)
+	camera_fov_kick = maxf(camera_fov_kick, 4.0)
+	_spawn_burst(origin + Vector3.UP * 0.75, Color(0.42, 0.08, 0.82), 38)
+	var seal := MeshInstance3D.new()
+	var seal_mesh := TorusMesh.new()
+	seal_mesh.inner_radius = 0.7
+	seal_mesh.outer_radius = 0.92
+	seal_mesh.rings = 10
+	seal_mesh.ring_segments = 64
+	var seal_material := StandardMaterial3D.new()
+	seal_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	seal_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	seal_material.albedo_color = Color(0.48, 0.055, 0.52, 0.9)
+	seal_material.emission_enabled = true
+	seal_material.emission = Color(0.56, 0.025, 0.8)
+	seal_material.emission_energy_multiplier = 2.8
+	seal_mesh.material = seal_material
+	seal.mesh = seal_mesh
+	seal.position = Vector3(origin.x, 0.12, origin.z)
+	seal.scale = Vector3.ONE * 0.25
+	add_child(seal)
+	var reveal := create_tween()
+	reveal.tween_property(seal, "scale", Vector3.ONE * 5.2, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	reveal.parallel().tween_property(seal_material, "albedo_color:a", 0.0, 0.9)
+	reveal.tween_callback(seal.queue_free)
 
 func boss_charge_telegraph(origin: Vector3, target_position: Vector3) -> void:
 	_play_sfx("boss", 0.82)
