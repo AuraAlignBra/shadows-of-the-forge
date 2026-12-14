@@ -20,6 +20,11 @@ func _run_smoke_tests() -> void:
 	print("SMOKE: title scene ready")
 	assert(str(game.game_state) == "menu", "Game should boot to title")
 	assert(not game.find_child("attack_touch_button", true, false).visible, "Combat controls must stay hidden on the title screen")
+	assert(game.find_child("CampaignModeMenu", true, false) != null, "Title screen must expose campaign and alternate modes")
+	assert(game.find_child("ChapterSelect_0", true, false) != null, "First story chapter must be selectable")
+	assert(game.find_child("ChapterSelect_1", true, false).disabled, "Uncleared story chapters must remain locked")
+	assert(game.find_child("CampaignModeMenu", true, false).find_child("ChapterSelect_0", true, false) != null, "Campaign menu must contain chapter select entries")
+	assert(game.find_child("AshenWatchFort", true, false) != null, "Chapter one must build the Ashen March fort
 	assert(game.sfx_streams.size() == 6, "Six original combat sound effects must be generated")
 	assert(game.sfx_players.size() == 6, "Combat audio must have a six-voice playback pool")
 	assert(game.sfx_streams["slash"].data.size() > 4000, "Slash sound must contain playable PCM samples")
@@ -35,6 +40,17 @@ func _run_smoke_tests() -> void:
 	assert(saved_audio_settings.load(game.save_path) == OK, "Audio settings must persist to the run save")
 	assert(not bool(saved_audio_settings.get_value("settings", "sound_enabled", true)), "Muted state must persist")
 	game.sound_enabled = true
+	current_stage = "chapter environment streaming"
+	game._build_world(1)
+	await process_frame
+	assert(game.find_child("BasilicaRibArch", true, false) != null, "Chapter two must build the Drowned Basilica")
+	assert(game.find_child("AshenWatchFort", true, false) == null, "Chapter transition must remove the previous location")
+	game._build_world(2)
+	await process_frame
+	assert(game.find_child("HollowThroneDais", true, false) != null, "Chapter three must build the Hollow Crown citadel")
+	game._build_world(0)
+	await process_frame
+	assert(game.find_child("AshenWatchFort", true, false) != null, "Returning to chapter one must rebuild its own location")
 
 	current_stage = "start run"
 	game._start_game()
