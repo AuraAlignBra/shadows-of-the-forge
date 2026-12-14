@@ -240,9 +240,28 @@ func _physics_process(delta: float) -> void:
 		var distance := offset.length()
 		if distance > (4.2 if is_boss else 1.65):
 			var direction := offset.normalized()
-			velocity.x = direction.x * speed
-			velocity.z = direction.z * speed
-			rotation.y = atan2(-direction.x, -direction.z)
+			# Enemies avoid occupying the same point. This creates readable lanes
+			# around the player instead of a single overlapping damage pile.
+			var separation := Vector3.ZERO
+			if game and "enemies" in game:
+				for other in game.enemies:
+					if other == self or not is_instance_valid(other):
+						continue
+					var away: Vector3 = global_position - other.global_position
+					away.y = 0.0
+					var gap := away.length()
+					if gap > 0.001 and gap < (2.15 if is_boss else 1.75):
+						separation += away.normalized() * (1.0 - gap / (2.15 if is_boss else 1.75))
+			# The swift Hollow circles before committing; the brute advances
+			# directly and tries to hold the player's escape route.
+			if enemy_variant == 1 and not is_boss and distance < 5.2:
+				var orbit := Vector3(-direction.z, 0.0, direction.x)
+				var orbit_sign := -1.0 if get_instance_id() % 2 == 0 else 1.0
+				direction = (direction * 0.62 + orbit * orbit_sign * 0.78).normalized()
+			var move_direction := (direction + separation * 0.9).normalized()
+			velocity.x = move_direction.x * speed
+			velocity.z = move_direction.z * speed
+			rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 7.0)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
