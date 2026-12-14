@@ -34,6 +34,7 @@ var boss_attack_count := 0
 var boss_charge_time := 0.0
 var boss_charge_direction := Vector3.ZERO
 var boss_charge_hit := false
+var ranged_aim_position := Vector3.ZERO
 var imported_model: Node3D
 var imported_animation: AnimationPlayer
 
@@ -677,13 +678,16 @@ func _physics_process_ranged(delta: float) -> void:
 		if attack_timer <= 0.0 and attack_windup <= 0.0 and distance <= 13.0:
 			attack_timer = 2.65
 			attack_windup = 0.78
+			# Lock the shot to the position shown by the warning. A moving player
+			# can evade the marked impact point instead of being silently tracked.
+			ranged_aim_position = target.global_position
 			if game and game.has_method("enemy_ranged_telegraph"):
-				game.enemy_ranged_telegraph(target.global_position, 1.05)
+				game.enemy_ranged_telegraph(ranged_aim_position, 1.05)
 		if attack_windup > 0.0:
 			attack_windup = maxf(0.0, attack_windup - delta)
-			if attack_windup <= 0.0 and distance <= 14.0:
+			if attack_windup <= 0.0:
 				if game and game.has_method("enemy_ranged_attack"):
-					game.enemy_ranged_attack(global_position, target.global_position, damage)
+					game.enemy_ranged_attack(global_position, ranged_aim_position, damage)
 	velocity.y -= 22.0 * delta
 	if is_on_floor():
 		velocity.y = -0.5
