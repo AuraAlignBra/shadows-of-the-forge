@@ -881,7 +881,7 @@ func _restart_from_pause() -> void:
 
 
 func _show_title() -> void:
-	message_label.text = "SHADOWS OF THE FORGE\nTHREE REALMS. ONE LAST FLAME.\nBEST: WAVE %d  •  SOULS %d" % [best_wave, best_souls]
+	message_label.text = "SHADOWS OF THE FORGE\nTHE HOLLOW STOLE THE THREE SEALS.\nRECLAIM THE FLAME.  •  BEST %d  •  SOULS %d" % [best_wave, best_souls]
 	message_label.anchor_top = 0.02
 	message_label.anchor_bottom = 0.02
 	message_label.offset_top = 0
@@ -1322,7 +1322,7 @@ func _spawn_boss() -> void:
 	boss_bar.visible = true
 	boss_status_label.visible = true
 	boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS"
-	var boss_title := ["THE CINDER WARDEN", "THE DROWNED MATRIARCH", "THE HOLLOW KING"][story_chapter]
+	var boss_title := CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)
 	message_label.text = "%s\nTHE ROYAL WARD STANDS WITH IT" % boss_title
 	get_tree().create_timer(2.2).timeout.connect(func():
 		if game_state == "playing": message_label.text = ""
