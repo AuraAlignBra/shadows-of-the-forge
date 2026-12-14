@@ -86,28 +86,31 @@ func _run_smoke_tests() -> void:
 	assert(player.find_child("ShoulderLance", true, false) != null, "Hero armor must have a readable shoulder silhouette")
 	var bolt_script: Script = load("res://scripts/forge_soul_bolt.gd")
 	var bolt: Variant = bolt_script.new()
-	bolt.setup(Vector3.ZERO, Vector3(0.0, 0.0, -8.0), 9, game)
 	game.add_child(bolt)
+	bolt.setup(Vector3.ZERO, Vector3(0.0, 0.0, -8.0), 9, game)
 	assert(bolt.find_child("SoulBoltTrail", true, false) != null, "Ash Seer bolts must carry an emissive particle trail")
 	assert(bolt.find_child("SoulBoltCyanHalo", true, false) != null, "Ash Seer bolts must have layered rotating halo geometry")
 	bolt.queue_free()
 	assert(player.body_flash_material.roughness_texture != null, "Hero armour must use a roughness map")
 	assert(player.body_flash_material.ao_texture != null, "Hero armour must use ambient occlusion")
 	var swift_model: Variant = enemy_script.new()
+	game.add_child(swift_model)
 	swift_model.setup(player, game, 0, false, 1)
 	assert(swift_model.find_child("SwiftShoulderFin", true, false) != null, "Swift Hollow must have its own silhouette")
 	var brute_model: Variant = enemy_script.new()
+	game.add_child(brute_model)
 	brute_model.setup(player, game, 0, false, 2)
 	assert(brute_model.find_child("BruteSiegeGauntlet", true, false) != null, "Brute Hollow must have heavy siege gauntlets")
 	var seer_model: Variant = enemy_script.new()
+	game.add_child(seer_model)
 	seer_model.setup(player, game, 0, false, 3)
 	assert(seer_model.find_child("AshSeerSoulBow", true, false) != null, "Ash Seer must carry its own soul-bow silhouette")
 	var king_model: Variant = enemy_script.new()
+	game.add_child(king_model)
 	king_model.setup(player, game, 0, true, 2)
 	assert(king_model.find_child("KingsFurnaceCore", true, false) != null, "Hollow King must have a distinct furnace core")
 	assert(king_model.find_child("CinderWardenHorn", true, false) == null, "Hollow King must not reuse Cinder Warden horns")
 	seer_model.position = player.global_position + Vector3(0.0, 0.0, -7.0)
-	game.add_child(seer_model)
 	seer_model.attack_timer = 0.0
 	seer_model._physics_process(0.016)
 	assert(game.find_child("AshSeerTargetMark", true, false) != null, "Ash Seer must telegraph its ranged impact point")
@@ -135,9 +138,9 @@ func _run_smoke_tests() -> void:
 
 	current_stage = "Ash Seer ranged attack"
 	var seer: Variant = enemy_script.new()
+	game.add_child(seer)
 	seer.setup(player, game, 0, false, 3)
 	seer.position = player.global_position + Vector3(0.0, 0.2, -8.0)
-	game.add_child(seer)
 	seer._physics_process(0.016)
 	assert(seer.attack_windup > 0.0, "Ash Seer must telegraph a ranged attack at distance")
 	seer._physics_process(0.8)
@@ -147,9 +150,9 @@ func _run_smoke_tests() -> void:
 
 	current_stage = "enemy death"
 	var enemy: Variant = enemy_script.new()
+	game.add_child(enemy)
 	enemy.setup(player, game, 0, false, 0)
 	enemy.position = Vector3(2.0, 0.2, 0.0)
-	game.add_child(enemy)
 	game.enemies.append(enemy)
 	var previous_kills: int = game.total_kills
 	enemy.take_hit(10000, Vector3.ZERO)
@@ -196,12 +199,14 @@ func _run_smoke_tests() -> void:
 
 	current_stage = "chapter boss identities"
 	var matriarch: Variant = enemy_script.new()
+	game.add_child(matriarch)
 	matriarch.setup(player, game, 0, true, 1)
 	assert(matriarch.health == 610, "Drowned Matriarch must have chapter-specific health")
 	assert(matriarch.find_child("MatriarchTideHalo", true, false) != null, "Drowned Matriarch must have its own tide halo")
 	assert(matriarch.find_child("MatriarchTideHeart", true, false) != null, "Drowned Matriarch must have a unique tide-lit heart")
 	assert(matriarch.find_child("KingsFurnaceCore", true, false) == null, "Drowned Matriarch must not reuse the Hollow King's furnace core")
 	var hollow_king: Variant = enemy_script.new()
+	game.add_child(hollow_king)
 	hollow_king.setup(player, game, 0, true, 2)
 	assert(hollow_king.health == 700, "Hollow King must be the strongest chapter boss")
 	assert(hollow_king.find_children("HollowKingCrownShard_*", "MeshInstance3D", true, false).size() == 7, "Hollow King must wear a unique seven-shard crown")
@@ -210,9 +215,9 @@ func _run_smoke_tests() -> void:
 
 	current_stage = "boss phase progression"
 	var boss: Variant = enemy_script.new()
+	game.add_child(boss)
 	boss.setup(player, game, 0, true, 0)
 	boss.target = player
-	game.add_child(boss)
 	boss.take_hit(240, Vector3.ZERO)
 	assert(boss.health == 280, "Boss damage must reduce health before phase transition")
 	boss._update_boss_phase()
@@ -247,8 +252,8 @@ func _run_smoke_tests() -> void:
 	player.health = player.max_health - 20
 	var health_before_leech: int = player.health
 	var leech_victim: Variant = enemy_script.new()
-	leech_victim.setup(player, game, 0, false, 0)
 	game.add_child(leech_victim)
+	leech_victim.setup(player, game, 0, false, 0)
 	game.enemies.append(leech_victim)
 	leech_victim.take_hit(10000, Vector3.ZERO)
 	assert(player.health == health_before_leech + 6, "Eclipse Feed must restore 6 vitality on a kill")
@@ -288,4 +293,6 @@ func _run_smoke_tests() -> void:
 	assert(game.wave == 5 and game.wave_remaining == 0, "Boss Rush must skip directly to the final encounter")
 	assert(game.message_label.text.begins_with("BOSS RUSH"), "Boss Rush must show its own mode introduction")
 	print("GAMEPLAY_SMOKE_TESTS: PASS")
+	game.queue_free()
+	await process_frame
 	quit(0)
