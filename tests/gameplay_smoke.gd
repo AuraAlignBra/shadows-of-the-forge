@@ -23,6 +23,7 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("CampaignModeMenu", true, false) != null, "Title screen must expose campaign and alternate modes")
 	assert(game.find_child("ChapterSelect_0", true, false) != null, "First story chapter must be selectable")
 	assert(game.find_child("ChapterSelect_1", true, false).disabled, "Uncleared story chapters must remain locked")
+	assert(game.find_child("CampaignModeMenu", true, false).find_child("Button", true, false) != null, "Campaign menu must expose selectable game modes")
 	assert(game.find_child("CampaignModeMenu", true, false).find_child("ChapterSelect_0", true, false) != null, "Campaign menu must contain chapter select entries")
 	assert(game.find_child("AshenWatchFort", true, false) != null, "Chapter one must build the Ashen March fort")
 	assert(game.sfx_streams.size() == 6, "Six original combat sound effects must be generated")
@@ -63,6 +64,7 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("special_touch_button", true, false) != null, "Touch combat controls must expose a Nova button")
 	assert(game.find_child("attack_touch_button", true, false).visible, "Touch combat controls must appear when the run starts")
 	assert(is_instance_valid(game.player), "Player must spawn")
+	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
 	var player: Variant = game.player
 	for frame_index in range(30):
 		await process_frame
