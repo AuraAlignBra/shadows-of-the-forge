@@ -8,8 +8,8 @@ static var _cache: Dictionary = {}
 static func _periodic_noise(u: float, v: float, a: float, b: float, phase: float) -> float:
 	return sin(u * a + sin(v * b + phase) * 0.62 + phase) * cos(v * b + cos(u * a - phase) * 0.48)
 
-static func make_material(base: Color, roughness: float, metallic: float, seed: int, detail: float = 1.0) -> StandardMaterial3D:
-	var cache_key := "%s|%.3f|%.3f|%d|%.2f" % [base.to_html(false), roughness, metallic, seed, detail]
+static func make_material(base: Color, roughness: float, metallic: float, seed: int, detail: float = 1.0, use_triplanar: bool = false) -> StandardMaterial3D:
+	var cache_key := "%s|%.3f|%.3f|%d|%.2f|%s" % [base.to_html(false), roughness, metallic, seed, detail, str(use_triplanar)]
 	if _cache.has(cache_key):
 		return _cache[cache_key]
 	const SIZE := 128
@@ -69,7 +69,7 @@ static func make_material(base: Color, roughness: float, metallic: float, seed: 
 	material.ao_light_affect = 0.32
 	material.metallic = metallic
 	material.uv1_scale = Vector3(8.0, 8.0, 8.0)
-	material.uv1_triplanar = true
-	material.uv1_triplanar_sharpness = 4.0
+	material.uv1_triplanar = use_triplanar
+	material.uv1_triplanar_sharpness = 4.0 if use_triplanar else 1.0
 	_cache[cache_key] = material
 	return material
