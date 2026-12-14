@@ -94,6 +94,44 @@ func _run_smoke_tests() -> void:
 	assert(is_instance_valid(game.player), "Player must spawn")
 	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
 	var player: Variant = game.player
+	assert(player.find_child("VinylEyeWhite", true, false) != null, "Hero must use oversized vinyl-figure eyes")
+	assert(player.find_child("VinylEyeIris", true, false) != null, "Hero vinyl eyes must have layered irises")
+	var touch_joystick: Control = game.find_child("MovementJoystick", true, false)
+	var strike_button: Button = game.find_child("attack_touch_button", true, false)
+	var dash_button: Button = game.find_child("dash_touch_button", true, false)
+	var nova_button: Button = game.find_child("special_touch_button", true, false)
+	assert(strike_button.get_script() == load("res://scripts/action_touch_button.gd"), "Strike must use the native multi-touch button handler")
+	var stick_press := InputEventScreenTouch.new()
+	stick_press.index = 21
+	stick_press.pressed = true
+	stick_press.position = touch_joystick.size * 0.5 + Vector2(48.0, 0.0)
+	touch_joystick._gui_input(stick_press)
+	assert(Input.is_action_pressed("move_right"), "Movement joystick must hold its axis during a second finger action")
+	var strike_press := InputEventScreenTouch.new()
+	strike_press.index = 22
+	strike_press.pressed = true
+	strike_button._gui_input(strike_press)
+	assert(player.combo_stage == 1 and player.attack_cooldown > 0.0, "A second finger must trigger a real sword strike while movement remains held")
+	assert(Input.is_action_pressed("move_right"), "Striking must not cancel the movement finger")
+	var strike_release := InputEventScreenTouch.new()
+	strike_release.index = 22
+	strike_release.pressed = false
+	strike_button._gui_input(strike_release)
+	var stick_release := InputEventScreenTouch.new()
+	stick_release.index = 21
+	stick_release.pressed = false
+	touch_joystick._gui_input(stick_release)
+	assert(not Input.is_action_pressed("move_right"), "Joystick release must clear its movement action")
+	player.attack_cooldown = 0.0
+	player.combo_chain_timer = 0.0
+	player.combo_stage = 0
+	dash_button.pressed.emit()
+	assert(player.dash_time > 0.0, "Dash button must invoke the actual dash action")
+	player.dash_time = 0.0
+	player.dash_cooldown = 0.0
+	player.invulnerable_time = 0.0
+	nova_button.pressed.emit()
+	assert(player.special_cooldown > 0.0, "Nova button must invoke the actual special attack")
 	for frame_index in range(30):
 		await process_frame
 	assert(game.camera.global_position.y > player.global_position.y + 6.0, "Combat camera must frame the hero from an elevated tactical angle")
