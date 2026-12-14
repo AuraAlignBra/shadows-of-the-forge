@@ -1304,6 +1304,10 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 		if not is_instance_valid(enemy):
 			enemies.erase(enemy)
 			continue
+		# A guarded boss is a deliberate no-damage target: don't award fake
+		# combo hits, hit-stop or aim-assist feedback through the royal ward.
+		if enemy.is_boss and boss_is_guarded():
+			continue
 		var offset: Vector3 = enemy.global_position - origin
 		offset.y = 0.0
 		var distance: float = offset.length()
