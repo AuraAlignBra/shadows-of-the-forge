@@ -2302,20 +2302,24 @@ func _show_result_panel(heading: String, details: String, button_text: String, n
 	if is_instance_valid(result_panel):
 		result_panel.queue_free()
 	result_panel = PanelContainer.new()
+	var result_viewport := get_viewport().get_visible_rect().size
+	var result_compact := result_viewport.x < 620.0 or result_viewport.y < 620.0
+	var result_width := minf(460.0, maxf(260.0, result_viewport.x - 28.0))
+	var result_height := 250.0 if result_compact else 252.0
 	result_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	result_panel.offset_left = -230
-	result_panel.offset_top = -126
-	result_panel.offset_right = 230
-	result_panel.offset_bottom = 126
+	result_panel.offset_left = -result_width * 0.5
+	result_panel.offset_top = -result_height * 0.5
+	result_panel.offset_right = result_width * 0.5
+	result_panel.offset_bottom = result_height * 0.5
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.018, 0.03, 0.06, 0.96)
 	style.border_color = Color(0.12, 0.48, 0.82, 0.95)
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(12)
-	style.content_margin_left = 24
-	style.content_margin_right = 24
-	style.content_margin_top = 18
-	style.content_margin_bottom = 18
+	style.content_margin_left = 14 if result_compact else 24
+	style.content_margin_right = 14 if result_compact else 24
+	style.content_margin_top = 14 if result_compact else 18
+	style.content_margin_bottom = 14 if result_compact else 18
 	result_panel.add_theme_stylebox_override("panel", style)
 	hud.add_child(result_panel)
 	var stack := VBoxContainer.new()
@@ -2325,18 +2329,19 @@ func _show_result_panel(heading: String, details: String, button_text: String, n
 	var title := Label.new()
 	title.text = heading
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 25)
+	title.add_theme_font_size_override("font_size", 19 if result_compact else 25)
 	title.add_theme_color_override("font_color", Color(0.65, 0.86, 1.0))
 	stack.add_child(title)
 	var detail := Label.new()
 	detail.text = details
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail.add_theme_font_size_override("font_size", 17)
+	detail.add_theme_font_size_override("font_size", 13 if result_compact else 17)
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_theme_color_override("font_color", Color(0.88, 0.92, 1.0))
 	stack.add_child(detail)
 	var again := Button.new()
 	again.text = button_text
-	again.custom_minimum_size = Vector2(190, 48)
+	again.custom_minimum_size = Vector2(minf(220.0, result_width - 36.0), 46 if result_compact else 48)
 	var result_action: Callable = next_action if next_action.is_valid() else (_run_again if button_text in ["RUN AGAIN", "RISE AGAIN"] else _restart_game)
 	again.pressed.connect(result_action)
 	stack.add_child(again)
