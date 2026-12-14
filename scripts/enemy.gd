@@ -120,7 +120,7 @@ func _build_boss_signature() -> void:
 		var shard_count := 5 if enemy_variant == 0 else 7
 		for i in range(shard_count):
 			var shard := MeshInstance3D.new()
-			shard.name = "CinderCrownShard" if enemy_variant == 0 else "HollowKingCrownShard"
+			shard.name = ("CinderCrownShard_%d" if enemy_variant == 0 else "HollowKingCrownShard_%d") % i
 			var shard_mesh := PrismMesh.new()
 			shard_mesh.size = Vector3(0.34, 1.0 + float(i % 3) * 0.36, 0.34)
 			shard_mesh.material = SURFACES.make_material(color, 0.34, 0.68, 2700 + enemy_variant * 20 + i, 0.9)
