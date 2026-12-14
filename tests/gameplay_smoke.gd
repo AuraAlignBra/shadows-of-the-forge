@@ -48,6 +48,8 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("BasilicaRibArch_0", true, false) != null, "Chapter two must build the Drowned Basilica")
 	assert(game.find_children("ChapterWorldEnvironment", "WorldEnvironment", true, false).size() == 1, "Chapter streaming must keep exactly one active world environment")
 	assert(game.find_child("FloodedNave", true, false) != null, "Basilica must have its flooded nave")
+	assert(game.find_children("BasilicaFloorInlay_*", "MeshInstance3D", true, false).size() == 12, "Basilica must use its own wet-stone floor inlays")
+	assert(game.find_children("BasaltFracture_*", "MeshInstance3D", true, false).is_empty(), "Basilica must not reuse Ashen basalt fractures")
 	assert(game.find_child("DrownedBell", true, false) != null, "Basilica must build its drowned bell landmark")
 	assert(game.find_children("BasilicaBronzeBand_*", "MeshInstance3D", true, false).size() == 28, "Basilica must have its own fourteen banded nave piers")
 	assert(game.find_child("AshenWatchFort", true, false) == null, "Chapter transition must remove the previous location")
@@ -56,6 +58,8 @@ func _run_smoke_tests() -> void:
 	await process_frame
 	assert(game.find_child("HollowThroneDais", true, false) != null, "Chapter three must build the Hollow Crown citadel")
 	assert(game.find_child("HollowCrownMonolith", true, false) != null, "Hollow Crown must build its unique void monolith")
+	assert(game.find_children("VoidFissure_*", "MeshInstance3D", true, false).size() == 12, "Hollow Crown must have its own void-fissured ground")
+	assert(game.find_children("BasilicaFloorInlay_*", "MeshInstance3D", true, false).is_empty(), "Hollow Crown must not reuse Basilica floor inlays")
 	assert(game.find_child("AshenCliffFace_*", true, false) == null, "Hollow Crown must not reuse the Ashen March cliff set")
 	game._build_world(0)
 	await process_frame
