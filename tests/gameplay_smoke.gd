@@ -85,6 +85,8 @@ func _run_smoke_tests() -> void:
 	boss._physics_process(0.016)
 	assert(boss.boss_charge_hit, "Boss charge must register a single contact")
 	assert(player.health < health_before_charge, "Boss charge contact must damage the player")
+	boss.take_hit(1000, Vector3.ZERO)
+	assert(game.boss_defeated, "Defeating the Hollow King must complete the boss encounter")
 	boss.queue_free()
 	print("SMOKE: boss phase transitions passed")
 
