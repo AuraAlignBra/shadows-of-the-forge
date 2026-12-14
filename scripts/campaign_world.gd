@@ -57,6 +57,7 @@ func build(index: int) -> void:
 		1: _build_drowned_basilica()
 		2: _build_hollow_crown()
 	_build_chapter_landmark()
+	_build_atmosphere_particles()
 
 func _build_environment() -> void:
 	world_environment = WorldEnvironment.new()
@@ -297,6 +298,42 @@ func _build_hollow_crown() -> void:
 		spike.position = Vector3(float(i - 3) * 1.0, 7.0 + float(i % 3) * 0.45, -25.0)
 		add_child(spike)
 	_add_beacon(Vector3(0.0, 8.0, -24.0), accent)
+
+func _build_atmosphere_particles() -> void:
+	var motes := CPUParticles3D.new()
+	motes.name = ["AshMotes", "BasilicaSilt", "HollowEmbers"][chapter]
+	motes.amount = 24 if OS.has_feature("android") else 42
+	motes.lifetime = 10.0
+	motes.preprocess = 2.0
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(22.0, 5.0, 22.0)
+	motes.direction = Vector3(0.0, 1.0, 0.0)
+	motes.spread = 180.0
+	motes.gravity = Vector3(0.0, -0.035 if chapter != 2 else 0.018, 0.0)
+	motes.initial_velocity_min = 0.025
+	motes.initial_velocity_max = 0.16 if chapter == 0 else 0.10
+	motes.angular_velocity_min = -0.22
+	motes.angular_velocity_max = 0.22
+	motes.scale_amount_min = 0.35
+	motes.scale_amount_max = 1.0
+	motes.color = [Color(1.0, 0.38, 0.12, 0.52), Color(0.20, 0.78, 0.92, 0.42), Color(0.92, 0.10, 0.28, 0.48)][chapter]
+	motes.local_coords = true
+	var mote_mesh := SphereMesh.new()
+	mote_mesh.radius = 0.045
+	mote_mesh.height = 0.09
+	mote_mesh.radial_segments = 6
+	mote_mesh.rings = 3
+	var mote_mat := StandardMaterial3D.new()
+	mote_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mote_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mote_mat.albedo_color = Color.WHITE
+	mote_mat.emission_enabled = true
+	mote_mat.emission = accent
+	mote_mat.emission_energy_multiplier = 0.55
+	mote_mesh.material = mote_mat
+	motes.mesh = mote_mesh
+	motes.position = Vector3(0.0, 2.5, 0.0)
+	add_child(motes)
 
 func _build_chapter_landmark() -> void:
 	match chapter:
