@@ -493,7 +493,7 @@ func attack() -> void:
 	attack_step_time = 0.105 if combo_stage < 3 else 0.15
 	attack_step_speed = [4.0, 5.0, 7.0][combo_stage - 1]
 	if game and game.has_method("player_attack"):
-		game.player_attack(global_position, facing, ATTACK_RANGE * reach_scale, int(round(float(attack_damage) * damage_scale)), combo_stage == 3 or empowered, combo_stage)
+		game.player_attack(global_position, facing, ATTACK_RANGE * reach_scale, int(round(float(attack_damage) * damage_scale)), combo_stage == 3 or empowered)
 
 func special_attack() -> void:
 	if special_cooldown > 0.0 or health <= 0:
