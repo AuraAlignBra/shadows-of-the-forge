@@ -1834,7 +1834,10 @@ func _spawn_damage_number(origin: Vector3, amount: int, finisher: bool) -> void:
 
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int, finisher: bool = false, combo_stage: int = 1) -> void:
 	_play_sfx("slash", 0.92 if finisher else rng.randf_range(0.98, 1.08))
-	_spawn_slash_arc(origin, direction, finisher, combo_stage)
+	var active_combo_stage := combo_stage
+	if is_instance_valid(player) and int(player.combo_stage) > 0:
+		active_combo_stage = int(player.combo_stage)
+	_spawn_slash_arc(origin, direction, finisher, active_combo_stage)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
 	for enemy: ForgeEnemy in active_enemies:
 		if not is_instance_valid(enemy):
