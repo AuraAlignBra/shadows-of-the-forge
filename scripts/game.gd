@@ -628,6 +628,8 @@ func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.add_child(root)
+	var hud_viewport := get_viewport().get_visible_rect().size
+	var hud_compact := hud_viewport.x < 620.0 or hud_viewport.y < 620.0
 
 	var top_backplate := Panel.new()
 	top_backplate.name = "HudTopBackplate"
@@ -648,7 +650,7 @@ func _build_hud() -> void:
 	top_backplate.add_theme_stylebox_override("panel", top_plate_style)
 	root.add_child(top_backplate)
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 18)
+	top.add_theme_constant_override("separation", 7 if hud_compact else 18)
 	top.anchor_left = 0.0
 	top.anchor_right = 1.0
 	top.offset_left = 28
@@ -657,30 +659,30 @@ func _build_hud() -> void:
 	top.offset_bottom = 62
 	root.add_child(top)
 	var title := Label.new()
-	title.text = "SHADOWS  /  THE FORGE"
-	title.add_theme_font_size_override("font_size", 22)
+	title.text = "FORGE" if hud_compact else "SHADOWS  /  THE FORGE"
+	title.visible = not hud_compact
+	title.add_theme_font_size_override("font_size", 20 if hud_compact else 22)
 	title.add_theme_color_override("font_color", Color(0.62, 0.82, 1.0))
-	title.add_theme_font_size_override("font_size", 20)
 	top.add_child(title)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
 	wave_label = Label.new()
-	wave_label.add_theme_font_size_override("font_size", 18)
+	wave_label.add_theme_font_size_override("font_size", 13 if hud_compact else 18)
 	wave_label.add_theme_color_override("font_color", Color(0.78, 0.86, 1.0))
 	top.add_child(wave_label)
 	kills_label = Label.new()
-	kills_label.add_theme_font_size_override("font_size", 17)
+	kills_label.add_theme_font_size_override("font_size", 12 if hud_compact else 17)
 	kills_label.add_theme_color_override("font_color", Color(0.58, 0.78, 0.96))
 	top.add_child(kills_label)
 	combo_label = Label.new()
-	combo_label.add_theme_font_size_override("font_size", 18)
+	combo_label.add_theme_font_size_override("font_size", 13 if hud_compact else 18)
 	combo_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
 	top.add_child(combo_label)
 	var pause_button := Button.new()
 	pause_button.text = "Ⅱ"
-	pause_button.custom_minimum_size = Vector2(52, 36)
-	pause_button.add_theme_font_size_override("font_size", 20)
+	pause_button.custom_minimum_size = Vector2(40, 34) if hud_compact else Vector2(52, 36)
+	pause_button.add_theme_font_size_override("font_size", 18 if hud_compact else 20)
 	pause_button.tooltip_text = "Pause the run"
 	pause_button.pressed.connect(_toggle_pause)
 	top.add_child(pause_button)
@@ -689,8 +691,9 @@ func _build_hud() -> void:
 	boss_bar.anchor_right = 0.5
 	boss_bar.anchor_top = 0.0
 	boss_bar.anchor_bottom = 0.0
-	boss_bar.offset_left = -230
-	boss_bar.offset_right = 230
+	var boss_half_width := minf(230.0, maxf(120.0, hud_viewport.x * 0.5 - 24.0))
+	boss_bar.offset_left = -boss_half_width
+	boss_bar.offset_right = boss_half_width
 	boss_bar.offset_top = 78
 	boss_bar.offset_bottom = 96
 	boss_bar.max_value = 520
@@ -700,8 +703,8 @@ func _build_hud() -> void:
 	boss_status_label = Label.new()
 	boss_status_label.anchor_left = 0.5
 	boss_status_label.anchor_right = 0.5
-	boss_status_label.offset_left = -240
-	boss_status_label.offset_right = 240
+	boss_status_label.offset_left = -boss_half_width - 10.0
+	boss_status_label.offset_right = boss_half_width + 10.0
 	boss_status_label.offset_top = 51
 	boss_status_label.offset_bottom = 75
 	boss_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -757,14 +760,15 @@ func _build_hud() -> void:
 	message_label.anchor_top = 0.18
 	message_label.anchor_right = 0.5
 	message_label.anchor_bottom = 0.18
-	message_label.offset_left = -300
+	var message_half_width := maxf(140.0, hud_viewport.x * 0.5 - 24.0)
+	message_label.offset_left = -message_half_width
 	message_label.offset_top = 0
-	message_label.offset_right = 300
+	message_label.offset_right = message_half_width
 	message_label.offset_bottom = 180
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message_label.add_theme_font_size_override("font_size", 30)
+	message_label.add_theme_font_size_override("font_size", 22 if hud_compact else 30)
 	message_label.add_theme_color_override("font_color", Color(0.84, 0.9, 1.0))
 	root.add_child(message_label)
 
