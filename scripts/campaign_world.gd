@@ -349,7 +349,7 @@ func _build_drowned_bell_sanctum() -> void:
 	add_child(sanctum)
 	_cylinder(sanctum, "BellTowerPedestal", 0.0, 2.3, 2.8, 0.8, stone, true)
 	_cylinder(sanctum, "BellTowerShaft", 0.8, 0.82, 1.05, 4.2, stone.lightened(0.12), true)
-	_box("BellCrossBeam", Vector3(0.0, 5.2, -13.5), Vector3(5.8, 0.42, 0.62), stone.lightened(0.2), true)
+	_box("BellCrossBeam", Vector3(0.0, 5.2, -13.5), Vector3(5.8, 0.42, 0.62), SURFACES.make_material(stone.lightened(0.2), 0.62, 0.28, 2353, 0.9), true)
 	var bell := MeshInstance3D.new()
 	bell.name = "DrownedBell"
 	var bell_mesh := CylinderMesh.new()
