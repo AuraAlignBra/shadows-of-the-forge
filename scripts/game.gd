@@ -146,7 +146,8 @@ func _build_world(chapter_index: int = -1) -> void:
 		story_chapter = clampi(chapter_index, 0, 2)
 	if is_instance_valid(campaign_world):
 		remove_child(campaign_world)
-		campaign_world.queue_free()
+		campaign_world.free()
+	campaign_world = null
 	campaign_world = CAMPAIGN_WORLD_SCRIPT.new()
 	campaign_world.name = "CampaignLocation_%d" % story_chapter
 	add_child(campaign_world)
