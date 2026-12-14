@@ -95,6 +95,14 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("attack_touch_button", true, false).visible, "Touch combat controls must appear when the run starts")
 	assert(is_instance_valid(game.player), "Player must spawn")
 	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
+	game._toggle_pause()
+	assert(get_tree().paused and is_instance_valid(game.pause_panel), "Pause action must open a functioning pause overlay")
+	assert(game.pause_panel.size.x <= game.get_viewport().get_visible_rect().size.x, "Pause panel must fit the active mobile viewport")
+	assert(game.pause_panel.find_child("ReturnToForgeButton", true, false) != null, "Pause overlay must expose a return-to-forge action")
+	var return_button: Button = game.pause_panel.find_child("ReturnToForgeButton", true, false)
+	var return_connections := return_button.pressed.get_connections()
+	assert(not return_connections.is_empty() and return_connections[0].callable.get_method() == "_return_to_forge", "Return to Forge must navigate to the campaign selector, not restart the run")
+	game._resume_game()
 	var player: Variant = game.player
 	player.dash_cooldown = 0.8
 	player.special_cooldown = 2.4
