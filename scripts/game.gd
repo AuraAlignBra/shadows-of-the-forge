@@ -958,6 +958,25 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 		return
 	game_mode = mode
 	story_chapter = clampi(chapter_index, 0, 2)
+	boss_spawned = false
+	boss_defeated = false
+	wave_transition = false
+	wave_remaining = 0
+	spawn_timer = 0.0
+	combo_count = 0
+	combo_timer = 0.0
+	soul_leech = 0
+	forge_hazard_cooldown = 9.0
+	forge_hazard_timer = 0.0
+	forge_hazard_active = false
+	camera_shake = 0.0
+	camera_fov_kick = 0.0
+	if is_instance_valid(boss_bar):
+		boss_bar.visible = false
+	if is_instance_valid(boss_status_label):
+		boss_status_label.visible = false
+	if is_instance_valid(health_bar):
+		health_bar.value = 100
 	message_label.anchor_top = 0.18
 	message_label.anchor_bottom = 0.18
 	message_label.offset_top = 0
