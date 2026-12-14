@@ -1088,9 +1088,15 @@ func _process(delta: float) -> void:
 		var camera_back: Vector3 = -player.facing.normalized()
 		var camera_distance := 9.2
 		var camera_height := 7.4
+		if story_chapter == 1:
+			camera_distance = 10.0
+			camera_height = 8.0
+		elif story_chapter == 2:
+			camera_distance = 10.6
+			camera_height = 8.6
 		if wave == 5 and boss_spawned:
-			camera_distance = 11.2
-			camera_height = 8.8
+			camera_distance += 1.5
+			camera_height += 1.0
 		var desired: Vector3 = player.global_position + Vector3.UP * camera_height + camera_back * camera_distance
 		var shake: Vector3 = Vector3.ZERO
 		if camera_shake > 0.0:
@@ -1143,7 +1149,8 @@ func _process(delta: float) -> void:
 		var warded := boss_is_guarded()
 		var guardian_name: String = CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)
 		boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS" if warded else "%s  •  WARD BROKEN" % guardian_name
-		boss_status_label.add_theme_color_override("font_color", Color(0.72, 0.48, 1.0) if warded else Color(1.0, 0.42, 0.22))
+		var guardian_ui_color: Color = [Color(1.0, 0.25, 0.045), Color(0.08, 0.76, 0.96), Color(0.88, 0.08, 0.22)][story_chapter]
+		boss_status_label.add_theme_color_override("font_color", guardian_ui_color.lightened(0.22) if warded else guardian_ui_color)
 
 func _begin_forge_hazard() -> void:
 	if not is_instance_valid(player) or wave < 3 or wave >= 5:
@@ -1398,6 +1405,8 @@ func _spawn_boss() -> void:
 		enemies.append(guard)
 	boss_bar.max_value = boss.health
 	boss_bar.value = boss.health
+	var guardian_bar_color: Color = [Color(1.0, 0.22, 0.035), Color(0.04, 0.66, 0.86), Color(0.82, 0.035, 0.16)][story_chapter]
+	_style_bar(boss_bar, guardian_bar_color.darkened(0.78), guardian_bar_color)
 	boss_bar.visible = true
 	boss_status_label.visible = true
 	boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS"
