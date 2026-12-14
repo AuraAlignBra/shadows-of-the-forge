@@ -25,6 +25,7 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("ChapterSelect_1", true, false).disabled, "Uncleared story chapters must remain locked")
 	assert(game.find_child("Mode_RiftSurvival", true, false) != null, "Rift Survival must be selectable")
 	assert(game.find_child("Mode_BossRush", true, false) != null, "Boss Rush must be selectable")
+	assert(game.find_child("BasilicaWaterRipple", true, false) == null, "Ashen March must not contain Basilica water effects")
 	assert(game.find_child("CampaignModeMenu", true, false).find_child("ChapterSelect_0", true, false) != null, "Campaign menu must contain chapter select entries")
 	assert(game.find_child("AshenWatchFort", true, false) != null, "Chapter one must build the Ashen March fort")
 	assert(game.sfx_streams.size() == 6, "Six original combat sound effects must be generated")
