@@ -45,6 +45,8 @@ func _run_smoke_tests() -> void:
 	var enemy_script: Script = load("res://scripts/enemy.gd")
 	assert(player.find_child("BladeFuller", true, false) != null, "Hero sword must include its emissive fuller")
 	assert(player.find_child("ForgedGreave", true, false) != null, "Hero must spawn with layered leg armor")
+	assert(player.find_child("HeroWarPauldron", true, false) != null, "Hero must spawn with sculpted shoulder armor")
+	assert(player.find_child("ShoulderLance", true, false) != null, "Hero armor must have a readable shoulder silhouette")
 	assert(player.body_flash_material.roughness_texture != null, "Hero armour must use a roughness map")
 	assert(player.body_flash_material.ao_texture != null, "Hero armour must use ambient occlusion")
 	var swift_model: Variant = enemy_script.new()
