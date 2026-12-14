@@ -88,6 +88,11 @@ func _run_smoke_tests() -> void:
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
 	assert(game.find_child("HudTopBackplate", true, false) != null, "Combat HUD must have a readable top information plate")
 	assert(game.find_child("HudVitalityBackplate", true, false) != null, "Combat HUD must have a distinct vitality plate")
+	game.hud_compact_layout = true
+	game._process(0.016)
+	assert(game.wave_label.text == "CH 1 / W01", "Compact HUD must abbreviate story progress for narrow screens")
+	assert(game.kills_label.text.begins_with("K "), "Compact HUD must shorten the soul counter")
+	game.hud_compact_layout = false
 	assert(game.find_child("attack_touch_button", true, false) != null, "Touch combat controls must expose a strike button")
 	assert(game.find_child("dash_touch_button", true, false) != null, "Touch combat controls must expose a dash button")
 	assert(game.find_child("special_touch_button", true, false) != null, "Touch combat controls must expose a Nova button")
