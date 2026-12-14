@@ -184,6 +184,28 @@ func _build_drowned_basilica() -> void:
 	water_mat.roughness = 0.18
 	water_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_box("FloodedNave", Vector3(0.0, 0.012, 0.0), Vector3(27.0, 0.025, 27.0), water_mat, false)
+	for ripple_index in range(5):
+		var ripple := MeshInstance3D.new()
+		ripple.name = "BasilicaWaterRipple"
+		var ripple_mesh := TorusMesh.new()
+		ripple_mesh.inner_radius = 1.1 + float(ripple_index) * 0.48
+		ripple_mesh.outer_radius = ripple_mesh.inner_radius + 0.035
+		ripple_mesh.rings = 8
+		ripple_mesh.ring_segments = 48
+		var ripple_mat := StandardMaterial3D.new()
+		ripple_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ripple_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		ripple_mat.albedo_color = Color(0.08, 0.68, 0.88, 0.28)
+		ripple_mat.emission_enabled = true
+		ripple_mat.emission = Color(0.025, 0.36, 0.55)
+		ripple_mat.emission_energy_multiplier = 0.55
+		ripple_mesh.material = ripple_mat
+		ripple.mesh = ripple_mesh
+		ripple.position = Vector3(0.0, 0.055, -4.0 + float(ripple_index % 3) * 4.2)
+		add_child(ripple)
+		var ripple_tween := create_tween().set_loops()
+		ripple_tween.tween_property(ripple, "scale", Vector3.ONE * 1.18, 3.2 + float(ripple_index) * 0.35).from(Vector3.ONE * 0.78).set_trans(Tween.TRANS_SINE)
+		tripple_tween.parallel().tween_property(ripple_mat, "albedo_color:a", 0.06, 3.2 + float(ripple_index) * 0.35).from(0.28)
 	for side in [-1.0, 1.0]:
 		for i in range(5):
 			var z := -16.0 + float(i) * 7.5
@@ -192,7 +214,8 @@ func _build_drowned_basilica() -> void:
 			add_child(pier)
 			_cylinder(pier, "BasilicaPier", 0.0, 0.9, 0.65, 6.8, stone.lightened(0.12), true)
 			_cylinder(pier, "BasilicaCapital", 6.65, 1.15, 0.72, 0.42, stone.lightened(0.28), false)
-			_add_beacon(Vector3(side * 12.0, 5.5, z), accent.darkened(0.1))
+			if i % 2 == 0:
+				_add_beacon(Vector3(side * 12.0, 5.5, z), accent.darkened(0.1))
 	for i in range(5):
 		var arch := MeshInstance3D.new()
 		arch.name = "BasilicaRibArch"
