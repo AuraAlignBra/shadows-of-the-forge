@@ -1073,7 +1073,8 @@ func _start_wave() -> void:
 		message_label.text = "RIFT SURVIVAL\nHOLD THE LINE"
 	else:
 		message_label.text = "WAVE %d\nFORGE BLESSING: +HEALTH +POWER +SPEED" % wave
-	get_tree().create_timer(1.7).timeout.connect(func():
+	var intro_duration := 3.6 if wave == 1 and game_mode == "story" else 1.7
+	get_tree().create_timer(intro_duration).timeout.connect(func():
 		if game_state == "playing":
 			message_label.text = ""
 	)
