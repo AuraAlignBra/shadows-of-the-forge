@@ -24,6 +24,7 @@ var ability_label: Label
 var wave_label: Label
 var kills_label: Label
 var boss_bar: ProgressBar
+var boss_status_label: Label
 var combo_label: Label
 var combo_count := 0
 var combo_timer := 0.0
@@ -631,6 +632,18 @@ func _build_hud() -> void:
 	boss_bar.visible = false
 	_style_bar(boss_bar, Color(0.19, 0.025, 0.055), Color(0.9, 0.12, 0.16))
 	root.add_child(boss_bar)
+	boss_status_label = Label.new()
+	boss_status_label.anchor_left = 0.5
+	boss_status_label.anchor_right = 0.5
+	boss_status_label.offset_left = -240
+	boss_status_label.offset_right = 240
+	boss_status_label.offset_top = 51
+	boss_status_label.offset_bottom = 75
+	boss_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_status_label.add_theme_font_size_override("font_size", 14)
+	boss_status_label.add_theme_color_override("font_color", Color(0.72, 0.48, 1.0))
+	boss_status_label.visible = false
+	root.add_child(boss_status_label)
 
 	# Vitality sits beneath the title, clear of the left-hand movement pad.
 	var bottom := VBoxContainer.new()
@@ -962,6 +975,9 @@ func _process(delta: float) -> void:
 	kills_label.text = "SOULS  %03d" % total_kills
 	if wave == 5 and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
 		boss_bar.value = enemies[0].health
+		var warded := boss_is_guarded()
+		boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS" if warded else "THE HOLLOW KING  •  WARD BROKEN"
+		boss_status_label.add_theme_color_override("font_color", Color(0.72, 0.48, 1.0) if warded else Color(1.0, 0.42, 0.22))
 
 func _spawn_enemy() -> void:
 	if not is_instance_valid(player):
@@ -999,6 +1015,8 @@ func _spawn_boss() -> void:
 	boss_bar.max_value = 520
 	boss_bar.value = 520
 	boss_bar.visible = true
+	boss_status_label.visible = true
+	boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS"
 	message_label.text = "THE HOLLOW KING\nHIS LAST GUARD STANDS WITH HIM"
 	get_tree().create_timer(2.2).timeout.connect(func():
 		if game_state == "playing": message_label.text = ""
@@ -1544,6 +1562,7 @@ func enemy_killed(enemy: ForgeEnemy) -> void:
 		boss_defeated = true
 		_boss_death_impact(enemy.global_position)
 		boss_bar.visible = false
+		boss_status_label.visible = false
 		message_label.text = "THE HOLLOW KING HAS FALLEN\nTHE FORGE REMEMBERS"
 		get_tree().create_timer(2.4).timeout.connect(func():
 			if game_state == "playing": message_label.text = ""
