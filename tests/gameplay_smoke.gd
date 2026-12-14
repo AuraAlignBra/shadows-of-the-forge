@@ -43,6 +43,7 @@ func _run_smoke_tests() -> void:
 	assert(game.sfx_streams.size() == 6, "Six original combat sound effects must be generated")
 	assert(game.sfx_players.size() == 6, "Combat audio must have a six-voice playback pool")
 	assert(game.sfx_streams["slash"].data.size() > 4000, "Slash sound must contain playable PCM samples")
+	assert(game.find_child("AshMotes", true, false) != null, "Ashen March must have subtle atmospheric ash motes")
 	assert(game.find_child("AshenEmberCrucible", true, false) != null, "Ashen March must build its First Ember crucible")
 	assert(game.find_children("EmberWardRing_*", "MeshInstance3D", true, false).size() == 3, "First Ember must have three animated ward rings")
 	assert(game.find_child("TheRiftAperture", true, false) == null, "Campaign chapters must not reuse the old generic arena portal")
