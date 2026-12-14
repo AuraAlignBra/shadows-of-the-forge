@@ -97,7 +97,7 @@ func _run_smoke_tests() -> void:
 	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
 	game._toggle_pause()
 	await process_frame
-	assert(get_tree().paused and is_instance_valid(game.pause_panel), "Pause action must open a functioning pause overlay")
+	assert(paused and is_instance_valid(game.pause_panel), "Pause action must open a functioning pause overlay")
 	assert(game.pause_panel.size.x <= game.get_viewport().get_visible_rect().size.x, "Pause panel must fit the active mobile viewport")
 	assert(game.pause_panel.find_child("ReturnToForgeButton", true, false) != null, "Pause overlay must expose a return-to-forge action")
 	var return_button: Button = game.pause_panel.find_child("ReturnToForgeButton", true, false)
@@ -192,7 +192,7 @@ func _run_smoke_tests() -> void:
 	seer._physics_process(0.8)
 	var locked_bolt: Node3D = game.find_child("ForgeSoulBolt", true, false)
 	assert(is_instance_valid(locked_bolt), "Ash Seer must launch a real soul-bolt projectile after its windup")
-	var expected_bolt_direction := (warned_impact + Vector3.UP * 0.9 - (seer.global_position + Vector3.UP * 1.15)).normalized()
+	var expected_bolt_direction: Vector3 = (warned_impact + Vector3.UP * 0.9 - (seer.global_position + Vector3.UP * 1.15)).normalized()
 	assert(locked_bolt.direction.distance_to(expected_bolt_direction) < 0.02, "Soul bolt must travel to the telegraphed position instead of tracking the moving player")
 	locked_bolt.queue_free()
 	player.global_position -= Vector3(3.0, 0.0, 0.0)
