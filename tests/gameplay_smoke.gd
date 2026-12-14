@@ -388,6 +388,23 @@ func _run_smoke_tests() -> void:
 	game._start_wave()
 	assert(game.wave == 5 and game.wave_remaining == 0, "Boss Rush must skip directly to the final encounter")
 	assert(game.message_label.text.begins_with("BOSS RUSH"), "Boss Rush must show its own mode introduction")
+	current_stage = "campaign transition hazard cleanup"
+	game.story_chapter = 0
+	var campaign_hazard := Node3D.new()
+	campaign_hazard.name = "CampaignTransitionHazard"
+	game.add_child(campaign_hazard)
+	game.forge_hazard_marker = campaign_hazard
+	game.forge_hazard_active = true
+	game.forge_hazard_timer = 0.6
+	game.game_state = "won"
+	game._continue_campaign()
+	assert(game.story_chapter == 1 and game.game_state == "playing", "Campaign continuation must enter the next realm")
+	assert(not game.forge_hazard_active and game.forge_hazard_marker == null, "Campaign transition must clear the previous realm's hazard marker")
+	assert(game.forge_hazard_timer == 0.0 and game.forge_hazard_position == Vector3.ZERO, "Campaign transition must reset realm hazard state")
+	if is_instance_valid(game.result_panel):
+		game.result_panel.queue_free()
+	game.game_state = "playing"
+
 	current_stage = "restart selected mode"
 	game.game_state = "won"
 	var stale_hazard := Node3D.new()
