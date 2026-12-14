@@ -24,7 +24,7 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("ChapterSelect_0", true, false) != null, "First story chapter must be selectable")
 	assert(game.find_child("ChapterSelect_1", true, false).disabled, "Uncleared story chapters must remain locked")
 	assert(game.find_child("CampaignModeMenu", true, false).find_child("ChapterSelect_0", true, false) != null, "Campaign menu must contain chapter select entries")
-	assert(game.find_child("AshenWatchFort", true, false) != null, "Chapter one must build the Ashen March fort
+	assert(game.find_child("AshenWatchFort", true, false) != null, "Chapter one must build the Ashen March fort")
 	assert(game.sfx_streams.size() == 6, "Six original combat sound effects must be generated")
 	assert(game.sfx_players.size() == 6, "Combat audio must have a six-voice playback pool")
 	assert(game.sfx_streams["slash"].data.size() > 4000, "Slash sound must contain playable PCM samples")
