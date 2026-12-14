@@ -273,6 +273,8 @@ func _physics_process(delta: float) -> void:
 					game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else (5.2 + float(boss_phase - 1) * 0.8))
 				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_telegraph"):
 					game.enemy_heavy_telegraph(global_position, 2.9)
+				elif game and game.has_method("enemy_light_telegraph"):
+					game.enemy_light_telegraph(global_position, 1.85)
 		if attack_windup > 0.0:
 			attack_windup = maxf(0.0, attack_windup - delta)
 			var slam_radius := 5.2 + float(boss_phase - 1) * 0.8
@@ -311,6 +313,7 @@ func _process(delta: float) -> void:
 	var windup_pose := clampf(attack_windup / (0.72 if is_boss else 0.38), 0.0, 1.0)
 	if is_instance_valid(torso_visual):
 		torso_visual.position.y = (1.0 if not is_boss else 1.65) + absf(stride) * 0.06 + sin(animation_clock * 2.0) * 0.025
+		torso_visual.rotation.x = -windup_pose * (0.24 if is_boss else (0.30 if enemy_variant == 2 else 0.12))
 	for i in range(arm_visuals.size()):
 		if is_instance_valid(arm_visuals[i]):
 			arm_visuals[i].rotation.x = stride * (0.35 if i == 0 else -0.35) - windup_pose * (0.62 if is_boss else 0.35)
