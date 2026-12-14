@@ -224,6 +224,17 @@ func _run_smoke_tests() -> void:
 	game.run_generation += 1
 	await create_timer(0.42, true).timeout
 	assert(player.health == health_after_slam, "A delayed boss aftershock must not damage the next run after its generation changes")
+	current_stage = "pause boss aftershock safely"
+	player.invulnerable_time = 0.0
+	game.boss_slam(player.global_position, 2.0, 12, 2)
+	var health_before_pause_aftershock: int = player.health
+	get_tree().paused = true
+	await create_timer(0.42, true).timeout
+	assert(player.health == health_before_pause_aftershock, "A delayed boss aftershock must not resolve while the game is paused")
+	get_tree().paused = false
+	player.invulnerable_time = 0.0
+	await create_timer(0.42, true).timeout
+	assert(player.health < health_before_pause_aftershock, "The delayed boss aftershock must resume after unpausing")
 
 	current_stage = "realm hazard signatures"
 	game.wave = 3
