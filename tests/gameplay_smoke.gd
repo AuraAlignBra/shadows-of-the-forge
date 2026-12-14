@@ -61,6 +61,10 @@ func _run_smoke_tests() -> void:
 	assert(not game.enemies.has(enemy), "Dead enemy must leave active enemy list")
 	print("SMOKE: enemy death and cleanup passed")
 
+	current_stage = "boss entrance presentation"
+	game.boss_entrance_impact(Vector3(0.0, 0.2, -19.0))
+	assert(game.camera_fov_kick >= 4.0, "Boss entrance must trigger the camera reveal")
+
 	current_stage = "boss phase progression"
 	var boss: Variant = enemy_script.new()
 	boss.setup(player, game, 0, true, 0)
