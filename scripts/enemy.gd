@@ -769,7 +769,7 @@ func take_hit(amount: int, knockback: Vector3) -> void:
 			attack_timer = maxf(attack_timer, 0.32)
 	if is_instance_valid(imported_animation) and imported_animation.has_animation("HitReact"):
 		imported_animation.play("HitReact")
-	stagger_timer = 0.10 if is_boss else 0.18
+	stagger_timer = maxf(stagger_timer, 0.12 if is_boss else 0.24)
 	velocity += knockback * (2.2 if is_boss else 5.0)
 	if health > 0:
 		var impact_tween := create_tween()
