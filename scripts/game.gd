@@ -1629,7 +1629,7 @@ func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> v
 		var follow_radius := radius * 0.62 if phase == 2 else radius * 1.18
 		var follow_damage := 0.35 if phase == 2 else 0.55
 		var slam_generation := run_generation
-		get_tree().create_timer(follow_delay).timeout.connect(func():
+		get_tree().create_timer(follow_delay, false).timeout.connect(func():
 			if game_state != "playing" or run_generation != slam_generation or not is_instance_valid(player):
 				return
 			camera_shake = maxf(camera_shake, 0.42)
