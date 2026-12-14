@@ -881,14 +881,19 @@ func _restart_from_pause() -> void:
 
 
 func _show_title() -> void:
-	message_label.text = "SHADOWS OF THE FORGE\n\nTHREE REALMS. ONE LAST FLAME.\n\nBEST: WAVE %d  •  SOULS %d\nMOVE • STRIKE • DASH • NOVA" % [best_wave, best_souls]
+	message_label.text = "SHADOWS OF THE FORGE\nTHREE REALMS. ONE LAST FLAME.\nBEST: WAVE %d  •  SOULS %d" % [best_wave, best_souls]
+	message_label.anchor_top = 0.02
+	message_label.anchor_bottom = 0.02
+	message_label.offset_top = 0
+	message_label.offset_bottom = 100
+	message_label.add_theme_font_size_override("font_size", 24)
 	var menu := VBoxContainer.new()
 	menu.name = "CampaignModeMenu"
 	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	menu.offset_left = -250
-	menu.offset_top = 88
+	menu.offset_top = -220
 	menu.offset_right = 250
-	menu.offset_bottom = 430
+	menu.offset_bottom = 225
 	menu.add_theme_constant_override("separation", 8)
 	hud.add_child(menu)
 	var story_heading := Label.new()
@@ -918,11 +923,13 @@ func _show_title() -> void:
 	mode_heading.add_theme_color_override("font_color", Color(0.56, 0.78, 0.98))
 	menu.add_child(mode_heading)
 	var survival := Button.new()
+	survival.name = "Mode_RiftSurvival"
 	survival.text = "RIFT SURVIVAL  •  Five escalating waves"
 	survival.custom_minimum_size = Vector2(480, 48)
 	survival.pressed.connect(_start_game.bind(0, "survival"))
 	menu.add_child(survival)
 	var boss_rush := Button.new()
+	boss_rush.name = "Mode_BossRush"
 	boss_rush.text = "BOSS RUSH  •  Face the Hollow King"
 	boss_rush.custom_minimum_size = Vector2(480, 48)
 	boss_rush.pressed.connect(_start_game.bind(2, "boss_rush"))
@@ -933,6 +940,11 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 		return
 	game_mode = mode
 	story_chapter = clampi(chapter_index, 0, 2)
+	message_label.anchor_top = 0.18
+	message_label.anchor_bottom = 0.18
+	message_label.offset_top = 0
+	message_label.offset_bottom = 180
+	message_label.add_theme_font_size_override("font_size", 30)
 	_build_world(story_chapter)
 	game_state = "playing"
 	_set_gameplay_controls_visible(true)
@@ -1144,11 +1156,12 @@ func _begin_forge_hazard() -> void:
 	ring_mesh.outer_radius = 2.48
 	ring_mesh.rings = 10
 	ring_mesh.ring_segments = 72
+	var hazard_color: Color = [Color(1.0, 0.18, 0.025), Color(0.05, 0.68, 0.92), Color(0.72, 0.045, 0.22)][story_chapter]
 	var ring_mat := StandardMaterial3D.new()
 	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring_mat.albedo_color = Color(1.0, 0.18, 0.025, 0.92)
+	ring_mat.albedo_color = Color(hazard_color.r, hazard_color.g, hazard_color.b, 0.92)
 	ring_mat.emission_enabled = true
-	ring_mat.emission = Color(1.0, 0.045, 0.008)
+	ring_mat.emission = hazard_color
 	ring_mat.emission_energy_multiplier = 3.0
 	ring_mesh.material = ring_mat
 	ring.mesh = ring_mesh
@@ -1165,7 +1178,7 @@ func _begin_forge_hazard() -> void:
 		forge_hazard_marker.add_child(shard)
 	forge_hazard_timer = 1.8
 	forge_hazard_active = true
-	message_label.text = "THE FORGE IS BREATHING\nMOVE!"
+	message_label.text = ["THE CINDER CRACKS\nMOVE!", "THE TIDE IS RISING\nESCAPE THE SURGE!", "THE VOID IS COLLAPSING\nBREAK ITS PULL!"][story_chapter]
 	_play_sfx("boss", 1.22)
 
 func _update_forge_hazard(delta: float) -> void:
@@ -1191,15 +1204,16 @@ func _resolve_forge_hazard() -> void:
 		forge_hazard_marker.queue_free()
 	if not is_instance_valid(player):
 		return
-	_spawn_burst(forge_hazard_position + Vector3.UP * 0.65, Color(1.0, 0.19, 0.025), 42)
-	_spawn_burst(forge_hazard_position + Vector3.UP * 1.1, Color(1.0, 0.62, 0.08), 22)
+	var hazard_color: Color = [Color(1.0, 0.19, 0.025), Color(0.05, 0.68, 0.92), Color(0.72, 0.045, 0.22)][story_chapter]
+	_spawn_burst(forge_hazard_position + Vector3.UP * 0.65, hazard_color, 42)
+	_spawn_burst(forge_hazard_position + Vector3.UP * 1.1, hazard_color.lightened(0.38), 22)
 	_play_sfx("nova", 0.72)
 	camera_shake = maxf(camera_shake, 0.36)
 	camera_fov_kick = maxf(camera_fov_kick, 2.5)
 	if player.global_position.distance_to(forge_hazard_position) < 2.75:
 		player.take_damage(18)
-		var knockback: Vector3 = (player.global_position - forge_hazard_position).normalized()
-		player.velocity += knockback * 6.0
+		var knockback: Vector3 = (forge_hazard_position - player.global_position).normalized() if story_chapter == 2 else (player.global_position - forge_hazard_position).normalized()
+		player.velocity += knockback * (8.0 if story_chapter == 2 else 6.0)
 	var scorch := MeshInstance3D.new()
 	var scorch_mesh := TorusMesh.new()
 	scorch_mesh.inner_radius = 1.8
@@ -1209,9 +1223,9 @@ func _resolve_forge_hazard() -> void:
 	var scorch_mat := StandardMaterial3D.new()
 	scorch_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	scorch_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	scorch_mat.albedo_color = Color(1.0, 0.12, 0.015, 0.85)
+	scorch_mat.albedo_color = Color(hazard_color.r, hazard_color.g, hazard_color.b, 0.85)
 	scorch_mat.emission_enabled = true
-	scorch_mat.emission = Color(0.95, 0.035, 0.005)
+	scorch_mat.emission = hazard_color
 	scorch_mat.emission_energy_multiplier = 2.4
 	scorch_mesh.material = scorch_mat
 	scorch.mesh = scorch_mesh
@@ -1985,7 +1999,7 @@ func _win_game() -> void:
 	elif game_mode == "story":
 		unlocked_chapter = 2
 		_save_run()
-		_show_result_panel("THE FLAME ENDURES", "The Hollow King has fallen. The three realms are free.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
+		_show_result_panel("THE FLAME ENDURES", "The Hollow King is silenced. The stolen flame returns to the world.\nThe three seals are restored.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
 	else:
 		_show_result_panel("RIFT CONQUERED", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "RUN AGAIN")
 
