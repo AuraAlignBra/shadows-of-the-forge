@@ -154,6 +154,18 @@ func _run_smoke_tests() -> void:
 	game.boss_entrance_impact(Vector3(0.0, 0.2, -19.0))
 	assert(game.camera_fov_kick >= 4.0, "Boss entrance must trigger the camera reveal")
 
+	current_stage = "chapter boss identities"
+	var matriarch: Variant = enemy_script.new()
+	matriarch.setup(player, game, 0, true, 1)
+	assert(matriarch.health == 610, "Drowned Matriarch must have chapter-specific health")
+	assert(matriarch.find_child("MatriarchTideHalo", true, false) != null, "Drowned Matriarch must have its own tide halo")
+	var hollow_king: Variant = enemy_script.new()
+	hollow_king.setup(player, game, 0, true, 2)
+	assert(hollow_king.health == 700, "Hollow King must be the strongest chapter boss")
+	assert(hollow_king.find_children("HollowKingCrownShard", "MeshInstance3D", true, false).size() == 7, "Hollow King must wear a unique seven-shard crown")
+	matriarch.free()
+	hollow_king.free()
+
 	current_stage = "boss phase progression"
 	var boss: Variant = enemy_script.new()
 	boss.setup(player, game, 0, true, 0)
