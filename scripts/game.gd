@@ -1377,7 +1377,7 @@ func enemy_ranged_telegraph(target_position: Vector3, radius: float) -> void:
 	warning.tween_callback(marker.queue_free)
 
 func enemy_ranged_attack(origin: Vector3, target_position: Vector3, hit_damage: int) -> void:
-	var bolt: ForgeSoulBolt = PROJECTILE_SCRIPT.new()
+	var bolt: Variant = PROJECTILE_SCRIPT.new()
 	bolt.setup(origin, target_position, hit_damage, self)
 	add_child(bolt)
 	_play_sfx("slash", 0.72)
