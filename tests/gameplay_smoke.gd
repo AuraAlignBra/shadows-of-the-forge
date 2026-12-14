@@ -66,7 +66,11 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("BasilicaSilt", true, false) != null, "Drowned Basilica must have drifting underwater silt")
 	assert(game.find_children("BasilicaFloorInlay_*", "MeshInstance3D", true, false).size() == 12, "Basilica must use its own wet-stone floor inlays")
 	assert(game.find_children("BasaltFracture_*", "MeshInstance3D", true, false).is_empty(), "Basilica must not reuse Ashen basalt fractures")
-	assert(game.find_child("DrownedBell", true, false) != null, "Basilica must build its drowned bell landmark")
+	var drowned_bell := game.find_child("DrownedBell", true, false) as MeshInstance3D
+	var drowned_bell_rim := game.find_child("DrownedBellRim", true, false) as MeshInstance3D
+	var drowned_bell_pivot := game.find_child("DrownedBellSwing", true, false) as Node3D
+	assert(drowned_bell != null and drowned_bell_rim != null and drowned_bell_pivot != null, "Basilica must build its complete suspended bell landmark")
+	assert(drowned_bell.get_parent() == drowned_bell_pivot and drowned_bell_rim.get_parent() == drowned_bell_pivot, "Bell and rim must swing together from one shared pivot")
 	assert(game.find_children("BasilicaBronzeBand_*", "MeshInstance3D", true, false).size() == 28, "Basilica must have its own fourteen banded nave piers")
 	assert(game.find_child("AshenWatchFort", true, false) == null, "Chapter transition must remove the previous location")
 	assert(game.find_child("AshenEmberCrucible", true, false) == null, "Chapter transition must remove the old realm landmark")
