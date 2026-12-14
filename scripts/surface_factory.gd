@@ -65,6 +65,6 @@ static func make_material(base: Color, roughness: float, metallic: float, seed: 
 	material.ao_texture = ImageTexture.create_from_image(ao_map)
 	material.ao_light_affect = 0.32
 	material.metallic = metallic
-	material.uv1_scale = Vector3(3.0, 3.0, 1.0)
+	material.uv1_scale = Vector3(12.0, 12.0, 1.0)
 	_cache[cache_key] = material
 	return material
