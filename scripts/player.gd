@@ -236,13 +236,13 @@ func _build_body() -> void:
 		body_root.add_child(pauldron_rim)
 		var shoulder_spike := MeshInstance3D.new()
 		shoulder_spike.name = "ShoulderLance"
-		var spike_mesh := CylinderMesh.new()
-		spike_mesh.top_radius = 0.0
-		spike_mesh.bottom_radius = 0.13
-		spike_mesh.height = 0.52
-		spike_mesh.radial_segments = 5
-		spike_mesh.material = chest_mat
-		shoulder_spike.mesh = spike_mesh
+		var shoulder_spike_mesh := CylinderMesh.new()
+		shoulder_spike_mesh.top_radius = 0.0
+		shoulder_spike_mesh.bottom_radius = 0.13
+		shoulder_spike_mesh.height = 0.52
+		shoulder_spike_mesh.radial_segments = 5
+		shoulder_spike_mesh.material = chest_mat
+		shoulder_spike.mesh = shoulder_spike_mesh
 		shoulder_spike.position = Vector3(side * 0.67, 1.82, 0.0)
 		shoulder_spike.rotation.z = side * -0.52
 		body_root.add_child(shoulder_spike)
