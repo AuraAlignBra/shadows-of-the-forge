@@ -81,7 +81,9 @@ func _run_smoke_tests() -> void:
 	await process_frame
 	assert(game.find_child("AshenWatchFort", true, false) != null, "Returning to chapter one must rebuild its own location")
 
-	current_stage = "start run"
+	assert(not bool(ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch", true)), "Android touch must not be duplicated as a mouse click")
+	assert(bool(ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse", false)), "Desktop mouse must remain available for touch-control testing")
+		current_stage = "start run"
 	game._start_game()
 	await process_frame
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
