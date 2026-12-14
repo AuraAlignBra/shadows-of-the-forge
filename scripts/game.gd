@@ -1148,7 +1148,7 @@ func _start_wave() -> void:
 	elif game_mode == "trial":
 		message_label.text = "RELIC TRIAL\nNO FREE HEALING. ELITE ENEMIES."
 	elif game_mode == "eclipse_siege" and (wave == 5 or wave == 10):
-		message_label.text = "SEAL GATE %d  /  %s\nTHE ECLIPSE DEEPENS" % [1 if wave == 5 else 2, CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)]
+		message_label.text = "SEAL GATE %d  /  %s\nTHE ECLIPSE DEEPENS" % [1 if wave == 5 else 2, CAMPAIGN_WORLD_SCRIPT.chapter_boss(_current_boss_chapter())]
 	elif wave == 1 and game_mode == "story":
 		message_label.text = "%s\n%s" % [CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter), CAMPAIGN_WORLD_SCRIPT.chapter_subtitle(story_chapter)]
 	elif wave == 1:
@@ -1239,7 +1239,7 @@ func _process(delta: float) -> void:
 		var warded := boss_is_guarded()
 		var guardian_name: String = CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)
 		boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS" if warded else "%s  •  WARD BROKEN" % guardian_name
-		var guardian_ui_color: Color = [Color(1.0, 0.25, 0.045), Color(0.08, 0.76, 0.96), Color(0.88, 0.08, 0.22)][story_chapter]
+		var guardian_ui_color: Color = [Color(1.0, 0.25, 0.045), Color(0.08, 0.76, 0.96), Color(0.88, 0.08, 0.22)][_current_boss_chapter()]
 		boss_status_label.add_theme_color_override("font_color", guardian_ui_color.lightened(0.22) if warded else guardian_ui_color)
 
 func _begin_forge_hazard() -> void:
@@ -1487,15 +1487,19 @@ func projectile_impact(origin: Vector3) -> void:
 	_play_sfx("impact", 0.76)
 	camera_shake = maxf(camera_shake, 0.12)
 
+func _current_boss_chapter() -> int:
+	return 2 if game_mode == "eclipse_siege" and wave >= 10 else story_chapter
+
 func _spawn_boss() -> void:
 	if not is_instance_valid(player):
 		return
 	boss_spawned = true
 	var boss: ForgeEnemy = ENEMY_SCRIPT.new()
 	boss.position = Vector3(0, 0.2, -19.0)
-	boss.name = ["CinderWarden", "DrownedMatriarch", "HollowKing"][story_chapter]
+	var boss_variant := _current_boss_chapter()
+	boss.name = ["CinderWarden", "DrownedMatriarch", "HollowKing"][boss_variant]
 	add_child(boss)
-	boss.setup(player, self, 0, true, story_chapter)
+	boss.setup(player, self, 0, true, boss_variant)
 	if game_mode == "eclipse_siege" and wave >= 10:
 		boss.health = int(boss.health * 1.35)
 		boss.boss_max_health = boss.health
@@ -1513,7 +1517,7 @@ func _spawn_boss() -> void:
 		enemies.append(guard)
 	boss_bar.max_value = boss.health
 	boss_bar.value = boss.health
-	var guardian_bar_color: Color = [Color(1.0, 0.22, 0.035), Color(0.04, 0.66, 0.86), Color(0.82, 0.035, 0.16)][story_chapter]
+	var guardian_bar_color: Color = [Color(1.0, 0.22, 0.035), Color(0.04, 0.66, 0.86), Color(0.82, 0.035, 0.16)][boss_variant]
 	_style_bar(boss_bar, guardian_bar_color.darkened(0.78), guardian_bar_color)
 	boss_bar.visible = true
 	boss_status_label.visible = true
