@@ -72,8 +72,8 @@ func _build_body() -> void:
 	body_root = Node3D.new()
 	add_child(body_root)
 	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.48
-	capsule.height = 1.9
+	capsule.radius = 0.39
+	capsule.height = 1.55
 	var material := SURFACES.make_material(Color(0.12, 0.16, 0.23), 0.28, 0.78, 41, 1.15)
 	capsule.material = material
 	var body_mesh := MeshInstance3D.new()
@@ -81,34 +81,34 @@ func _build_body() -> void:
 	body_mesh.mesh = capsule
 	body_flash_material = material.duplicate() as StandardMaterial3D
 	body_mesh.material_override = body_flash_material
-	body_mesh.position.y = 1.0
+	body_mesh.position.y = 0.86
 	body_root.add_child(body_mesh)
 
 	var head := MeshInstance3D.new()
 	head_visual = head
 	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.32
-	head_mesh.height = 0.64
+	head_mesh.radius = 0.56
+	head_mesh.height = 1.08
 	var head_mat := SURFACES.make_material(Color(0.045, 0.065, 0.095), 0.34, 0.78, 42, 1.1)
 	head_mesh.material = head_mat
 	head.mesh = head_mesh
-	head.position = Vector3(0, 2.02, 0)
+	head.position = Vector3(0, 2.05, 0)
 	body_root.add_child(head)
 
 	# Closed knight helm with brow ridge, narrow luminous eye slit and cheek guards.
 	var helm := MeshInstance3D.new()
 	var helm_mesh := SphereMesh.new()
-	helm_mesh.radius = 0.365
-	helm_mesh.height = 0.78
-	helm_mesh.radial_segments = 16
-	helm_mesh.rings = 8
+	helm_mesh.radius = 0.61
+	helm_mesh.height = 1.18
+	helm_mesh.radial_segments = 32
+	helm_mesh.rings = 20
 	helm_mesh.material = SURFACES.make_material(Color(0.095, 0.13, 0.19), 0.26, 0.88, 911, 1.4)
 	helm.mesh = helm_mesh
-	helm.position = Vector3(0.0, 2.05, -0.035)
+	helm.position = Vector3(0.0, 2.12, -0.035)
 	body_root.add_child(helm)
 	var visor := MeshInstance3D.new()
 	var visor_mesh := BoxMesh.new()
-	visor_mesh.size = Vector3(0.48, 0.075, 0.055)
+	visor_mesh.size = Vector3(0.78, 0.075, 0.055)
 	var visor_mat := StandardMaterial3D.new()
 	visor_mat.albedo_color = Color(0.035, 0.52, 0.95)
 	visor_mat.emission_enabled = true
@@ -116,8 +116,55 @@ func _build_body() -> void:
 	visor_mat.emission_energy_multiplier = 2.2
 	visor.mesh = visor_mesh
 	visor.material_override = visor_mat
-	visor.position = Vector3(0.0, 2.08, -0.35)
+	visor.position = Vector3(0.0, 2.43, -0.56)
 	body_root.add_child(visor)
+
+	# Oversized glossy vinyl-toy eyes establish a collectible/chibi silhouette.
+	for side in [-1.0, 1.0]:
+		var eye_white := MeshInstance3D.new()
+		eye_white.name = "VinylEyeWhite"
+		var eye_white_mesh := SphereMesh.new()
+		eye_white_mesh.radius = 0.145
+		eye_white_mesh.height = 0.29
+		eye_white_mesh.radial_segments = 20
+		eye_white_mesh.rings = 12
+		var eye_white_mat := StandardMaterial3D.new()
+		eye_white_mat.albedo_color = Color(0.93, 0.96, 1.0)
+		eye_white_mat.roughness = 0.16
+		eye_white_mat.metallic = 0.0
+		eye_white_mesh.material = eye_white_mat
+		eye_white.mesh = eye_white_mesh
+		eye_white.position = Vector3(side * 0.205, 2.20, -0.555)
+		body_root.add_child(eye_white)
+		var iris := MeshInstance3D.new()
+		iris.name = "VinylEyeIris"
+		var iris_mesh := SphereMesh.new()
+		iris_mesh.radius = 0.092
+		iris_mesh.height = 0.184
+		iris_mesh.radial_segments = 16
+		iris_mesh.rings = 10
+		var iris_mat := StandardMaterial3D.new()
+		iris_mat.albedo_color = Color(0.025, 0.42, 0.82)
+		iris_mat.roughness = 0.12
+		iris_mat.metallic = 0.12
+		iris_mat.emission_enabled = true
+		iris_mat.emission = Color(0.01, 0.12, 0.32)
+		iris_mat.emission_energy_multiplier = 0.3
+		iris_mesh.material = iris_mat
+		iris.mesh = iris_mesh
+		iris.position = Vector3(side * 0.205, 2.19, -0.675)
+		body_root.add_child(iris)
+		var pupil := MeshInstance3D.new()
+		pupil.name = "VinylEyePupil"
+		var pupil_mesh := SphereMesh.new()
+		pupil_mesh.radius = 0.042
+		pupil_mesh.height = 0.084
+		pupil_mesh.material = StandardMaterial3D.new()
+		(pupil_mesh.material as StandardMaterial3D).albedo_color = Color(0.008, 0.014, 0.025)
+		(pupil_mesh.material as StandardMaterial3D).roughness = 0.08
+		pupil.mesh = pupil_mesh
+		pupil.position = Vector3(side * 0.205, 2.19, -0.75)
+		body_root.add_child(pupil)
 	for side in [-1.0, 1.0]:
 		var cheek := MeshInstance3D.new()
 		var cheek_mesh := BoxMesh.new()
@@ -386,12 +433,8 @@ func _physics_process(delta: float) -> void:
 		facing = direction
 		rotation.y = lerp_angle(rotation.y, atan2(-facing.x, -facing.z), delta * 12.0)
 
-	if Input.is_action_just_pressed("dash") and dash_cooldown <= 0.0:
-		dash_time = 0.2
-		dash_cooldown = dash_cooldown_duration
-		invulnerable_time = 0.28
-		if game and game.has_method("player_dash"):
-			game.player_dash(global_position, facing)
+	if Input.is_action_just_pressed("dash"):
+		perform_dash()
 
 	if dash_time > 0.0:
 		velocity.x = facing.x * DASH_SPEED
@@ -412,6 +455,15 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("special"):
 		special_attack()
 
+
+func perform_dash() -> void:
+	if dash_cooldown > 0.0 or health <= 0:
+		return
+	dash_time = 0.2
+	dash_cooldown = dash_cooldown_duration
+	invulnerable_time = 0.28
+	if game and game.has_method("player_dash"):
+		game.player_dash(global_position, facing)
 
 func _process(delta: float) -> void:
 	animation_clock += delta
