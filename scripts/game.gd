@@ -774,7 +774,24 @@ func _build_hud() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.add_child(root)
 
+	var top_backplate := Panel.new()
+	top_backplate.anchor_left = 0.0
+	top_backplate.anchor_right = 1.0
+	top_backplate.offset_left = 14
+	top_backplate.offset_top = 12
+	top_backplate.offset_right = -14
+	top_backplate.offset_bottom = 68
+	var top_plate_style := StyleBoxFlat.new()
+	top_plate_style.bg_color = Color(0.008, 0.018, 0.038, 0.78)
+	top_plate_style.border_color = Color(0.11, 0.34, 0.56, 0.72)
+	top_plate_style.set_border_width_all(1)
+	top_plate_style.set_corner_radius_all(10)
+	top_plate_style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
+	top_plate_style.shadow_size = 8
+	top_backplate.add_theme_stylebox_override("panel", top_plate_style)
+	root.add_child(top_backplate)
 	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 18)
 	top.anchor_left = 0.0
 	top.anchor_right = 1.0
 	top.offset_left = 28
@@ -836,7 +853,19 @@ func _build_hud() -> void:
 	boss_status_label.visible = false
 	root.add_child(boss_status_label)
 
-	# Vitality sits beneath the title, clear of the left-hand movement pad.
+	# Vitality sits in a glass-dark plate, clear of the left-hand movement pad.
+	var bottom_backplate := Panel.new()
+	bottom_backplate.offset_left = 16
+	bottom_backplate.offset_top = 62
+	bottom_backplate.offset_right = 306
+	bottom_backplate.offset_bottom = 160
+	var bottom_plate_style := StyleBoxFlat.new()
+	bottom_plate_style.bg_color = Color(0.008, 0.018, 0.038, 0.82)
+	bottom_plate_style.border_color = Color(0.10, 0.38, 0.60, 0.82)
+	bottom_plate_style.set_border_width_all(1)
+	bottom_plate_style.set_corner_radius_all(9)
+	bottom_backplate.add_theme_stylebox_override("panel", bottom_plate_style)
+	root.add_child(bottom_backplate)
 	var bottom := VBoxContainer.new()
 	bottom.anchor_left = 0.0
 	bottom.anchor_top = 0.0
@@ -909,16 +938,28 @@ func _add_touch_button(parent: Control, caption: String, action: String, pos: Ve
 	button.offset_right = dimensions.x * 0.5
 	button.offset_top = -dimensions.y * 0.5
 	button.offset_bottom = dimensions.y * 0.5
-	button.modulate = Color(0.85, 0.92, 1.0, 0.94)
+	button.modulate = Color(0.92, 0.97, 1.0, 1.0)
 	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_color_override("font_color", Color(0.78, 0.91, 1.0))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
+	button.add_theme_color_override("font_pressed_color", Color(0.38, 0.82, 1.0))
 	var button_style := StyleBoxFlat.new()
-	button_style.bg_color = Color(0.025, 0.055, 0.10, 0.82)
-	button_style.border_color = Color(0.20, 0.52, 0.78, 0.9)
+	button_style.bg_color = Color(0.012, 0.035, 0.065, 0.92)
+	button_style.border_color = Color(0.16, 0.48, 0.72, 0.94)
 	button_style.set_border_width_all(2)
-	button_style.set_corner_radius_all(12)
+	button_style.set_corner_radius_all(14)
+	button_style.shadow_color = Color(0.0, 0.04, 0.12, 0.5)
+	button_style.shadow_size = 7
+	button_style.content_margin_left = 10
+	button_style.content_margin_right = 10
 	button.add_theme_stylebox_override("normal", button_style)
+	var hover_style := button_style.duplicate() as StyleBoxFlat
+	hover_style.bg_color = Color(0.025, 0.09, 0.16, 0.98)
+	hover_style.border_color = Color(0.28, 0.72, 1.0, 1.0)
+	button.add_theme_stylebox_override("hover", hover_style)
 	var pressed_style := button_style.duplicate() as StyleBoxFlat
-	pressed_style.bg_color = Color(0.08, 0.25, 0.42, 0.95)
+	pressed_style.bg_color = Color(0.045, 0.19, 0.31, 1.0)
+	pressed_style.border_color = Color(0.36, 0.82, 1.0, 1.0)
 	button.add_theme_stylebox_override("pressed", pressed_style)
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
