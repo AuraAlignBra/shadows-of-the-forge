@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 const SURFACES = preload("res://scripts/surface_factory.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
+const TOUCH_BUTTON_SCRIPT = preload("res://scripts/action_touch_button.gd")
 const PROJECTILE_SCRIPT = preload("res://scripts/forge_soul_bolt.gd")
 const CAMPAIGN_WORLD_SCRIPT = preload("res://scripts/campaign_world.gd")
 
@@ -765,7 +766,7 @@ func _set_gameplay_controls_visible(visible: bool) -> void:
 			control.visible = visible
 
 func _add_touch_button(parent: Control, caption: String, action: String, pos: Vector2, dimensions: Vector2) -> void:
-	var button := Button.new()
+	var button := TOUCH_BUTTON_SCRIPT.new() as Button
 	button.add_to_group("gameplay_controls")
 	button.name = action + "_touch_button"
 	button.focus_mode = Control.FOCUS_NONE
@@ -804,9 +805,19 @@ func _add_touch_button(parent: Control, caption: String, action: String, pos: Ve
 	pressed_style.bg_color = Color(0.045, 0.19, 0.31, 1.0)
 	pressed_style.border_color = Color(0.36, 0.82, 1.0, 1.0)
 	button.add_theme_stylebox_override("pressed", pressed_style)
-	button.button_down.connect(func(): Input.action_press(action))
-	button.button_up.connect(func(): Input.action_release(action))
+	button.pressed.connect(_on_touch_action.bind(action))
 	parent.add_child(button)
+
+func _on_touch_action(action: String) -> void:
+	if game_state != "playing" or not is_instance_valid(player):
+		return
+	match action:
+		"attack":
+			player.attack()
+		"dash":
+			player.perform_dash()
+		"special":
+			player.special_attack()
 
 func _toggle_pause() -> void:
 	if game_state != "playing":
