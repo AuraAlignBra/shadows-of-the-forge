@@ -354,6 +354,14 @@ func _process(delta: float) -> void:
 func attack() -> void:
 	if attack_cooldown > 0.0 or health <= 0:
 		return
+	# On touch devices, a released movement stick should not force the player
+	# to swing in an old direction. Light target assistance keeps melee readable.
+	var move_intent := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if move_intent.length() < 0.18 and game and game.has_method("get_attack_facing"):
+		var assisted_facing: Vector3 = game.get_attack_facing(global_position, facing)
+		if assisted_facing.length() > 0.1:
+			facing = assisted_facing.normalized()
+			rotation.y = atan2(-facing.x, -facing.z)
 	if combo_chain_timer <= 0.0:
 		combo_stage = 0
 	combo_stage = (combo_stage % 3) + 1
