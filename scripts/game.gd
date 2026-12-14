@@ -2088,8 +2088,9 @@ func _boss_death_impact(origin: Vector3) -> void:
 	combat_hitstop(0.14, 0.24)
 	camera_shake = maxf(camera_shake, 0.92)
 	camera_fov_kick = maxf(camera_fov_kick, 8.0)
-	_spawn_burst(origin + Vector3.UP * 1.5, Color(1.0, 0.18, 0.035), 52)
-	_spawn_burst(origin + Vector3.UP * 1.2, Color(0.42, 0.12, 1.0), 34)
+	var finale_color: Color = [Color(1.0, 0.20, 0.035), Color(0.04, 0.68, 0.92), Color(0.88, 0.035, 0.18)][_current_boss_chapter()]
+	_spawn_burst(origin + Vector3.UP * 1.5, finale_color, 52)
+	_spawn_burst(origin + Vector3.UP * 1.2, finale_color.lightened(0.52), 34)
 	var ring := MeshInstance3D.new()
 	var ring_mesh := TorusMesh.new()
 	ring_mesh.inner_radius = 0.78
@@ -2099,9 +2100,9 @@ func _boss_death_impact(origin: Vector3) -> void:
 	var ring_material := StandardMaterial3D.new()
 	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ring_material.albedo_color = Color(0.72, 0.32, 1.0, 0.86)
+	ring_material.albedo_color = Color(finale_color.r, finale_color.g, finale_color.b, 0.86)
 	ring_material.emission_enabled = true
-	ring_material.emission = Color(0.5, 0.12, 1.0)
+	ring_material.emission = finale_color
 	ring_material.emission_energy_multiplier = 3.2
 	ring_mesh.material = ring_material
 	ring.mesh = ring_mesh
