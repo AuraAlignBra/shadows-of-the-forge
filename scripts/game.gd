@@ -971,6 +971,13 @@ func _show_title() -> void:
 	relic_trial.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
 	relic_trial.pressed.connect(_start_game.bind(2, "trial"))
 	menu.add_child(relic_trial)
+	var eclipse_siege := Button.new()
+	eclipse_siege.name = "Mode_EclipseSiege"
+	eclipse_siege.text = "ECLIPSE SIEGE  •  Ten-wave campaign gauntlet"
+	eclipse_siege.custom_minimum_size = Vector2(menu_width, 46 if compact_layout else 48)
+	eclipse_siege.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
+	eclipse_siege.pressed.connect(_start_game.bind(0, "eclipse_siege"))
+	menu.add_child(eclipse_siege)
 
 func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 	if game_state == "playing":
@@ -1124,10 +1131,11 @@ func _start_wave() -> void:
 			player.attack_damage += 5
 			player.movement_bonus += 0.15
 	wave += 1
-	wave_remaining = 0 if wave == 5 else (6 + wave * 2 if game_mode == "trial" else 4 + wave * 2)
+	var is_boss_gate := wave == 5 or (game_mode == "eclipse_siege" and wave == 10)
+	wave_remaining = 0 if is_boss_gate else (6 + wave * 2 if game_mode == "trial" else 4 + wave * 2)
 	forge_hazard_active = false
 	forge_hazard_timer = 0.0
-	forge_hazard_cooldown = 8.0 if wave >= 3 and wave < 5 else 999.0
+	forge_hazard_cooldown = 8.0 if wave >= 3 and wave < 5 or (game_mode == "eclipse_siege" and wave >= 8 and wave < 10) else 999.0
 	if is_instance_valid(forge_hazard_marker):
 		forge_hazard_marker.queue_free()
 	boss_spawned = false
@@ -1204,13 +1212,13 @@ func _process(delta: float) -> void:
 			_spawn_enemy()
 			wave_remaining -= 1
 			spawn_timer = maxf(0.45, 1.25 - wave * 0.035)
-	if wave == 5 and not boss_spawned and wave_remaining == 0:
+	if (wave == 5 or (game_mode == "eclipse_siege" and wave == 10)) and not boss_spawned and wave_remaining == 0:
 		_spawn_boss()
 	if wave_remaining == 0 and enemies.is_empty() and not wave_transition:
-		if wave < 5:
+		if wave < 5 or (game_mode == "eclipse_siege" and wave == 5 and boss_defeated):
 			wave_transition = true
 			_show_upgrade_choice()
-		elif wave == 5 and boss_defeated:
+		elif (wave == 5 and boss_defeated) or (game_mode == "eclipse_siege" and wave == 10 and boss_defeated):
 			wave_transition = true
 			_win_game()
 	if game_mode == "story":
@@ -1219,10 +1227,12 @@ func _process(delta: float) -> void:
 		wave_label.text = "BOSS RUSH"
 	elif game_mode == "trial":
 		wave_label.text = "RELIC TRIAL  •  WAVE %02d" % wave
+	elif game_mode == "eclipse_siege":
+		wave_label.text = "ECLIPSE SIEGE  •  WAVE %02d / 10" % wave
 	else:
 		wave_label.text = "RIFT  •  WAVE %02d" % wave
 	kills_label.text = "SOULS  %03d" % total_kills
-	if wave == 5 and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
+	if (wave == 5 or (game_mode == "eclipse_siege" and wave == 10)) and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
 		boss_bar.value = enemies[0].health
 		var warded := boss_is_guarded()
 		var guardian_name: String = CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)
@@ -1231,7 +1241,7 @@ func _process(delta: float) -> void:
 		boss_status_label.add_theme_color_override("font_color", guardian_ui_color.lightened(0.22) if warded else guardian_ui_color)
 
 func _begin_forge_hazard() -> void:
-	if not is_instance_valid(player) or wave < 3 or wave >= 5:
+	if not is_instance_valid(player) or wave < 3 or (wave >= 5 and not (game_mode == "eclipse_siege" and wave >= 8 and wave < 10)):
 		return
 	var angle := rng.randf_range(0.0, TAU)
 	var direction := Vector3(cos(angle), 0.0, sin(angle))
@@ -1326,7 +1336,7 @@ func _begin_forge_hazard() -> void:
 	_play_sfx("boss", 1.22)
 
 func _update_forge_hazard(delta: float) -> void:
-	if wave < 3 or wave >= 5:
+	if wave < 3 or (wave >= 5 and not (game_mode == "eclipse_siege" and wave >= 8 and wave < 10)):
 		return
 	if forge_hazard_active:
 		forge_hazard_timer -= delta
