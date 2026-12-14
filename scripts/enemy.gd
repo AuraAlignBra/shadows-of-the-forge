@@ -14,6 +14,7 @@ var stagger_timer := 0.0
 var dead := false
 var tint := Color(0.36, 0.12, 0.19)
 var is_boss := false
+var is_royal_guard := false
 var enemy_variant := 0
 var animation_clock := 0.0
 var torso_visual: MeshInstance3D
@@ -325,6 +326,10 @@ func _process(delta: float) -> void:
 
 func take_hit(amount: int, knockback: Vector3) -> void:
 	if dead:
+		return
+	# The Hollow King cannot be damaged while either royal sentinel remains.
+	if is_boss and game and game.has_method("boss_is_guarded") and game.boss_is_guarded():
+		hit_flash = 0.35
 		return
 	health -= amount
 	hit_flash = 1.0
