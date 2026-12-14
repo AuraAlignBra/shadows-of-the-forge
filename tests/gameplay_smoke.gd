@@ -110,6 +110,7 @@ func _run_smoke_tests() -> void:
 	enemy.take_hit(10000, Vector3.ZERO)
 	assert(game.total_kills == previous_kills + 1, "Enemy death must update run kill count")
 	assert(not game.enemies.has(enemy), "Dead enemy must leave active enemy list")
+	assert(game.find_child("SoulReleaseRing", true, false) != null, "Enemy death must release a visible soul ring")
 	print("SMOKE: enemy death and cleanup passed")
 
 	current_stage = "boss entrance presentation"
