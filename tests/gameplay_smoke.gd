@@ -36,7 +36,7 @@ func _run_smoke_tests() -> void:
 	assert(game.find_children("ForgeHeartWardRing", "MeshInstance3D", true, false).size() == 3, "Forge heart must have three animated ward rings")
 	assert(game.find_children("RiftConcentricRing", "MeshInstance3D", true, false).size() == 3, "Forge aperture must have three animated rings")
 	assert(game.find_children("BasaltFracture", "MeshInstance3D", true, false).size() == 12, "Arena floor must contain the fractured basalt detail pass")
-	assert(game.find_children("ColonnadeBronzeCollar", "MeshInstance3D", true, false).size() == 28, "Temple columns must have layered bronze collars")
+	assert(game.find_children("BasilicaBronzeBand", "MeshInstance3D", true, false).is_empty(), "Ashen March must not reuse Basilica architecture")
 	game.sound_enabled = false
 	game._save_settings()
 	var saved_audio_settings := ConfigFile.new()
@@ -47,10 +47,13 @@ func _run_smoke_tests() -> void:
 	game._build_world(1)
 	await process_frame
 	assert(game.find_child("BasilicaRibArch", true, false) != null, "Chapter two must build the Drowned Basilica")
+	assert(game.find_child("FloodedNave", true, false) != null, "Basilica must have its flooded nave")
+	assert(game.find_children("BasilicaBronzeBand", "MeshInstance3D", true, false).size() == 28, "Basilica must have its own fourteen banded nave piers")
 	assert(game.find_child("AshenWatchFort", true, false) == null, "Chapter transition must remove the previous location")
 	game._build_world(2)
 	await process_frame
 	assert(game.find_child("HollowThroneDais", true, false) != null, "Chapter three must build the Hollow Crown citadel")
+	assert(game.find_child("AshenCliffFace", true, false) == null, "Hollow Crown must not reuse the Ashen March cliff set")
 	game._build_world(0)
 	await process_frame
 	assert(game.find_child("AshenWatchFort", true, false) != null, "Returning to chapter one must rebuild its own location")
