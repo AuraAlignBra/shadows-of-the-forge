@@ -87,11 +87,13 @@ func _build_environment() -> void:
 	add_child(fill)
 
 func _build_ground() -> void:
-	var floor_mat := SURFACES.make_material(stone, 0.94, 0.06, 1200 + chapter, 1.35)
+	# Shared collision footprint only. The visible architecture belongs to each
+	# chapter builder; no circular arena wall or generic colonnade is reused.
+	var floor_mat := SURFACES.make_material(stone, 0.96, 0.04, 1200 + chapter, 1.5)
 	_box("ChapterGround", Vector3(0.0, -0.58, 0.0), Vector3(54.0, 1.16, 54.0), floor_mat, true)
 	for side in [-1.0, 1.0]:
-		_box("WorldBoundary", Vector3(side * 26.5, 2.2, 0.0), Vector3(1.0, 5.5, 54.0), SURFACES.make_material(dark, 0.98, 0.0, 1210 + int(side + 2), 1.0), true)
-		_box("WorldBoundary", Vector3(0.0, 2.2, side * 26.5), Vector3(54.0, 5.5, 1.0), SURFACES.make_material(dark, 0.98, 0.0, 1220 + int(side + 2), 1.0), true)
+		_invisible_boundary(Vector3(side * 26.5, 2.2, 0.0), Vector3(1.0, 5.5, 54.0))
+		_invisible_boundary(Vector3(0.0, 2.2, side * 26.5), Vector3(54.0, 5.5, 1.0))
 	for i in range(12):
 		var angle := TAU * float(i) / 12.0
 		var radius := 4.0 + float(i % 3) * 3.2
@@ -104,37 +106,17 @@ func _build_ground() -> void:
 		fracture.position = Vector3(cos(angle) * radius, 0.025, sin(angle) * radius)
 		fracture.rotation.y = angle
 		add_child(fracture)
-	for i in range(14):
-		var angle := TAU * float(i) / 14.0
-		var column := Node3D.new()
-		column.position = Vector3(cos(angle) * 21.0, 0.0, sin(angle) * 21.0)
-		column.rotation.y = -angle
-		add_child(column)
-		_cylinder(column, "ChapterPillar", 0.0, 0.62, 0.52, 0.6, stone, true)
-		_cylinder(column, "ChapterPillar", 0.6, 0.37, 0.42, 4.0, stone.lightened(0.1), true)
-		_cylinder(column, "ChapterPillar", 4.5, 0.62, 0.55, 0.45, stone, true)
-		var collar := MeshInstance3D.new()
-		collar.name = "ColonnadeBronzeCollar"
-		var ring := TorusMesh.new()
-		ring.inner_radius = 0.38
-		ring.outer_radius = 0.45
-		ring.rings = 8
-		ring.ring_segments = 24
-		ring.material = SURFACES.make_material(Color(0.42, 0.24, 0.10), 0.36, 0.78, 1400 + i, 0.8)
-		collar.mesh = ring
-		collar.position.y = 1.0
-		column.add_child(collar)
-		var upper_collar := MeshInstance3D.new()
-		upper_collar.name = "ColonnadeBronzeCollar"
-		var upper_ring := TorusMesh.new()
-		upper_ring.inner_radius = 0.38
-		upper_ring.outer_radius = 0.45
-		upper_ring.rings = 8
-		upper_ring.ring_segments = 24
-		upper_ring.material = SURFACES.make_material(Color(0.42, 0.24, 0.10), 0.36, 0.78, 1450 + i, 0.8)
-		upper_collar.mesh = upper_ring
-		upper_collar.position.y = 4.25
-		column.add_child(upper_collar)
+
+func _invisible_boundary(pos: Vector3, size: Vector3) -> void:
+	var wall := StaticBody3D.new()
+	wall.name = "WorldBoundary"
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	wall.add_child(collision)
+	wall.position = pos
+	add_child(wall)
 
 func _build_ashen_march() -> void:
 	# A burnt forest opens around a shattered road and a volcanic watch-fort.
@@ -169,6 +151,18 @@ func _build_ashen_march() -> void:
 		add_child(rock)
 	_box("AshenWatchFort", Vector3(0.0, 3.0, -20.0), Vector3(15.0, 7.0, 2.2), SURFACES.make_material(stone.lightened(0.12), 0.9, 0.05, 1700, 1.3), true)
 	_box("FortGate", Vector3(0.0, 2.4, -18.75), Vector3(4.8, 5.0, 0.7), SURFACES.make_material(dark, 0.9, 0.1, 1701), false)
+	# Broken basalt escarpments close the horizon like a natural canyon, not an arena wall.
+	for side in [-1.0, 1.0]:
+		for segment in range(4):
+			var ridge := MeshInstance3D.new()
+			ridge.name = "AshenCliffFace"
+			var ridge_mesh := PrismMesh.new()
+			ridge_mesh.size = Vector3(4.0 + float(segment % 2), 5.0 + float(segment % 3), 2.8)
+			ridge_mesh.material = SURFACES.make_material(Color(0.075, 0.038, 0.032), 0.98, 0.0, 1720 + segment + int(side * 8), 1.5)
+			ridge.mesh = ridge_mesh
+			ridge.position = Vector3(side * 24.0, 2.0, -15.0 + float(segment) * 10.0)
+			ridge.rotation.z = float(segment % 3 - 1) * 0.12
+			add_child(ridge)
 	_tower(Vector3(-7.0, 0.0, -20.0), 5.0, 3.5)
 	_tower(Vector3(7.0, 0.0, -20.0), 5.0, 3.5)
 	_add_beacon(Vector3(0.0, 5.4, -19.0), accent)
@@ -207,14 +201,26 @@ func _build_drowned_basilica() -> void:
 		ripple_tween.tween_property(ripple, "scale", Vector3.ONE * 1.18, 3.2 + float(ripple_index) * 0.35).from(Vector3.ONE * 0.78).set_trans(Tween.TRANS_SINE)
 		ripple_tween.parallel().tween_property(ripple_mat, "albedo_color:a", 0.06, 3.2 + float(ripple_index) * 0.35).from(0.28)
 	for side in [-1.0, 1.0]:
-		for i in range(5):
-			var z := -16.0 + float(i) * 7.5
+		for i in range(7):
+			var z := -18.0 + float(i) * 6.0
 			var pier := Node3D.new()
 			pier.position = Vector3(side * 12.0, 0.0, z)
 			add_child(pier)
 			_cylinder(pier, "BasilicaPier", 0.0, 0.9, 0.65, 6.8, stone.lightened(0.12), true)
 			_cylinder(pier, "BasilicaCapital", 6.65, 1.15, 0.72, 0.42, stone.lightened(0.28), false)
-			if i % 2 == 0:
+			for band_y in [1.0, 5.9]:
+				var band := MeshInstance3D.new()
+				band.name = "BasilicaBronzeBand"
+				var band_mesh := TorusMesh.new()
+				band_mesh.inner_radius = 0.67
+				band_mesh.outer_radius = 0.76
+				band_mesh.rings = 8
+				band_mesh.ring_segments = 24
+				band_mesh.material = SURFACES.make_material(Color(0.39, 0.26, 0.12), 0.32, 0.82, 1950 + i + int(side * 12) + int(band_y * 10.0), 0.85)
+				band.mesh = band_mesh
+				band.position.y = band_y
+				pier.add_child(band)
+			if i % 3 == 0:
 				_add_beacon(Vector3(side * 12.0, 5.5, z), accent.darkened(0.1))
 	for i in range(5):
 		var arch := MeshInstance3D.new()
