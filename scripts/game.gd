@@ -44,6 +44,7 @@ var sfx_streams: Dictionary = {}
 var sfx_players: Array[AudioStreamPlayer] = []
 var sfx_cursor := 0
 var sound_enabled := true
+var soul_leech := 0
 var forge_hazard_cooldown := 9.0
 var forge_hazard_timer := 0.0
 var forge_hazard_position := Vector3.ZERO
@@ -1025,6 +1026,7 @@ func _show_upgrade_choice() -> void:
 		{"name": "AEGIS HEART", "description": "+25 maximum vitality and restore 35 health.", "kind": "aegis"},
 		{"name": "PHANTOM STEP", "description": "+0.65 movement speed and faster dash recovery.", "kind": "step"},
 		{"name": "STORMHEART", "description": "Nova grows larger, hits harder and recharges faster.", "kind": "nova"}
+		{"name": "ECLIPSE FEED", "description": "Restore 6 vitality whenever you slay a Hollow.", "kind": "harvest"}
 	]
 	choices.shuffle()
 	for i in range(3):
@@ -1054,6 +1056,8 @@ func _choose_upgrade(choice: Dictionary) -> void:
 			player.special_radius_bonus += 0.8
 			player.special_damage_bonus += 20
 			player.special_cooldown_duration = maxf(4.0, player.special_cooldown_duration - 1.0)
+		"harvest":
+			soul_leech += 6
 	if is_instance_valid(upgrade_panel):
 		upgrade_panel.queue_free()
 	upgrade_panel = null
@@ -1813,6 +1817,8 @@ func _boss_death_impact(origin: Vector3) -> void:
 func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
 	total_kills += 1
+	if is_instance_valid(player) and soul_leech > 0 and not enemy.is_boss:
+		player.heal(soul_leech)
 	if enemy.is_royal_guard and not boss_is_guarded():
 		_play_sfx("dodge", 0.76)
 		message_label.text = "THE KING'S WARD IS BROKEN\nNOW STRIKE THE HOLLOW KING"
