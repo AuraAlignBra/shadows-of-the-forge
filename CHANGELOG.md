@@ -1,34 +1,29 @@
 # Changelog
 
-## 1.0.2 — Android beta candidate
+## 1.1.0 — Three-realms campaign update (in validation)
 
-### Combat
-- Three-stage directional sword combo with a heavy third-hit finisher.
-- Dash invulnerability and perfect-dodge riposte charge.
-- Nova area attack with expanding rune effects.
-- Hit reactions, knockback, floating damage numbers, impact particles, camera shake and finisher camera kick.
-- Hollow King phase-two and phase-three committed charge attack, with a directional floor telegraph and single-contact impact.
-- Original synthesized sword, impact, dash, perfect-dodge, boss-warning and Nova audio; six-voice playback pool and saved sound toggle.
-- Rune-seal boss entrance reveal and cinematic defeat burst with arena-wide shock ring.
+### Story campaign
+- Replaced the shared ruined-temple arena with three distinct locations: Ashen March, Drowned Basilica, and Hollow Crown.
+- Added chapter selection, persistent unlocks, story introductions, chapter transitions, and chapter-completion progression.
+- Added the Cinder Warden, Drowned Matriarch, and Hollow King as differently tuned chapter guardians with unique silhouettes, attack cadence, and health-scaled phases.
+- Added chapter-specific environmental threats: cinder eruption, tidal surge, and void implosion.
 
-### Enemies and progression
-- Three Hollow enemy archetypes.
-- Five escalating waves with permanent forge blessing choices.
-- Hollow King boss with three escalating phases and delayed shockwave patterns.
-- Two elite royal guards in the final encounter.
-- Visible healing shard pickups.
+### New game modes
+- Story Campaign: three chapters, five waves per chapter, guardian finale, and persistent unlock progression.
+- Rift Survival: standalone five-wave challenge.
+- Boss Rush: direct final guardian encounter.
 
-### Arena and interface
-- Procedural 3D ruined temple arena, statues, colonnade, banners, obelisks, braziers and rune inlays.
-- Touch joystick and on-screen combat buttons.
-- Vitality and ability cooldown HUD, pause/resume, restart, victory and defeat screens.
-- Saved best-wave and souls records, plus persistent sound preference.
+### Environments and presentation
+- Ashen March: burnt forest, basalt escarpments, cinder road, and shattered watch-fort.
+- Drowned Basilica: flooded nave, fourteen banded piers, cathedral ribs, and animated water ripples.
+- Hollow Crown: floating void islands, citadel towers, throne dais, and a broken crown silhouette.
+- Chapter-specific lighting, boss palettes, enemy composition, environmental warnings, and story HUD labels.
+- Result screens hide combat controls; campaign transitions restore them.
 
-### Android packaging
-- ARM64 Android APK.
-- Godot 4.4.1 with GL Compatibility renderer.
-- Landscape orientation and branded adaptive launcher artwork.
-- Automated headless gameplay smoke tests and APK signature/icon checks in GitHub Actions.
+### Combat and rendering carried forward
+- Three-stage sword combo trails, hit-stop, floating damage numbers, perfect-dodge riposte, Ash Seer ranged attacks, boss charge patterns, and permanent forge blessings.
+- Procedural albedo, normal, and roughness maps with cached material generation.
+- Mobile-first touch controls and GL Compatibility rendering.
 
-### Beta status
-This is a debug-signed Android beta candidate. It is not a Google Play production release. Physical-device installation, sustained performance, and real-world control comfort still need validation before a public store launch.
+### Validation status
+This campaign update is not a public-release claim. Latest headless gameplay validation and Android export must pass, followed by physical-device playtesting. The CI APK is debug-signed and is not a Google Play production build.
