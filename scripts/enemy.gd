@@ -73,6 +73,13 @@ func _build_enemy() -> void:
 	base_tint = tint
 	torso.mesh = mesh
 	torso.position.y = 1.0 if not is_boss else 1.65
+	if not is_boss:
+		if enemy_variant == 1:
+			torso.scale = Vector3(0.78, 1.12, 0.82)
+		elif enemy_variant == 2:
+			torso.scale = Vector3(1.28, 1.0, 1.2)
+	else:
+		torso.scale = Vector3(1.14, 1.08, 1.12)
 	add_child(torso)
 
 	if is_boss:
@@ -235,6 +242,105 @@ func _build_enemy() -> void:
 	collision.shape = shape
 	collision.position.y = 0.95 if not is_boss else 1.6
 	add_child(collision)
+	_build_archetype_details()
+
+func _add_archetype_part(part_name: String, mesh: Mesh, material: Material, pos: Vector3, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.name = part_name
+	part.mesh = mesh
+	part.material_override = material
+	part.position = pos
+	part.rotation = rot
+	add_child(part)
+	return part
+
+func _build_archetype_details() -> void:
+	if is_boss:
+		# The King carries a visible, pulsing-looking furnace core inside a crown ring.
+		var core_mesh := SphereMesh.new()
+		core_mesh.radius = 0.39
+		core_mesh.height = 0.78
+		var core_mat := StandardMaterial3D.new()
+		core_mat.albedo_color = Color(0.48, 0.025, 0.075)
+		core_mat.metallic = 0.22
+		core_mat.roughness = 0.24
+		core_mat.emission_enabled = true
+		core_mat.emission = Color(0.92, 0.025, 0.055)
+		core_mat.emission_energy_multiplier = 3.8
+		_add_archetype_part("KingsFurnaceCore", core_mesh, core_mat, Vector3(0.0, 1.95, -1.12))
+		var core_ring_mesh := TorusMesh.new()
+		core_ring_mesh.inner_radius = 0.47
+		core_ring_mesh.outer_radius = 0.54
+		core_ring_mesh.rings = 8
+		core_ring_mesh.ring_segments = 36
+		var core_ring_mat := StandardMaterial3D.new()
+		core_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		core_ring_mat.albedo_color = Color(1.0, 0.12, 0.035)
+		core_ring_mat.emission_enabled = true
+		core_ring_mat.emission = Color(1.0, 0.035, 0.012)
+		core_ring_mat.emission_energy_multiplier = 2.6
+		_add_archetype_part("KingsCoreRim", core_ring_mesh, core_ring_mat, Vector3(0.0, 1.95, -1.17))
+		for side in [-1.0, 1.0]:
+			var crown_blade := CylinderMesh.new()
+			crown_blade.top_radius = 0.0
+			crown_blade.bottom_radius = 0.2
+			crown_blade.height = 1.2
+			_add_archetype_part("KingsCrownBlade", crown_blade, SURFACES.make_material(Color(0.24, 0.075, 0.12), 0.48, 0.72, 960, 1.3), Vector3(side * 0.78, 3.65, 0.24), Vector3(0.0, 0.0, side * -0.62))
+	elif enemy_variant == 1:
+		# Swift Hollow: lean frame, swept bone fins and cold-blue tendon blades.
+		var fin_mat := StandardMaterial3D.new()
+		fin_mat.albedo_color = Color(0.12, 0.42, 0.64)
+		fin_mat.metallic = 0.48
+		fin_mat.roughness = 0.3
+		fin_mat.emission_enabled = true
+		fin_mat.emission = Color(0.025, 0.22, 0.72)
+		fin_mat.emission_energy_multiplier = 1.6
+		for side in [-1.0, 1.0]:
+			var shoulder_fin := CylinderMesh.new()
+			shoulder_fin.top_radius = 0.0
+			shoulder_fin.bottom_radius = 0.16
+			shoulder_fin.height = 0.92
+			_add_archetype_part("SwiftShoulderFin", shoulder_fin, fin_mat, Vector3(side * 0.64, 1.62, 0.04), Vector3(0.0, 0.0, side * -0.72))
+			var ankle_fin := CylinderMesh.new()
+			ankle_fin.top_radius = 0.0
+			ankle_fin.bottom_radius = 0.095
+			ankle_fin.height = 0.52
+			_add_archetype_part("SwiftAnkleBlade", ankle_fin, fin_mat, Vector3(side * 0.36, 0.36, -0.08), Vector3(0.0, 0.0, side * -0.5))
+		var sigil_mesh := BoxMesh.new()
+		sigil_mesh.size = Vector3(0.12, 0.7, 0.045)
+		_add_archetype_part("SwiftHeartSigil", sigil_mesh, fin_mat, Vector3(0.0, 1.15, -0.68))
+	elif enemy_variant == 2:
+		# Brute: massive layered pauldrons, reinforced fists and a furnace chest plate.
+		var iron_mat := SURFACES.make_material(Color(0.34, 0.17, 0.075), 0.42, 0.78, 970, 1.45)
+		var ember_mat := StandardMaterial3D.new()
+		ember_mat.albedo_color = Color(0.8, 0.19, 0.025)
+		ember_mat.emission_enabled = true
+		ember_mat.emission = Color(0.9, 0.075, 0.008)
+		ember_mat.emission_energy_multiplier = 2.1
+		for side in [-1.0, 1.0]:
+			var pauldron_mesh := SphereMesh.new()
+			pauldron_mesh.radius = 0.52
+			pauldron_mesh.height = 0.62
+			_add_archetype_part("BruteWarPauldron", pauldron_mesh, iron_mat, Vector3(side * 0.84, 1.58, -0.02), Vector3(0.0, 0.0, side * -0.18))
+			var fist_mesh := CylinderMesh.new()
+			fist_mesh.top_radius = 0.32
+			fist_mesh.bottom_radius = 0.38
+			fist_mesh.height = 0.62
+			_add_archetype_part("BruteSiegeGauntlet", fist_mesh, iron_mat, Vector3(side * 0.83, 0.72, -0.18), Vector3(0.0, 0.0, PI * 0.5))
+		var furnace_mesh := SphereMesh.new()
+		furnace_mesh.radius = 0.24
+		furnace_mesh.height = 0.48
+		_add_archetype_part("BruteFurnaceEye", furnace_mesh, ember_mat, Vector3(0.0, 1.38, -0.76))
+	else:
+		# Standard Hollow: a broken iron reliquary set into the rib cage.
+		var seal_mesh := BoxMesh.new()
+		seal_mesh.size = Vector3(0.2, 0.46, 0.08)
+		var seal_mat := StandardMaterial3D.new()
+		seal_mat.albedo_color = Color(0.48, 0.055, 0.12)
+		seal_mat.emission_enabled = true
+		seal_mat.emission = Color(0.72, 0.015, 0.045)
+		seal_mat.emission_energy_multiplier = 1.4
+		_add_archetype_part("HollowReliquary", seal_mesh, seal_mat, Vector3(0.0, 1.18, -0.66))
 
 func _update_boss_phase() -> void:
 	if not is_boss or dead:
