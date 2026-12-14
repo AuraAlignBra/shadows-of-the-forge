@@ -824,20 +824,23 @@ func _toggle_pause() -> void:
 		pause_panel.queue_free()
 	pause_panel = PanelContainer.new()
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var compact_layout := viewport_size.x < 620.0
+	var panel_width := minf(380.0, maxf(250.0, viewport_size.x - 28.0))
 	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	pause_panel.offset_left = -190
-	pause_panel.offset_top = -145
-	pause_panel.offset_right = 190
-	pause_panel.offset_bottom = 145
+	pause_panel.offset_left = -panel_width * 0.5
+	pause_panel.offset_top = -150
+	pause_panel.offset_right = panel_width * 0.5
+	pause_panel.offset_bottom = 150
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.012, 0.024, 0.048, 0.98)
 	panel_style.border_color = Color(0.18, 0.56, 0.92, 0.98)
 	panel_style.set_border_width_all(2)
 	panel_style.set_corner_radius_all(14)
-	panel_style.content_margin_left = 24
-	panel_style.content_margin_right = 24
-	panel_style.content_margin_top = 18
-	panel_style.content_margin_bottom = 18
+	panel_style.content_margin_left = 14 if compact_layout else 24
+	panel_style.content_margin_right = 14 if compact_layout else 24
+	panel_style.content_margin_top = 16
+	panel_style.content_margin_bottom = 16
 	pause_panel.add_theme_stylebox_override("panel", panel_style)
 	hud.add_child(pause_panel)
 	var stack := VBoxContainer.new()
@@ -851,12 +854,12 @@ func _toggle_pause() -> void:
 	stack.add_child(heading)
 	var resume := Button.new()
 	resume.text = "RETURN TO BATTLE"
-	resume.custom_minimum_size = Vector2(300, 48)
+	resume.custom_minimum_size = Vector2(panel_width - 36.0, 48 if compact_layout else 48)
 	resume.pressed.connect(_resume_game)
 	stack.add_child(resume)
 	var sound_toggle := Button.new()
 	sound_toggle.text = "SOUND: ON" if sound_enabled else "SOUND: OFF"
-	sound_toggle.custom_minimum_size = Vector2(300, 44)
+	sound_toggle.custom_minimum_size = Vector2(panel_width - 36.0, 44)
 	sound_toggle.pressed.connect(func():
 		sound_enabled = not sound_enabled
 		sound_toggle.text = "SOUND: ON" if sound_enabled else "SOUND: OFF"
@@ -868,14 +871,14 @@ func _toggle_pause() -> void:
 	stack.add_child(sound_toggle)
 	var restart := Button.new()
 	restart.text = "RESTART RUN"
-	restart.custom_minimum_size = Vector2(300, 44)
+	restart.custom_minimum_size = Vector2(panel_width - 36.0, 44)
 	restart.pressed.connect(_restart_from_pause)
 	stack.add_child(restart)
 	var return_title := Button.new()
 	return_title.name = "ReturnToForgeButton"
 	return_title.text = "RETURN TO FORGE"
-	return_title.custom_minimum_size = Vector2(300, 42)
-	return_title.pressed.connect(_restart_from_pause)
+	return_title.custom_minimum_size = Vector2(panel_width - 36.0, 42)
+	return_title.pressed.connect(_return_to_forge)
 	stack.add_child(return_title)
 	get_tree().paused = true
 
@@ -889,6 +892,13 @@ func _resume_game() -> void:
 
 
 func _restart_from_pause() -> void:
+	get_tree().paused = false
+	_restart_game()
+
+
+func _return_to_forge() -> void:
+	# Reloading the main scene returns to the campaign selector instead of
+	# silently starting another run under a misleading menu label.
 	get_tree().paused = false
 	_restart_game()
 
