@@ -2209,6 +2209,15 @@ func _continue_campaign() -> void:
 	wave_transition = false
 	player.global_position = Vector3(0.0, 0.2, 5.0)
 	player.velocity = Vector3.ZERO
+	player.dash_time = 0.0
+	player.dash_cooldown = 0.0
+	player.special_cooldown = 0.0
+	player.invulnerable_time = 0.0
+	player.perfect_dodge_lockout = 0.0
+	player.riposte_bonus = 0.0
+	player.combo_stage = 0
+	player.combo_chain_timer = 0.0
+	player.attack_cooldown = 0.0
 	player.heal(999)
 	_start_wave()
 
