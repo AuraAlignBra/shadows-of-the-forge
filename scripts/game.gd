@@ -183,6 +183,19 @@ func _build_world() -> void:
 		add_child(column)
 		_add_cylinder(column, 0.0, 0.72, 0.55, 0.72, Color(0.16, 0.18, 0.23), 12)
 		_add_cylinder(column, 0.55, 0.43, 0.48, 4.5, Color(0.19, 0.21, 0.27), 12)
+		# Hammered bronze collars break up the long shafts and catch the cold rim light.
+		for band_y in [1.12, 4.18]:
+			var collar := MeshInstance3D.new()
+			collar.name = "ColonnadeBronzeCollar"
+			var collar_mesh := TorusMesh.new()
+			collar_mesh.inner_radius = 0.425
+			collar_mesh.outer_radius = 0.49
+			collar_mesh.rings = 8
+			collar_mesh.ring_segments = 24
+			collar_mesh.material = SURFACES.make_material(Color(0.36, 0.22, 0.10), 0.34, 0.86, 310, 0.9)
+			collar.mesh = collar_mesh
+			collar.position.y = band_y
+			column.add_child(collar)
 		_add_cylinder(column, 4.88, 0.62, 0.68, 0.42, Color(0.23, 0.24, 0.29), 12)
 		_add_cylinder(column, 5.18, 0.52, 0.42, 0.28, Color(0.12, 0.15, 0.22), 8)
 		_make_glow(Vector3(x, 4.45, z), Color(0.08, 0.42, 1.0), 0.45)
@@ -473,6 +486,35 @@ func _build_arena_details() -> void:
 		slab.position = Vector3(cos(angle) * radius, 0.045, sin(angle) * radius)
 		slab.rotation.y = -angle
 		add_child(slab)
+	# Hairline fractures radiate through the old basalt, with restrained ember light.
+	for crack_index in range(12):
+		var crack_angle := TAU * float(crack_index) / 12.0 + rng.randf_range(-0.12, 0.12)
+		var crack_radius := rng.randf_range(3.8, 6.2)
+		var crack_length := rng.randf_range(2.0, 4.4)
+		var crack := MeshInstance3D.new()
+		crack.name = "BasaltFracture"
+		var crack_mesh := BoxMesh.new()
+		crack_mesh.size = Vector3(rng.randf_range(0.035, 0.075), 0.018, crack_length)
+		crack_mesh.material = SURFACES.make_material(Color(0.018, 0.026, 0.038), 0.96, 0.02, 760 + crack_index, 1.0)
+		crack.mesh = crack_mesh
+		crack.position = Vector3(cos(crack_angle) * crack_radius, 0.075, sin(crack_angle) * crack_radius)
+		crack.rotation.y = crack_angle + rng.randf_range(-0.24, 0.24)
+		add_child(crack)
+		if crack_index % 3 == 0:
+			var ember_seam := MeshInstance3D.new()
+			var ember_mesh := BoxMesh.new()
+			ember_mesh.size = Vector3(0.018, 0.012, crack_length * 0.46)
+			var ember_mat := StandardMaterial3D.new()
+			ember_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			ember_mat.albedo_color = Color(0.12, 0.28, 0.42)
+			ember_mat.emission_enabled = true
+			ember_mat.emission = Color(0.025, 0.12, 0.26)
+			ember_mat.emission_energy_multiplier = 0.65
+			ember_mesh.material = ember_mat
+			ember_seam.mesh = ember_mesh
+			ember_seam.position = crack.position + Vector3.UP * 0.012
+			ember_seam.rotation = crack.rotation
+			add_child(ember_seam)
 	# Scattered fractured masonry gives the outer ring scale and depth.
 	for i in range(34):
 		var angle := rng.randf_range(0.0, TAU)
