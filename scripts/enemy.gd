@@ -345,7 +345,9 @@ func _process(delta: float) -> void:
 	if is_boss and is_instance_valid(torso_visual):
 		torso_visual.rotation.z = sin(animation_clock * 1.3) * 0.035
 	if is_boss and is_instance_valid(ward_visual):
-		var ward_active := game and game.has_method("boss_is_guarded") and game.boss_is_guarded()
+		var ward_active := false
+		if game and game.has_method("boss_is_guarded"):
+			ward_active = game.boss_is_guarded()
 		ward_visual.visible = ward_active
 		if ward_active:
 			ward_visual.rotation.y = animation_clock * 0.42
