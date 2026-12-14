@@ -29,12 +29,15 @@ static func make_material(base: Color, roughness: float, metallic: float, seed: 
 			var middle := _periodic_noise(u, v, 13.0, 11.0, phase * 1.7)
 			var fine := sin(u * 31.0 + sin(v * 23.0 + phase) * 1.3) * cos(v * 29.0 + cos(u * 19.0 - phase))
 			var pits := pow(maxf(0.0, sin(u * 17.0 + cos(v * 15.0 + phase) * 2.1)), 12.0)
-			var height := 0.5 + (broad * 0.105 + middle * 0.038 + fine * 0.012 - pits * 0.028) * detail
+			var strata := sin(u * 3.0 + sin(v * 2.0 + phase) * 1.4 + phase * 0.3)
+			var crack := pow(maxf(0.0, 1.0 - absf(sin(u * 9.0 + cos(v * 7.0 + phase) * 1.25))), 34.0)
+			var height := 0.5 + (broad * 0.105 + middle * 0.038 + fine * 0.012 - pits * 0.028 - crack * 0.035 + strata * 0.009) * detail
 			heights[y * SIZE + x] = height
-			# Narrow mineral veins and irregular chipped flecks stop the surfaces reading as flat noise.
+			# Mineral seams, hairline fractures and chipped inclusions break up the procedural repeat.
 			var vein := pow(maxf(0.0, 1.0 - absf(sin(u * 6.0 + cos(v * 4.0 + phase) * 0.8))), 18.0) * 0.075
-			var fleck := 0.92 + absf(fine) * 0.18 + pits * 0.12
-			var shade := clampf(0.76 + height * 0.46 + vein, 0.58, 1.22) * fleck
+			var mineral := pow(maxf(0.0, sin(u * 21.0 + cos(v * 13.0 + phase) * 1.6)), 9.0) * 0.045
+			var fleck := 0.88 + absf(fine) * 0.20 + pits * 0.16 + mineral
+			var shade := clampf(0.76 + height * 0.46 + vein + mineral - crack * 0.10, 0.52, 1.24) * fleck
 			albedo.set_pixel(x, y, Color(
 				clampf(base.r * shade, 0.0, 1.0),
 				clampf(base.g * shade, 0.0, 1.0),
@@ -65,6 +68,8 @@ static func make_material(base: Color, roughness: float, metallic: float, seed: 
 	material.ao_texture = ImageTexture.create_from_image(ao_map)
 	material.ao_light_affect = 0.32
 	material.metallic = metallic
-	material.uv1_scale = Vector3(12.0, 12.0, 1.0)
+	material.uv1_scale = Vector3(8.0, 8.0, 8.0)
+	material.uv1_triplanar = true
+	material.uv1_triplanar_sharpness = 4.0
 	_cache[cache_key] = material
 	return material
