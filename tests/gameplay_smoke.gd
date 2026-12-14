@@ -92,8 +92,7 @@ func _run_smoke_tests() -> void:
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
 	assert(game.find_child("HudTopBackplate", true, false) != null, "Combat HUD must have a readable top information plate")
 	assert(game.find_child("HudVitalityBackplate", true, false) != null, "Combat HUD must have a distinct vitality plate")
-	game.hud_compact_layout = true
-	game._set_message_font_size()
+	game._apply_hud_compact_layout(true)
 	assert(game.message_label.get_theme_font_size("font_size") == 22, "Compact combat messages must keep phone-sized typography after run start")
 	game._process(0.016)
 	var compact_brand := game.find_child("HudBrandLabel", true, false) as Label
