@@ -54,6 +54,11 @@ func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = f
 			speed = maxf(1.5, speed - 0.8)
 			damage += 5
 			tint = Color(0.42, 0.19, 0.07)
+		elif enemy_variant == 3:
+			health = int(health * 0.78)
+			speed = maxf(2.4, speed - 0.15)
+			damage = maxi(7, damage - 2)
+			tint = Color(0.24, 0.12, 0.43)
 	_build_enemy()
 
 func _build_enemy() -> void:
@@ -309,6 +314,38 @@ func _build_archetype_details() -> void:
 		var sigil_mesh := BoxMesh.new()
 		sigil_mesh.size = Vector3(0.12, 0.7, 0.045)
 		_add_archetype_part("SwiftHeartSigil", sigil_mesh, fin_mat, Vector3(0.0, 1.15, -0.68))
+	elif enemy_variant == 3:
+		# Ash Seer: a suspended soul-bow, rune bracers and a violet targeting lens.
+		var seer_mat := StandardMaterial3D.new()
+		seer_mat.albedo_color = Color(0.19, 0.08, 0.36)
+		seer_mat.metallic = 0.68
+		seer_mat.roughness = 0.24
+		seer_mat.emission_enabled = true
+		seer_mat.emission = Color(0.32, 0.055, 0.82)
+		seer_mat.emission_energy_multiplier = 1.9
+		var bow_mesh := TorusMesh.new()
+		bow_mesh.inner_radius = 0.42
+		bow_mesh.outer_radius = 0.52
+		bow_mesh.rings = 10
+		bow_mesh.ring_segments = 40
+		_add_archetype_part("AshSeerSoulBow", bow_mesh, seer_mat, Vector3(0.0, 1.34, -0.82))
+		var string_mesh := BoxMesh.new()
+		string_mesh.size = Vector3(0.035, 0.86, 0.035)
+		_add_archetype_part("AshSeerBowString", string_mesh, seer_mat, Vector3(0.0, 1.34, -0.9))
+		var lens_mesh := SphereMesh.new()
+		lens_mesh.radius = 0.22
+		lens_mesh.height = 0.44
+		var lens_mat := StandardMaterial3D.new()
+		lens_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		lens_mat.albedo_color = Color(0.55, 0.16, 1.0)
+		lens_mat.emission_enabled = true
+		lens_mat.emission = Color(0.55, 0.08, 1.0)
+		lens_mat.emission_energy_multiplier = 3.4
+		_add_archetype_part("AshSeerTargetingLens", lens_mesh, lens_mat, Vector3(0.0, 1.48, -0.72))
+		for side in [-1.0, 1.0]:
+			var mantle_mesh := BoxMesh.new()
+			mantle_mesh.size = Vector3(0.42, 0.72, 0.18)
+			_add_archetype_part("AshSeerMantle", mantle_mesh, seer_mat, Vector3(side * 0.5, 1.52, 0.02), Vector3(0.0, 0.0, side * -0.18))
 	elif enemy_variant == 2:
 		# Brute: massive layered pauldrons, reinforced fists and a furnace chest plate.
 		var iron_mat := SURFACES.make_material(Color(0.34, 0.17, 0.075), 0.42, 0.78, 970, 1.45)
@@ -363,6 +400,9 @@ func _physics_process(delta: float) -> void:
 	stagger_timer = maxf(0.0, stagger_timer - delta)
 	if is_boss:
 		_update_boss_phase()
+	if enemy_variant == 3 and not is_boss:
+		_physics_process_ranged(delta)
+		return
 	# A committed rush is handled separately so it cannot be interrupted by
 	# ordinary path steering, and contact can only deal damage once.
 	if boss_charge_time > 0.0:
@@ -456,6 +496,40 @@ func _physics_process(delta: float) -> void:
 					target.take_damage(damage)
 				if not is_boss and enemy_variant == 1 and distance < 2.8 and game and game.has_method("enemy_lunge"):
 					game.enemy_lunge(self, (target.global_position - global_position).normalized())
+	velocity.y -= 22.0 * delta
+	if is_on_floor():
+		velocity.y = -0.5
+	move_and_slide()
+
+func _physics_process_ranged(delta: float) -> void:
+	var offset := target.global_position - global_position
+	offset.y = 0.0
+	var distance := offset.length()
+	var direction := offset.normalized() if distance > 0.001 else Vector3.FORWARD
+	if stagger_timer > 0.0:
+		velocity.x = move_toward(velocity.x, 0.0, 18.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 18.0 * delta)
+	elif distance > 9.0:
+		velocity.x = direction.x * speed
+		velocity.z = direction.z * speed
+	elif distance < 5.8:
+		velocity.x = -direction.x * speed * 1.15
+		velocity.z = -direction.z * speed * 1.15
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, 16.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
+	rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 8.0)
+	if stagger_timer <= 0.0:
+		if attack_timer <= 0.0 and attack_windup <= 0.0 and distance <= 13.0:
+			attack_timer = 2.65
+			attack_windup = 0.78
+			if game and game.has_method("enemy_ranged_telegraph"):
+				game.enemy_ranged_telegraph(target.global_position, 1.05)
+		if attack_windup > 0.0:
+			attack_windup = maxf(0.0, attack_windup - delta)
+			if attack_windup <= 0.0 and distance <= 14.0:
+				if game and game.has_method("enemy_ranged_attack"):
+					game.enemy_ranged_attack(global_position, target.global_position, damage)
 	velocity.y -= 22.0 * delta
 	if is_on_floor():
 		velocity.y = -0.5
