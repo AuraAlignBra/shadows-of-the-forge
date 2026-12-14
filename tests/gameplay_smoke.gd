@@ -389,9 +389,9 @@ func _run_smoke_tests() -> void:
 	assert(game.wave == 1 and game.wave_remaining == 8, "Relic Trial must begin with an expanded elite wave")
 	assert(game.message_label.text.begins_with("RELIC TRIAL"), "Relic Trial must show its own challenge introduction")
 	player.health = player.max_health - 40
-	var trial_health := player.health
-	var trial_max_health := player.max_health
-	var trial_attack_damage := player.attack_damage
+	var trial_health: int = player.health
+	var trial_max_health: int = player.max_health
+	var trial_attack_damage: int = player.attack_damage
 	game._start_wave()
 	assert(game.wave == 2 and game.wave_remaining == 10, "Relic Trial must escalate enemy counts between rounds")
 	assert(player.health == trial_health and player.max_health == trial_max_health, "Relic Trial must not grant automatic healing or vitality")
