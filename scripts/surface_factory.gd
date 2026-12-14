@@ -12,18 +12,18 @@ static func make_material(base: Color, roughness: float, metallic: float, seed: 
 	var cache_key := "%s|%.3f|%.3f|%d|%.2f|%s" % [base.to_html(false), roughness, metallic, seed, detail, str(use_triplanar)]
 	if _cache.has(cache_key):
 		return _cache[cache_key]
-	const SIZE := 128
-	var albedo := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var normal := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var rough_map := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var ao_map := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	var texture_size := 64 if OS.has_feature("android") else 128
+	var albedo := Image.create(texture_size, texture_size, false, Image.FORMAT_RGBA8)
+	var normal := Image.create(texture_size, texture_size, false, Image.FORMAT_RGBA8)
+	var rough_map := Image.create(texture_size, texture_size, false, Image.FORMAT_RGBA8)
+	var ao_map := Image.create(texture_size, texture_size, false, Image.FORMAT_RGBA8)
 	var phase := float(seed % 997) * 0.173
 	var heights := PackedFloat32Array()
-	heights.resize(SIZE * SIZE)
-	for y in range(SIZE):
-		var v := TAU * float(y) / float(SIZE)
-		for x in range(SIZE):
-			var u := TAU * float(x) / float(SIZE)
+	heights.resize(texture_size * texture_size)
+	for y in range(texture_size):
+		var v := TAU * float(y) / float(texture_size)
+		for x in range(texture_size):
+			var u := TAU * float(x) / float(texture_size)
 			# Three tileable frequencies: broad stone strata, chipped grain and micro-pitting.
 			var broad := _periodic_noise(u, v, 4.0, 3.0, phase)
 			var middle := _periodic_noise(u, v, 13.0, 11.0, phase * 1.7)
@@ -32,7 +32,7 @@ static func make_material(base: Color, roughness: float, metallic: float, seed: 
 			var strata := sin(u * 3.0 + sin(v * 2.0 + phase) * 1.4 + phase * 0.3)
 			var crack := pow(maxf(0.0, 1.0 - absf(sin(u * 9.0 + cos(v * 7.0 + phase) * 1.25))), 34.0)
 			var height := 0.5 + (broad * 0.105 + middle * 0.038 + fine * 0.012 - pits * 0.028 - crack * 0.035 + strata * 0.009) * detail
-			heights[y * SIZE + x] = height
+			heights[y * texture_size + x] = height
 			# Mineral seams, hairline fractures and chipped inclusions break up the procedural repeat.
 			var vein := pow(maxf(0.0, 1.0 - absf(sin(u * 6.0 + cos(v * 4.0 + phase) * 0.8))), 18.0) * 0.075
 			var mineral := pow(maxf(0.0, sin(u * 21.0 + cos(v * 13.0 + phase) * 1.6)), 9.0) * 0.045
@@ -48,12 +48,12 @@ static func make_material(base: Color, roughness: float, metallic: float, seed: 
 			rough_map.set_pixel(x, y, Color(rough_variation, rough_variation, rough_variation, 1.0))
 			var occlusion := clampf(0.92 - pits * 0.5 - maxf(0.0, 0.5 - height) * 0.28, 0.42, 1.0)
 			ao_map.set_pixel(x, y, Color(occlusion, occlusion, occlusion, 1.0))
-	for y in range(SIZE):
-		for x in range(SIZE):
-			var left: float = heights[y * SIZE + posmod(x - 1, SIZE)]
-			var right: float = heights[y * SIZE + posmod(x + 1, SIZE)]
-			var up: float = heights[posmod(y - 1, SIZE) * SIZE + x]
-			var down: float = heights[posmod(y + 1, SIZE) * SIZE + x]
+	for y in range(texture_size):
+		for x in range(texture_size):
+			var left: float = heights[y * texture_size + posmod(x - 1, texture_size)]
+			var right: float = heights[y * texture_size + posmod(x + 1, texture_size)]
+			var up: float = heights[posmod(y - 1, texture_size) * texture_size + x]
+			var down: float = heights[posmod(y + 1, texture_size) * texture_size + x]
 			var n := Vector3((left - right) * 5.2, (up - down) * 5.2, 1.0).normalized()
 			normal.set_pixel(x, y, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5, 1.0))
 	var material := StandardMaterial3D.new()
