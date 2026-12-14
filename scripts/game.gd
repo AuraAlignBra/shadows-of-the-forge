@@ -44,6 +44,7 @@ var camera: Camera3D
 var arena_radius := 23.0
 var rng := RandomNumberGenerator.new()
 var hitstop_serial := 0
+var run_generation := 0
 var sfx_streams: Dictionary = {}
 var sfx_players: Array[AudioStreamPlayer] = []
 var sfx_cursor := 0
@@ -958,6 +959,7 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 		return
 	game_mode = mode
 	story_chapter = clampi(chapter_index, 0, 2)
+	run_generation += 1
 	boss_spawned = false
 	boss_defeated = false
 	wave_transition = false
@@ -1608,8 +1610,9 @@ func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> v
 		var follow_delay := 0.34 if phase == 2 else 0.48
 		var follow_radius := radius * 0.62 if phase == 2 else radius * 1.18
 		var follow_damage := 0.35 if phase == 2 else 0.55
+		var slam_generation := run_generation
 		get_tree().create_timer(follow_delay).timeout.connect(func():
-			if game_state != "playing" or not is_instance_valid(player):
+			if game_state != "playing" or run_generation != slam_generation or not is_instance_valid(player):
 				return
 			camera_shake = maxf(camera_shake, 0.42)
 			var follow_color := slam_color.lightened(0.18) if phase == 2 else slam_color.darkened(0.08)
