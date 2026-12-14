@@ -39,6 +39,11 @@ func _run_smoke_tests() -> void:
 	game._start_game()
 	await process_frame
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
+	assert(game.find_child("HudTopBackplate", true, false) != null, "Combat HUD must have a readable top information plate")
+	assert(game.find_child("HudVitalityBackplate", true, false) != null, "Combat HUD must have a distinct vitality plate")
+	assert(game.find_child("attack_touch_button", true, false) != null, "Touch combat controls must expose a strike button")
+	assert(game.find_child("dash_touch_button", true, false) != null, "Touch combat controls must expose a dash button")
+	assert(game.find_child("special_touch_button", true, false) != null, "Touch combat controls must expose a Nova button")
 	assert(is_instance_valid(game.player), "Player must spawn")
 	var player: Variant = game.player
 	for frame_index in range(30):
