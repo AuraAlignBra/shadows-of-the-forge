@@ -45,6 +45,7 @@ var arena_radius := 23.0
 var rng := RandomNumberGenerator.new()
 var hitstop_serial := 0
 var run_generation := 0
+var wave_intro_serial := 0
 var sfx_streams: Dictionary = {}
 var sfx_players: Array[AudioStreamPlayer] = []
 var sfx_cursor := 0
@@ -1106,6 +1107,8 @@ func _choose_upgrade(choice: Dictionary) -> void:
 
 
 func _start_wave() -> void:
+	wave_intro_serial += 1
+	var intro_serial := wave_intro_serial
 	wave_transition = false
 	if wave > 0 and is_instance_valid(player):
 		player.max_health += 8
@@ -1134,7 +1137,7 @@ func _start_wave() -> void:
 		message_label.text = "WAVE %d\nFORGE BLESSING: +HEALTH +POWER +SPEED" % wave
 	var intro_duration := 3.6 if wave == 1 and game_mode == "story" else 1.7
 	get_tree().create_timer(intro_duration).timeout.connect(func():
-		if game_state == "playing":
+		if game_state == "playing" and wave_intro_serial == intro_serial:
 			message_label.text = ""
 	)
 
