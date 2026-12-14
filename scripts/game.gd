@@ -2267,8 +2267,33 @@ func _win_game() -> void:
 		_show_result_panel("BOSS RUSH CONQUERED", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "RUN AGAIN")
 
 func _continue_campaign() -> void:
+	# Hide the realm swap behind a short, chapter-colored blackout.
 	story_chapter = mini(2, story_chapter + 1)
-	_build_world(story_chapter)
+	_set_gameplay_controls_visible(false)
+	var fade := ColorRect.new()
+	fade.name = "CampaignTransitionFade"
+	fade.color = Color(0.012, 0.006, 0.022, 0.0)
+	fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.z_index = 100
+	hud.add_child(fade)
+	var transition := create_tween()
+	transition.tween_property(fade, "color:a", 1.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transition.tween_callback(func():
+		_build_world(story_chapter)
+		if is_instance_valid(player):
+			player.global_position = Vector3(0.0, 0.2, 5.0)
+			player.velocity = Vector3.ZERO
+			player.facing = Vector3.FORWARD
+	)
+	transition.tween_property(fade, "color:a", 0.0, 0.72).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	transition.tween_callback(func():
+		_finish_campaign_transition(fade)
+	)
+
+func _finish_campaign_transition(fade: ColorRect) -> void:
+	if is_instance_valid(fade):
+		fade.queue_free()
 	if is_instance_valid(result_panel):
 		result_panel.queue_free()
 	game_state = "playing"
@@ -2286,8 +2311,6 @@ func _continue_campaign() -> void:
 	spawn_timer = 0.0
 	wave = 0
 	wave_transition = false
-	player.global_position = Vector3(0.0, 0.2, 5.0)
-	player.velocity = Vector3.ZERO
 	player.dash_time = 0.0
 	player.dash_cooldown = 0.0
 	player.special_cooldown = 0.0
