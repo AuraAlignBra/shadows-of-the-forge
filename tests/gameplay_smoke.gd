@@ -202,6 +202,10 @@ func _run_smoke_tests() -> void:
 	game.story_chapter = 1
 	game._begin_forge_hazard()
 	assert(game.find_child("TideSurgeRing_0", true, false) != null, "Drowned Basilica hazard must telegraph a three-ring tidal surge")
+	var tide_countdown := game.forge_hazard_marker.get_node_or_null("HazardCountdown") as Label3D
+	assert(is_instance_valid(tide_countdown), "Realm hazard must show a readable 3D impact countdown")
+	game._update_forge_hazard(0.3)
+	assert(tide_countdown.text == "IMPACT IN 1.5", "Hazard countdown must update as the warning window closes")
 	if is_instance_valid(game.forge_hazard_marker):
 		game.forge_hazard_marker.queue_free()
 	game.forge_hazard_active = false
