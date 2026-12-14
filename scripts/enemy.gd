@@ -178,6 +178,7 @@ func _build_enemy() -> void:
 		add_child(ward_visual)
 
 	var skull := MeshInstance3D.new()
+	skull.name = "VinylSkull"
 	var skull_mesh := SphereMesh.new()
 	skull_mesh.radius = 0.64 if not is_boss else 0.88
 	skull_mesh.height = 1.24 if not is_boss else 1.68
@@ -194,6 +195,7 @@ func _build_enemy() -> void:
 
 	for side in [-1.0, 1.0]:
 		var eye := MeshInstance3D.new()
+		eye.name = "VinylGlowEye"
 		var eye_mesh := SphereMesh.new()
 		eye_mesh.radius = 0.105 if not is_boss else 0.16
 		eye_mesh.height = 0.21 if not is_boss else 0.32
