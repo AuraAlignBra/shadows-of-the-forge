@@ -775,6 +775,8 @@ func _build_hud() -> void:
 	hud.add_child(root)
 
 	var top_backplate := Panel.new()
+	top_backplate.name = "HudTopBackplate"
+	top_backplate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_backplate.anchor_left = 0.0
 	top_backplate.anchor_right = 1.0
 	top_backplate.offset_left = 14
@@ -855,6 +857,8 @@ func _build_hud() -> void:
 
 	# Vitality sits in a glass-dark plate, clear of the left-hand movement pad.
 	var bottom_backplate := Panel.new()
+	bottom_backplate.name = "HudVitalityBackplate"
+	bottom_backplate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_backplate.offset_left = 16
 	bottom_backplate.offset_top = 62
 	bottom_backplate.offset_right = 306
@@ -926,6 +930,8 @@ func _build_hud() -> void:
 
 func _add_touch_button(parent: Control, caption: String, action: String, pos: Vector2, dimensions: Vector2) -> void:
 	var button := Button.new()
+	button.name = action + "_touch_button"
+	button.focus_mode = Control.FOCUS_NONE
 	button.text = caption
 	button.size = dimensions
 	var anchor_x := pos.x / 1280.0
