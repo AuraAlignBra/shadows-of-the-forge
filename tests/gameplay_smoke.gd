@@ -19,6 +19,7 @@ func _run_smoke_tests() -> void:
 	await process_frame
 	print("SMOKE: title scene ready")
 	assert(str(game.game_state) == "menu", "Game should boot to title")
+	assert(not game.find_child("attack_touch_button", true, false).visible, "Combat controls must stay hidden on the title screen")
 	assert(game.sfx_streams.size() == 6, "Six original combat sound effects must be generated")
 	assert(game.sfx_players.size() == 6, "Combat audio must have a six-voice playback pool")
 	assert(game.sfx_streams["slash"].data.size() > 4000, "Slash sound must contain playable PCM samples")
@@ -44,6 +45,7 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("attack_touch_button", true, false) != null, "Touch combat controls must expose a strike button")
 	assert(game.find_child("dash_touch_button", true, false) != null, "Touch combat controls must expose a dash button")
 	assert(game.find_child("special_touch_button", true, false) != null, "Touch combat controls must expose a Nova button")
+	assert(game.find_child("attack_touch_button", true, false).visible, "Touch combat controls must appear when the run starts")
 	assert(is_instance_valid(game.player), "Player must spawn")
 	var player: Variant = game.player
 	for frame_index in range(30):
@@ -180,7 +182,9 @@ func _run_smoke_tests() -> void:
 	current_stage = "pause and resume"
 	game._toggle_pause()
 	assert(paused, "Pause action must pause the scene tree")
+	assert(not game.find_child("attack_touch_button", true, false).visible, "Combat controls must hide behind the pause menu")
 	game._resume_game()
 	assert(not paused, "Resume action must unpause the scene tree")
+	assert(game.find_child("attack_touch_button", true, false).visible, "Combat controls must return after resuming")
 	print("GAMEPLAY_SMOKE_TESTS: PASS")
 	quit(0)
