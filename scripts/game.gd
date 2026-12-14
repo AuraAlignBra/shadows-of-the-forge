@@ -1329,6 +1329,21 @@ func combat_hitstop(duration: float = 0.045, intensity: float = 0.16) -> void:
 	)
 
 
+func _spawn_damage_number(origin: Vector3, amount: int, finisher: bool) -> void:
+	var number := Label3D.new()
+	number.text = str(amount)
+	number.font_size = 48 if finisher else 34
+	number.outline_size = 9
+	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	number.modulate = Color(1.0, 0.68, 0.24) if finisher else Color(0.72, 0.9, 1.0)
+	number.position = origin + Vector3(rng.randf_range(-0.22, 0.22), 1.45, 0.0)
+	add_child(number)
+	var rise := create_tween()
+	rise.set_parallel(true)
+	rise.tween_property(number, "position:y", number.position.y + (1.05 if finisher else 0.72), 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	rise.tween_property(number, "modulate:a", 0.0, 0.52).set_delay(0.12)
+	rise.chain().tween_callback(number.queue_free)
+
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int, finisher: bool = false) -> void:
 	_spawn_slash_arc(origin, direction, finisher)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
@@ -1346,6 +1361,7 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 		if distance <= reach and (distance < 0.1 or direction.dot(offset.normalized()) > 0.12):
 			var knock: Vector3 = offset.normalized()
 			enemy.take_hit(damage, knock * (2.0 if finisher else 1.0))
+			_spawn_damage_number(enemy.global_position, damage, finisher)
 			combat_hitstop(0.065 if finisher else 0.038, 0.12 if finisher else 0.22)
 			combo_count += 1
 			combo_timer = 2.2
