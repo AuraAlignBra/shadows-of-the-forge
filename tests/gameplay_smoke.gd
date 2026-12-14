@@ -126,13 +126,14 @@ func _run_smoke_tests() -> void:
 	assert(game.wave == 2, "Choosing a blessing must advance to the next wave")
 	game._choose_upgrade({"kind": "harvest"})
 	assert(game.wave == 3 and game.soul_leech == 6, "Eclipse Feed must unlock healing on kills")
+	player.health = player.max_health - 20
 	var health_before_leech: int = player.health
 	var leech_victim: Variant = enemy_script.new()
 	leech_victim.setup(player, game, 0, false, 0)
 	game.add_child(leech_victim)
 	game.enemies.append(leech_victim)
 	leech_victim.take_hit(10000, Vector3.ZERO)
-	assert(player.health >= health_before_leech, "Eclipse Feed must restore vitality on a kill")
+	assert(player.health == health_before_leech + 6, "Eclipse Feed must restore 6 vitality on a kill")
 	print("SMOKE: upgrade progression and soul harvest passed")
 
 	current_stage = "Forge eruption hazard"
