@@ -187,11 +187,12 @@ func _build_ashen_march() -> void:
 
 func _build_drowned_basilica() -> void:
 	# Submerged cathedral: flooded nave, broken transepts, bell towers and ribs.
-	var water_mat := StandardMaterial3D.new()
-	water_mat.albedo_color = Color(0.025, 0.22, 0.30, 0.66)
+	var water_mat := SURFACES.make_material(Color(0.025, 0.22, 0.30), 0.18, 0.42, 2051, 0.52)
+	water_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.66)
 	water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	water_mat.metallic = 0.42
 	water_mat.roughness = 0.18
+	water_mat.normal_scale = 0.34
 	water_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_box("FloodedNave", Vector3(0.0, 0.012, 0.0), Vector3(27.0, 0.025, 27.0), water_mat, false)
 	for ripple_index in range(5):
