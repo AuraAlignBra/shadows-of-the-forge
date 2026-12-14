@@ -239,7 +239,7 @@ func _build_forge_heart() -> void:
 		ring.position.y = -0.25 + float(ring_index) * 0.24
 		ring.rotation.x = PI * 0.5 if ring_index == 1 else 0.0
 		heart.add_child(ring)
-		var orbit := create_tween().set_loops()
+		var orbit := ring.create_tween().set_loops()
 		orbit.tween_property(ring, "rotation:y", TAU, 12.0 + float(ring_index) * 5.0).from(ring.rotation.y).set_trans(Tween.TRANS_LINEAR)
 	for shard_index in range(8):
 		var angle := TAU * float(shard_index) / 8.0
@@ -262,7 +262,7 @@ func _build_forge_heart() -> void:
 	light.omni_range = 10.0
 	light.shadow_enabled = false
 	heart.add_child(light)
-	var pulse := create_tween().set_loops()
+	var pulse := inner_core.create_tween().set_loops()
 	pulse.tween_property(inner_core, "scale", Vector3.ONE * 1.22, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	pulse.tween_property(inner_core, "scale", Vector3.ONE * 0.88, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
@@ -544,7 +544,7 @@ func _build_ruined_gate(origin: Vector3) -> void:
 		ring_node.mesh = ring_mesh
 		ring_node.rotation.x = PI * 0.5
 		portal_root.add_child(ring_node)
-		var spin := create_tween().set_loops()
+		var spin := ring_node.create_tween().set_loops()
 		spin.tween_property(ring_node, "rotation:z", TAU, 34.0 + float(ring_index) * 12.0).from(0.0).set_trans(Tween.TRANS_LINEAR)
 	# Floating rune shards punctuate the aperture and make its scale readable.
 	for shard_index in range(16):
@@ -2212,10 +2212,10 @@ func _spawn_healing_shard(spawn_position: Vector3) -> void:
 	halo.mesh = halo_mesh
 	halo.position.y = 0.32
 	shard.add_child(halo)
-	var bob := create_tween().set_loops()
+	var bob := shard.create_tween().set_loops()
 	bob.tween_property(shard, "position:y", spawn_position.y + 0.32, 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	bob.tween_property(shard, "position:y", spawn_position.y, 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	var spin := create_tween().set_loops()
+	var spin := shard.create_tween().set_loops()
 	spin.tween_property(shard, "rotation:y", TAU, 2.4).from(0.0)
 	area.body_entered.connect(func(body: Node3D):
 		if body != player or not is_instance_valid(player):
