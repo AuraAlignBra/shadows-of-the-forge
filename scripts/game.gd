@@ -39,6 +39,9 @@ var camera: Camera3D
 var arena_radius := 23.0
 var rng := RandomNumberGenerator.new()
 var hitstop_serial := 0
+var sfx_streams: Dictionary = {}
+var sfx_players: Array[AudioStreamPlayer] = []
+var sfx_cursor := 0
 
 func _ready() -> void:
 	rng.randomize()
@@ -48,7 +51,81 @@ func _ready() -> void:
 	_build_world()
 	_build_camera()
 	_build_hud()
+	_build_audio()
 	_show_title()
+
+func _build_audio() -> void:
+	# Original synthesized combat audio: no external samples, licenses or downloads.
+	for kind in ["slash", "impact", "dash", "dodge", "boss", "nova"]:
+		sfx_streams[kind] = _make_sfx(kind)
+	for i in range(6):
+		var voice := AudioStreamPlayer.new()
+		voice.name = "CombatAudio_%d" % i
+		voice.volume_db = -7.0
+		voice.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(voice)
+		sfx_players.append(voice)
+
+func _make_sfx(kind: String) -> AudioStreamWAV:
+	const SAMPLE_RATE := 22050
+	var duration := 0.18
+	match kind:
+		"slash": duration = 0.24
+		"impact": duration = 0.19
+		"dash": duration = 0.28
+		"dodge": duration = 0.42
+		"boss": duration = 0.62
+		"nova": duration = 0.48
+	var frame_count := int(SAMPLE_RATE * duration)
+	var pcm := PackedByteArray()
+	pcm.resize(frame_count * 2)
+	for i in range(frame_count):
+		var t := float(i) / float(SAMPLE_RATE)
+		var phase := float(i) / float(frame_count)
+		var sample := 0.0
+		var envelope := 1.0
+		match kind:
+			"slash":
+				var frequency := lerpf(720.0, 145.0, phase)
+				sample = sin(TAU * frequency * t) * 0.36 + rng.randf_range(-1.0, 1.0) * 0.24
+				envelope = pow(1.0 - phase, 1.65)
+			"impact":
+				var frequency := lerpf(118.0, 48.0, phase)
+				sample = sin(TAU * frequency * t) * 0.78 + rng.randf_range(-1.0, 1.0) * 0.16
+				envelope = exp(-phase * 7.5)
+			"dash":
+				var frequency := lerpf(920.0, 260.0, phase)
+				sample = sin(TAU * frequency * t) * 0.22 + rng.randf_range(-1.0, 1.0) * 0.32
+				envelope = sin(PI * phase) * 0.9
+			"dodge":
+				sample = sin(TAU * 660.0 * t) * 0.36 + sin(TAU * 990.0 * t) * 0.24
+				envelope = pow(1.0 - phase, 1.25)
+			"boss":
+				var frequency := lerpf(92.0, 42.0, phase)
+				sample = sin(TAU * frequency * t) * 0.58 + sin(TAU * frequency * 1.51 * t) * 0.18
+				envelope = sin(PI * phase) * 0.95
+			"nova":
+				var frequency := lerpf(180.0, 620.0, phase)
+				sample = sin(TAU * frequency * t) * 0.38 + sin(TAU * frequency * 2.01 * t) * 0.14
+				envelope = pow(1.0 - phase, 0.72)
+		var value := clampf(sample * envelope, -0.92, 0.92)
+		pcm.encode_s16(i * 2, int(round(value * 32767.0)))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.stereo = false
+	stream.data = pcm
+	return stream
+
+func _play_sfx(kind: String, pitch: float = 1.0) -> void:
+	if sfx_players.is_empty() or not sfx_streams.has(kind):
+		return
+	var voice := sfx_players[sfx_cursor]
+	sfx_cursor = (sfx_cursor + 1) % sfx_players.size()
+	voice.stop()
+	voice.stream = sfx_streams[kind]
+	voice.pitch_scale = pitch
+	voice.play()
 
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
@@ -922,6 +999,7 @@ func boss_is_guarded() -> bool:
 
 
 func boss_telegraph(origin: Vector3, radius: float) -> void:
+	_play_sfx("boss")
 	var warning := MeshInstance3D.new()
 	var ring := TorusMesh.new()
 	ring.inner_radius = radius - 0.12
@@ -946,6 +1024,7 @@ func boss_telegraph(origin: Vector3, radius: float) -> void:
 	warning_tween.tween_callback(warning.queue_free)
 
 func boss_charge_telegraph(origin: Vector3, target_position: Vector3) -> void:
+	_play_sfx("boss", 0.82)
 	# A bright floor lane gives the player a readable dodge window.
 	var offset := target_position - origin
 	offset.y = 0.0
@@ -1128,6 +1207,7 @@ func enemy_lunge(enemy: Node3D, direction: Vector3) -> void:
 	_spawn_burst(enemy.global_position + Vector3.UP, Color(0.18, 0.42, 0.95), 5)
 
 func player_hit_feedback(origin: Vector3) -> void:
+	_play_sfx("impact", rng.randf_range(0.92, 1.08))
 	combat_hitstop(0.055, 0.18)
 	camera_shake = maxf(camera_shake, 0.38)
 	_spawn_burst(origin + Vector3.UP * 1.1, Color(1.0, 0.12, 0.08), 12)
@@ -1141,6 +1221,7 @@ func player_hit_feedback(origin: Vector3) -> void:
 		tween.tween_callback(flash.queue_free)
 
 func player_perfect_dodge(origin: Vector3) -> void:
+	_play_sfx("dodge")
 	# Reward a correctly timed dash with a charged riposte, not just immunity.
 	combat_hitstop(0.075, 0.10)
 	camera_shake = maxf(camera_shake, 0.16)
@@ -1155,6 +1236,7 @@ func player_perfect_dodge(origin: Vector3) -> void:
 	)
 
 func player_dash(origin: Vector3, direction: Vector3) -> void:
+	_play_sfx("dash", rng.randf_range(0.94, 1.06))
 	camera_shake = maxf(camera_shake, 0.22)
 	_spawn_burst(origin + Vector3.UP * 0.65, Color(0.12, 0.62, 1.0), 14)
 	var trail := MeshInstance3D.new()
@@ -1177,6 +1259,7 @@ func player_dash(origin: Vector3, direction: Vector3) -> void:
 	tween.tween_callback(trail.queue_free)
 
 func player_special(origin: Vector3, radius: float, damage: int) -> void:
+	_play_sfx("nova")
 	camera_shake = 0.6
 	camera_fov_kick = maxf(camera_fov_kick, 5.0)
 	_spawn_burst(origin + Vector3.UP, Color(0.12, 0.62, 1.0), 36)
@@ -1345,6 +1428,7 @@ func _spawn_damage_number(origin: Vector3, amount: int, finisher: bool) -> void:
 	rise.chain().tween_callback(number.queue_free)
 
 func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int, finisher: bool = false) -> void:
+	_play_sfx("slash", 0.92 if finisher else rng.randf_range(0.98, 1.08))
 	_spawn_slash_arc(origin, direction, finisher)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
 	for enemy: ForgeEnemy in active_enemies:
