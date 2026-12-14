@@ -199,6 +199,18 @@ func _run_smoke_tests() -> void:
 	seer.queue_free()
 	print("SMOKE: Ash Seer ranged attack passed")
 
+	current_stage = "enemy hit interruption"
+	var interrupted_enemy: Variant = enemy_script.new()
+	game.add_child(interrupted_enemy)
+	interrupted_enemy.setup(player, game, 0, false, 0)
+	interrupted_enemy.attack_windup = 0.5
+	interrupted_enemy.attack_timer = 0.0
+	interrupted_enemy.take_hit(1, Vector3.ZERO)
+	assert(interrupted_enemy.attack_windup == 0.0, "Player hits must interrupt a standard enemy's committed windup")
+	assert(interrupted_enemy.stagger_timer > 0.0 and interrupted_enemy.attack_timer >= 0.32, "Interrupted enemies must briefly stagger before recommitting")
+	interrupted_enemy.queue_free()
+	print("SMOKE: enemy hit interruption passed")
+
 	current_stage = "enemy death"
 	var enemy: Variant = enemy_script.new()
 	game.add_child(enemy)
