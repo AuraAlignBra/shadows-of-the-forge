@@ -1467,6 +1467,36 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 				camera_fov_kick = maxf(camera_fov_kick, 3.0)
 			_spawn_burst(enemy.global_position + Vector3.UP, Color(1.0, 0.48, 0.16) if finisher else Color(0.2, 0.7, 1.0), 16 if finisher else 7)
 
+func _boss_death_impact(origin: Vector3) -> void:
+	# A final, readable arena-wide punctuation mark for the five-wave run.
+	combat_hitstop(0.14, 0.24)
+	camera_shake = maxf(camera_shake, 0.92)
+	camera_fov_kick = maxf(camera_fov_kick, 8.0)
+	_spawn_burst(origin + Vector3.UP * 1.5, Color(1.0, 0.18, 0.035), 52)
+	_spawn_burst(origin + Vector3.UP * 1.2, Color(0.42, 0.12, 1.0), 34)
+	var ring := MeshInstance3D.new()
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.78
+	ring_mesh.outer_radius = 1.08
+	ring_mesh.rings = 10
+	ring_mesh.ring_segments = 72
+	var ring_material := StandardMaterial3D.new()
+	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_material.albedo_color = Color(0.72, 0.32, 1.0, 0.86)
+	ring_material.emission_enabled = true
+	ring_material.emission = Color(0.5, 0.12, 1.0)
+	ring_material.emission_energy_multiplier = 3.2
+	ring_mesh.material = ring_material
+	ring.mesh = ring_mesh
+	ring.position = Vector3(origin.x, 0.14, origin.z)
+	ring.scale = Vector3.ONE * 0.25
+	add_child(ring)
+	var collapse := create_tween()
+	collapse.tween_property(ring, "scale", Vector3.ONE * 8.5, 0.72).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	collapse.parallel().tween_property(ring_material, "albedo_color:a", 0.0, 0.72)
+	collapse.tween_callback(ring.queue_free)
+
 func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
 	total_kills += 1
@@ -1480,6 +1510,7 @@ func enemy_killed(enemy: ForgeEnemy) -> void:
 		)
 	if enemy.is_boss:
 		boss_defeated = true
+		_boss_death_impact(enemy.global_position)
 		boss_bar.visible = false
 		message_label.text = "THE HOLLOW KING HAS FALLEN\nTHE FORGE REMEMBERS"
 		get_tree().create_timer(2.4).timeout.connect(func():
