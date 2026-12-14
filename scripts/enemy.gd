@@ -181,8 +181,7 @@ func _build_enemy() -> void:
 	var skull_mesh := SphereMesh.new()
 	skull_mesh.radius = 0.37 if not is_boss else 0.65
 	skull_mesh.height = 0.74 if not is_boss else 1.3
-	var skull_mat := StandardMaterial3D.new()
-	skull_mat.albedo_color = Color(0.12, 0.035, 0.06)
+	var skull_mat := SURFACES.make_material(Color(0.12, 0.035, 0.06), 0.72, 0.22, 94 + enemy_variant, 1.15)
 	skull_mat.emission_enabled = true
 	skull_mat.emission = Color(0.65, 0.025, 0.06)
 	skull_mat.emission_energy_multiplier = 1.5
