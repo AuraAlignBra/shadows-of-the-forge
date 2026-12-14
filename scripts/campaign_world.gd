@@ -105,7 +105,7 @@ func _build_ground() -> void:
 		var angle := TAU * float(i) / 12.0
 		var radius := 4.0 + float(i % 3) * 3.2
 		var fracture := MeshInstance3D.new()
-		fracture.name = "BasaltFracture"
+		fracture.name = "BasaltFracture_%02d" % i
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(0.045, 0.025, 2.4 + float(i % 4) * 0.5)
 		mesh.material = SURFACES.make_material(dark.darkened(0.1), 0.92, 0.04, 1300 + i, 1.1)
@@ -162,7 +162,7 @@ func _build_ashen_march() -> void:
 	for side in [-1.0, 1.0]:
 		for segment in range(4):
 			var ridge := MeshInstance3D.new()
-			ridge.name = "AshenCliffFace"
+			ridge.name = "AshenCliffFace_%d_%d" % [int(side), segment]
 			var ridge_mesh := PrismMesh.new()
 			ridge_mesh.size = Vector3(4.0 + float(segment % 2), 5.0 + float(segment % 3), 2.8)
 			ridge_mesh.material = SURFACES.make_material(Color(0.075, 0.038, 0.032), 0.98, 0.0, 1720 + segment + int(side * 8), 1.5)
@@ -187,7 +187,7 @@ func _build_drowned_basilica() -> void:
 	_box("FloodedNave", Vector3(0.0, 0.012, 0.0), Vector3(27.0, 0.025, 27.0), water_mat, false)
 	for ripple_index in range(5):
 		var ripple := MeshInstance3D.new()
-		ripple.name = "BasilicaWaterRipple"
+		ripple.name = "BasilicaWaterRipple_%d" % ripple_index
 		var ripple_mesh := TorusMesh.new()
 		ripple_mesh.inner_radius = 1.1 + float(ripple_index) * 0.48
 		ripple_mesh.outer_radius = ripple_mesh.inner_radius + 0.035
@@ -217,7 +217,7 @@ func _build_drowned_basilica() -> void:
 			_cylinder(pier, "BasilicaCapital", 6.65, 1.15, 0.72, 0.42, stone.lightened(0.28), false)
 			for band_y in [1.0, 5.9]:
 				var band := MeshInstance3D.new()
-				band.name = "BasilicaBronzeBand"
+				band.name = "BasilicaBronzeBand_%d_%d_%d" % [int(side), i, int(band_y)]
 				var band_mesh := TorusMesh.new()
 				band_mesh.inner_radius = 0.67
 				band_mesh.outer_radius = 0.76
@@ -231,7 +231,7 @@ func _build_drowned_basilica() -> void:
 				_add_beacon(Vector3(side * 12.0, 5.5, z), accent.darkened(0.1))
 	for i in range(5):
 		var arch := MeshInstance3D.new()
-		arch.name = "BasilicaRibArch"
+		arch.name = "BasilicaRibArch_%d" % i
 		var arch_mesh := TorusMesh.new()
 		arch_mesh.inner_radius = 5.7
 		arch_mesh.outer_radius = 6.05
@@ -295,7 +295,7 @@ func _build_shared_focal_landmark() -> void:
 	add_child(gate)
 	for i in range(3):
 		var ring_node := MeshInstance3D.new()
-		ring_node.name = "RiftConcentricRing"
+		ring_node.name = "RiftConcentricRing_%d" % i
 		var ring_mesh := TorusMesh.new()
 		var radius := 2.3 + float(i) * 0.52
 		ring_mesh.inner_radius = radius - 0.065
@@ -330,9 +330,12 @@ func _build_shared_focal_landmark() -> void:
 	core.mesh = core_mesh
 	core.position = Vector3(0.0, 3.0, -10.8)
 	add_child(core)
+	var ward_group := Node3D.new()
+	ward_group.name = "ForgeHeartWardRings"
+	add_child(ward_group)
 	for i in range(3):
 		var ward := MeshInstance3D.new()
-		ward.name = "ForgeHeartWardRing"
+		ward.name = "ForgeHeartWardRing_%d" % i
 		var ring := TorusMesh.new()
 		ring.inner_radius = 1.25 + float(i) * 0.26
 		ring.outer_radius = ring.inner_radius + 0.055
@@ -342,7 +345,7 @@ func _build_shared_focal_landmark() -> void:
 		ward.mesh = ring
 		ward.position = core.position
 		ward.rotation = Vector3(0.8 + float(i) * 0.45, 0.0, 0.35 + float(i) * 0.4)
-		add_child(ward)
+		ward_group.add_child(ward)
 		var spin := create_tween().set_loops()
 		spin.tween_property(ward, "rotation:y", TAU, 12.0 + float(i) * 4.0).from(ward.rotation.y).set_trans(Tween.TRANS_LINEAR)
 	_add_beacon(Vector3(0.0, 3.0, -10.8), accent)
