@@ -64,11 +64,15 @@ func _run_smoke_tests() -> void:
 	var brute_model: Variant = enemy_script.new()
 	brute_model.setup(player, game, 0, false, 2)
 	assert(brute_model.find_child("BruteSiegeGauntlet", true, false) != null, "Brute Hollow must have heavy siege gauntlets")
+	var seer_model: Variant = enemy_script.new()
+	seer_model.setup(player, game, 0, false, 3)
+	assert(seer_model.find_child("AshSeerSoulBow", true, false) != null, "Ash Seer must carry its own soul-bow silhouette")
 	var king_model: Variant = enemy_script.new()
 	king_model.setup(player, game, 0, true, 0)
 	assert(king_model.find_child("KingsFurnaceCore", true, false) != null, "Hollow King must have a distinct furnace core")
 	swift_model.free()
 	brute_model.free()
+	seer_model.free()
 	king_model.free()
 	print("SMOKE: gameplay started")
 
@@ -83,6 +87,18 @@ func _run_smoke_tests() -> void:
 	assert(is_equal_approx(player.riposte_bonus, 0.0), "Next attack must consume riposte")
 	assert(player.attack_pose > 0.0, "Sword attack must animate the hero's weapon arm")
 	print("SMOKE: perfect dodge and riposte passed")
+
+	current_stage = "Ash Seer ranged attack"
+	var seer: Variant = enemy_script.new()
+	seer.setup(player, game, 0, false, 3)
+	seer.position = player.global_position + Vector3(0.0, 0.2, -8.0)
+	game.add_child(seer)
+	seer._physics_process(0.016)
+	assert(seer.attack_windup > 0.0, "Ash Seer must telegraph a ranged attack at distance")
+	seer._physics_process(0.8)
+	assert(game.find_child("ForgeSoulBolt", true, false) != null, "Ash Seer must launch a real soul-bolt projectile")
+	seer.queue_free()
+	print("SMOKE: Ash Seer ranged attack passed")
 
 	current_stage = "enemy death"
 	var enemy: Variant = enemy_script.new()
