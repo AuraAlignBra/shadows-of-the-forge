@@ -19,6 +19,9 @@ func _run_smoke_tests() -> void:
 	await process_frame
 	print("SMOKE: title scene ready")
 	assert(str(game.game_state) == "menu", "Game should boot to title")
+	assert(game.sfx_streams.size() == 6, "Six original combat sound effects must be generated")
+	assert(game.sfx_players.size() == 6, "Combat audio must have a six-voice playback pool")
+	assert(game.sfx_streams["slash"].data.size() > 4000, "Slash sound must contain playable PCM samples")
 
 	current_stage = "start run"
 	game._start_game()
