@@ -25,6 +25,10 @@ var base_tint := Color.WHITE
 var body_material: StandardMaterial3D
 var boss_phase := 1
 var ward_visual: MeshInstance3D
+var boss_attack_count := 0
+var boss_charge_time := 0.0
+var boss_charge_direction := Vector3.ZERO
+var boss_charge_hit := false
 
 func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false, variant: int = 0) -> void:
 	target = player
@@ -253,6 +257,30 @@ func _physics_process(delta: float) -> void:
 	stagger_timer = maxf(0.0, stagger_timer - delta)
 	if is_boss:
 		_update_boss_phase()
+	# A committed rush is handled separately so it cannot be interrupted by
+	# ordinary path steering, and contact can only deal damage once.
+	if boss_charge_time > 0.0:
+		boss_charge_time = maxf(0.0, boss_charge_time - delta)
+		var charge_speed := 11.5 + float(boss_phase - 2) * 1.8
+		velocity.x = boss_charge_direction.x * charge_speed
+		velocity.z = boss_charge_direction.z * charge_speed
+		rotation.y = lerp_angle(rotation.y, atan2(-boss_charge_direction.x, -boss_charge_direction.z), delta * 16.0)
+		velocity.y -= 22.0 * delta
+		if is_on_floor():
+			velocity.y = -0.5
+		move_and_slide()
+		var contact_offset := target.global_position - global_position
+		contact_offset.y = 0.0
+		if not boss_charge_hit and contact_offset.length() <= 2.0:
+			boss_charge_hit = true
+			if target.has_method("take_damage"):
+				target.take_damage(damage + 3)
+			if game and game.has_method("boss_charge_impact"):
+				game.boss_charge_impact(global_position)
+		if boss_charge_time <= 0.0:
+			velocity.x = 0.0
+			velocity.z = 0.0
+		return
 	if stagger_timer > 0.0:
 		velocity.x = move_toward(velocity.x, 0.0, 16.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
@@ -291,8 +319,13 @@ func _physics_process(delta: float) -> void:
 			if attack_timer <= 0.0 and attack_windup <= 0.0:
 				attack_timer = (2.25 - float(boss_phase - 1) * 0.34) if is_boss else (1.85 if enemy_variant == 2 else 1.35)
 				attack_windup = (0.72 - float(boss_phase - 1) * 0.10) if is_boss else (0.62 if enemy_variant == 2 else 0.38)
-				if is_boss and game and game.has_method("boss_telegraph"):
-					game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else (5.2 + float(boss_phase - 1) * 0.8))
+				if is_boss:
+					boss_attack_count += 1
+					var charge_pattern := boss_phase >= 2 and boss_attack_count % 2 == 0
+					if charge_pattern and game and game.has_method("boss_charge_telegraph"):
+						game.boss_charge_telegraph(global_position, target.global_position)
+					elif game and game.has_method("boss_telegraph"):
+						game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else (5.2 + float(boss_phase - 1) * 0.8))
 				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_telegraph"):
 					game.enemy_heavy_telegraph(global_position, 2.9)
 				elif game and game.has_method("enemy_light_telegraph"):
@@ -301,7 +334,14 @@ func _physics_process(delta: float) -> void:
 			attack_windup = maxf(0.0, attack_windup - delta)
 			var slam_radius := 5.2 + float(boss_phase - 1) * 0.8
 			if attack_windup <= 0.0 and distance <= (slam_radius if is_boss else (2.9 if enemy_variant == 2 else 2.0)):
-				if is_boss and game and game.has_method("boss_slam"):
+				if is_boss and boss_phase >= 2 and boss_attack_count % 2 == 0:
+					var charge_offset := target.global_position - global_position
+					charge_offset.y = 0.0
+					boss_charge_direction = charge_offset.normalized()
+					boss_charge_time = 0.42
+					boss_charge_hit = false
+					attack_timer = maxf(attack_timer, 1.15)
+				elif is_boss and game and game.has_method("boss_slam"):
 					game.boss_slam(global_position, slam_radius, damage, boss_phase)
 				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_slam"):
 					game.enemy_heavy_slam(global_position, 2.9, damage)
