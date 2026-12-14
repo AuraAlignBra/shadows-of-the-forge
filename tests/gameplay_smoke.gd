@@ -327,11 +327,19 @@ func _run_smoke_tests() -> void:
 	assert(game.message_label.text.begins_with("BOSS RUSH"), "Boss Rush must show its own mode introduction")
 	current_stage = "restart selected mode"
 	game.game_state = "won"
+	var stale_hazard := Node3D.new()
+	stale_hazard.name = "StaleHazardTelegraph"
+	game.add_child(stale_hazard)
+	game.forge_hazard_marker = stale_hazard
+	game.forge_hazard_active = true
+	game.forge_hazard_timer = 0.4
 	game._run_again()
 	assert(game.game_mode == "boss_rush" and game.wave == 5, "Retry must restart the same selected mode")
 	assert(not game.boss_spawned and not game.boss_defeated, "Retry must clear prior guardian encounter state")
 	assert(not game.wave_transition and game.wave_remaining == 0, "Retry must clear previous wave transition state")
 	assert(game.soul_leech == 0 and game.combo_count == 0, "Retry must reset run-only combat upgrades and combo state")
+	assert(not game.forge_hazard_active and game.forge_hazard_marker == null, "Retry must remove stale realm hazard telegraphs")
+	assert(game.forge_hazard_timer == 0.0 and game.forge_hazard_position == Vector3.ZERO, "Retry must reset hazard timing and position")
 	assert(is_instance_valid(game.player), "Retry must create a fresh player")
 	assert(not game.boss_status_label.visible, "Retry must clear the previous guardian status banner")
 	print("GAMEPLAY_SMOKE_TESTS: PASS")
