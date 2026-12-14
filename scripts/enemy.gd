@@ -243,8 +243,9 @@ func _physics_process(delta: float) -> void:
 			# Enemies avoid occupying the same point. This creates readable lanes
 			# around the player instead of a single overlapping damage pile.
 			var separation := Vector3.ZERO
-			if game and "enemies" in game:
-				for other in game.enemies:
+			if game:
+				var squad: Array = game.get("enemies")
+				for other in squad:
 					if other == self or not is_instance_valid(other):
 						continue
 					var away: Vector3 = global_position - other.global_position
