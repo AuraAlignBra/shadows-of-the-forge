@@ -279,6 +279,7 @@ func _build_world() -> void:
 	cinders.emitting = true
 
 	_make_box("Forge altar", Vector3(0, 1.3, -7.0), Vector3(1.4, 2.3, 1.4), Color(0.08, 0.1, 0.16), true)
+	_build_forge_heart()
 	for i in range(4):
 		var rune := MeshInstance3D.new()
 		var rune_mesh := BoxMesh.new()
@@ -304,6 +305,91 @@ func _build_world() -> void:
 
 
 
+
+func _build_forge_heart() -> void:
+	# A floating, faceted core and rotating ward rings make the arena's altar
+	# a readable landmark rather than another plain rectangular prop.
+	var heart := Node3D.new()
+	heart.name = "ForgeHeart"
+	heart.position = Vector3(0.0, 2.65, -7.0)
+	add_child(heart)
+	var core := MeshInstance3D.new()
+	core.name = "ForgeHeartCore"
+	var crystal := CylinderMesh.new()
+	crystal.top_radius = 0.0
+	crystal.bottom_radius = 0.58
+	crystal.height = 2.1
+	crystal.radial_segments = 6
+	crystal.rings = 3
+	var crystal_mat := StandardMaterial3D.new()
+	crystal_mat.albedo_color = Color(0.035, 0.17, 0.28)
+	crystal_mat.metallic = 0.76
+	crystal_mat.roughness = 0.18
+	crystal_mat.emission_enabled = true
+	crystal_mat.emission = Color(0.025, 0.42, 0.92)
+	crystal_mat.emission_energy_multiplier = 2.1
+	core.mesh = crystal
+	core.material_override = crystal_mat
+	core.rotation.z = PI
+	heart.add_child(core)
+	var inner_core := MeshInstance3D.new()
+	var inner_mesh := SphereMesh.new()
+	inner_mesh.radius = 0.24
+	inner_mesh.height = 0.48
+	var inner_mat := StandardMaterial3D.new()
+	inner_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	inner_mat.albedo_color = Color(0.12, 0.62, 1.0)
+	inner_mat.emission_enabled = true
+	inner_mat.emission = Color(0.035, 0.42, 1.0)
+	inner_mat.emission_energy_multiplier = 4.0
+	inner_mesh.material = inner_mat
+	inner_core.mesh = inner_mesh
+	heart.add_child(inner_core)
+	for ring_index in range(3):
+		var ring := MeshInstance3D.new()
+		ring.name = "ForgeHeartWardRing"
+		var ring_mesh := TorusMesh.new()
+		ring_mesh.inner_radius = 0.86 + float(ring_index) * 0.22
+		ring_mesh.outer_radius = ring_mesh.inner_radius + 0.055
+		ring_mesh.rings = 10
+		ring_mesh.ring_segments = 64
+		var ring_mat := StandardMaterial3D.new()
+		ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring_mat.albedo_color = Color(0.12, 0.52, 1.0) if ring_index != 1 else Color(0.54, 0.16, 0.92)
+		ring_mat.emission_enabled = true
+		ring_mat.emission = ring_mat.albedo_color
+		ring_mat.emission_energy_multiplier = 2.2
+		ring_mesh.material = ring_mat
+		ring.mesh = ring_mesh
+		ring.position.y = -0.25 + float(ring_index) * 0.24
+		ring.rotation.x = PI * 0.5 if ring_index == 1 else 0.0
+		heart.add_child(ring)
+		var orbit := create_tween().set_loops()
+		orbit.tween_property(ring, "rotation:y", TAU, 12.0 + float(ring_index) * 5.0).from(ring.rotation.y).set_trans(Tween.TRANS_LINEAR)
+	for shard_index in range(8):
+		var angle := TAU * float(shard_index) / 8.0
+		var shard := MeshInstance3D.new()
+		shard.name = "ForgeHeartShard"
+		var shard_mesh := CylinderMesh.new()
+		shard_mesh.top_radius = 0.0
+		shard_mesh.bottom_radius = 0.13
+		shard_mesh.height = 0.78 + float(shard_index % 3) * 0.16
+		shard_mesh.radial_segments = 5
+		shard_mesh.material = crystal_mat
+		shard.mesh = shard_mesh
+		shard.position = Vector3(cos(angle) * 1.42, sin(angle * 2.0) * 0.18, sin(angle) * 1.42)
+		shard.rotation = Vector3(0.0, -angle, 0.62)
+		heart.add_child(shard)
+	var light := OmniLight3D.new()
+	light.position.y = 0.1
+	light.light_color = Color(0.035, 0.28, 1.0)
+	light.light_energy = 2.4 if not OS.has_feature("android") else 1.45
+	light.omni_range = 10.0
+	light.shadow_enabled = false
+	heart.add_child(light)
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(inner_core, "scale", Vector3.ONE * 1.22, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pulse.tween_property(inner_core, "scale", Vector3.ONE * 0.88, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _build_hanging_relics() -> void:
 	# Torn standards hang between the surviving columns and move in the wind.
