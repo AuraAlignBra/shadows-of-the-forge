@@ -924,13 +924,21 @@ func _build_hud() -> void:
 	joystick.offset_top = -206
 	joystick.offset_right = 200
 	joystick.offset_bottom = -34
+	joystick.add_to_group("gameplay_controls")
 	root.add_child(joystick)
 	_add_touch_button(root, "STRIKE", "attack", Vector2(1150, 585), Vector2(142, 76))
 	_add_touch_button(root, "DASH", "dash", Vector2(1015, 485), Vector2(104, 60))
 	_add_touch_button(root, "NOVA", "special", Vector2(1190, 475), Vector2(88, 60))
+	_set_gameplay_controls_visible(false)
+
+func _set_gameplay_controls_visible(visible: bool) -> void:
+	for control in get_tree().get_nodes_in_group("gameplay_controls"):
+		if control is CanvasItem:
+			control.visible = visible
 
 func _add_touch_button(parent: Control, caption: String, action: String, pos: Vector2, dimensions: Vector2) -> void:
 	var button := Button.new()
+	button.add_to_group("gameplay_controls")
 	button.name = action + "_touch_button"
 	button.focus_mode = Control.FOCUS_NONE
 	button.text = caption
@@ -978,6 +986,7 @@ func _toggle_pause() -> void:
 	if get_tree().paused:
 		_resume_game()
 		return
+	_set_gameplay_controls_visible(false)
 	if is_instance_valid(pause_panel):
 		pause_panel.queue_free()
 	pause_panel = PanelContainer.new()
@@ -1033,6 +1042,7 @@ func _toggle_pause() -> void:
 
 
 func _resume_game() -> void:
+	_set_gameplay_controls_visible(true)
 	get_tree().paused = false
 	if is_instance_valid(pause_panel):
 		pause_panel.queue_free()
@@ -1061,6 +1071,7 @@ func _start_game() -> void:
 	if game_state == "playing":
 		return
 	game_state = "playing"
+	_set_gameplay_controls_visible(true)
 	message_label.text = ""
 	for child in hud.get_children():
 		if child is Button and child.text == "ENTER THE FORGE":
@@ -2077,6 +2088,7 @@ func _on_health_changed(current: int, maximum: int) -> void:
 func _on_player_died() -> void:
 	if game_state != "playing":
 		return
+	_set_gameplay_controls_visible(false)
 	game_state = "over"
 	_save_run()
 	_show_result_panel("THE FORGE FALLS", "Souls claimed: %d\nYou reached wave %d.\nThe flame is not extinguished." % [total_kills, wave], "RISE AGAIN")
