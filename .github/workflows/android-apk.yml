@@ -80,7 +80,9 @@ jobs:
             shift
             local log_file="/tmp/godot-${label}.log"
             godot "$@" 2>&1 | tee "$log_file"
-            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$log_file"; then
+            # Godot 4.4's headless dummy renderer emits this non-fatal GLB texture lookup diagnostic.
+            # Keep failing on every other engine/script error.
+            if grep -Ev 'ERROR: Parameter "t" is null\\.' "$log_file" | grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error'; then
               echo "Godot reported an engine or script error during: $label"
               exit 1
             fi
