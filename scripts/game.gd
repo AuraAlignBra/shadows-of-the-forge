@@ -1078,6 +1078,7 @@ func _start_wave() -> void:
 	boss_spawned = false
 	boss_defeated = false
 	boss_bar.visible = false
+	boss_status_label.visible = false
 	spawn_timer = 0.35
 	if game_mode == "boss_rush":
 		message_label.text = "BOSS RUSH\nTHE FINAL SEAL IS OPEN"
