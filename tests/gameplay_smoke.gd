@@ -22,6 +22,12 @@ func _run_smoke_tests() -> void:
 	assert(game.sfx_streams.size() == 6, "Six original combat sound effects must be generated")
 	assert(game.sfx_players.size() == 6, "Combat audio must have a six-voice playback pool")
 	assert(game.sfx_streams["slash"].data.size() > 4000, "Slash sound must contain playable PCM samples")
+	game.sound_enabled = false
+	game._save_settings()
+	var saved_audio_settings := ConfigFile.new()
+	assert(saved_audio_settings.load(game.save_path) == OK, "Audio settings must persist to the run save")
+	assert(not bool(saved_audio_settings.get_value("settings", "sound_enabled", true)), "Muted state must persist")
+	game.sound_enabled = true
 
 	current_stage = "start run"
 	game._start_game()
