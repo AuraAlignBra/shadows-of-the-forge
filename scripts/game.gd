@@ -1488,6 +1488,7 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 		if distance <= reach and (distance < 0.1 or direction.dot(offset.normalized()) > 0.12):
 			var knock: Vector3 = offset.normalized()
 			enemy.take_hit(damage, knock * (2.0 if finisher else 1.0))
+			_play_sfx("impact", 0.84 if finisher else rng.randf_range(0.96, 1.12))
 			_spawn_damage_number(enemy.global_position, damage, finisher)
 			combat_hitstop(0.065 if finisher else 0.038, 0.12 if finisher else 0.22)
 			combo_count += 1
@@ -1531,6 +1532,7 @@ func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
 	total_kills += 1
 	if enemy.is_royal_guard and not boss_is_guarded():
+		_play_sfx("dodge", 0.76)
 		message_label.text = "THE KING'S WARD IS BROKEN\nNOW STRIKE THE HOLLOW KING"
 		message_label.add_theme_color_override("font_color", Color(1.0, 0.62, 0.24))
 		get_tree().create_timer(1.8).timeout.connect(func():
@@ -1603,6 +1605,7 @@ func _spawn_healing_shard(spawn_position: Vector3) -> void:
 		if body != player or not is_instance_valid(player):
 			return
 		player.heal(18)
+		_play_sfx("dodge", 1.18)
 		_spawn_burst(shard.global_position + Vector3.UP * 0.45, Color(0.08, 1.0, 0.62), 12)
 		shard.queue_free()
 	)
