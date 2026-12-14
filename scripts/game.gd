@@ -1779,22 +1779,22 @@ func _spawn_burst(pos: Vector3, tint: Color, amount: int) -> void:
 	particles.emitting = true
 	get_tree().create_timer(1.2).timeout.connect(func(): particles.queue_free())
 
-func _spawn_slash_arc(origin: Vector3, direction: Vector3, finisher: bool = false) -> void:
-	# Tapered crescent mesh creates a readable blade trail instead of a full circular ring.
-	const SEGMENTS := 24
+func _spawn_slash_arc(origin: Vector3, direction: Vector3, finisher: bool = false, combo_stage: int = 1) -> void:
+	# Three distinct blade signatures make the combo cadence legible in motion.
+	const SEGMENTS := 28
 	const INNER_RADIUS := 0.72
-	const OUTER_RADIUS := 1.12
-	const HALF_ARC := 1.08
+	var outer_radius := 1.12 if combo_stage == 1 else (1.22 if combo_stage == 2 else 1.38)
+	var half_arc := 0.88 if combo_stage == 1 else (1.12 if combo_stage == 2 else 1.34)
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
 	for i in range(SEGMENTS + 1):
 		var t := float(i) / float(SEGMENTS)
-		var angle := lerpf(-HALF_ARC, HALF_ARC, t)
-		var taper := 0.72 + sin(t * PI) * 0.28
+		var angle := lerpf(-half_arc, half_arc, t)
+		var taper := 0.68 + sin(t * PI) * 0.32
 		vertices.append(Vector3(sin(angle) * INNER_RADIUS, 0.035, -cos(angle) * INNER_RADIUS))
-		vertices.append(Vector3(sin(angle) * OUTER_RADIUS * taper, 0.035, -cos(angle) * OUTER_RADIUS * taper))
+		vertices.append(Vector3(sin(angle) * outer_radius * taper, 0.035, -cos(angle) * outer_radius * taper))
 		normals.append(Vector3.UP)
 		normals.append(Vector3.UP)
 		uvs.append(Vector2(t, 0.0))
@@ -1814,7 +1814,7 @@ func _spawn_slash_arc(origin: Vector3, direction: Vector3, finisher: bool = fals
 	arc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	arc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	arc_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var slash_color := Color(1.0, 0.40, 0.10) if finisher else Color(0.10, 0.66, 1.0)
+	var slash_color := Color(1.0, 0.40, 0.10) if finisher else (Color(0.10, 0.66, 1.0) if combo_stage == 1 else Color(0.55, 0.28, 1.0))
 	arc_mat.albedo_color = Color(slash_color.r, slash_color.g, slash_color.b, 0.0)
 	arc_mat.emission_enabled = true
 	arc_mat.emission = slash_color
@@ -1824,12 +1824,15 @@ func _spawn_slash_arc(origin: Vector3, direction: Vector3, finisher: bool = fals
 	arc.mesh = arc_mesh
 	arc.position = origin + direction.normalized() * 0.72 + Vector3.UP * 0.16
 	arc.rotation.y = atan2(-direction.x, -direction.z)
-	arc.scale = Vector3(0.68, 1.0, 0.68) if finisher else Vector3(0.62, 1.0, 0.62)
+	arc.name = "SlashArc_Stage_%d" % combo_stage
+	arc.scale = Vector3(0.72, 1.0, 0.72) if finisher else Vector3(0.58, 1.0, 0.58)
 	add_child(arc)
 	var slash_tween := create_tween()
-	slash_tween.tween_property(arc_mat, "albedo_color:a", 0.86, 0.035)
-	slash_tween.tween_property(arc, "scale", Vector3(1.32, 1.0, 1.32) if finisher else Vector3(1.12, 1.0, 1.12), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	slash_tween.parallel().tween_property(arc_mat, "albedo_color:a", 0.0, 0.19)
+	slash_tween.tween_property(arc_mat, "albedo_color:a", 0.9, 0.025)
+	var final_scale := 1.42 if finisher else (1.12 if combo_stage == 1 else (1.28 if combo_stage == 2 else 1.42))
+	var arc_duration := 0.22 if combo_stage == 3 else 0.17
+	slash_tween.tween_property(arc, "scale", Vector3(final_scale, 1.0, final_scale), arc_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	slash_tween.parallel().tween_property(arc_mat, "albedo_color:a", 0.0, arc_duration + 0.035)
 	slash_tween.tween_callback(arc.queue_free)
 
 func get_attack_facing(origin: Vector3, current_facing: Vector3) -> Vector3:
@@ -1884,9 +1887,9 @@ func _spawn_damage_number(origin: Vector3, amount: int, finisher: bool) -> void:
 	rise.tween_property(number, "modulate:a", 0.0, 0.52).set_delay(0.12)
 	rise.chain().tween_callback(number.queue_free)
 
-func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int, finisher: bool = false) -> void:
+func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: int, finisher: bool = false, combo_stage: int = 1) -> void:
 	_play_sfx("slash", 0.92 if finisher else rng.randf_range(0.98, 1.08))
-	_spawn_slash_arc(origin, direction, finisher)
+	_spawn_slash_arc(origin, direction, finisher, combo_stage)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
 	for enemy: ForgeEnemy in active_enemies:
 		if not is_instance_valid(enemy):
