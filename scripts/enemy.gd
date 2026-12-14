@@ -2,6 +2,8 @@ extends CharacterBody3D
 class_name ForgeEnemy
 
 const SURFACES = preload("res://scripts/surface_factory.gd")
+const ORC_BRUTE_SCENE = preload("res://assets/models/quaternius-orc-brute.glb")
+const DEMON_FIEND_SCENE = preload("res://assets/models/quaternius-demon-fiend.glb")
 
 var target: Node3D
 var game: Node3D
@@ -31,6 +33,8 @@ var boss_attack_count := 0
 var boss_charge_time := 0.0
 var boss_charge_direction := Vector3.ZERO
 var boss_charge_hit := false
+var imported_model: Node3D
+var imported_animation: AnimationPlayer
 
 func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false, variant: int = 0) -> void:
 	target = player
@@ -249,7 +253,73 @@ func _build_enemy() -> void:
 	collision.shape = shape
 	collision.position.y = 0.95 if not is_boss else 1.6
 	add_child(collision)
-	_build_archetype_details()
+	var has_imported_model := _build_imported_model()
+	if is_boss or not has_imported_model:
+		_build_archetype_details()
+	elif enemy_variant == 2:
+		_build_orc_furnace_detail()
+
+func _build_imported_model() -> bool:
+	if not is_boss and enemy_variant != 2:
+		return false
+	# Use real rigged, textured GLB characters for the siege brute and final boss.
+	for child in get_children():
+		if child is MeshInstance3D and child != ward_visual:
+			child.visible = false
+	var packed_model: PackedScene = DEMON_FIEND_SCENE if is_boss else ORC_BRUTE_SCENE
+	imported_model = packed_model.instantiate() as Node3D
+	if not is_instance_valid(imported_model):
+		return false
+	imported_model.name = "ImportedCombatant"
+	var model_scale := 1.08 if is_boss else 0.68
+	imported_model.scale = Vector3.ONE * model_scale
+	add_child(imported_model)
+	var tint := Color(0.52, 0.22, 0.22) if is_boss else Color(0.46, 0.58, 0.46)
+	for child in imported_model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := child as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var source_material := mesh_instance.get_active_material(surface_index)
+			if source_material is StandardMaterial3D:
+				var styled := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+				styled.albedo_color = styled.albedo_color * tint
+				styled.metallic = maxf(styled.metallic, 0.18)
+				styled.roughness = clampf(styled.roughness * 0.78, 0.24, 0.82)
+				mesh_instance.set_surface_override_material(surface_index, styled)
+	imported_animation = imported_model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if is_instance_valid(imported_animation) and imported_animation.has_animation("Idle"):
+		imported_animation.play("Idle")
+	return true
+
+func _build_orc_furnace_detail() -> void:
+	var core := MeshInstance3D.new()
+	core.name = "OrcFurnaceCore"
+	var core_mesh := SphereMesh.new()
+	core_mesh.radius = 0.24
+	core_mesh.height = 0.48
+	var core_mat := StandardMaterial3D.new()
+	core_mat.albedo_color = Color(0.95, 0.18, 0.025)
+	core_mat.emission_enabled = true
+	core_mat.emission = Color(1.0, 0.055, 0.008)
+	core_mat.emission_energy_multiplier = 3.1
+	core.mesh = core_mesh
+	core.material_override = core_mat
+	core.position = Vector3(0.0, 1.42, -0.7)
+	add_child(core)
+	var rim := MeshInstance3D.new()
+	var rim_mesh := TorusMesh.new()
+	rim_mesh.inner_radius = 0.3
+	rim_mesh.outer_radius = 0.36
+	rim_mesh.rings = 8
+	rim_mesh.ring_segments = 32
+	rim_mesh.material = core_mat
+	rim.mesh = rim_mesh
+	rim.position = core.position
+	rim.rotation.x = PI * 0.5
+	add_child(rim)
+
+func _build_archetype_details() -> void:
 
 func _add_archetype_part(part_name: String, mesh: Mesh, material: Material, pos: Vector3, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
@@ -567,6 +637,16 @@ func _process(delta: float) -> void:
 			leg_visuals[i].rotation.x = stride * (0.52 if i == 0 else -0.52)
 	if is_boss and is_instance_valid(torso_visual):
 		torso_visual.rotation.z = sin(animation_clock * 1.3) * 0.035
+	if is_instance_valid(imported_animation):
+		var model_animation := "Idle"
+		if hit_flash > 0.55:
+			model_animation = "HitReact"
+		elif attack_windup > 0.0:
+			model_animation = "Punch"
+		elif movement > 0.3 or boss_charge_time > 0.0:
+			model_animation = "Run"
+		if imported_animation.has_animation(model_animation) and imported_animation.current_animation != model_animation:
+			imported_animation.play(model_animation)
 	if is_boss and is_instance_valid(furnace_core_visual):
 		var core_pulse := 0.94 + (sin(animation_clock * (3.2 + float(boss_phase))) + 1.0) * 0.11
 		furnace_core_visual.scale = Vector3.ONE * core_pulse
@@ -592,6 +672,8 @@ func take_hit(amount: int, knockback: Vector3) -> void:
 		return
 	health -= amount
 	hit_flash = 1.0
+	if is_instance_valid(imported_animation) and imported_animation.has_animation("HitReact"):
+		imported_animation.play("HitReact")
 	stagger_timer = 0.10 if is_boss else 0.18
 	velocity += knockback * (2.2 if is_boss else 5.0)
 	if health > 0:
@@ -607,7 +689,10 @@ func take_hit(amount: int, knockback: Vector3) -> void:
 		set_process(false)
 		if game and game.has_method("enemy_killed"):
 			game.enemy_killed(self)
+		if is_instance_valid(imported_animation) and imported_animation.has_animation("Death"):
+			imported_animation.play("Death")
 		var death_tween := create_tween()
-		death_tween.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		death_tween.parallel().tween_property(self, "rotation:z", rotation.z + 0.55, 0.24)
+		var death_duration := 0.72 if is_instance_valid(imported_model) else 0.24
+		death_tween.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), death_duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		death_tween.parallel().tween_property(self, "rotation:z", rotation.z + 0.55, death_duration)
 		death_tween.tween_callback(queue_free)
