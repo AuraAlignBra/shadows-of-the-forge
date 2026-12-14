@@ -101,18 +101,27 @@ func _build_ground() -> void:
 	for side in [-1.0, 1.0]:
 		_invisible_boundary(Vector3(side * 26.5, 2.2, 0.0), Vector3(1.0, 5.5, 54.0))
 		_invisible_boundary(Vector3(0.0, 2.2, side * 26.5), Vector3(54.0, 5.5, 1.0))
+	var detail_prefix: String = ["BasaltFracture", "BasilicaFloorInlay", "VoidFissure"][chapter]
 	for i in range(12):
 		var angle := TAU * float(i) / 12.0
 		var radius := 4.0 + float(i % 3) * 3.2
-		var fracture := MeshInstance3D.new()
-		fracture.name = "BasaltFracture_%02d" % i
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.045, 0.025, 2.4 + float(i % 4) * 0.5)
-		mesh.material = SURFACES.make_material(dark.darkened(0.1), 0.92, 0.04, 1300 + i, 1.1)
-		fracture.mesh = mesh
-		fracture.position = Vector3(cos(angle) * radius, 0.025, sin(angle) * radius)
-		fracture.rotation.y = angle
-		add_child(fracture)
+		var ground_detail := MeshInstance3D.new()
+		ground_detail.name = "%s_%02d" % [detail_prefix, i]
+		var detail_mesh: PrimitiveMesh
+		if chapter == 2:
+			var fissure_mesh := PrismMesh.new()
+			fissure_mesh.size = Vector3(0.14, 0.035, 2.4 + float(i % 4) * 0.5)
+			detail_mesh = fissure_mesh
+		else:
+			var inlay_mesh := BoxMesh.new()
+			inlay_mesh.size = Vector3(0.045 if chapter == 0 else 0.075, 0.025, 2.4 + float(i % 4) * 0.5)
+			detail_mesh = inlay_mesh
+		var detail_color: Color = dark.darkened(0.1) if chapter == 0 else (accent.darkened(0.28) if chapter == 1 else accent.darkened(0.38))
+		detail_mesh.material = SURFACES.make_material(detail_color, 0.92 if chapter == 0 else 0.48, 0.04 if chapter == 0 else 0.38, 1300 + chapter * 20 + i, 1.1)
+		ground_detail.mesh = detail_mesh
+		ground_detail.position = Vector3(cos(angle) * radius, 0.025, sin(angle) * radius)
+		ground_detail.rotation.y = angle
+		add_child(ground_detail)
 
 func _invisible_boundary(pos: Vector3, size: Vector3) -> void:
 	var wall := StaticBody3D.new()
@@ -348,7 +357,6 @@ func _build_drowned_bell_sanctum() -> void:
 	sanctum.position = Vector3(0.0, 0.0, -13.5)
 	add_child(sanctum)
 	_cylinder(sanctum, "BellTowerPedestal", 0.0, 2.3, 2.8, 0.8, stone, true)
-	_cylinder(sanctum, "BellTowerShaft", 0.8, 0.82, 1.05, 4.2, stone.lightened(0.12), true)
 	_box("BellCrossBeam", Vector3(0.0, 5.2, -13.5), Vector3(5.8, 0.42, 0.62), SURFACES.make_material(stone.lightened(0.2), 0.62, 0.28, 2353, 0.9), true)
 	var bell := MeshInstance3D.new()
 	bell.name = "DrownedBell"
@@ -373,7 +381,8 @@ func _build_drowned_bell_sanctum() -> void:
 	bell_rim.position = Vector3(0.0, 3.93, 0.0)
 	sanctum.add_child(bell_rim)
 	for side in [-1.0, 1.0]:
-		_cylinder(sanctum, "BellSupport", 4.4, 0.14, 0.2, 1.55, stone.lightened(0.24), false)
+		var support_name := "BellSupport_Left" if side < 0.0 else "BellSupport_Right"
+		_cylinder(sanctum, support_name, 4.4, 0.14, 0.2, 1.55, stone.lightened(0.24), false)
 		var support := sanctum.get_child(sanctum.get_child_count() - 1) as Node3D
 		support.position.x = side * 2.2
 	_add_beacon(Vector3(0.0, 5.7, -13.5), accent)
