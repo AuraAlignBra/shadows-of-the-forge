@@ -6,7 +6,8 @@
 - Three-stage directional sword combo with a heavy third-hit finisher.
 - Dash invulnerability and perfect-dodge riposte charge.
 - Nova area attack with expanding rune effects.
-- Hit reactions, knockback, impact particles, camera shake and finisher camera kick.
+- Hit reactions, knockback, floating damage numbers, impact particles, camera shake and finisher camera kick.
+- Hollow King phase-two and phase-three committed charge attack, with a directional floor telegraph and single-contact impact.
 
 ### Enemies and progression
 - Three Hollow enemy archetypes.
