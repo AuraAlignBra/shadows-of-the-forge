@@ -23,6 +23,8 @@ var hud: CanvasLayer
 var health_bar: ProgressBar
 var status_label: Label
 var ability_label: Label
+var dash_touch_button: Button
+var nova_touch_button: Button
 var wave_label: Label
 var kills_label: Label
 var boss_bar: ProgressBar
@@ -757,6 +759,8 @@ func _build_hud() -> void:
 	_add_touch_button(root, "STRIKE", "attack", Vector2(1150, 585), Vector2(142, 76))
 	_add_touch_button(root, "DASH", "dash", Vector2(1015, 485), Vector2(104, 60))
 	_add_touch_button(root, "NOVA", "special", Vector2(1190, 475), Vector2(88, 60))
+	dash_touch_button = root.get_node("dash_touch_button") as Button
+	nova_touch_button = root.get_node("special_touch_button") as Button
 	_set_gameplay_controls_visible(false)
 
 func _set_gameplay_controls_visible(visible: bool) -> void:
@@ -1133,6 +1137,12 @@ func _process(delta: float) -> void:
 		var dash_text := "READY" if player.dash_cooldown <= 0.0 else "%.1fs" % player.dash_cooldown
 		var nova_text := "READY" if player.special_cooldown <= 0.0 else "%.1fs" % player.special_cooldown
 		ability_label.text = "DASH %s   •   NOVA %s" % [dash_text, nova_text]
+		if is_instance_valid(dash_touch_button):
+			dash_touch_button.text = "DASH" if player.dash_cooldown <= 0.0 else "DASH\n%.1f" % player.dash_cooldown
+			dash_touch_button.modulate = Color(0.92, 0.97, 1.0, 1.0) if player.dash_cooldown <= 0.0 else Color(0.48, 0.58, 0.68, 0.82)
+		if is_instance_valid(nova_touch_button):
+			nova_touch_button.text = "NOVA" if player.special_cooldown <= 0.0 else "NOVA\n%.1f" % player.special_cooldown
+			nova_touch_button.modulate = Color(0.92, 0.97, 1.0, 1.0) if player.special_cooldown <= 0.0 else Color(0.48, 0.58, 0.68, 0.82)
 	if camera_shake > 0.0:
 		camera_shake = maxf(0.0, camera_shake - delta * 2.8)
 	if wave_remaining > 0:
