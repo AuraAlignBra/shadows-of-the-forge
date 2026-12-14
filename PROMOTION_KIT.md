@@ -16,11 +16,11 @@ Enter a shattered temple overrun by the Hollow. Fight through five escalating wa
 
 **FEATURES**
 - 3D dark-fantasy arena built from procedural stone architecture and relics.
-- Three-stage sword combo system with heavy finishers.
+- Three-stage sword combo system with heavy finishers and floating damage feedback.
 - Dash evasion with a perfect-dodge riposte reward.
 - Nova area attack with expanding rune effects.
 - Three enemy combat archetypes with distinct pressure patterns, attack warnings and squad spacing.
-- A multi-phase Hollow King encounter protected by two royal sentinels; break their ward before striking the boss.
+- A multi-phase Hollow King encounter protected by two royal sentinels; break their ward before striking the boss. Later phases add a telegraphed charge attack and delayed shockwave patterns.
 - Touch-friendly melee aim assistance when the movement stick is released.
 - Five-wave run with permanent upgrade choices between waves.
 - Healing shard pickups, pause/resume, and saved best-run records.
