@@ -215,7 +215,7 @@ func _build_drowned_basilica() -> void:
 		ripple.mesh = ripple_mesh
 		ripple.position = Vector3(0.0, 0.055, -4.0 + float(ripple_index % 3) * 4.2)
 		add_child(ripple)
-		var ripple_tween := create_tween().set_loops()
+		var ripple_tween := ripple.create_tween().set_loops()
 		ripple_tween.tween_property(ripple, "scale", Vector3.ONE * 1.18, 3.2 + float(ripple_index) * 0.35).from(Vector3.ONE * 0.78).set_trans(Tween.TRANS_SINE)
 		ripple_tween.parallel().tween_property(ripple_mat, "albedo_color:a", 0.06, 3.2 + float(ripple_index) * 0.35).from(0.28)
 	for side in [-1.0, 1.0]:
@@ -367,10 +367,10 @@ func _build_ashen_crucible() -> void:
 	flame.mesh = flame_mesh
 	flame.position = Vector3(0.0, 2.1, 0.0)
 	crucible.add_child(flame)
-	var ember_pulse := create_tween().set_loops()
+	var ember_pulse := flame.create_tween().set_loops()
 	ember_pulse.tween_property(flame, "scale", Vector3(0.94, 1.12, 0.94), 0.72).from(Vector3(1.06, 0.9, 1.06)).set_trans(Tween.TRANS_SINE)
 	ember_pulse.tween_property(flame, "scale", Vector3(1.06, 0.9, 1.06), 0.86).set_trans(Tween.TRANS_SINE)
-	var ember_sway := create_tween().set_loops()
+	var ember_sway := flame.create_tween().set_loops()
 	ember_sway.tween_property(flame, "rotation:z", 0.12, 1.1).from(-0.12).set_trans(Tween.TRANS_SINE)
 	ember_sway.tween_property(flame, "rotation:z", -0.12, 1.25).set_trans(Tween.TRANS_SINE)
 	for i in range(3):
@@ -391,7 +391,7 @@ func _build_ashen_crucible() -> void:
 		ring_node.position.y = 1.5 + float(i) * 0.42
 		ring_node.rotation.x = 0.65 + float(i) * 0.48
 		crucible.add_child(ring_node)
-		var spin := create_tween().set_loops()
+		var spin := ring_node.create_tween().set_loops()
 		spin.tween_property(ring_node, "rotation:y", TAU, 16.0 + float(i) * 4.0).from(ring_node.rotation.y).set_trans(Tween.TRANS_LINEAR)
 	_add_beacon(Vector3(0.0, 2.5, -12.5), accent)
 
@@ -413,7 +413,7 @@ func _build_drowned_bell_sanctum() -> void:
 	bell.mesh = bell_mesh
 	bell.position = Vector3(0.0, 4.55, 0.0)
 	sanctum.add_child(bell)
-	var bell_sway := create_tween().set_loops()
+	var bell_sway := bell.create_tween().set_loops()
 	bell_sway.tween_property(bell, "rotation:x", 0.075, 2.8).from(-0.075).set_trans(Tween.TRANS_SINE)
 	bell_sway.tween_property(bell, "rotation:x", -0.075, 2.8).set_trans(Tween.TRANS_SINE)
 	var bell_rim := MeshInstance3D.new()
@@ -427,7 +427,7 @@ func _build_drowned_bell_sanctum() -> void:
 	bell_rim.mesh = rim_mesh
 	bell_rim.position = Vector3(0.0, 3.93, 0.0)
 	sanctum.add_child(bell_rim)
-	var rim_sway := create_tween().set_loops()
+	var rim_sway := bell_rim.create_tween().set_loops()
 	rim_sway.tween_property(bell_rim, "rotation:x", 0.075, 2.8).from(-0.075).set_trans(Tween.TRANS_SINE)
 	rim_sway.tween_property(bell_rim, "rotation:x", -0.075, 2.8).set_trans(Tween.TRANS_SINE)
 	for side in [-1.0, 1.0]:
@@ -470,13 +470,13 @@ func _build_hollow_crown_monolith() -> void:
 		shard.position = Vector3(cos(angle) * 2.0, 3.2 + float(i % 2) * 0.25, sin(angle) * 2.0)
 		shard.rotation.z = cos(angle) * 0.3
 		monolith.add_child(shard)
-		var shard_float := create_tween().set_loops()
+		var shard_float := shard.create_tween().set_loops()
 		var float_height := 0.16 + float(i % 3) * 0.045
 		var float_time := 2.2 + float(i % 4) * 0.32
 		shard_float.tween_property(shard, "position:y", shard.position.y + float_height, float_time).set_trans(Tween.TRANS_SINE)
 		shard_float.tween_property(shard, "position:y", shard.position.y - float_height, float_time).set_trans(Tween.TRANS_SINE)
 		shard_float.parallel().tween_property(shard, "rotation:y", TAU, float_time * 2.0).from(shard.rotation.y).set_trans(Tween.TRANS_LINEAR)
-	var core_pulse := create_tween().set_loops()
+	var core_pulse := core.create_tween().set_loops()
 	core_pulse.tween_property(core, "scale", Vector3.ONE * 1.12, 1.65).from(Vector3.ONE * 0.94).set_trans(Tween.TRANS_SINE)
 	core_pulse.tween_property(core, "scale", Vector3.ONE * 0.94, 1.65).set_trans(Tween.TRANS_SINE)
 	var void_ring := MeshInstance3D.new()
@@ -491,7 +491,7 @@ func _build_hollow_crown_monolith() -> void:
 	void_ring.position.y = 3.3
 	void_ring.rotation.x = 0.9
 	monolith.add_child(void_ring)
-	var orbit := create_tween().set_loops()
+	var orbit := void_ring.create_tween().set_loops()
 	orbit.tween_property(void_ring, "rotation:y", TAU, 22.0).from(0.0).set_trans(Tween.TRANS_LINEAR)
 	_add_beacon(Vector3(0.0, 4.1, -13.0), accent)
 
@@ -510,7 +510,7 @@ func _add_beacon(pos: Vector3, color: Color) -> void:
 	light.omni_range = 9.0
 	light.shadow_enabled = false
 	add_child(light)
-	var light_pulse := create_tween().set_loops()
+	var light_pulse := light.create_tween().set_loops()
 	var beacon_base_energy := light.light_energy
 	light_pulse.tween_property(light, "light_energy", beacon_base_energy * 1.22, 1.65).from(beacon_base_energy * 0.82).set_trans(Tween.TRANS_SINE)
 	light_pulse.tween_property(light, "light_energy", beacon_base_energy * 0.82, 1.85).set_trans(Tween.TRANS_SINE)
@@ -527,7 +527,7 @@ func _add_beacon(pos: Vector3, color: Color) -> void:
 	crystal.mesh = mesh
 	crystal.position = pos
 	add_child(crystal)
-	var crystal_breathe := create_tween().set_loops()
+	var crystal_breathe := crystal.create_tween().set_loops()
 	crystal_breathe.tween_property(crystal, "scale", Vector3(1.06, 1.04, 1.06), 1.65).from(Vector3(0.96, 0.98, 0.96)).set_trans(Tween.TRANS_SINE)
 	crystal_breathe.tween_property(crystal, "scale", Vector3(0.96, 0.98, 0.96), 1.85).set_trans(Tween.TRANS_SINE)
 
