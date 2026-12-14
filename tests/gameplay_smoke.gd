@@ -396,11 +396,17 @@ func _run_smoke_tests() -> void:
 	game.forge_hazard_marker = campaign_hazard
 	game.forge_hazard_active = true
 	game.forge_hazard_timer = 0.6
+	player.dash_cooldown = 0.8
+	player.special_cooldown = 3.5
+	player.riposte_bonus = 0.65
+	player.combo_stage = 2
 	game.game_state = "won"
 	game._continue_campaign()
 	assert(game.story_chapter == 1 and game.game_state == "playing", "Campaign continuation must enter the next realm")
 	assert(not game.forge_hazard_active and game.forge_hazard_marker == null, "Campaign transition must clear the previous realm's hazard marker")
 	assert(game.forge_hazard_timer == 0.0 and game.forge_hazard_position == Vector3.ZERO, "Campaign transition must reset realm hazard state")
+	assert(player.dash_cooldown == 0.0 and player.special_cooldown == 0.0, "A new chapter must restore both movement abilities")
+	assert(player.riposte_bonus == 0.0 and player.combo_stage == 0, "A new chapter must clear temporary combat-chain state")
 	if is_instance_valid(game.result_panel):
 		game.result_panel.queue_free()
 	game.game_state = "playing"
