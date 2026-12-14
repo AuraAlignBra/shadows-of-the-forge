@@ -1065,10 +1065,10 @@ func _start_wave() -> void:
 	boss_defeated = false
 	boss_bar.visible = false
 	spawn_timer = 0.35
-	if wave == 1 and game_mode == "story":
-		message_label.text = "%s\n%s" % [CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter), CAMPAIGN_WORLD_SCRIPT.chapter_subtitle(story_chapter)]
-	elif wave == 1 and game_mode == "boss_rush":
+	if game_mode == "boss_rush":
 		message_label.text = "BOSS RUSH\nTHE FINAL SEAL IS OPEN"
+	elif wave == 1 and game_mode == "story":
+		message_label.text = "%s\n%s" % [CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter), CAMPAIGN_WORLD_SCRIPT.chapter_subtitle(story_chapter)]
 	elif wave == 1:
 		message_label.text = "RIFT SURVIVAL\nHOLD THE LINE"
 	else:
