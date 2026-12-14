@@ -933,8 +933,7 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 		return
 	game_mode = mode
 	story_chapter = clampi(chapter_index, 0, 2)
-	if game_mode == "story":
-		_build_world(story_chapter)
+	_build_world(story_chapter)
 	game_state = "playing"
 	_set_gameplay_controls_visible(true)
 	message_label.text = ""
@@ -1990,7 +1989,7 @@ func _continue_campaign() -> void:
 	wave = 0
 	wave_transition = false
 	player.global_position = Vector3(0.0, 0.2, 5.0)
-	player.health = player.max_health
+	player.velocity = Vector3.ZERO
 	player.heal(999)
 	_start_wave()
 
@@ -2042,6 +2041,7 @@ func _load_save() -> void:
 	if data.load(save_path) == OK:
 		best_wave = int(data.get_value("records", "best_wave", 0))
 		best_souls = int(data.get_value("records", "best_souls", 0))
+		unlocked_chapter = clampi(int(data.get_value("records", "unlocked_chapter", 0)), 0, 2)
 		sound_enabled = bool(data.get_value("settings", "sound_enabled", true))
 
 func _save_run() -> void:
@@ -2050,6 +2050,7 @@ func _save_run() -> void:
 	var data := ConfigFile.new()
 	data.set_value("records", "best_wave", best_wave)
 	data.set_value("records", "best_souls", best_souls)
+	data.set_value("records", "unlocked_chapter", unlocked_chapter)
 	data.set_value("settings", "sound_enabled", sound_enabled)
 	data.save(save_path)
 
