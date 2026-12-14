@@ -87,6 +87,7 @@ jobs:
               exit 1
             fi
           }
+          run_godot_checked player --headless --path . --script res://tests/parse_player.gd
           run_godot_checked editor --headless --editor --path . --quit
           run_godot_checked boot --headless --path . --quit-after 5
           run_godot_checked smoke --headless --path . --script res://tests/gameplay_smoke.gd
