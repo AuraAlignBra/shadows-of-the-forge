@@ -1332,8 +1332,8 @@ func _spawn_enemy() -> void:
 	var radius := rng.randf_range(14.0, 20.0)
 	enemy.position = Vector3(cos(angle) * radius, 0.2, sin(angle) * radius)
 	var variant := _roll_enemy_variant()
-	enemy.setup(player, self, maxi(0, wave - 1) + story_chapter, false, variant)
 	add_child(enemy)
+	enemy.setup(player, self, maxi(0, wave - 1) + story_chapter, false, variant)
 	enemies.append(enemy)
 
 
@@ -1365,8 +1365,8 @@ func enemy_ranged_telegraph(target_position: Vector3, radius: float) -> void:
 
 func enemy_ranged_attack(origin: Vector3, target_position: Vector3, hit_damage: int) -> void:
 	var bolt: Variant = PROJECTILE_SCRIPT.new()
-	bolt.setup(origin, target_position, hit_damage, self)
 	add_child(bolt)
+	bolt.setup(origin, target_position, hit_damage, self)
 	_play_sfx("slash", 0.72)
 	camera_fov_kick = maxf(camera_fov_kick, 0.8)
 
@@ -1381,9 +1381,9 @@ func _spawn_boss() -> void:
 	boss_spawned = true
 	var boss: ForgeEnemy = ENEMY_SCRIPT.new()
 	boss.position = Vector3(0, 0.2, -19.0)
-	boss.setup(player, self, 0, true, story_chapter)
 	boss.name = ["CinderWarden", "DrownedMatriarch", "HollowKing"][story_chapter]
 	add_child(boss)
+	boss.setup(player, self, 0, true, story_chapter)
 	boss_entrance_impact(boss.global_position)
 	enemies.append(boss)
 	# The King is protected by two elite remnants; clearing them opens room to
@@ -1392,9 +1392,9 @@ func _spawn_boss() -> void:
 	for guard_index in range(2):
 		var guard: ForgeEnemy = ENEMY_SCRIPT.new()
 		guard.position = Vector3(-6.0 if guard_index == 0 else 6.0, 0.2, -15.0)
+		add_child(guard)
 		guard.setup(player, self, 4, false, 1 if guard_index == 0 else 2)
 		guard.is_royal_guard = true
-		add_child(guard)
 		enemies.append(guard)
 	boss_bar.max_value = boss.health
 	boss_bar.value = boss.health
