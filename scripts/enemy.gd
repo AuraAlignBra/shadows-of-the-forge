@@ -322,8 +322,12 @@ func _physics_process(delta: float) -> void:
 				if is_boss:
 					boss_attack_count += 1
 					var charge_pattern := boss_phase >= 2 and boss_attack_count % 2 == 0
-					if charge_pattern and game and game.has_method("boss_charge_telegraph"):
-						game.boss_charge_telegraph(global_position, target.global_position)
+					if charge_pattern:
+						var charge_aim := target.global_position - global_position
+						charge_aim.y = 0.0
+						boss_charge_direction = charge_aim.normalized()
+						if game and game.has_method("boss_charge_telegraph"):
+							game.boss_charge_telegraph(global_position, target.global_position)
 					elif game and game.has_method("boss_telegraph"):
 						game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else (5.2 + float(boss_phase - 1) * 0.8))
 				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_telegraph"):
@@ -335,9 +339,6 @@ func _physics_process(delta: float) -> void:
 			var slam_radius := 5.2 + float(boss_phase - 1) * 0.8
 			if attack_windup <= 0.0 and distance <= (slam_radius if is_boss else (2.9 if enemy_variant == 2 else 2.0)):
 				if is_boss and boss_phase >= 2 and boss_attack_count % 2 == 0:
-					var charge_offset := target.global_position - global_position
-					charge_offset.y = 0.0
-					boss_charge_direction = charge_offset.normalized()
 					boss_charge_time = 0.42
 					boss_charge_hit = false
 					attack_timer = maxf(attack_timer, 1.15)
