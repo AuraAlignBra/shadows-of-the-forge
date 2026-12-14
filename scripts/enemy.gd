@@ -384,8 +384,6 @@ func _build_orc_furnace_detail() -> void:
 	rim.rotation.x = PI * 0.5
 	add_child(rim)
 
-func _build_archetype_details() -> void:
-
 func _add_archetype_part(part_name: String, mesh: Mesh, material: Material, pos: Vector3, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
 	part.name = part_name
