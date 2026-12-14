@@ -205,7 +205,7 @@ func _build_drowned_basilica() -> void:
 		add_child(ripple)
 		var ripple_tween := create_tween().set_loops()
 		ripple_tween.tween_property(ripple, "scale", Vector3.ONE * 1.18, 3.2 + float(ripple_index) * 0.35).from(Vector3.ONE * 0.78).set_trans(Tween.TRANS_SINE)
-		tripple_tween.parallel().tween_property(ripple_mat, "albedo_color:a", 0.06, 3.2 + float(ripple_index) * 0.35).from(0.28)
+		ripple_tween.parallel().tween_property(ripple_mat, "albedo_color:a", 0.06, 3.2 + float(ripple_index) * 0.35).from(0.28)
 	for side in [-1.0, 1.0]:
 		for i in range(5):
 			var z := -16.0 + float(i) * 7.5
