@@ -1218,7 +1218,7 @@ func _process(delta: float) -> void:
 		if wave < 5 or (game_mode == "eclipse_siege" and wave == 5 and boss_defeated):
 			wave_transition = true
 			_show_upgrade_choice()
-		elif (wave == 5 and boss_defeated) or (game_mode == "eclipse_siege" and wave == 10 and boss_defeated):
+		elif (wave == 5 and game_mode != "eclipse_siege" and boss_defeated) or (game_mode == "eclipse_siege" and wave == 10 and boss_defeated):
 			wave_transition = true
 			_win_game()
 	if game_mode == "story":
@@ -1494,6 +1494,9 @@ func _spawn_boss() -> void:
 	boss.name = ["CinderWarden", "DrownedMatriarch", "HollowKing"][story_chapter]
 	add_child(boss)
 	boss.setup(player, self, 0, true, story_chapter)
+	if game_mode == "eclipse_siege" and wave >= 10:
+		boss.health = int(boss.health * 1.35)
+		boss.boss_max_health = boss.health
 	boss_entrance_impact(boss.global_position)
 	enemies.append(boss)
 	# The King is protected by two elite remnants; clearing them opens room to
