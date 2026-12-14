@@ -39,6 +39,8 @@ func _run_smoke_tests() -> void:
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
 	assert(is_instance_valid(game.player), "Player must spawn")
 	var player: Variant = game.player
+	await process_frame
+	assert(game.camera.global_position.y > player.global_position.y + 6.0, "Combat camera must frame the hero from an elevated tactical angle")
 	var enemy_script: Script = load("res://scripts/enemy.gd")
 	assert(player.find_child("BladeFuller", true, false) != null, "Hero sword must include its emissive fuller")
 	assert(player.find_child("ForgedGreave", true, false) != null, "Hero must spawn with layered leg armor")
