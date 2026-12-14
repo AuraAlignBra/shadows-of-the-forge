@@ -314,6 +314,7 @@ func _run_smoke_tests() -> void:
 	game._run_again()
 	assert(game.game_mode == "boss_rush" and game.wave == 5, "Retry must restart the same selected mode")
 	assert(is_instance_valid(game.player), "Retry must create a fresh player")
+	assert(not game.boss_status_label.visible, "Retry must clear the previous guardian status banner")
 	print("GAMEPLAY_SMOKE_TESTS: PASS")
 	game.queue_free()
 	await process_frame
