@@ -2235,8 +2235,10 @@ func _win_game() -> void:
 		_show_result_panel("RELIC TRIAL CONQUERED", "The elite gauntlet is broken. The relic is yours.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
 	elif game_mode == "eclipse_siege":
 		_show_result_panel("ECLIPSE SIEGE SURVIVED", "Both seal gates are broken. The ten-wave gauntlet is complete.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
+	elif game_mode == "survival":
+		_show_result_panel("RIFT SURVIVED", "%s has fallen. The five-wave hold is complete.\nSouls claimed: %d" % [CAMPAIGN_WORLD_SCRIPT.chapter_boss(_current_boss_chapter()), total_kills], "RETURN TO THE FORGE")
 	else:
-		_show_result_panel("RIFT CONQUERED", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "RUN AGAIN")
+		_show_result_panel("BOSS RUSH CONQUERED", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "RUN AGAIN")
 
 func _continue_campaign() -> void:
 	story_chapter = mini(2, story_chapter + 1)
