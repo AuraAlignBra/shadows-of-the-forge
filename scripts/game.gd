@@ -1016,35 +1016,39 @@ func _show_upgrade_choice() -> void:
 	if is_instance_valid(upgrade_panel):
 		upgrade_panel.queue_free()
 	upgrade_panel = PanelContainer.new()
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var compact_layout := viewport_size.x < 620.0
+	var panel_width := minf(540.0, maxf(260.0, viewport_size.x - 28.0))
+	var panel_height := 370.0 if compact_layout else 340.0
 	upgrade_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	upgrade_panel.offset_left = -270
-	upgrade_panel.offset_top = -170
-	upgrade_panel.offset_right = 270
-	upgrade_panel.offset_bottom = 170
+	upgrade_panel.offset_left = -panel_width * 0.5
+	upgrade_panel.offset_top = -panel_height * 0.5
+	upgrade_panel.offset_right = panel_width * 0.5
+	upgrade_panel.offset_bottom = panel_height * 0.5
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.012, 0.024, 0.048, 0.97)
 	panel_style.border_color = Color(0.18, 0.56, 0.92, 0.98)
 	panel_style.set_border_width_all(2)
 	panel_style.set_corner_radius_all(14)
-	panel_style.content_margin_left = 22
-	panel_style.content_margin_right = 22
-	panel_style.content_margin_top = 18
-	panel_style.content_margin_bottom = 18
+	panel_style.content_margin_left = 14 if compact_layout else 22
+	panel_style.content_margin_right = 14 if compact_layout else 22
+	panel_style.content_margin_top = 14
+	panel_style.content_margin_bottom = 14
 	upgrade_panel.add_theme_stylebox_override("panel", panel_style)
 	hud.add_child(upgrade_panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 10)
+	stack.add_theme_constant_override("separation", 8 if compact_layout else 10)
 	upgrade_panel.add_child(stack)
 	var heading := Label.new()
 	heading.text = "THE FORGE OFFERS A BLESSING"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 22)
+	heading.add_theme_font_size_override("font_size", 17 if compact_layout else 22)
 	heading.add_theme_color_override("font_color", Color(0.62, 0.84, 1.0))
 	stack.add_child(heading)
 	var subheading := Label.new()
 	subheading.text = "Choose one permanent upgrade before the next wave."
 	subheading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subheading.add_theme_font_size_override("font_size", 14)
+	subheading.add_theme_font_size_override("font_size", 12 if compact_layout else 14)
 	subheading.add_theme_color_override("font_color", Color(0.68, 0.75, 0.88))
 	stack.add_child(subheading)
 	var choices := [
@@ -1059,8 +1063,9 @@ func _show_upgrade_choice() -> void:
 		var choice: Dictionary = choices[i]
 		var button := Button.new()
 		button.text = "%s   —   %s" % [choice["name"], choice["description"]]
-		button.custom_minimum_size = Vector2(490, 54)
-		button.add_theme_font_size_override("font_size", 15)
+		button.custom_minimum_size = Vector2(panel_width - (32.0 if compact_layout else 48.0), 64 if compact_layout else 54)
+		button.add_theme_font_size_override("font_size", 12 if compact_layout else 15)
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.pressed.connect(_choose_upgrade.bind(choice))
 		stack.add_child(button)
 
