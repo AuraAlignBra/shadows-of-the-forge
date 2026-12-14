@@ -25,6 +25,8 @@ var base_tint := Color.WHITE
 var body_material: StandardMaterial3D
 var boss_phase := 1
 var ward_visual: MeshInstance3D
+var furnace_core_visual: MeshInstance3D
+var furnace_rim_visual: MeshInstance3D
 var boss_attack_count := 0
 var boss_charge_time := 0.0
 var boss_charge_direction := Vector3.ZERO
@@ -272,7 +274,7 @@ func _build_archetype_details() -> void:
 		core_mat.emission_enabled = true
 		core_mat.emission = Color(0.92, 0.025, 0.055)
 		core_mat.emission_energy_multiplier = 3.8
-		_add_archetype_part("KingsFurnaceCore", core_mesh, core_mat, Vector3(0.0, 1.95, -1.12))
+		furnace_core_visual = _add_archetype_part("KingsFurnaceCore", core_mesh, core_mat, Vector3(0.0, 1.95, -1.12))
 		var core_ring_mesh := TorusMesh.new()
 		core_ring_mesh.inner_radius = 0.47
 		core_ring_mesh.outer_radius = 0.54
@@ -284,7 +286,7 @@ func _build_archetype_details() -> void:
 		core_ring_mat.emission_enabled = true
 		core_ring_mat.emission = Color(1.0, 0.035, 0.012)
 		core_ring_mat.emission_energy_multiplier = 2.6
-		_add_archetype_part("KingsCoreRim", core_ring_mesh, core_ring_mat, Vector3(0.0, 1.95, -1.17))
+		furnace_rim_visual = _add_archetype_part("KingsCoreRim", core_ring_mesh, core_ring_mat, Vector3(0.0, 1.95, -1.17))
 		for side in [-1.0, 1.0]:
 			var crown_blade := CylinderMesh.new()
 			crown_blade.top_radius = 0.0
@@ -565,6 +567,12 @@ func _process(delta: float) -> void:
 			leg_visuals[i].rotation.x = stride * (0.52 if i == 0 else -0.52)
 	if is_boss and is_instance_valid(torso_visual):
 		torso_visual.rotation.z = sin(animation_clock * 1.3) * 0.035
+	if is_boss and is_instance_valid(furnace_core_visual):
+		var core_pulse := 0.94 + (sin(animation_clock * (3.2 + float(boss_phase))) + 1.0) * 0.11
+		furnace_core_visual.scale = Vector3.ONE * core_pulse
+		furnace_core_visual.rotation.y = animation_clock * 0.72
+	if is_boss and is_instance_valid(furnace_rim_visual):
+		furnace_rim_visual.rotation.z = animation_clock * (1.1 + float(boss_phase) * 0.32)
 	if is_boss and is_instance_valid(ward_visual):
 		var ward_active := false
 		if game and game.has_method("boss_is_guarded"):
