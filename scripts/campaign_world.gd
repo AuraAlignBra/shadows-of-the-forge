@@ -96,7 +96,7 @@ func _build_environment() -> void:
 func _build_ground() -> void:
 	# Shared collision footprint only. The visible architecture belongs to each
 	# chapter builder; no circular arena wall or generic colonnade is reused.
-	var floor_mat := SURFACES.make_material(stone, 0.96, 0.04, 1200 + chapter, 1.5)
+	var floor_mat := SURFACES.make_material(stone, 0.96, 0.04, 1200 + chapter, 1.5, true)
 	_box("ChapterGround", Vector3(0.0, -0.58, 0.0), Vector3(54.0, 1.16, 54.0), floor_mat, true)
 	for side in [-1.0, 1.0]:
 		_invisible_boundary(Vector3(side * 26.5, 2.2, 0.0), Vector3(1.0, 5.5, 54.0))
