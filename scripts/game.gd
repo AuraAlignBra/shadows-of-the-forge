@@ -2196,6 +2196,15 @@ func _continue_campaign() -> void:
 	_set_gameplay_controls_visible(true)
 	boss_defeated = false
 	boss_spawned = false
+	forge_hazard_active = false
+	forge_hazard_timer = 0.0
+	forge_hazard_cooldown = 9.0
+	forge_hazard_position = Vector3.ZERO
+	if is_instance_valid(forge_hazard_marker):
+		forge_hazard_marker.queue_free()
+	forge_hazard_marker = null
+	wave_remaining = 0
+	spawn_timer = 0.0
 	wave = 0
 	wave_transition = false
 	player.global_position = Vector3(0.0, 0.2, 5.0)
