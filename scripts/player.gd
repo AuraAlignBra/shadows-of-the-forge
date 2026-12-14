@@ -32,6 +32,7 @@ var blade_pivot: Node3D
 var body_root: Node3D
 var body_visual: MeshInstance3D
 var body_flash_material: StandardMaterial3D
+var cape_visual: MeshInstance3D
 var head_visual: MeshInstance3D
 var arm_parts: Array[MeshInstance3D] = []
 var leg_parts: Array[MeshInstance3D] = []
@@ -203,6 +204,7 @@ func _build_body() -> void:
 	belt.position = Vector3(0, 0.72, 0.02)
 	body_root.add_child(belt)
 	var cape := MeshInstance3D.new()
+	cape_visual = cape
 	var cape_mesh := BoxMesh.new()
 	cape_mesh.size = Vector3(0.92, 1.22, 0.12)
 	var cape_mat := SURFACES.make_material(Color(0.055, 0.025, 0.07), 0.96, 0.0, 73, 0.9)
@@ -326,6 +328,16 @@ func _process(delta: float) -> void:
 		body_root.visible = invulnerable_time <= 0.0 or int(animation_clock * 18.0) % 2 == 0
 	var planar_speed := Vector2(velocity.x, velocity.z).length()
 	var gait := clampf(planar_speed / (SPEED + movement_bonus), 0.0, 1.5)
+	# The mantle reacts to acceleration and the dash, giving the silhouette
+	# secondary motion without adding a skeletal-animation dependency.
+	if is_instance_valid(cape_visual):
+		var dash_flare := clampf(dash_time / 0.2, 0.0, 1.0)
+		var cape_target := -0.12 + gait * 0.16 + dash_flare * 0.34
+		cape_visual.rotation.x = lerpf(cape_visual.rotation.x, cape_target + sin(animation_clock * 5.0) * 0.035 * gait, delta * 8.0)
+		cape_visual.rotation.z = lerpf(cape_visual.rotation.z, sin(animation_clock * 3.4) * 0.025 * gait, delta * 6.0)
+	if is_instance_valid(body_root):
+		var lateral_lean := clampf(velocity.x / maxf(SPEED + movement_bonus, 0.1), -1.0, 1.0)
+		body_root.rotation.z = lerpf(body_root.rotation.z, -lateral_lean * 0.045, delta * 9.0)
 	var stride := sin(animation_clock * 10.5) * gait
 	if is_instance_valid(body_visual):
 		body_visual.position.y = 1.0 + absf(stride) * 0.045 + sin(animation_clock * 2.2) * 0.018
@@ -358,6 +370,11 @@ func attack() -> void:
 		blade_pivot.rotation = windup
 		slash.tween_property(blade_pivot, "rotation", follow_through, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		slash.tween_property(blade_pivot, "rotation", Vector3.ZERO, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		# A compact shoulder-and-torso recoil sells the weight of each strike.
+		var recoil := create_tween()
+		body_root.rotation.x = -0.10 if combo_stage < 3 else -0.18
+		recoil.tween_property(body_root, "rotation:x", 0.055 if combo_stage == 3 else 0.025, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		recoil.tween_property(body_root, "rotation:x", 0.0, 0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	# A measured step-in gives each swing weight without turning attacks into a forced dash.
 	attack_step_time = 0.105 if combo_stage < 3 else 0.15
 	attack_step_speed = [4.0, 5.0, 7.0][combo_stage - 1]
