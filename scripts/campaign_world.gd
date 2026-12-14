@@ -407,6 +407,9 @@ func _build_drowned_bell_sanctum() -> void:
 	bell.mesh = bell_mesh
 	bell.position = Vector3(0.0, 4.55, 0.0)
 	sanctum.add_child(bell)
+	var bell_sway := create_tween().set_loops()
+	bell_sway.tween_property(bell, "rotation:x", 0.075, 2.8).from(-0.075).set_trans(Tween.TRANS_SINE)
+	bell_sway.tween_property(bell, "rotation:x", -0.075, 2.8).set_trans(Tween.TRANS_SINE)
 	var bell_rim := MeshInstance3D.new()
 	bell_rim.name = "DrownedBellRim"
 	var rim_mesh := TorusMesh.new()
@@ -418,6 +421,9 @@ func _build_drowned_bell_sanctum() -> void:
 	bell_rim.mesh = rim_mesh
 	bell_rim.position = Vector3(0.0, 3.93, 0.0)
 	sanctum.add_child(bell_rim)
+	var rim_sway := create_tween().set_loops()
+	rim_sway.tween_property(bell_rim, "rotation:x", 0.075, 2.8).from(-0.075).set_trans(Tween.TRANS_SINE)
+	rim_sway.tween_property(bell_rim, "rotation:x", -0.075, 2.8).set_trans(Tween.TRANS_SINE)
 	for side in [-1.0, 1.0]:
 		var support_name := "BellSupport_Left" if side < 0.0 else "BellSupport_Right"
 		_cylinder(sanctum, support_name, 4.4, 0.14, 0.2, 1.55, stone.lightened(0.24), false)
@@ -458,6 +464,15 @@ func _build_hollow_crown_monolith() -> void:
 		shard.position = Vector3(cos(angle) * 2.0, 3.2 + float(i % 2) * 0.25, sin(angle) * 2.0)
 		shard.rotation.z = cos(angle) * 0.3
 		monolith.add_child(shard)
+		var shard_float := create_tween().set_loops()
+		var float_height := 0.16 + float(i % 3) * 0.045
+		var float_time := 2.2 + float(i % 4) * 0.32
+		shard_float.tween_property(shard, "position:y", shard.position.y + float_height, float_time).set_trans(Tween.TRANS_SINE)
+		shard_float.tween_property(shard, "position:y", shard.position.y - float_height, float_time).set_trans(Tween.TRANS_SINE)
+		shard_float.parallel().tween_property(shard, "rotation:y", TAU, float_time * 2.0).from(shard.rotation.y).set_trans(Tween.TRANS_LINEAR)
+	var core_pulse := create_tween().set_loops()
+	core_pulse.tween_property(core, "scale", Vector3.ONE * 1.12, 1.65).from(Vector3.ONE * 0.94).set_trans(Tween.TRANS_SINE)
+	core_pulse.tween_property(core, "scale", Vector3.ONE * 0.94, 1.65).set_trans(Tween.TRANS_SINE)
 	var void_ring := MeshInstance3D.new()
 	void_ring.name = "HollowCrownWard"
 	var ring_mesh := TorusMesh.new()
