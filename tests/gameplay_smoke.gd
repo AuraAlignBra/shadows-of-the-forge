@@ -107,11 +107,21 @@ func _run_smoke_tests() -> void:
 	stick_press.position = touch_joystick.size * 0.5 + Vector2(48.0, 0.0)
 	touch_joystick._gui_input(stick_press)
 	assert(Input.is_action_pressed("move_right"), "Movement joystick must hold its axis during a second finger action")
+	var strike_enemy_script: Script = load("res://scripts/enemy.gd")
+	var strike_dummy: Variant = strike_enemy_script.new()
+	strike_dummy.setup(player, game, 0, false, 0)
+	game.add_child(strike_dummy)
+	game.enemies.append(strike_dummy)
+	strike_dummy.global_position = player.global_position + Vector3(0.0, 0.0, -1.45)
+	var strike_dummy_health: int = strike_dummy.health
 	var strike_press := InputEventScreenTouch.new()
 	strike_press.index = 22
 	strike_press.pressed = true
 	strike_button._gui_input(strike_press)
 	assert(player.combo_stage == 1 and player.attack_cooldown > 0.0, "A second finger must trigger a real sword strike while movement remains held")
+	assert(strike_dummy.health < strike_dummy_health, "The touch strike must deal actual damage to an enemy in sword range")
+	game.enemies.erase(strike_dummy)
+	strike_dummy.queue_free()
 	assert(Input.is_action_pressed("move_right"), "Striking must not cancel the movement finger")
 	var strike_release := InputEventScreenTouch.new()
 	strike_release.index = 22
