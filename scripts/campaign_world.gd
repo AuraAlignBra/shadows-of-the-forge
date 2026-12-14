@@ -510,6 +510,10 @@ func _add_beacon(pos: Vector3, color: Color) -> void:
 	light.omni_range = 9.0
 	light.shadow_enabled = false
 	add_child(light)
+	var light_pulse := create_tween().set_loops()
+	var beacon_base_energy := light.light_energy
+	light_pulse.tween_property(light, "light_energy", beacon_base_energy * 1.22, 1.65).from(beacon_base_energy * 0.82).set_trans(Tween.TRANS_SINE)
+	light_pulse.tween_property(light, "light_energy", beacon_base_energy * 0.82, 1.85).set_trans(Tween.TRANS_SINE)
 	var crystal := MeshInstance3D.new()
 	var mesh := PrismMesh.new()
 	mesh.size = Vector3(0.38, 1.5, 0.38)
@@ -523,6 +527,9 @@ func _add_beacon(pos: Vector3, color: Color) -> void:
 	crystal.mesh = mesh
 	crystal.position = pos
 	add_child(crystal)
+	var crystal_breathe := create_tween().set_loops()
+	crystal_breathe.tween_property(crystal, "scale", Vector3(1.06, 1.04, 1.06), 1.65).from(Vector3(0.96, 0.98, 0.96)).set_trans(Tween.TRANS_SINE)
+	crystal_breathe.tween_property(crystal, "scale", Vector3(0.96, 0.98, 0.96), 1.85).set_trans(Tween.TRANS_SINE)
 
 func _box(label: String, pos: Vector3, size: Vector3, material: Material, solid: bool) -> void:
 	var node: Node3D
