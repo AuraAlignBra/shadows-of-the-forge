@@ -89,7 +89,7 @@ func _build_body() -> void:
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.56
 	head_mesh.height = 1.08
-	var head_mat := SURFACES.make_material(Color(0.045, 0.065, 0.095), 0.34, 0.78, 42, 1.1)
+	var head_mat := SURFACES.make_material(Color(0.045, 0.065, 0.095), 0.18, 0.08, 42, 1.1)
 	head_mesh.material = head_mat
 	head.mesh = head_mesh
 	head.position = Vector3(0, 2.05, 0)
@@ -102,7 +102,7 @@ func _build_body() -> void:
 	helm_mesh.height = 1.18
 	helm_mesh.radial_segments = 32
 	helm_mesh.rings = 20
-	helm_mesh.material = SURFACES.make_material(Color(0.095, 0.13, 0.19), 0.26, 0.88, 911, 1.4)
+	helm_mesh.material = SURFACES.make_material(Color(0.095, 0.13, 0.19), 0.18, 0.32, 911, 1.4)
 	helm.mesh = helm_mesh
 	helm.position = Vector3(0.0, 2.12, -0.035)
 	body_root.add_child(helm)
@@ -154,6 +154,18 @@ func _build_body() -> void:
 		iris.mesh = iris_mesh
 		iris.position = Vector3(side * 0.205, 2.19, -0.675)
 		body_root.add_child(iris)
+		var eye_glint := MeshInstance3D.new()
+		eye_glint.name = "VinylEyeHighlight"
+		var glint_mesh := SphereMesh.new()
+		glint_mesh.radius = 0.032
+		glint_mesh.height = 0.064
+		var glint_mat := StandardMaterial3D.new()
+		glint_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glint_mat.albedo_color = Color(1.0, 1.0, 1.0)
+		glint_mesh.material = glint_mat
+		eye_glint.mesh = glint_mesh
+		eye_glint.position = Vector3(side * 0.205 - 0.035, 2.235, -0.754)
+		body_root.add_child(eye_glint)
 		var pupil := MeshInstance3D.new()
 		pupil.name = "VinylEyePupil"
 		var pupil_mesh := SphereMesh.new()
@@ -309,10 +321,10 @@ func _build_body() -> void:
 		var greave := MeshInstance3D.new()
 		greave.name = "ForgedGreave"
 		var greave_mesh := BoxMesh.new()
-		greave_mesh.size = Vector3(0.27, 0.48, 0.14)
+		greave_mesh.size = Vector3(0.27, 0.34, 0.14)
 		greave_mesh.material = SURFACES.make_material(Color(0.16, 0.21, 0.29), 0.3, 0.9, 932, 1.2)
 		greave.mesh = greave_mesh
-		greave.position = Vector3(side * 0.23, 0.36, -0.19)
+		greave.position = Vector3(side * 0.23, 0.30, -0.19)
 		body_root.add_child(greave)
 		var knee := MeshInstance3D.new()
 		knee.name = "KneeCop"
@@ -373,7 +385,7 @@ func _build_body() -> void:
 		var upper_arm := MeshInstance3D.new()
 		var arm_mesh := CapsuleMesh.new()
 		arm_mesh.radius = 0.16
-		arm_mesh.height = 0.78
+		arm_mesh.height = 0.72
 		arm_mesh.material = material
 		upper_arm.mesh = arm_mesh
 		upper_arm.position = Vector3(side * 0.55, 1.12, -0.02)
@@ -383,10 +395,10 @@ func _build_body() -> void:
 		var leg := MeshInstance3D.new()
 		var leg_mesh := CapsuleMesh.new()
 		leg_mesh.radius = 0.19
-		leg_mesh.height = 0.82
+		leg_mesh.height = 0.58
 		leg_mesh.material = SURFACES.make_material(Color(0.075, 0.09, 0.13), 0.62, 0.32, 83, 0.9)
 		leg.mesh = leg_mesh
-		leg.position = Vector3(side * 0.23, 0.38, 0.0)
+		leg.position = Vector3(side * 0.23, 0.28, 0.0)
 		body_root.add_child(leg)
 		leg_parts.append(leg)
 		var boot := MeshInstance3D.new()
