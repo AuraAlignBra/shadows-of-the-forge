@@ -34,6 +34,20 @@ func _run_smoke_tests() -> void:
 	await process_frame
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
 	assert(is_instance_valid(game.player), "Player must spawn")
+	assert(player.find_child("BladeFuller", true, false) != null, "Hero sword must include its emissive fuller")
+	assert(player.find_child("ForgedGreave", true, false) != null, "Hero must spawn with layered leg armor")
+	var swift_model: Variant = enemy_script.new()
+	swift_model.setup(player, game, 0, false, 1)
+	assert(swift_model.find_child("SwiftShoulderFin", true, false) != null, "Swift Hollow must have its own silhouette")
+	var brute_model: Variant = enemy_script.new()
+	brute_model.setup(player, game, 0, false, 2)
+	assert(brute_model.find_child("BruteSiegeGauntlet", true, false) != null, "Brute Hollow must have heavy siege gauntlets")
+	var king_model: Variant = enemy_script.new()
+	king_model.setup(player, game, 0, true, 0)
+	assert(king_model.find_child("KingsFurnaceCore", true, false) != null, "Hollow King must have a distinct furnace core")
+	swift_model.free()
+	brute_model.free()
+	king_model.free()
 	print("SMOKE: gameplay started")
 
 	current_stage = "perfect dodge and riposte"
