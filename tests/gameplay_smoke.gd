@@ -125,13 +125,19 @@ func _run_smoke_tests() -> void:
 	player.attack_cooldown = 0.0
 	player.combo_chain_timer = 0.0
 	player.combo_stage = 0
-	dash_button.pressed.emit()
-	assert(player.dash_time > 0.0, "Dash button must invoke the actual dash action")
+	var dash_press := InputEventScreenTouch.new()
+	dash_press.index = 23
+	dash_press.pressed = true
+	dash_button._gui_input(dash_press)
+	assert(player.dash_time > 0.0, "Dash button must invoke the actual dash action through native touch")
 	player.dash_time = 0.0
 	player.dash_cooldown = 0.0
 	player.invulnerable_time = 0.0
-	nova_button.pressed.emit()
-	assert(player.special_cooldown > 0.0, "Nova button must invoke the actual special attack")
+	var nova_press := InputEventScreenTouch.new()
+	nova_press.index = 24
+	nova_press.pressed = true
+	nova_button._gui_input(nova_press)
+	assert(player.special_cooldown > 0.0, "Nova button must invoke the actual special attack through native touch")
 	for frame_index in range(30):
 		await process_frame
 	assert(game.camera.global_position.y > player.global_position.y + 6.0, "Combat camera must frame the hero from an elevated tactical angle")
