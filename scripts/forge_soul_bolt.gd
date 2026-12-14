@@ -6,6 +6,7 @@ var damage := 9
 var speed := 13.5
 var lifetime := 2.4
 var owner_game: Node3D
+var halo_secondary: MeshInstance3D
 
 func setup(origin: Vector3, destination: Vector3, hit_damage: int, game_ref: Node3D) -> void:
 	global_position = origin + Vector3.UP * 1.15
@@ -49,11 +50,58 @@ func _ready() -> void:
 	halo.mesh = halo_mesh
 	halo.rotation.x = PI * 0.5
 	add_child(halo)
+	halo_secondary = MeshInstance3D.new()
+	halo_secondary.name = "SoulBoltCyanHalo"
+	var secondary_mesh := TorusMesh.new()
+	secondary_mesh.inner_radius = 0.14
+	secondary_mesh.outer_radius = 0.19
+	secondary_mesh.rings = 8
+	secondary_mesh.ring_segments = 20
+	var secondary_mat := StandardMaterial3D.new()
+	secondary_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	secondary_mat.albedo_color = Color(0.08, 0.62, 1.0)
+	secondary_mat.emission_enabled = true
+	secondary_mat.emission = Color(0.025, 0.42, 1.0)
+	secondary_mat.emission_energy_multiplier = 3.0
+	secondary_mesh.material = secondary_mat
+	halo_secondary.mesh = secondary_mesh
+	halo_secondary.rotation = Vector3(PI * 0.5, 0.0, PI * 0.5)
+	add_child(halo_secondary)
+	var trail := GPUParticles3D.new()
+	trail.name = "SoulBoltTrail"
+	var trail_process := ParticleProcessMaterial.new()
+	trail_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	trail_process.emission_sphere_radius = 0.10
+	trail_process.direction = -direction
+	trail_process.spread = 22.0
+	trail_process.initial_velocity_min = 0.7
+	trail_process.initial_velocity_max = 2.0
+	trail_process.gravity = Vector3.ZERO
+	trail_process.scale_min = 0.035
+	trail_process.scale_max = 0.075
+	trail.process_material = trail_process
+	var trail_mesh := SphereMesh.new()
+	trail_mesh.radius = 0.055
+	trail_mesh.height = 0.11
+	var trail_mat := StandardMaterial3D.new()
+	trail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	trail_mat.albedo_color = Color(0.32, 0.12, 0.85)
+	trail_mat.emission_enabled = true
+	trail_mat.emission = Color(0.5, 0.08, 1.0)
+	trail_mat.emission_energy_multiplier = 2.2
+	trail_mesh.material = trail_mat
+	trail.draw_pass_1 = trail_mesh
+	trail.amount = 12 if OS.has_feature("android") else 22
+	trail.lifetime = 0.38
+	trail.emitting = true
+	add_child(trail)
 	body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
 	global_position += direction * speed * delta
 	rotation.y = atan2(-direction.x, -direction.z)
+	if is_instance_valid(halo_secondary):
+		halo_secondary.rotate_object_local(Vector3.FORWARD, delta * 5.8)
 	lifetime -= delta
 	if lifetime <= 0.0:
 		queue_free()
