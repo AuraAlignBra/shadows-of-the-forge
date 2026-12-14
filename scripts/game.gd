@@ -1129,7 +1129,12 @@ func _process(delta: float) -> void:
 		elif wave == 5 and boss_defeated:
 			wave_transition = true
 			_win_game()
-	wave_label.text = "WAVE  %02d" % wave
+	if game_mode == "story":
+		wave_label.text = "CH %d  •  WAVE %02d" % [story_chapter + 1, wave]
+	elif game_mode == "boss_rush":
+		wave_label.text = "BOSS RUSH"
+	else:
+		wave_label.text = "RIFT  •  WAVE %02d" % wave
 	kills_label.text = "SOULS  %03d" % total_kills
 	if wave == 5 and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
 		boss_bar.value = enemies[0].health
@@ -2010,6 +2015,7 @@ func _continue_campaign() -> void:
 	if is_instance_valid(result_panel):
 		result_panel.queue_free()
 	game_state = "playing"
+	_set_gameplay_controls_visible(true)
 	boss_defeated = false
 	boss_spawned = false
 	wave = 0
@@ -2020,6 +2026,9 @@ func _continue_campaign() -> void:
 	_start_wave()
 
 func _show_result_panel(heading: String, details: String, button_text: String, next_action: Callable = Callable()) -> void:
+	_set_gameplay_controls_visible(false)
+	boss_bar.visible = false
+	boss_status_label.visible = false
 	message_label.text = ""
 	if is_instance_valid(result_panel):
 		result_panel.queue_free()
