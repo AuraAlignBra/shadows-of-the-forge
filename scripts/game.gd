@@ -60,6 +60,7 @@ var campaign_world: Node3D
 var story_chapter := 0
 var game_mode := "story"
 var unlocked_chapter := 0
+var hud_compact_layout := false
 
 func _ready() -> void:
 	rng.randomize()
@@ -630,6 +631,7 @@ func _build_hud() -> void:
 	hud.add_child(root)
 	var hud_viewport := get_viewport().get_visible_rect().size
 	var hud_compact := hud_viewport.x < 620.0 or hud_viewport.y < 620.0
+	hud_compact_layout = hud_compact
 
 	var top_backplate := Panel.new()
 	top_backplate.name = "HudTopBackplate"
@@ -1232,7 +1234,7 @@ func _process(delta: float) -> void:
 	if combo_timer <= 0.0:
 		combo_count = 0
 	if combo_count > 1:
-		combo_label.text = "COMBO x%d" % combo_count
+		combo_label.text = ("x%d" if hud_compact_layout else "COMBO x%d") % combo_count
 	else:
 		combo_label.text = ""
 	if is_instance_valid(player) and is_instance_valid(ability_label):
@@ -1263,16 +1265,16 @@ func _process(delta: float) -> void:
 			wave_transition = true
 			_win_game()
 	if game_mode == "story":
-		wave_label.text = "CH %d  •  WAVE %02d" % [story_chapter + 1, wave]
+		wave_label.text = ("CH %d / W%02d" if hud_compact_layout else "CH %d  •  WAVE %02d") % [story_chapter + 1, wave]
 	elif game_mode == "boss_rush":
 		wave_label.text = "BOSS RUSH"
 	elif game_mode == "trial":
-		wave_label.text = "RELIC TRIAL  •  WAVE %02d" % wave
+		wave_label.text = ("TRIAL / W%02d" if hud_compact_layout else "RELIC TRIAL  •  WAVE %02d") % wave
 	elif game_mode == "eclipse_siege":
-		wave_label.text = "ECLIPSE SIEGE  •  WAVE %02d / 10" % wave
+		wave_label.text = ("ECLIPSE / %02d-10" if hud_compact_layout else "ECLIPSE SIEGE  •  WAVE %02d / 10") % wave
 	else:
-		wave_label.text = "RIFT  •  WAVE %02d" % wave
-	kills_label.text = "SOULS  %03d" % total_kills
+		wave_label.text = ("RIFT / W%02d" if hud_compact_layout else "RIFT  •  WAVE %02d") % wave
+	kills_label.text = ("K %03d" if hud_compact_layout else "SOULS  %03d") % total_kills
 	if (wave == 5 or (game_mode == "eclipse_siege" and wave == 10)) and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
 		boss_bar.value = enemies[0].health
 		var warded := boss_is_guarded()
