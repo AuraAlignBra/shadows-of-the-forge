@@ -1,8 +1,12 @@
 extends RefCounted
-## Cached, deterministic PBR surfaces with layered stone grain, mineral flecks,
-## fine cracks, and a generated tangent-space normal/roughness response.
+## Mobile-friendly, tileable procedural PBR surfaces.
+## Each material gets albedo, tangent-space normal, roughness and AO maps.
+## The 128px maps are generated once and cached by material signature.
 
 static var _cache: Dictionary = {}
+
+static func _periodic_noise(u: float, v: float, a: float, b: float, phase: float) -> float:
+	return sin(u * a + sin(v * b + phase) * 0.62 + phase) * cos(v * b + cos(u * a - phase) * 0.48)
 
 static func make_material(base: Color, roughness: float, metallic: float, seed: int, detail: float = 1.0) -> StandardMaterial3D:
 	var cache_key := "%s|%.3f|%.3f|%d|%.2f" % [base.to_html(false), roughness, metallic, seed, detail]
@@ -11,56 +15,55 @@ static func make_material(base: Color, roughness: float, metallic: float, seed: 
 	const SIZE := 128
 	var albedo := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	var normal := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var roughness_map := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var noise := FastNoiseLite.new()
-	noise.seed = seed
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.045
-	noise.fractal_type = FastNoiseLite.FRACTAL_FBM
-	noise.fractal_octaves = 4
-	noise.fractal_gain = 0.52
-	var fine_noise := FastNoiseLite.new()
-	fine_noise.seed = seed * 31 + 17
-	fine_noise.noise_type = FastNoiseLite.TYPE_CELLULAR
-	fine_noise.frequency = 0.12
-	fine_noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE
+	var rough_map := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	var ao_map := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	var phase := float(seed % 997) * 0.173
 	var heights := PackedFloat32Array()
 	heights.resize(SIZE * SIZE)
 	for y in range(SIZE):
+		var v := TAU * float(y) / float(SIZE)
 		for x in range(SIZE):
-			var broad := noise.get_noise_2d(float(x), float(y))
-			var fine := fine_noise.get_noise_2d(float(x), float(y))
-			var grain := sin(float(x) * 0.71 + sin(float(y) * 0.19 + float(seed))) * 0.035
-			var crack_field := absf(noise.get_noise_2d(float(x) * 0.42 + 93.0, float(y) * 0.42 - 27.0))
-			var crack := 1.0 - smoothstep(0.0, 0.045, crack_field)
-			var height := 0.5 + broad * 0.105 * detail + fine * 0.035 * detail + grain - crack * 0.055 * detail
+			var u := TAU * float(x) / float(SIZE)
+			# Three tileable frequencies: broad stone strata, chipped grain and micro-pitting.
+			var broad := _periodic_noise(u, v, 4.0, 3.0, phase)
+			var middle := _periodic_noise(u, v, 13.0, 11.0, phase * 1.7)
+			var fine := sin(u * 31.0 + sin(v * 23.0 + phase) * 1.3) * cos(v * 29.0 + cos(u * 19.0 - phase))
+			var pits := pow(maxf(0.0, sin(u * 17.0 + cos(v * 15.0 + phase) * 2.1)), 12.0)
+			var height := 0.5 + (broad * 0.105 + middle * 0.038 + fine * 0.012 - pits * 0.028) * detail
 			heights[y * SIZE + x] = height
-			var mineral := 0.91 + clampf(1.0 - fine, 0.0, 1.0) * 0.15
-			var shade := clampf(0.82 + broad * 0.23 + fine * 0.10 + grain * 1.8 - crack * 0.18, 0.48, 1.22)
+			# Narrow mineral veins and irregular chipped flecks stop the surfaces reading as flat noise.
+			var vein := pow(maxf(0.0, 1.0 - absf(sin(u * 6.0 + cos(v * 4.0 + phase) * 0.8))), 18.0) * 0.075
+			var fleck := 0.92 + absf(fine) * 0.18 + pits * 0.12
+			var shade := clampf(0.76 + height * 0.46 + vein, 0.58, 1.22) * fleck
 			albedo.set_pixel(x, y, Color(
-				clampf(base.r * shade * mineral, 0.0, 1.0),
-				clampf(base.g * shade * mineral, 0.0, 1.0),
-				clampf(base.b * shade * mineral, 0.0, 1.0),
+				clampf(base.r * shade, 0.0, 1.0),
+				clampf(base.g * shade, 0.0, 1.0),
+				clampf(base.b * shade, 0.0, 1.0),
 				1.0
 			))
-			var rough := clampf(roughness + broad * 0.07 + fine * 0.045 + crack * 0.08, 0.0, 1.0)
-			roughness_map.set_pixel(x, y, Color(rough, rough, rough, 1.0))
+			var rough_variation := clampf(roughness + (0.5 - height) * 0.28 + pits * 0.12, 0.08, 1.0)
+			rough_map.set_pixel(x, y, Color(rough_variation, rough_variation, rough_variation, 1.0))
+			var occlusion := clampf(0.92 - pits * 0.5 - maxf(0.0, 0.5 - height) * 0.28, 0.42, 1.0)
+			ao_map.set_pixel(x, y, Color(occlusion, occlusion, occlusion, 1.0))
 	for y in range(SIZE):
 		for x in range(SIZE):
 			var left: float = heights[y * SIZE + posmod(x - 1, SIZE)]
 			var right: float = heights[y * SIZE + posmod(x + 1, SIZE)]
 			var up: float = heights[posmod(y - 1, SIZE) * SIZE + x]
 			var down: float = heights[posmod(y + 1, SIZE) * SIZE + x]
-			var n := Vector3((left - right) * 3.4, (up - down) * 3.4, 1.0).normalized()
+			var n := Vector3((left - right) * 5.2, (up - down) * 5.2, 1.0).normalized()
 			normal.set_pixel(x, y, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5, 1.0))
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color.WHITE
 	material.albedo_texture = ImageTexture.create_from_image(albedo)
 	material.normal_enabled = true
 	material.normal_texture = ImageTexture.create_from_image(normal)
-	material.normal_scale = 0.52 * detail
+	material.normal_scale = 0.62 * detail
 	material.roughness = roughness
-	material.roughness_texture = ImageTexture.create_from_image(roughness_map)
+	material.roughness_texture = ImageTexture.create_from_image(rough_map)
+	material.ao_enabled = true
+	material.ao_texture = ImageTexture.create_from_image(ao_map)
+	material.ao_light_affect = 0.32
 	material.metallic = metallic
 	material.uv1_scale = Vector3(3.0, 3.0, 1.0)
 	_cache[cache_key] = material
