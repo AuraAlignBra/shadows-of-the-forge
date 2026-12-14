@@ -22,6 +22,8 @@ func _run_smoke_tests() -> void:
 	assert(game.sfx_streams.size() == 6, "Six original combat sound effects must be generated")
 	assert(game.sfx_players.size() == 6, "Combat audio must have a six-voice playback pool")
 	assert(game.sfx_streams["slash"].data.size() > 4000, "Slash sound must contain playable PCM samples")
+	assert(game.find_child("TheRiftAperture", true, false) != null, "Arena must contain the monumental forge aperture")
+	assert(game.find_children("RiftConcentricRing", "MeshInstance3D", true, false).size() == 3, "Forge aperture must have three animated rings")
 	game.sound_enabled = false
 	game._save_settings()
 	var saved_audio_settings := ConfigFile.new()
