@@ -11,6 +11,17 @@ func _initialize() -> void:
 	call_deferred("_run_smoke_tests")
 
 func _run_smoke_tests() -> void:
+	current_stage = "procedural PBR surface pipeline"
+	var surface_script := preload("res://scripts/surface_factory.gd")
+	var test_surface: StandardMaterial3D = surface_script.make_material(Color(0.18, 0.22, 0.28), 0.62, 0.24, 99123, 1.1)
+	assert(test_surface.albedo_texture != null, "PBR surface must generate an albedo map")
+	assert(test_surface.normal_enabled and test_surface.normal_texture != null, "PBR surface must generate a tangent-space normal map")
+	assert(test_surface.roughness_texture != null, "PBR surface must generate a roughness map")
+	assert(test_surface.ao_enabled and test_surface.ao_texture != null, "PBR surface must generate an ambient-occlusion map")
+	assert(test_surface.uv1_triplanar, "Architectural materials must use triplanar mapping to avoid stretched box UVs")
+	assert(surface_script.make_material(Color(0.18, 0.22, 0.28), 0.62, 0.24, 99123, 1.1) == test_surface, "Identical surface signatures must reuse cached textures")
+	print("SMOKE: procedural PBR surface pipeline passed")
+
 	current_stage = "load main scene"
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	assert(packed != null, "Main scene must load")
