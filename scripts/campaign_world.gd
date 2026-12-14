@@ -56,7 +56,7 @@ func build(index: int) -> void:
 		0: _build_ashen_march()
 		1: _build_drowned_basilica()
 		2: _build_hollow_crown()
-	_build_shared_focal_landmark()
+	_build_chapter_landmark()
 
 func _build_environment() -> void:
 	world_environment = WorldEnvironment.new()
@@ -288,67 +288,144 @@ func _build_hollow_crown() -> void:
 		add_child(spike)
 	_add_beacon(Vector3(0.0, 8.0, -24.0), accent)
 
-func _build_shared_focal_landmark() -> void:
-	var gate := Node3D.new()
-	gate.name = "TheRiftAperture"
-	gate.position = Vector3(0.0, 0.0, -11.0)
-	add_child(gate)
+func _build_chapter_landmark() -> void:
+	match chapter:
+		0:
+			_build_ashen_crucible()
+		1:
+			_build_drowned_bell_sanctum()
+		2:
+			_build_hollow_crown_monolith()
+
+func _build_ashen_crucible() -> void:
+	var crucible := Node3D.new()
+	crucible.name = "AshenEmberCrucible"
+	crucible.position = Vector3(0.0, 0.0, -12.5)
+	add_child(crucible)
+	_cylinder(crucible, "CrucibleBasaltFoot", 0.0, 2.15, 2.55, 0.62, stone.darkened(0.2), true)
+	_cylinder(crucible, "CrucibleIronBowl", 0.62, 1.45, 1.12, 1.2, stone.lightened(0.08), false)
+	var flame := MeshInstance3D.new()
+	flame.name = "FirstEmber"
+	var flame_mesh := SphereMesh.new()
+	flame_mesh.radius = 0.68
+	flame_mesh.height = 1.85
+	flame_mesh.radial_segments = 9
+	flame_mesh.rings = 5
+	var flame_mat := StandardMaterial3D.new()
+	flame_mat.albedo_color = Color(1.0, 0.28, 0.035)
+	flame_mat.emission_enabled = true
+	flame_mat.emission = Color(1.0, 0.12, 0.012)
+	flame_mat.emission_energy_multiplier = 3.2
+	flame_mesh.material = flame_mat
+	flame.mesh = flame_mesh
+	flame.position = Vector3(0.0, 2.1, 0.0)
+	crucible.add_child(flame)
 	for i in range(3):
 		var ring_node := MeshInstance3D.new()
-		ring_node.name = "RiftConcentricRing_%d" % i
+		ring_node.name = "EmberWardRing_%d" % i
 		var ring_mesh := TorusMesh.new()
-		var radius := 2.3 + float(i) * 0.52
-		ring_mesh.inner_radius = radius - 0.065
-		ring_mesh.outer_radius = radius + 0.065
-		ring_mesh.rings = 10
-		ring_mesh.ring_segments = 72
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = accent
-		mat.emission_enabled = true
-		mat.emission = accent
-		mat.emission_energy_multiplier = 1.8
-		ring_mesh.material = mat
+		ring_mesh.inner_radius = 1.75 + float(i) * 0.3
+		ring_mesh.outer_radius = ring_mesh.inner_radius + 0.055
+		ring_mesh.rings = 8
+		ring_mesh.ring_segments = 48
+		var ring_mat := StandardMaterial3D.new()
+		ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring_mat.albedo_color = accent
+		ring_mat.emission_enabled = true
+		ring_mat.emission = accent
+		ring_mesh.material = ring_mat
 		ring_node.mesh = ring_mesh
-		ring_node.rotation.x = PI * 0.5
-		gate.add_child(ring_node)
+		ring_node.position.y = 1.5 + float(i) * 0.42
+		ring_node.rotation.x = 0.65 + float(i) * 0.48
+		crucible.add_child(ring_node)
 		var spin := create_tween().set_loops()
-		spin.tween_property(ring_node, "rotation:z", TAU, 30.0 + float(i) * 9.0).from(0.0).set_trans(Tween.TRANS_LINEAR)
+		spin.tween_property(ring_node, "rotation:y", TAU, 16.0 + float(i) * 4.0).from(ring_node.rotation.y).set_trans(Tween.TRANS_LINEAR)
+	_add_beacon(Vector3(0.0, 2.5, -12.5), accent)
+
+func _build_drowned_bell_sanctum() -> void:
+	var sanctum := Node3D.new()
+	sanctum.name = "DrownedBellSanctum"
+	sanctum.position = Vector3(0.0, 0.0, -13.5)
+	add_child(sanctum)
+	_cylinder(sanctum, "BellTowerPedestal", 0.0, 2.3, 2.8, 0.8, stone, true)
+	_cylinder(sanctum, "BellTowerShaft", 0.8, 0.82, 1.05, 4.2, stone.lightened(0.12), true)
+	_box("BellCrossBeam", Vector3(0.0, 5.2, -13.5), Vector3(5.8, 0.42, 0.62), stone.lightened(0.2), true)
+	var bell := MeshInstance3D.new()
+	bell.name = "DrownedBell"
+	var bell_mesh := CylinderMesh.new()
+	bell_mesh.top_radius = 0.38
+	bell_mesh.bottom_radius = 0.95
+	bell_mesh.height = 1.25
+	bell_mesh.radial_segments = 16
+	bell_mesh.material = SURFACES.make_material(Color(0.24, 0.42, 0.46), 0.22, 0.88, 2351, 0.85)
+	bell.mesh = bell_mesh
+	bell.position = Vector3(0.0, 4.55, 0.0)
+	sanctum.add_child(bell)
+	var bell_rim := MeshInstance3D.new()
+	bell_rim.name = "DrownedBellRim"
+	var rim_mesh := TorusMesh.new()
+	rim_mesh.inner_radius = 0.78
+	rim_mesh.outer_radius = 0.92
+	rim_mesh.rings = 10
+	rim_mesh.ring_segments = 32
+	rim_mesh.material = SURFACES.make_material(Color(0.36, 0.58, 0.61), 0.24, 0.82, 2352, 0.8)
+	bell_rim.mesh = rim_mesh
+	bell_rim.position = Vector3(0.0, 3.93, 0.0)
+	sanctum.add_child(bell_rim)
+	for side in [-1.0, 1.0]:
+		_cylinder(sanctum, "BellSupport", 4.4, 0.14, 0.2, 1.55, stone.lightened(0.24), false)
+		var support := sanctum.get_child(sanctum.get_child_count() - 1)
+		support.position.x = side * 2.2
+	_add_beacon(Vector3(0.0, 5.7, -13.5), accent)
+
+func _build_hollow_crown_monolith() -> void:
+	var monolith := Node3D.new()
+	monolith.name = "HollowCrownMonolith"
+	monolith.position = Vector3(0.0, 0.0, -13.0)
+	add_child(monolith)
+	_cylinder(monolith, "VoidDais", 0.0, 2.65, 3.0, 0.75, stone.darkened(0.22), true)
 	var core := MeshInstance3D.new()
-	core.name = "ForgeHeartCore"
+	core.name = "VoidHeart"
 	var core_mesh := SphereMesh.new()
-	core_mesh.radius = 0.82
-	core_mesh.height = 1.8
-	core_mesh.radial_segments = 8
-	core_mesh.rings = 5
+	core_mesh.radius = 0.72
+	core_mesh.height = 1.55
+	core_mesh.radial_segments = 10
+	core_mesh.rings = 6
 	var core_mat := StandardMaterial3D.new()
-	core_mat.albedo_color = accent.lightened(0.2)
+	core_mat.albedo_color = Color(0.36, 0.015, 0.09)
 	core_mat.emission_enabled = true
 	core_mat.emission = accent
-	core_mat.emission_energy_multiplier = 2.4
+	core_mat.emission_energy_multiplier = 3.6
 	core_mesh.material = core_mat
 	core.mesh = core_mesh
-	core.position = Vector3(0.0, 3.0, -10.8)
-	add_child(core)
-	var ward_group := Node3D.new()
-	ward_group.name = "ForgeHeartWardRings"
-	add_child(ward_group)
-	for i in range(3):
-		var ward := MeshInstance3D.new()
-		ward.name = "ForgeHeartWardRing_%d" % i
-		var ring := TorusMesh.new()
-		ring.inner_radius = 1.25 + float(i) * 0.26
-		ring.outer_radius = ring.inner_radius + 0.055
-		ring.rings = 8
-		ring.ring_segments = 48
-		ring.material = core_mat
-		ward.mesh = ring
-		ward.position = core.position
-		ward.rotation = Vector3(0.8 + float(i) * 0.45, 0.0, 0.35 + float(i) * 0.4)
-		ward_group.add_child(ward)
-		var spin := create_tween().set_loops()
-		spin.tween_property(ward, "rotation:y", TAU, 12.0 + float(i) * 4.0).from(ward.rotation.y).set_trans(Tween.TRANS_LINEAR)
-	_add_beacon(Vector3(0.0, 3.0, -10.8), accent)
+	core.position.y = 3.35
+	monolith.add_child(core)
+	for i in range(7):
+		var shard := MeshInstance3D.new()
+		shard.name = "VoidCrownShard_%d" % i
+		var shard_mesh := PrismMesh.new()
+		shard_mesh.size = Vector3(0.48, 2.2 + float(i % 3) * 0.55, 0.52)
+		shard_mesh.material = SURFACES.make_material(accent.darkened(0.12), 0.3, 0.72, 2400 + i, 0.9)
+		shard.mesh = shard_mesh
+		var angle := TAU * float(i) / 7.0
+		shard.position = Vector3(cos(angle) * 2.0, 3.2 + float(i % 2) * 0.25, sin(angle) * 2.0)
+		shard.rotation.z = cos(angle) * 0.3
+		monolith.add_child(shard)
+	var void_ring := MeshInstance3D.new()
+	void_ring.name = "HollowCrownWard"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 2.55
+	ring_mesh.outer_radius = 2.64
+	ring_mesh.rings = 10
+	ring_mesh.ring_segments = 64
+	ring_mesh.material = core_mat
+	void_ring.mesh = ring_mesh
+	void_ring.position.y = 3.3
+	void_ring.rotation.x = 0.9
+	monolith.add_child(void_ring)
+	var orbit := create_tween().set_loops()
+	orbit.tween_property(void_ring, "rotation:y", TAU, 22.0).from(0.0).set_trans(Tween.TRANS_LINEAR)
+	_add_beacon(Vector3(0.0, 4.1, -13.0), accent)
 
 func _tower(pos: Vector3, height: float, width: float) -> void:
 	var tower := Node3D.new()
