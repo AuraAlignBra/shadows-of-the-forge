@@ -1002,6 +1002,32 @@ func boss_slam(origin: Vector3, radius: float, damage: int, phase: int = 1) -> v
 		)
 
 
+func enemy_light_telegraph(origin: Vector3, radius: float) -> void:
+	# A short, tight warning gives ordinary melee attacks a fair dodge window.
+	var warning := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = radius - 0.10
+	ring.outer_radius = radius
+	ring.rings = 5
+	ring.ring_segments = 32
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1.0, 0.22, 0.075, 0.46)
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.12, 0.025)
+	material.emission_energy_multiplier = 0.85
+	ring.material = material
+	warning.mesh = ring
+	warning.position = Vector3(origin.x, 0.12, origin.z)
+	warning.scale = Vector3.ONE * 0.72
+	add_child(warning)
+	var tween := create_tween()
+	tween.tween_property(warning, "scale", Vector3.ONE, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.38)
+	tween.tween_callback(warning.queue_free)
+
+
 func enemy_heavy_telegraph(origin: Vector3, radius: float) -> void:
 	var warning := MeshInstance3D.new()
 	var ring := TorusMesh.new()
