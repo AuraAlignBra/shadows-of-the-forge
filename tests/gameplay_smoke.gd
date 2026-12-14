@@ -237,5 +237,17 @@ func _run_smoke_tests() -> void:
 	game._resume_game()
 	assert(not paused, "Resume action must unpause the scene tree")
 	assert(game.find_child("attack_touch_button", true, false).visible, "Combat controls must return after resuming")
+	current_stage = "alternate mode wave setup"
+	game.game_mode = "survival"
+	game.wave = 0
+	game._start_wave()
+	assert(game.wave == 1 and game.wave_remaining == 6, "Rift Survival must begin with six enemies in its first wave")
+	assert(game.message_label.text.begins_with("RIFT SURVIVAL"), "Rift Survival must show its own mode introduction")
+	game.game_mode = "boss_rush"
+	game.story_chapter = 2
+	game.wave = 4
+	game._start_wave()
+	assert(game.wave == 5 and game.wave_remaining == 0, "Boss Rush must skip directly to the final encounter")
+	assert(game.message_label.text.begins_with("BOSS RUSH"), "Boss Rush must show its own mode introduction")
 	print("GAMEPLAY_SMOKE_TESTS: PASS")
 	quit(0)
