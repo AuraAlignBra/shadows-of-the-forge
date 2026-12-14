@@ -867,6 +867,7 @@ func _toggle_pause() -> void:
 	restart.pressed.connect(_restart_from_pause)
 	stack.add_child(restart)
 	var return_title := Button.new()
+	return_title.name = "ReturnToForgeButton"
 	return_title.text = "RETURN TO FORGE"
 	return_title.custom_minimum_size = Vector2(300, 42)
 	return_title.pressed.connect(_restart_from_pause)
