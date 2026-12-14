@@ -24,6 +24,7 @@ var hit_flash := 0.0
 var base_tint := Color.WHITE
 var body_material: StandardMaterial3D
 var boss_phase := 1
+var ward_visual: MeshInstance3D
 
 func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false, variant: int = 0) -> void:
 	target = player
@@ -69,6 +70,26 @@ func _build_enemy() -> void:
 	torso.mesh = mesh
 	torso.position.y = 1.0 if not is_boss else 1.65
 	add_child(torso)
+
+	if is_boss:
+		ward_visual = MeshInstance3D.new()
+		var ward_mesh := TorusMesh.new()
+		ward_mesh.inner_radius = 1.55
+		ward_mesh.outer_radius = 1.72
+		ward_mesh.rings = 10
+		ward_mesh.ring_segments = 64
+		var ward_material := StandardMaterial3D.new()
+		ward_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ward_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		ward_material.albedo_color = Color(0.42, 0.16, 1.0, 0.34)
+		ward_material.emission_enabled = true
+		ward_material.emission = Color(0.30, 0.08, 1.0)
+		ward_material.emission_energy_multiplier = 1.8
+		ward_mesh.material = ward_material
+		ward_visual.mesh = ward_mesh
+		ward_visual.position.y = 0.18
+		ward_visual.visible = false
+		add_child(ward_visual)
 
 	var skull := MeshInstance3D.new()
 	var skull_mesh := SphereMesh.new()
@@ -323,6 +344,13 @@ func _process(delta: float) -> void:
 			leg_visuals[i].rotation.x = stride * (0.52 if i == 0 else -0.52)
 	if is_boss and is_instance_valid(torso_visual):
 		torso_visual.rotation.z = sin(animation_clock * 1.3) * 0.035
+	if is_boss and is_instance_valid(ward_visual):
+		var ward_active := game and game.has_method("boss_is_guarded") and game.boss_is_guarded()
+		ward_visual.visible = ward_active
+		if ward_active:
+			ward_visual.rotation.y = animation_clock * 0.42
+			var ward_pulse := 1.0 + sin(animation_clock * 3.2) * 0.045
+			ward_visual.scale = Vector3(ward_pulse, 1.0, ward_pulse)
 
 func take_hit(amount: int, knockback: Vector3) -> void:
 	if dead:
