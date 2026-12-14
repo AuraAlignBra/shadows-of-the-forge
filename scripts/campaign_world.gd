@@ -20,10 +20,17 @@ static func chapter_title(index: int) -> String:
 
 static func chapter_subtitle(index: int) -> String:
 	match index:
-		0: return "Cross the cinder wastes. Find the first living flame."
-		1: return "Descend beneath the drowned bells. Break the tide seal."
-		2: return "Climb the broken citadel. End the Hollow King's reign."
+		0: return "Hunt the Cinder Warden. Reclaim the First Ember."
+		1: return "Defeat the Drowned Matriarch. Break the Tide Seal."
+		2: return "Face the Hollow King. Restore the Three Seals."
 		_: return "A realm consumed by the Hollow."
+
+static func chapter_boss(index: int) -> String:
+	match index:
+		0: return "THE CINDER WARDEN"
+		1: return "THE DROWNED MATRIARCH"
+		2: return "THE HOLLOW KING"
+		_: return "THE HOLLOW"
 
 func build(index: int) -> void:
 	chapter = clampi(index, 0, 2)
