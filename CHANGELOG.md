@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1 — Android beta candidate
+## 1.0.2 — Android beta candidate
 
 ### Combat
 - Three-stage directional sword combo with a heavy third-hit finisher.
@@ -8,6 +8,8 @@
 - Nova area attack with expanding rune effects.
 - Hit reactions, knockback, floating damage numbers, impact particles, camera shake and finisher camera kick.
 - Hollow King phase-two and phase-three committed charge attack, with a directional floor telegraph and single-contact impact.
+- Original synthesized sword, impact, dash, perfect-dodge, boss-warning and Nova audio; six-voice playback pool and saved sound toggle.
+- Rune-seal boss entrance reveal and cinematic defeat burst with arena-wide shock ring.
 
 ### Enemies and progression
 - Three Hollow enemy archetypes.
@@ -20,7 +22,7 @@
 - Procedural 3D ruined temple arena, statues, colonnade, banners, obelisks, braziers and rune inlays.
 - Touch joystick and on-screen combat buttons.
 - Vitality and ability cooldown HUD, pause/resume, restart, victory and defeat screens.
-- Saved best-wave and souls records.
+- Saved best-wave and souls records, plus persistent sound preference.
 
 ### Android packaging
 - ARM64 Android APK.
