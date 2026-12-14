@@ -44,6 +44,8 @@ func _run_smoke_tests() -> void:
 	var enemy_script: Script = load("res://scripts/enemy.gd")
 	assert(player.find_child("BladeFuller", true, false) != null, "Hero sword must include its emissive fuller")
 	assert(player.find_child("ForgedGreave", true, false) != null, "Hero must spawn with layered leg armor")
+	assert(player.body_flash_material.roughness_texture != null, "Hero armour must use a roughness map")
+	assert(player.body_flash_material.ao_texture != null, "Hero armour must use ambient occlusion")
 	var swift_model: Variant = enemy_script.new()
 	swift_model.setup(player, game, 0, false, 1)
 	assert(swift_model.find_child("SwiftShoulderFin", true, false) != null, "Swift Hollow must have its own silhouette")
@@ -120,6 +122,20 @@ func _run_smoke_tests() -> void:
 	game._choose_upgrade({"kind": "edge"})
 	assert(game.wave == 2, "Choosing a blessing must advance to the next wave")
 	print("SMOKE: upgrade progression passed")
+
+	current_stage = "Forge eruption hazard"
+	game.wave = 3
+	player.health = player.max_health
+	player.invulnerable_time = 0.0
+	player.global_position = Vector3.ZERO
+	game._begin_forge_hazard()
+	assert(is_instance_valid(game.forge_hazard_marker), "Forge hazard must show a readable warning ring")
+	game.forge_hazard_position = player.global_position
+	game.forge_hazard_timer = 0.01
+	var health_before_eruption: int = player.health
+	game._update_forge_hazard(0.02)
+	assert(player.health < health_before_eruption, "Standing in the Forge eruption must cause damage")
+	print("SMOKE: Forge eruption warning and damage passed")
 
 	current_stage = "pause and resume"
 	game._toggle_pause()
