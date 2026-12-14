@@ -1268,6 +1268,8 @@ func get_attack_facing(origin: Vector3, current_facing: Vector3) -> Vector3:
 	for enemy: ForgeEnemy in enemies:
 		if not is_instance_valid(enemy) or enemy.dead:
 			continue
+		if enemy.is_boss and boss_is_guarded():
+			continue
 		var offset: Vector3 = enemy.global_position - origin
 		offset.y = 0.0
 		var distance := offset.length()
