@@ -964,6 +964,13 @@ func _show_title() -> void:
 	boss_rush.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
 	boss_rush.pressed.connect(_start_game.bind(2, "boss_rush"))
 	menu.add_child(boss_rush)
+	var relic_trial := Button.new()
+	relic_trial.name = "Mode_RelicTrial"
+	relic_trial.text = "RELIC TRIAL  •  Elite gauntlet, no free healing"
+	relic_trial.custom_minimum_size = Vector2(menu_width, 46 if compact_layout else 48)
+	relic_trial.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
+	relic_trial.pressed.connect(_start_game.bind(2, "trial"))
+	menu.add_child(relic_trial)
 
 func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 	if game_state == "playing":
@@ -1111,12 +1118,13 @@ func _start_wave() -> void:
 	var intro_serial := wave_intro_serial
 	wave_transition = false
 	if wave > 0 and is_instance_valid(player):
-		player.max_health += 8
-		player.heal(24)
-		player.attack_damage += 5
-		player.movement_bonus += 0.15
+		if game_mode != "trial":
+			player.max_health += 8
+			player.heal(24)
+			player.attack_damage += 5
+			player.movement_bonus += 0.15
 	wave += 1
-	wave_remaining = 0 if wave == 5 else 4 + wave * 2
+	wave_remaining = 0 if wave == 5 else (6 + wave * 2 if game_mode == "trial" else 4 + wave * 2)
 	forge_hazard_active = false
 	forge_hazard_timer = 0.0
 	forge_hazard_cooldown = 8.0 if wave >= 3 and wave < 5 else 999.0
@@ -1129,6 +1137,8 @@ func _start_wave() -> void:
 	spawn_timer = 0.35
 	if game_mode == "boss_rush":
 		message_label.text = "BOSS RUSH\nTHE FINAL SEAL IS OPEN"
+	elif game_mode == "trial":
+		message_label.text = "RELIC TRIAL\nNO FREE HEALING. ELITE ENEMIES."
 	elif wave == 1 and game_mode == "story":
 		message_label.text = "%s\n%s" % [CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter), CAMPAIGN_WORLD_SCRIPT.chapter_subtitle(story_chapter)]
 	elif wave == 1:
@@ -1207,6 +1217,8 @@ func _process(delta: float) -> void:
 		wave_label.text = "CH %d  •  WAVE %02d" % [story_chapter + 1, wave]
 	elif game_mode == "boss_rush":
 		wave_label.text = "BOSS RUSH"
+	elif game_mode == "trial":
+		wave_label.text = "RELIC TRIAL  •  WAVE %02d" % wave
 	else:
 		wave_label.text = "RIFT  •  WAVE %02d" % wave
 	kills_label.text = "SOULS  %03d" % total_kills
@@ -1421,7 +1433,7 @@ func _spawn_enemy() -> void:
 	enemy.position = Vector3(cos(angle) * radius, 0.2, sin(angle) * radius)
 	var variant := _roll_enemy_variant()
 	add_child(enemy)
-	enemy.setup(player, self, maxi(0, wave - 1) + story_chapter, false, variant)
+	enemy.setup(player, self, maxi(0, wave - 1) + story_chapter + (2 if game_mode == "trial" else 0), false, variant)
 	enemies.append(enemy)
 
 
@@ -2184,6 +2196,8 @@ func _win_game() -> void:
 		unlocked_chapter = 2
 		_save_run()
 		_show_result_panel("THE FLAME ENDURES", "The Hollow King is silenced. The stolen flame returns to the world.\nThe three seals are restored.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
+	elif game_mode == "trial":
+		_show_result_panel("RELIC TRIAL CONQUERED", "The elite gauntlet is broken. The relic is yours.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
 	else:
 		_show_result_panel("RIFT CONQUERED", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "RUN AGAIN")
 
