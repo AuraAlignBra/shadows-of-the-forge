@@ -901,6 +901,7 @@ func _spawn_boss() -> void:
 		var guard: ForgeEnemy = ENEMY_SCRIPT.new()
 		guard.position = Vector3(-6.0 if guard_index == 0 else 6.0, 0.2, -15.0)
 		guard.setup(player, self, 4, false, 1 if guard_index == 0 else 2)
+		guard.is_royal_guard = true
 		add_child(guard)
 		enemies.append(guard)
 	boss_bar.max_value = 520
@@ -910,6 +911,13 @@ func _spawn_boss() -> void:
 	get_tree().create_timer(2.2).timeout.connect(func():
 		if game_state == "playing": message_label.text = ""
 	)
+
+
+func boss_is_guarded() -> bool:
+	for enemy: ForgeEnemy in enemies:
+		if is_instance_valid(enemy) and enemy.is_royal_guard and not enemy.dead:
+			return true
+	return false
 
 
 func boss_telegraph(origin: Vector3, radius: float) -> void:
@@ -1274,6 +1282,14 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
 	total_kills += 1
+	if enemy.is_royal_guard and not boss_is_guarded():
+		message_label.text = "THE KING'S WARD IS BROKEN\nNOW STRIKE THE HOLLOW KING"
+		message_label.add_theme_color_override("font_color", Color(1.0, 0.62, 0.24))
+		get_tree().create_timer(1.8).timeout.connect(func():
+			if is_instance_valid(message_label) and game_state == "playing":
+				message_label.text = ""
+				message_label.add_theme_color_override("font_color", Color(0.88, 0.93, 1.0))
+		)
 	if enemy.is_boss:
 		boss_defeated = true
 		boss_bar.visible = false
