@@ -969,6 +969,10 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 	forge_hazard_cooldown = 9.0
 	forge_hazard_timer = 0.0
 	forge_hazard_active = false
+	forge_hazard_position = Vector3.ZERO
+	if is_instance_valid(forge_hazard_marker):
+		forge_hazard_marker.queue_free()
+	forge_hazard_marker = null
 	camera_shake = 0.0
 	camera_fov_kick = 0.0
 	if is_instance_valid(boss_bar):
@@ -1299,6 +1303,7 @@ func _resolve_forge_hazard() -> void:
 	forge_hazard_cooldown = 13.5
 	if is_instance_valid(forge_hazard_marker):
 		forge_hazard_marker.queue_free()
+	forge_hazard_marker = null
 	if not is_instance_valid(player):
 		return
 	var hazard_color: Color = [Color(1.0, 0.19, 0.025), Color(0.05, 0.68, 0.92), Color(0.72, 0.045, 0.22)][story_chapter]
