@@ -13,7 +13,7 @@ func _initialize() -> void:
 func _run_smoke_tests() -> void:
 	current_stage = "procedural PBR surface pipeline"
 	var surface_script := preload("res://scripts/surface_factory.gd")
-	var test_surface: StandardMaterial3D = surface_script.make_material(Color(0.18, 0.22, 0.28), 0.62, 0.24, 99123, 1.1)
+	var test_surface: StandardMaterial3D = surface_script.make_material(Color(0.18, 0.22, 0.28), 0.62, 0.24, 99123, 1.1, true)
 	assert(test_surface.albedo_texture != null, "PBR surface must generate an albedo map")
 	assert(test_surface.normal_enabled and test_surface.normal_texture != null, "PBR surface must generate a tangent-space normal map")
 	assert(test_surface.roughness_texture != null, "PBR surface must generate a roughness map")
