@@ -47,6 +47,7 @@ func _run_smoke_tests() -> void:
 	game._build_world(1)
 	await process_frame
 	assert(game.find_child("BasilicaRibArch", true, false) != null, "Chapter two must build the Drowned Basilica")
+	assert(game.find_children("ChapterWorldEnvironment", "WorldEnvironment", true, false).size() == 1, "Chapter streaming must keep exactly one active world environment")
 	assert(game.find_child("FloodedNave", true, false) != null, "Basilica must have its flooded nave")
 	assert(game.find_children("BasilicaBronzeBand", "MeshInstance3D", true, false).size() == 28, "Basilica must have its own fourteen banded nave piers")
 	assert(game.find_child("AshenWatchFort", true, false) == null, "Chapter transition must remove the previous location")
