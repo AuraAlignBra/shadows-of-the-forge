@@ -61,6 +61,7 @@ var story_chapter := 0
 var game_mode := "story"
 var unlocked_chapter := 0
 var hud_compact_layout := false
+var hud_brand_label: Label
 
 func _ready() -> void:
 	rng.randomize()
@@ -662,6 +663,7 @@ func _build_hud() -> void:
 	root.add_child(top)
 	var title := Label.new()
 	title.name = "HudBrandLabel"
+	hud_brand_label = title
 	title.text = "FORGE" if hud_compact else "SHADOWS  /  THE FORGE"
 	title.add_theme_font_size_override("font_size", 20 if hud_compact else 22)
 	title.add_theme_color_override("font_color", Color(0.62, 0.82, 1.0))
@@ -1013,6 +1015,20 @@ func _show_title() -> void:
 	eclipse_siege.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
 	eclipse_siege.pressed.connect(_start_game.bind(0, "eclipse_siege"))
 	menu.add_child(eclipse_siege)
+
+func _apply_hud_compact_layout(compact: bool) -> void:
+	hud_compact_layout = compact
+	if is_instance_valid(hud_brand_label):
+		hud_brand_label.text = "FORGE" if compact else "SHADOWS  /  THE FORGE"
+		hud_brand_label.visible = true
+		hud_brand_label.add_theme_font_size_override("font_size", 20 if compact else 22)
+	if is_instance_valid(wave_label):
+		wave_label.add_theme_font_size_override("font_size", 13 if compact else 18)
+	if is_instance_valid(kills_label):
+		kills_label.add_theme_font_size_override("font_size", 12 if compact else 17)
+	if is_instance_valid(combo_label):
+		combo_label.add_theme_font_size_override("font_size", 13 if compact else 18)
+	_set_message_font_size()
 
 func _set_message_font_size() -> void:
 	if is_instance_valid(message_label):
