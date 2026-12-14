@@ -158,7 +158,7 @@ func _run_smoke_tests() -> void:
 	seer_model._physics_process(0.9)
 	var seer_bolt: Node = game.find_child("ForgeSoulBolt", true, false)
 	assert(is_instance_valid(seer_bolt), "Ash Seer must launch a real soul-bolt projectile after its windup")
-	seer_bolt.queue_free()
+	seer_bolt.free()
 	swift_model.free()
 	brute_model.free()
 	seer_model.free()
