@@ -240,10 +240,10 @@ func _run_smoke_tests() -> void:
 	player.invulnerable_time = 0.0
 	game.boss_slam(player.global_position, 2.0, 12, 2)
 	var health_before_pause_aftershock: int = player.health
-	get_tree().paused = true
+	paused = true
 	await create_timer(0.42, true).timeout
 	assert(player.health == health_before_pause_aftershock, "A delayed boss aftershock must not resolve while the game is paused")
-	get_tree().paused = false
+	paused = false
 	player.invulnerable_time = 0.0
 	await create_timer(0.42, true).timeout
 	assert(player.health < health_before_pause_aftershock, "The delayed boss aftershock must resume after unpausing")
