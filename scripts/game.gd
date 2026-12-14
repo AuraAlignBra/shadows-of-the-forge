@@ -525,6 +525,63 @@ func _build_ruined_gate(origin: Vector3) -> void:
 	crown.position = Vector3(0, 7.0, 0)
 	gate.add_child(crown)
 
+	# A monumental three-ring forge aperture gives the arena a distant focal landmark.
+	var portal_root := Node3D.new()
+	portal_root.name = "TheRiftAperture"
+	portal_root.position = Vector3(0.0, 3.65, -0.88)
+	gate.add_child(portal_root)
+	var portal_colors := [
+		Color(0.04, 0.58, 1.0),
+		Color(0.34, 0.12, 0.92),
+		Color(0.08, 0.78, 0.72)
+	]
+	for ring_index in range(3):
+		var ring_node := MeshInstance3D.new()
+		ring_node.name = "RiftConcentricRing"
+		var ring_mesh := TorusMesh.new()
+		var radius := 2.65 + float(ring_index) * 0.68
+		ring_mesh.inner_radius = radius - 0.075
+		ring_mesh.outer_radius = radius + 0.075
+		ring_mesh.rings = 12
+		ring_mesh.ring_segments = 96
+		var ring_mat := StandardMaterial3D.new()
+		ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring_mat.albedo_color = portal_colors[ring_index]
+		ring_mat.emission_enabled = true
+		ring_mat.emission = portal_colors[ring_index]
+		ring_mat.emission_energy_multiplier = 1.7
+		ring_mesh.material = ring_mat
+		ring_node.mesh = ring_mesh
+		ring_node.rotation.x = PI * 0.5
+		portal_root.add_child(ring_node)
+		var spin := create_tween().set_loops()
+		spin.tween_property(ring_node, "rotation:z", TAU, 34.0 + float(ring_index) * 12.0).from(0.0).set_trans(Tween.TRANS_LINEAR)
+	# Floating rune shards punctuate the aperture and make its scale readable.
+	for shard_index in range(16):
+		var angle := TAU * float(shard_index) / 16.0
+		var shard := MeshInstance3D.new()
+		shard.name = "RiftRuneShard"
+		var shard_mesh := BoxMesh.new()
+		shard_mesh.size = Vector3(0.13, 0.42 + float(shard_index % 3) * 0.12, 0.11)
+		var shard_mat := StandardMaterial3D.new()
+		shard_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		shard_mat.albedo_color = Color(0.12, 0.62, 1.0)
+		shard_mat.emission_enabled = true
+		shard_mat.emission = Color(0.035, 0.38, 1.0)
+		shard_mat.emission_energy_multiplier = 2.0
+		shard.mesh = shard_mesh
+		shard.material_override = shard_mat
+		shard.position = Vector3(cos(angle) * 3.62, sin(angle) * 3.62, 0.0)
+		shard.rotation.z = angle + PI * 0.5
+		portal_root.add_child(shard)
+	var aperture_light := OmniLight3D.new()
+	aperture_light.position = Vector3(0.0, 0.0, 0.35)
+	aperture_light.light_color = Color(0.08, 0.26, 1.0)
+	aperture_light.light_energy = 2.1 if not OS.has_feature("android") else 1.25
+	aperture_light.omni_range = 10.0
+	aperture_light.shadow_enabled = false
+	portal_root.add_child(aperture_light)
+
 func _make_box(label: String, pos: Vector3, size: Vector3, color: Color, solid: bool) -> void:
 	var body := StaticBody3D.new() if solid else Node3D.new()
 	body.name = label
