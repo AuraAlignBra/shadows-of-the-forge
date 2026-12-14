@@ -26,6 +26,8 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("ForgeHeartCore", true, false) != null, "Arena must build the floating forge heart")
 	assert(game.find_children("ForgeHeartWardRing", "MeshInstance3D", true, false).size() == 3, "Forge heart must have three animated ward rings")
 	assert(game.find_children("RiftConcentricRing", "MeshInstance3D", true, false).size() == 3, "Forge aperture must have three animated rings")
+	assert(game.find_children("BasaltFracture", "MeshInstance3D", true, false).size() == 12, "Arena floor must contain the fractured basalt detail pass")
+	assert(game.find_children("ColonnadeBronzeCollar", "MeshInstance3D", true, false).size() == 28, "Temple columns must have layered bronze collars")
 	game.sound_enabled = false
 	game._save_settings()
 	var saved_audio_settings := ConfigFile.new()
@@ -72,6 +74,7 @@ func _run_smoke_tests() -> void:
 	assert(is_equal_approx(player.riposte_bonus, 0.65), "Perfect dodge must charge riposte")
 	player.attack()
 	assert(is_equal_approx(player.riposte_bonus, 0.0), "Next attack must consume riposte")
+	assert(player.attack_pose > 0.0, "Sword attack must animate the hero's weapon arm")
 	print("SMOKE: perfect dodge and riposte passed")
 
 	current_stage = "enemy death"
