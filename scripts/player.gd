@@ -57,13 +57,13 @@ func _make_forged_blade_mesh() -> ArrayMesh:
 	var tip := Vector3(0.0, 1.28, 0.0)
 	var front_ridge := Vector3(0.0, 0.08, 0.065)
 	var back_ridge := Vector3(0.0, 0.08, -0.065)
-	var faces := [
-		[left, tip, front_ridge], [front_ridge, tip, right],
-		[left, back_ridge, tip], [back_ridge, right, tip],
-		[left, front_ridge, back_ridge], [right, back_ridge, front_ridge]
+	var faces: Array[PackedVector3Array] = [
+		PackedVector3Array([left, tip, front_ridge]), PackedVector3Array([front_ridge, tip, right]),
+		PackedVector3Array([left, back_ridge, tip]), PackedVector3Array([back_ridge, right, tip]),
+		PackedVector3Array([left, front_ridge, back_ridge]), PackedVector3Array([right, back_ridge, front_ridge])
 	]
-	for face in faces:
-		for vertex in face:
+	for face: PackedVector3Array in faces:
+		for vertex: Vector3 in face:
 			surface.add_vertex(vertex)
 	surface.generate_normals()
 	return surface.commit()
