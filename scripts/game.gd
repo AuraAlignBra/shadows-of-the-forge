@@ -1067,7 +1067,7 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 	message_label.anchor_bottom = 0.18
 	message_label.offset_top = 0
 	message_label.offset_bottom = 180
-	_set_message_font_size()
+	_apply_hud_compact_layout(hud_compact_layout)
 	_build_world(story_chapter)
 	game_state = "playing"
 	_set_gameplay_controls_visible(true)
