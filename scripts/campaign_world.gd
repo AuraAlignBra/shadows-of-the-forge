@@ -404,7 +404,7 @@ func _build_drowned_bell_sanctum() -> void:
 	_box("BellCrossBeam", Vector3(0.0, 5.2, -13.5), Vector3(5.8, 0.42, 0.62), SURFACES.make_material(stone.lightened(0.2), 0.62, 0.28, 2353, 0.9), true)
 	var bell_pivot := Node3D.new()
 	bell_pivot.name = "DrownedBellSwing"
-	bell_pivot.position = Vector3(0.0, 4.55, 0.0)
+	bell_pivot.position = Vector3(0.0, 5.175, 0.0)
 	sanctum.add_child(bell_pivot)
 	var bell := MeshInstance3D.new()
 	bell.name = "DrownedBell"
@@ -415,6 +415,7 @@ func _build_drowned_bell_sanctum() -> void:
 	bell_mesh.radial_segments = 16
 	bell_mesh.material = SURFACES.make_material(Color(0.24, 0.42, 0.46), 0.22, 0.88, 2351, 0.85)
 	bell.mesh = bell_mesh
+	bell.position.y = -0.625
 	bell_pivot.add_child(bell)
 	var bell_sway := bell_pivot.create_tween().set_loops()
 	bell_sway.tween_property(bell_pivot, "rotation:x", 0.075, 2.8).from(-0.075).set_trans(Tween.TRANS_SINE)
@@ -428,7 +429,7 @@ func _build_drowned_bell_sanctum() -> void:
 	rim_mesh.ring_segments = 32
 	rim_mesh.material = SURFACES.make_material(Color(0.36, 0.58, 0.61), 0.24, 0.82, 2352, 0.8)
 	bell_rim.mesh = rim_mesh
-	bell_rim.position = Vector3(0.0, -0.62, 0.0)
+	bell_rim.position = Vector3(0.0, -1.245, 0.0)
 	bell_pivot.add_child(bell_rim)
 	for side in [-1.0, 1.0]:
 		var support_name := "BellSupport_Left" if side < 0.0 else "BellSupport_Right"
