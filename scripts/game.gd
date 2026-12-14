@@ -42,6 +42,7 @@ var hitstop_serial := 0
 var sfx_streams: Dictionary = {}
 var sfx_players: Array[AudioStreamPlayer] = []
 var sfx_cursor := 0
+var sound_enabled := true
 
 func _ready() -> void:
 	rng.randomize()
@@ -118,7 +119,7 @@ func _make_sfx(kind: String) -> AudioStreamWAV:
 	return stream
 
 func _play_sfx(kind: String, pitch: float = 1.0) -> void:
-	if sfx_players.is_empty() or not sfx_streams.has(kind):
+	if not sound_enabled or sfx_players.is_empty() or not sfx_streams.has(kind):
 		return
 	var voice := sfx_players[sfx_cursor]
 	sfx_cursor = (sfx_cursor + 1) % sfx_players.size()
@@ -731,9 +732,9 @@ func _toggle_pause() -> void:
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	pause_panel.offset_left = -190
-	pause_panel.offset_top = -112
+	pause_panel.offset_top = -145
 	pause_panel.offset_right = 190
-	pause_panel.offset_bottom = 112
+	pause_panel.offset_bottom = 145
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.012, 0.024, 0.048, 0.98)
 	panel_style.border_color = Color(0.18, 0.56, 0.92, 0.98)
@@ -759,6 +760,18 @@ func _toggle_pause() -> void:
 	resume.custom_minimum_size = Vector2(300, 48)
 	resume.pressed.connect(_resume_game)
 	stack.add_child(resume)
+	var sound_toggle := Button.new()
+	sound_toggle.text = "SOUND: ON" if sound_enabled else "SOUND: OFF"
+	sound_toggle.custom_minimum_size = Vector2(300, 44)
+	sound_toggle.pressed.connect(func():
+		sound_enabled = not sound_enabled
+		sound_toggle.text = "SOUND: ON" if sound_enabled else "SOUND: OFF"
+		if not sound_enabled:
+			for voice in sfx_players:
+				voice.stop()
+		_save_settings()
+	)
+	stack.add_child(sound_toggle)
 	var restart := Button.new()
 	restart.text = "RESTART RUN"
 	restart.custom_minimum_size = Vector2(300, 44)
@@ -1604,6 +1617,7 @@ func _load_save() -> void:
 	if data.load(save_path) == OK:
 		best_wave = int(data.get_value("records", "best_wave", 0))
 		best_souls = int(data.get_value("records", "best_souls", 0))
+		sound_enabled = bool(data.get_value("settings", "sound_enabled", true))
 
 func _save_run() -> void:
 	best_wave = maxi(best_wave, wave)
@@ -1611,6 +1625,13 @@ func _save_run() -> void:
 	var data := ConfigFile.new()
 	data.set_value("records", "best_wave", best_wave)
 	data.set_value("records", "best_souls", best_souls)
+	data.set_value("settings", "sound_enabled", sound_enabled)
+	data.save(save_path)
+
+func _save_settings() -> void:
+	var data := ConfigFile.new()
+	data.load(save_path)
+	data.set_value("settings", "sound_enabled", sound_enabled)
 	data.save(save_path)
 
 func _restart_game() -> void:
