@@ -81,6 +81,54 @@ func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = f
 			damage = maxi(7, damage - 2)
 			tint = Color(0.24, 0.12, 0.43)
 	_build_enemy()
+	if is_boss:
+		_build_boss_signature()
+
+func _build_boss_signature() -> void:
+	var color := Color(1.0, 0.18, 0.025) if enemy_variant == 0 else (Color(0.04, 0.68, 0.9) if enemy_variant == 1 else Color(0.82, 0.025, 0.16))
+	if enemy_variant == 1:
+		var halo := MeshInstance3D.new()
+		halo.name = "MatriarchTideHalo"
+		var halo_mesh := TorusMesh.new()
+		halo_mesh.inner_radius = 1.18
+		halo_mesh.outer_radius = 1.34
+		halo_mesh.rings = 10
+		halo_mesh.ring_segments = 56
+		var halo_mat := StandardMaterial3D.new()
+		halo_mat.albedo_color = Color(color.r, color.g, color.b, 0.72)
+		halo_mat.emission_enabled = true
+		halo_mat.emission = color
+		halo_mat.emission_energy_multiplier = 1.7
+		halo_mesh.material = halo_mat
+		halo.mesh = halo_mesh
+		halo.position = Vector3(0.0, 2.7, 0.12)
+		halo.rotation.x = PI * 0.5
+		add_child(halo)
+		for i in range(5):
+			var fin := MeshInstance3D.new()
+			fin.name = "MatriarchTideFin"
+			var fin_mesh := PrismMesh.new()
+			fin_mesh.size = Vector3(0.38, 1.35 + float(i % 2) * 0.3, 0.32)
+			var fin_mat := SURFACES.make_material(color.darkened(0.18), 0.32, 0.62, 2600 + i, 0.8)
+			fin_mesh.material = fin_mat
+			fin.mesh = fin_mesh
+			var angle := TAU * float(i) / 5.0
+			fin.position = Vector3(cos(angle) * 0.95, 2.45 + float(i % 2) * 0.22, sin(angle) * 0.72)
+			fin.rotation.z = cos(angle) * 0.32
+			add_child(fin)
+	else:
+		var shard_count := 5 if enemy_variant == 0 else 7
+		for i in range(shard_count):
+			var shard := MeshInstance3D.new()
+			shard.name = "CinderCrownShard" if enemy_variant == 0 else "HollowKingCrownShard"
+			var shard_mesh := PrismMesh.new()
+			shard_mesh.size = Vector3(0.34, 1.0 + float(i % 3) * 0.36, 0.34)
+			shard_mesh.material = SURFACES.make_material(color, 0.34, 0.68, 2700 + enemy_variant * 20 + i, 0.9)
+			shard.mesh = shard_mesh
+			var angle := TAU * float(i) / float(shard_count)
+			shard.position = Vector3(cos(angle) * 0.78, 3.85 + float(i % 2) * 0.12, sin(angle) * 0.78)
+			shard.rotation.z = cos(angle) * 0.22
+			add_child(shard)
 
 func _build_enemy() -> void:
 	var torso := MeshInstance3D.new()
