@@ -2359,7 +2359,8 @@ func _run_again() -> void:
 	if is_instance_valid(upgrade_panel):
 		upgrade_panel.queue_free()
 	upgrade_panel = null
-	_start_game(story_chapter, game_mode)
+	var restart_chapter := 0 if game_mode == "eclipse_siege" else story_chapter
+	_start_game(restart_chapter, game_mode)
 
 func _restart_game() -> void:
 	get_tree().reload_current_scene()
