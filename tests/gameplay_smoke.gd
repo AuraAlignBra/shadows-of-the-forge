@@ -33,10 +33,10 @@ func _run_smoke_tests() -> void:
 	assert(game.sfx_streams["slash"].data.size() > 4000, "Slash sound must contain playable PCM samples")
 	assert(game.find_child("TheRiftAperture", true, false) != null, "Arena must contain the monumental forge aperture")
 	assert(game.find_child("ForgeHeartCore", true, false) != null, "Arena must build the floating forge heart")
-	assert(game.find_children("ForgeHeartWardRing", "MeshInstance3D", true, false).size() == 3, "Forge heart must have three animated ward rings")
-	assert(game.find_children("RiftConcentricRing", "MeshInstance3D", true, false).size() == 3, "Forge aperture must have three animated rings")
-	assert(game.find_children("BasaltFracture", "MeshInstance3D", true, false).size() == 12, "Arena floor must contain the fractured basalt detail pass")
-	assert(game.find_children("BasilicaBronzeBand", "MeshInstance3D", true, false).is_empty(), "Ashen March must not reuse Basilica architecture")
+	assert(game.find_children("ForgeHeartWardRing*", "MeshInstance3D", true, false).size() == 3, "Forge heart must have three animated ward rings")
+	assert(game.find_children("RiftConcentricRing*", "MeshInstance3D", true, false).size() == 3, "Forge aperture must have three animated rings")
+	assert(game.find_children("BasaltFracture*", "MeshInstance3D", true, false).size() == 12, "Arena floor must contain the fractured basalt detail pass")
+	assert(game.find_children("BasilicaBronzeBand*", "MeshInstance3D", true, false).is_empty(), "Ashen March must not reuse Basilica architecture")
 	game.sound_enabled = false
 	game._save_settings()
 	var saved_audio_settings := ConfigFile.new()
@@ -49,7 +49,7 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("BasilicaRibArch", true, false) != null, "Chapter two must build the Drowned Basilica")
 	assert(game.find_children("ChapterWorldEnvironment", "WorldEnvironment", true, false).size() == 1, "Chapter streaming must keep exactly one active world environment")
 	assert(game.find_child("FloodedNave", true, false) != null, "Basilica must have its flooded nave")
-	assert(game.find_children("BasilicaBronzeBand", "MeshInstance3D", true, false).size() == 28, "Basilica must have its own fourteen banded nave piers")
+	assert(game.find_children("BasilicaBronzeBand*", "MeshInstance3D", true, false).size() == 28, "Basilica must have its own fourteen banded nave piers")
 	assert(game.find_child("AshenWatchFort", true, false) == null, "Chapter transition must remove the previous location")
 	game._build_world(2)
 	await process_frame
@@ -182,7 +182,7 @@ func _run_smoke_tests() -> void:
 	var hollow_king: Variant = enemy_script.new()
 	hollow_king.setup(player, game, 0, true, 2)
 	assert(hollow_king.health == 700, "Hollow King must be the strongest chapter boss")
-	assert(hollow_king.find_children("HollowKingCrownShard", "MeshInstance3D", true, false).size() == 7, "Hollow King must wear a unique seven-shard crown")
+	assert(hollow_king.find_children("HollowKingCrownShard*", "MeshInstance3D", true, false).size() == 7, "Hollow King must wear a unique seven-shard crown")
 	matriarch.free()
 	hollow_king.free()
 
