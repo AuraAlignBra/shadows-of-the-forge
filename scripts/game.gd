@@ -1076,14 +1076,23 @@ func _start_wave() -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(player):
-		var desired: Vector3 = player.global_position + Vector3(0, 4.0, 5.5)
+		# Face-relative trailing camera keeps the hero readable while allowing
+		# the player to circle the arena; the boss fight gets a wider tactical frame.
+		var camera_back := -player.facing.normalized()
+		var camera_distance := 9.2
+		var camera_height := 7.4
+		if wave == 5 and boss_spawned:
+			camera_distance = 11.2
+			camera_height = 8.8
+		var desired: Vector3 = player.global_position + Vector3.UP * camera_height + camera_back * camera_distance
 		var shake: Vector3 = Vector3.ZERO
 		if camera_shake > 0.0:
 			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0.0)
-		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 6.5))
+		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 4.8))
 		camera_fov_kick = move_toward(camera_fov_kick, 0.0, delta * 7.0)
-		camera.fov = lerpf(camera.fov, 56.0 + camera_fov_kick, minf(1.0, delta * 9.0))
-		camera.look_at(player.global_position + Vector3(0, 1.35, -0.7), Vector3.UP)
+		var target_fov := 59.0 if wave == 5 and boss_spawned else 56.0
+		camera.fov = lerpf(camera.fov, target_fov + camera_fov_kick, minf(1.0, delta * 7.0))
+		camera.look_at(player.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)
 	if game_state != "playing":
 		return
 	combo_timer = maxf(0.0, combo_timer - delta)
