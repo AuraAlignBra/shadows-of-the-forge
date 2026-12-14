@@ -398,36 +398,52 @@ func _add_archetype_part(part_name: String, mesh: Mesh, material: Material, pos:
 
 func _build_archetype_details() -> void:
 	if is_boss:
-		# The King carries a visible, pulsing-looking furnace core inside a crown ring.
+		var guardian_colors: Array[Color] = [Color(1.0, 0.20, 0.025), Color(0.035, 0.62, 0.78), Color(0.92, 0.025, 0.09)]
+		var guardian_core_names: Array[String] = ["CinderHeartCore", "MatriarchTideHeart", "KingsFurnaceCore"]
+		var guardian_rim_names: Array[String] = ["CinderHeartRim", "MatriarchTideRim", "KingsCoreRim"]
+		var guardian_color: Color = guardian_colors[clampi(enemy_variant, 0, 2)]
 		var core_mesh := SphereMesh.new()
-		core_mesh.radius = 0.39
-		core_mesh.height = 0.78
+		core_mesh.radius = 0.42 if enemy_variant == 1 else 0.39
+		core_mesh.height = 0.84 if enemy_variant == 1 else 0.78
 		var core_mat := StandardMaterial3D.new()
-		core_mat.albedo_color = Color(0.48, 0.025, 0.075)
-		core_mat.metallic = 0.22
-		core_mat.roughness = 0.24
+		core_mat.albedo_color = guardian_color.darkened(0.48)
+		core_mat.metallic = 0.3 if enemy_variant == 1 else 0.22
+		core_mat.roughness = 0.22 if enemy_variant == 1 else 0.24
 		core_mat.emission_enabled = true
-		core_mat.emission = Color(0.92, 0.025, 0.055)
+		core_mat.emission = guardian_color
 		core_mat.emission_energy_multiplier = 3.8
-		furnace_core_visual = _add_archetype_part("KingsFurnaceCore", core_mesh, core_mat, Vector3(0.0, 1.95, -1.12))
+		furnace_core_visual = _add_archetype_part(guardian_core_names[clampi(enemy_variant, 0, 2)], core_mesh, core_mat, Vector3(0.0, 1.95, -1.12))
 		var core_ring_mesh := TorusMesh.new()
-		core_ring_mesh.inner_radius = 0.47
-		core_ring_mesh.outer_radius = 0.54
+		core_ring_mesh.inner_radius = 0.49 if enemy_variant == 1 else 0.47
+		core_ring_mesh.outer_radius = 0.58 if enemy_variant == 1 else 0.54
 		core_ring_mesh.rings = 8
 		core_ring_mesh.ring_segments = 36
 		var core_ring_mat := StandardMaterial3D.new()
 		core_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		core_ring_mat.albedo_color = Color(1.0, 0.12, 0.035)
+		core_ring_mat.albedo_color = guardian_color.lightened(0.12)
 		core_ring_mat.emission_enabled = true
-		core_ring_mat.emission = Color(1.0, 0.035, 0.012)
+		core_ring_mat.emission = guardian_color
 		core_ring_mat.emission_energy_multiplier = 2.6
-		furnace_rim_visual = _add_archetype_part("KingsCoreRim", core_ring_mesh, core_ring_mat, Vector3(0.0, 1.95, -1.17))
-		for side in [-1.0, 1.0]:
-			var crown_blade := CylinderMesh.new()
-			crown_blade.top_radius = 0.0
-			crown_blade.bottom_radius = 0.2
-			crown_blade.height = 1.2
-			_add_archetype_part("KingsCrownBlade", crown_blade, SURFACES.make_material(Color(0.24, 0.075, 0.12), 0.48, 0.72, 960, 1.3), Vector3(side * 0.78, 3.65, 0.24), Vector3(0.0, 0.0, side * -0.62))
+		furnace_rim_visual = _add_archetype_part(guardian_rim_names[clampi(enemy_variant, 0, 2)], core_ring_mesh, core_ring_mat, Vector3(0.0, 1.95, -1.17))
+		if enemy_variant == 0:
+			for side in [-1.0, 1.0]:
+				var horn_mesh := CylinderMesh.new()
+				horn_mesh.top_radius = 0.0
+				horn_mesh.bottom_radius = 0.22
+				horn_mesh.height = 1.45
+				_add_archetype_part("CinderWardenHorn", horn_mesh, SURFACES.make_material(Color(0.24, 0.075, 0.035), 0.42, 0.66, 980, 1.2), Vector3(side * 0.82, 3.62, 0.12), Vector3(0.0, 0.0, side * -0.72))
+		elif enemy_variant == 1:
+			for side in [-1.0, 1.0]:
+				var coral_mesh := PrismMesh.new()
+				coral_mesh.size = Vector3(0.62, 1.12, 0.36)
+				_add_archetype_part("MatriarchCoralShoulder", coral_mesh, SURFACES.make_material(guardian_color.darkened(0.28), 0.28, 0.62, 990, 1.0), Vector3(side * 0.82, 2.35, 0.04), Vector3(0.0, 0.0, side * -0.28))
+		else:
+			for side in [-1.0, 1.0]:
+				var crown_blade := CylinderMesh.new()
+				crown_blade.top_radius = 0.0
+				crown_blade.bottom_radius = 0.2
+				crown_blade.height = 1.2
+				_add_archetype_part("KingsCrownBlade", crown_blade, SURFACES.make_material(Color(0.24, 0.075, 0.12), 0.48, 0.72, 960, 1.3), Vector3(side * 0.78, 3.65, 0.24), Vector3(0.0, 0.0, side * -0.62))
 	elif enemy_variant == 1:
 		# Swift Hollow: lean frame, swept bone fins and cold-blue tendon blades.
 		var fin_mat := StandardMaterial3D.new()
