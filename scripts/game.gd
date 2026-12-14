@@ -890,7 +890,7 @@ func _show_title() -> void:
 	message_label.offset_bottom = 100
 	var viewport_size := get_viewport_rect().size
 	var compact_layout := viewport_size.x < 620.0
-	var menu_width := minf(480.0, maxf(280.0, viewport_size.x - 32.0))
+	var menu_width := minf(480.0, maxf(240.0, viewport_size.x - 32.0))
 	message_label.add_theme_font_size_override("font_size", 20 if compact_layout else 24)
 	var menu := VBoxContainer.new()
 	menu.name = "CampaignModeMenu"
@@ -900,7 +900,6 @@ func _show_title() -> void:
 	menu.offset_right = menu_width * 0.5
 	menu.offset_bottom = 225 if viewport_size.y >= 700.0 else 215
 	menu.add_theme_constant_override("separation", 7 if compact_layout else 8)
-	menu.add_theme_constant_override("separation", 8)
 	hud.add_child(menu)
 	var story_heading := Label.new()
 	story_heading.text = "STORY CAMPAIGN"
