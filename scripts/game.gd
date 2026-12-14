@@ -918,10 +918,10 @@ func _show_title() -> void:
 	menu.name = "CampaignModeMenu"
 	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	menu.offset_left = -menu_width * 0.5
-	menu.offset_top = -220 if viewport_size.y >= 700.0 else -205
+	menu.offset_top = -245 if viewport_size.y >= 700.0 else -230
 	menu.offset_right = menu_width * 0.5
-	menu.offset_bottom = 225 if viewport_size.y >= 700.0 else 215
-	menu.add_theme_constant_override("separation", 7 if compact_layout else 8)
+	menu.offset_bottom = 245 if viewport_size.y >= 700.0 else 230
+	menu.add_theme_constant_override("separation", 5 if compact_layout else 6)
 	hud.add_child(menu)
 	var story_heading := Label.new()
 	story_heading.text = "STORY CAMPAIGN"
@@ -1147,6 +1147,8 @@ func _start_wave() -> void:
 		message_label.text = "BOSS RUSH\nTHE FINAL SEAL IS OPEN"
 	elif game_mode == "trial":
 		message_label.text = "RELIC TRIAL\nNO FREE HEALING. ELITE ENEMIES."
+	elif game_mode == "eclipse_siege" and (wave == 5 or wave == 10):
+		message_label.text = "SEAL GATE %d  /  %s\nTHE ECLIPSE DEEPENS" % [1 if wave == 5 else 2, CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)]
 	elif wave == 1 and game_mode == "story":
 		message_label.text = "%s\n%s" % [CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter), CAMPAIGN_WORLD_SCRIPT.chapter_subtitle(story_chapter)]
 	elif wave == 1:
@@ -2211,6 +2213,8 @@ func _win_game() -> void:
 		_show_result_panel("THE FLAME ENDURES", "The Hollow King is silenced. The stolen flame returns to the world.\nThe three seals are restored.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
 	elif game_mode == "trial":
 		_show_result_panel("RELIC TRIAL CONQUERED", "The elite gauntlet is broken. The relic is yours.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
+	elif game_mode == "eclipse_siege":
+		_show_result_panel("ECLIPSE SIEGE SURVIVED", "Both seal gates are broken. The ten-wave gauntlet is complete.\nSouls claimed: %d" % total_kills, "RETURN TO THE FORGE")
 	else:
 		_show_result_panel("RIFT CONQUERED", "The Hollow King has fallen.\nSouls claimed: %d\nBest wave: %d" % [total_kills, best_wave], "RUN AGAIN")
 
