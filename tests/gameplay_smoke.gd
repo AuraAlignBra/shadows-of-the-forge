@@ -90,6 +90,8 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("attack_touch_button", true, false) != null, "Touch combat controls must expose a strike button")
 	assert(game.find_child("dash_touch_button", true, false) != null, "Touch combat controls must expose a dash button")
 	assert(game.find_child("special_touch_button", true, false) != null, "Touch combat controls must expose a Nova button")
+	assert(game.find_child("dash_touch_button", true, false) is Button, "Dash touch control must expose cooldown feedback")
+	assert(game.find_child("special_touch_button", true, false) is Button, "Nova touch control must expose cooldown feedback")
 	assert(game.find_child("attack_touch_button", true, false).visible, "Touch combat controls must appear when the run starts")
 	assert(is_instance_valid(game.player), "Player must spawn")
 	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
