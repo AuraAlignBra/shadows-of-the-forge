@@ -759,6 +759,14 @@ func take_hit(amount: int, knockback: Vector3) -> void:
 		return
 	health -= amount
 	hit_flash = 1.0
+	# A clean player hit interrupts ordinary enemy commitment, rewarding
+	# pressure and combo timing. Bosses resist the interrupt but still flinch.
+	if attack_windup > 0.0:
+		if is_boss:
+			attack_windup = maxf(0.0, attack_windup - 0.10)
+		else:
+			attack_windup = 0.0
+			attack_timer = maxf(attack_timer, 0.32)
 	if is_instance_valid(imported_animation) and imported_animation.has_animation("HitReact"):
 		imported_animation.play("HitReact")
 	stagger_timer = 0.10 if is_boss else 0.18
