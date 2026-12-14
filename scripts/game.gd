@@ -44,6 +44,11 @@ var sfx_streams: Dictionary = {}
 var sfx_players: Array[AudioStreamPlayer] = []
 var sfx_cursor := 0
 var sound_enabled := true
+var forge_hazard_cooldown := 9.0
+var forge_hazard_timer := 0.0
+var forge_hazard_position := Vector3.ZERO
+var forge_hazard_marker: Node3D
+var forge_hazard_active := false
 
 func _ready() -> void:
 	rng.randomize()
@@ -1064,6 +1069,11 @@ func _start_wave() -> void:
 		player.movement_bonus += 0.15
 	wave += 1
 	wave_remaining = 0 if wave == 5 else 4 + wave * 2
+	forge_hazard_active = false
+	forge_hazard_timer = 0.0
+	forge_hazard_cooldown = 8.0 if wave >= 3 and wave < 5 else 999.0
+	if is_instance_valid(forge_hazard_marker):
+		forge_hazard_marker.queue_free()
 	boss_spawned = false
 	boss_defeated = false
 	boss_bar.visible = false
@@ -1095,6 +1105,7 @@ func _process(delta: float) -> void:
 		camera.look_at(player.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)
 	if game_state != "playing":
 		return
+	_update_forge_hazard(delta)
 	combo_timer = maxf(0.0, combo_timer - delta)
 	if combo_timer <= 0.0:
 		combo_count = 0
@@ -1130,6 +1141,107 @@ func _process(delta: float) -> void:
 		var warded := boss_is_guarded()
 		boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS" if warded else "THE HOLLOW KING  •  WARD BROKEN"
 		boss_status_label.add_theme_color_override("font_color", Color(0.72, 0.48, 1.0) if warded else Color(1.0, 0.42, 0.22))
+
+func _begin_forge_hazard() -> void:
+	if not is_instance_valid(player) or wave < 3 or wave >= 5:
+		return
+	var angle := rng.randf_range(0.0, TAU)
+	var direction := Vector3(cos(angle), 0.0, sin(angle))
+	forge_hazard_position = player.global_position + direction * 5.2
+	forge_hazard_position.x = clampf(forge_hazard_position.x, -16.5, 16.5)
+	forge_hazard_position.z = clampf(forge_hazard_position.z, -16.5, 16.5)
+	forge_hazard_position.y = 0.0
+	forge_hazard_marker = Node3D.new()
+	forge_hazard_marker.name = "ForgeEruptionWarning"
+	forge_hazard_marker.position = forge_hazard_position + Vector3.UP * 0.12
+	add_child(forge_hazard_marker)
+	var ring := MeshInstance3D.new()
+	ring.name = "EruptionWarningRing"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 2.25
+	ring_mesh.outer_radius = 2.48
+	ring_mesh.rings = 10
+	ring_mesh.ring_segments = 72
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.albedo_color = Color(1.0, 0.18, 0.025, 0.92)
+	ring_mat.emission_enabled = true
+	ring_mat.emission = Color(1.0, 0.045, 0.008)
+	ring_mat.emission_energy_multiplier = 3.0
+	ring_mesh.material = ring_mat
+	ring.mesh = ring_mesh
+	forge_hazard_marker.add_child(ring)
+	for shard_index in range(4):
+		var shard := MeshInstance3D.new()
+		var shard_mesh := BoxMesh.new()
+		shard_mesh.size = Vector3(0.12, 0.62, 0.12)
+		shard_mesh.material = ring_mat
+		shard.mesh = shard_mesh
+		var shard_angle := TAU * float(shard_index) / 4.0
+		shard.position = Vector3(cos(shard_angle) * 2.36, 0.12, sin(shard_angle) * 2.36)
+		shard.rotation.z = -shard_angle
+		forge_hazard_marker.add_child(shard)
+	forge_hazard_timer = 1.8
+	forge_hazard_active = true
+	message_label.text = "THE FORGE IS BREATHING\nMOVE!"
+	_play_sfx("boss", 1.22)
+
+func _update_forge_hazard(delta: float) -> void:
+	if wave < 3 or wave >= 5:
+		return
+	if forge_hazard_active:
+		forge_hazard_timer -= delta
+		if is_instance_valid(forge_hazard_marker):
+			forge_hazard_marker.rotation.y += delta * 0.8
+			var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.012) * 0.075
+			forge_hazard_marker.scale = Vector3.ONE * pulse
+		if forge_hazard_timer <= 0.0:
+			_resolve_forge_hazard()
+		return
+	forge_hazard_cooldown -= delta
+	if forge_hazard_cooldown <= 0.0:
+		_begin_forge_hazard()
+
+func _resolve_forge_hazard() -> void:
+	forge_hazard_active = false
+	forge_hazard_cooldown = 13.5
+	if is_instance_valid(forge_hazard_marker):
+		forge_hazard_marker.queue_free()
+	if not is_instance_valid(player):
+		return
+	_spawn_burst(forge_hazard_position + Vector3.UP * 0.65, Color(1.0, 0.19, 0.025), 42)
+	_spawn_burst(forge_hazard_position + Vector3.UP * 1.1, Color(1.0, 0.62, 0.08), 22)
+	_play_sfx("nova", 0.72)
+	camera_shake = maxf(camera_shake, 0.36)
+	camera_fov_kick = maxf(camera_fov_kick, 2.5)
+	if player.global_position.distance_to(forge_hazard_position) < 2.75:
+		player.take_damage(18)
+		var knockback: Vector3 = (player.global_position - forge_hazard_position).normalized()
+		player.velocity += knockback * 6.0
+	var scorch := MeshInstance3D.new()
+	var scorch_mesh := TorusMesh.new()
+	scorch_mesh.inner_radius = 1.8
+	scorch_mesh.outer_radius = 2.25
+	scorch_mesh.rings = 8
+	scorch_mesh.ring_segments = 56
+	var scorch_mat := StandardMaterial3D.new()
+	scorch_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	scorch_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	scorch_mat.albedo_color = Color(1.0, 0.12, 0.015, 0.85)
+	scorch_mat.emission_enabled = true
+	scorch_mat.emission = Color(0.95, 0.035, 0.005)
+	scorch_mat.emission_energy_multiplier = 2.4
+	scorch_mesh.material = scorch_mat
+	scorch.mesh = scorch_mesh
+	scorch.position = forge_hazard_position + Vector3.UP * 0.08
+	scorch.scale = Vector3.ONE * 0.4
+	add_child(scorch)
+	var burst_tween := create_tween()
+	burst_tween.tween_property(scorch, "scale", Vector3.ONE * 1.3, 0.48).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	burst_tween.parallel().tween_property(scorch_mat, "albedo_color:a", 0.0, 0.75)
+	burst_tween.tween_callback(scorch.queue_free)
+	if is_instance_valid(message_label):
+		message_label.text = ""
 
 func _spawn_enemy() -> void:
 	if not is_instance_valid(player):
