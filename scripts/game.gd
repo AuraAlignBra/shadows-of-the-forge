@@ -1083,7 +1083,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(player):
 		# Face-relative trailing camera keeps the hero readable while allowing
 		# the player to circle the arena; the boss fight gets a wider tactical frame.
-		var camera_back := -player.facing.normalized()
+		var camera_back: Vector3 = -player.facing.normalized()
 		var camera_distance := 9.2
 		var camera_height := 7.4
 		if wave == 5 and boss_spawned:
@@ -1689,7 +1689,7 @@ func player_special(origin: Vector3, radius: float, damage: int) -> void:
 	pulse_tween.tween_callback(pulse.queue_free)
 	for enemy: ForgeEnemy in enemies.duplicate():
 		if is_instance_valid(enemy):
-			var offset := enemy.global_position - origin
+			var offset: Vector3 = enemy.global_position - origin
 			offset.y = 0.0
 			if offset.length() <= radius:
 				enemy.take_hit(damage, offset.normalized() * 2.8)
