@@ -9,7 +9,10 @@ A native 3D dark-fantasy arena action game built with Godot 4.
 - Dash: Shift / DASH.
 - Survive five escalating waves. Defeat enemies for a chance to earn visible healing shards.
 - Face the Hollow King through three escalating combat phases with faster attacks and wider slam zones.
-- Armored brutes telegraph their area slam; the Hollow King's final phase adds a delayed outer shockwave that rewards a well-timed dash.
+- Armored brutes telegraph their area slam; ordinary melee enemies now show a brief strike warning, while the Hollow King's final phase adds a delayed outer shockwave that rewards a well-timed dash.
+- Swift enemies circle before committing, and enemy squads spread out instead of stacking into one damage pile.
+- The Hollow King's rotating royal ward makes him immune while either royal sentinel remains; defeat both guards to expose him.
+- Touch-friendly melee aim assistance turns attacks toward a nearby enemy in the forward arc when the movement stick is released.
 - Choose a permanent forge blessing between waves: stronger combos, greater vitality, faster movement/dashes, or a stronger Nova.
 - Time a dash through an incoming hit to trigger a perfect dodge; your next sword strike becomes a charged riposte.
 - Fallen enemies can leave a glowing healing shard. Collect it before it fades to recover vitality.
