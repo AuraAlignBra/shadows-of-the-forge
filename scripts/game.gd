@@ -1237,7 +1237,7 @@ func _process(delta: float) -> void:
 	if (wave == 5 or (game_mode == "eclipse_siege" and wave == 10)) and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
 		boss_bar.value = enemies[0].health
 		var warded := boss_is_guarded()
-		var guardian_name: String = CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)
+		var guardian_name: String = CAMPAIGN_WORLD_SCRIPT.chapter_boss(_current_boss_chapter())
 		boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS" if warded else "%s  •  WARD BROKEN" % guardian_name
 		var guardian_ui_color: Color = [Color(1.0, 0.25, 0.045), Color(0.08, 0.76, 0.96), Color(0.88, 0.08, 0.22)][_current_boss_chapter()]
 		boss_status_label.add_theme_color_override("font_color", guardian_ui_color.lightened(0.22) if warded else guardian_ui_color)
@@ -1522,7 +1522,7 @@ func _spawn_boss() -> void:
 	boss_bar.visible = true
 	boss_status_label.visible = true
 	boss_status_label.text = "ROYAL WARD ACTIVE  •  DEFEAT THE SENTINELS"
-	var boss_title := CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)
+	var boss_title := CAMPAIGN_WORLD_SCRIPT.chapter_boss(_current_boss_chapter())
 	message_label.text = "%s\nTHE ROYAL WARD STANDS WITH IT" % boss_title
 	get_tree().create_timer(2.2).timeout.connect(func():
 		if game_state == "playing": message_label.text = ""
@@ -2118,7 +2118,7 @@ func enemy_killed(enemy: ForgeEnemy) -> void:
 		_boss_death_impact(enemy.global_position)
 		boss_bar.visible = false
 		boss_status_label.visible = false
-		message_label.text = "%s HAS FALLEN\nTHE FORGE REMEMBERS" % CAMPAIGN_WORLD_SCRIPT.chapter_boss(story_chapter)
+		message_label.text = "%s HAS FALLEN\nTHE FORGE REMEMBERS" % CAMPAIGN_WORLD_SCRIPT.chapter_boss(_current_boss_chapter())
 		get_tree().create_timer(2.4).timeout.connect(func():
 			if game_state == "playing": message_label.text = ""
 		)
