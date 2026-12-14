@@ -26,6 +26,7 @@ var hit_flash := 0.0
 var base_tint := Color.WHITE
 var body_material: StandardMaterial3D
 var boss_phase := 1
+var boss_max_health := 520
 var ward_visual: MeshInstance3D
 var furnace_core_visual: MeshInstance3D
 var furnace_rim_visual: MeshInstance3D
@@ -44,7 +45,7 @@ func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = f
 	if is_boss:
 		match enemy_variant:
 			0: # Cinder Warden — relentless, aggressive opener.
-				health = 500
+				health = 520
 				damage = 24
 				speed = 2.45
 				tint = Color(0.32, 0.075, 0.025)
@@ -58,6 +59,8 @@ func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = f
 				damage = 25
 				speed = 2.2
 				tint = Color(0.16, 0.035, 0.12)
+	if is_boss:
+		boss_max_health = health
 	if not is_boss:
 		health += strength * 12
 		damage += strength * 2
@@ -146,9 +149,10 @@ func _build_enemy() -> void:
 		eye_mesh.radius = 0.065
 		eye_mesh.height = 0.13
 		var eye_mat := StandardMaterial3D.new()
-		eye_mat.albedo_color = Color(1.0, 0.08, 0.025)
+		var eye_color := Color(1.0, 0.12, 0.015) if enemy_variant == 0 else (Color(0.05, 0.72, 1.0) if enemy_variant == 1 else Color(1.0, 0.025, 0.12))
+		eye_mat.albedo_color = eye_color
 		eye_mat.emission_enabled = true
-		eye_mat.emission = Color(1.0, 0.025, 0.0)
+		eye_mat.emission = eye_color
 		eye_mat.emission_energy_multiplier = 3.0
 		eye_mesh.material = eye_mat
 		eye.mesh = eye_mesh
@@ -458,16 +462,17 @@ func _build_archetype_details() -> void:
 		var seal_mesh := BoxMesh.new()
 		seal_mesh.size = Vector3(0.2, 0.46, 0.08)
 		var seal_mat := StandardMaterial3D.new()
-		seal_mat.albedo_color = Color(0.48, 0.055, 0.12)
+		var seal_color := Color(1.0, 0.16, 0.015) if enemy_variant == 0 else (Color(0.025, 0.55, 0.72) if enemy_variant == 1 else Color(0.72, 0.015, 0.045))
+		seal_mat.albedo_color = seal_color
 		seal_mat.emission_enabled = true
-		seal_mat.emission = Color(0.72, 0.015, 0.045)
+		seal_mat.emission = seal_color
 		seal_mat.emission_energy_multiplier = 1.4
 		_add_archetype_part("HollowReliquary", seal_mesh, seal_mat, Vector3(0.0, 1.18, -0.66))
 
 func _update_boss_phase() -> void:
 	if not is_boss or dead:
 		return
-	var next_phase := 3 if health <= 130 else (2 if health <= 285 else 1)
+	var next_phase := 3 if health <= int(float(boss_max_health) * 0.25) else (2 if health <= int(float(boss_max_health) * 0.55) else 1)
 	if next_phase <= boss_phase:
 		return
 	boss_phase = next_phase
