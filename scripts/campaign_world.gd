@@ -367,6 +367,12 @@ func _build_ashen_crucible() -> void:
 	flame.mesh = flame_mesh
 	flame.position = Vector3(0.0, 2.1, 0.0)
 	crucible.add_child(flame)
+	var ember_pulse := create_tween().set_loops()
+	ember_pulse.tween_property(flame, "scale", Vector3(0.94, 1.12, 0.94), 0.72).from(Vector3(1.06, 0.9, 1.06)).set_trans(Tween.TRANS_SINE)
+	ember_pulse.tween_property(flame, "scale", Vector3(1.06, 0.9, 1.06), 0.86).set_trans(Tween.TRANS_SINE)
+	var ember_sway := create_tween().set_loops()
+	ember_sway.tween_property(flame, "rotation:z", 0.12, 1.1).from(-0.12).set_trans(Tween.TRANS_SINE)
+	ember_sway.tween_property(flame, "rotation:z", -0.12, 1.25).set_trans(Tween.TRANS_SINE)
 	for i in range(3):
 		var ring_node := MeshInstance3D.new()
 		ring_node.name = "EmberWardRing_%d" % i
