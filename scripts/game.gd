@@ -1238,6 +1238,17 @@ func _begin_forge_hazard() -> void:
 		shard.position = Vector3(cos(shard_angle) * 2.36, 0.12, sin(shard_angle) * 2.36)
 		shard.rotation.z = -shard_angle
 		forge_hazard_marker.add_child(shard)
+	var countdown := Label3D.new()
+	countdown.name = "HazardCountdown"
+	countdown.text = "IMPACT IN 1.8"
+	countdown.position = Vector3(0.0, 1.72, 0.0)
+	countdown.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	countdown.no_depth_test = true
+	countdown.font_size = 54
+	countdown.outline_size = 9
+	countdown.pixel_size = 0.012
+	countdown.modulate = hazard_color.lightened(0.42)
+	forge_hazard_marker.add_child(countdown)
 	if story_chapter == 1:
 		for ripple_index in range(3):
 			var surge_ring := MeshInstance3D.new()
@@ -1291,6 +1302,9 @@ func _update_forge_hazard(delta: float) -> void:
 			forge_hazard_marker.rotation.y += delta * 0.8
 			var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.012) * 0.075
 			forge_hazard_marker.scale = Vector3.ONE * pulse
+			var countdown := forge_hazard_marker.get_node_or_null("HazardCountdown") as Label3D
+			if is_instance_valid(countdown):
+				countdown.text = "IMPACT IN %.1f" % maxf(0.0, forge_hazard_timer)
 		if forge_hazard_timer <= 0.0:
 			_resolve_forge_hazard()
 		return
