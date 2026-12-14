@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 const SURFACES = preload("res://scripts/surface_factory.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
+const PROJECTILE_SCRIPT = preload("res://scripts/forge_soul_bolt.gd")
 
 var player: Variant
 var enemies: Array[ForgeEnemy] = []
@@ -1343,11 +1344,49 @@ func _spawn_enemy() -> void:
 	var angle := rng.randf_range(0.0, TAU)
 	var radius := rng.randf_range(14.0, 20.0)
 	enemy.position = Vector3(cos(angle) * radius, 0.2, sin(angle) * radius)
-	var variant := rng.randi_range(0, 2) if wave >= 2 else 0
+	var variant := rng.randi_range(0, 3) if wave >= 3 else (rng.randi_range(0, 2) if wave >= 2 else 0)
 	enemy.setup(player, self, maxi(0, wave - 1), false, variant)
 	add_child(enemy)
 	enemies.append(enemy)
 
+
+func enemy_ranged_telegraph(target_position: Vector3, radius: float) -> void:
+	# The Ash Seer marks the impact point, not the player model: move out before the bolt arrives.
+	var marker := MeshInstance3D.new()
+	marker.name = "AshSeerTargetMark"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = radius - 0.09
+	ring_mesh.outer_radius = radius
+	ring_mesh.rings = 8
+	ring_mesh.ring_segments = 48
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_mat.albedo_color = Color(0.62, 0.12, 1.0, 0.88)
+	ring_mat.emission_enabled = true
+	ring_mat.emission = Color(0.48, 0.035, 1.0)
+	ring_mat.emission_energy_multiplier = 2.8
+	ring_mesh.material = ring_mat
+	marker.mesh = ring_mesh
+	marker.position = Vector3(target_position.x, 0.16, target_position.z)
+	marker.scale = Vector3.ONE * 0.55
+	add_child(marker)
+	var warning := create_tween()
+	warning.tween_property(marker, "scale", Vector3.ONE * 1.0, 0.72).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	warning.parallel().tween_property(ring_mat, "albedo_color:a", 0.0, 0.78)
+	warning.tween_callback(marker.queue_free)
+
+func enemy_ranged_attack(origin: Vector3, target_position: Vector3, hit_damage: int) -> void:
+	var bolt: ForgeSoulBolt = PROJECTILE_SCRIPT.new()
+	bolt.setup(origin, target_position, hit_damage, self)
+	add_child(bolt)
+	_play_sfx("slash", 0.72)
+	camera_fov_kick = maxf(camera_fov_kick, 0.8)
+
+func projectile_impact(origin: Vector3) -> void:
+	_spawn_burst(origin, Color(0.62, 0.16, 1.0), 14)
+	_play_sfx("impact", 0.76)
+	camera_shake = maxf(camera_shake, 0.12)
 
 func _spawn_boss() -> void:
 	if not is_instance_valid(player):
