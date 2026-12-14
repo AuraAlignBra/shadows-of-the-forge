@@ -37,6 +37,8 @@ var boss_charge_hit := false
 var ranged_aim_position := Vector3.ZERO
 var imported_model: Node3D
 var imported_animation: AnimationPlayer
+var separation_refresh_timer := 0.0
+var cached_separation := Vector3.ZERO
 
 func setup(player: Node3D, owner_game: Node3D, strength: int = 0, boss: bool = false, variant: int = 0) -> void:
 	target = player
@@ -592,17 +594,25 @@ func _physics_process(delta: float) -> void:
 			var direction := offset.normalized()
 			# Enemies avoid occupying the same point. This creates readable lanes
 			# around the player instead of a single overlapping damage pile.
-			var separation := Vector3.ZERO
-			if game:
-				var squad: Array = game.get("enemies")
-				for other in squad:
-					if other == self or not is_instance_valid(other):
-						continue
-					var away: Vector3 = global_position - other.global_position
-					away.y = 0.0
-					var gap := away.length()
-					if gap > 0.001 and gap < (2.15 if is_boss else 1.75):
-						separation += away.normalized() * (1.0 - gap / (2.15 if is_boss else 1.75))
+			# Squad separation is refreshed at 8 Hz rather than every physics
+			# tick. This cuts repeated neighbour scans on mobile while keeping
+			# enemy spacing visually stable.
+			separation_refresh_timer -= delta
+			if separation_refresh_timer <= 0.0:
+				separation_refresh_timer = 0.12
+				cached_separation = Vector3.ZERO
+				if game:
+					var squad: Array = game.get("enemies")
+					for other in squad:
+						if other == self or not is_instance_valid(other):
+							continue
+						var away: Vector3 = global_position - other.global_position
+						away.y = 0.0
+						var gap := away.length()
+						var spacing_radius := 2.15 if is_boss else 1.75
+						if gap > 0.001 and gap < spacing_radius:
+							cached_separation += away.normalized() * (1.0 - gap / spacing_radius)
+			var separation := cached_separation
 			# The swift Hollow circles before committing; the brute advances
 			# directly and tries to hold the player's escape route.
 			if enemy_variant == 1 and not is_boss and distance < 5.2:
