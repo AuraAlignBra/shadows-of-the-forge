@@ -43,6 +43,7 @@ var combo_chain_timer := 0.0
 var combo_window_bonus := 0.0
 var attack_step_time := 0.0
 var attack_step_speed := 0.0
+var attack_pose := 0.0
 
 func _ready() -> void:
 	_build_body()
@@ -218,8 +219,33 @@ func _build_body() -> void:
 		pauldron_mesh.rings = 6
 		pauldron_mesh.material = SURFACES.make_material(Color(0.24, 0.29, 0.38), 0.3, 0.86, 51, 1.0)
 		pauldron.mesh = pauldron_mesh
+		pauldron.name = "HeroWarPauldron"
 		pauldron.position = Vector3(side * 0.53, 1.56, 0.0)
 		body_root.add_child(pauldron)
+		var pauldron_rim := MeshInstance3D.new()
+		pauldron_rim.name = "PauldronRim"
+		var rim_mesh := TorusMesh.new()
+		rim_mesh.inner_radius = 0.255
+		rim_mesh.outer_radius = 0.30
+		rim_mesh.rings = 8
+		rim_mesh.ring_segments = 24
+		rim_mesh.material = SURFACES.make_material(Color(0.42, 0.29, 0.13), 0.3, 0.9, 952, 0.8)
+		pauldron_rim.mesh = rim_mesh
+		pauldron_rim.position = Vector3(side * 0.53, 1.56, -0.08)
+		pauldron_rim.rotation.x = PI * 0.5
+		body_root.add_child(pauldron_rim)
+		var shoulder_spike := MeshInstance3D.new()
+		shoulder_spike.name = "ShoulderLance"
+		var spike_mesh := CylinderMesh.new()
+		spike_mesh.top_radius = 0.0
+		spike_mesh.bottom_radius = 0.13
+		spike_mesh.height = 0.52
+		spike_mesh.radial_segments = 5
+		spike_mesh.material = chest_mat
+		shoulder_spike.mesh = spike_mesh
+		shoulder_spike.position = Vector3(side * 0.67, 1.82, 0.0)
+		shoulder_spike.rotation.z = side * -0.52
+		body_root.add_child(shoulder_spike)
 		var bracer := MeshInstance3D.new()
 		var bracer_mesh := CylinderMesh.new()
 		bracer_mesh.top_radius = 0.14
@@ -421,8 +447,8 @@ func _process(delta: float) -> void:
 		head_visual.rotation.z = sin(animation_clock * 2.2) * 0.025
 	for i in range(arm_parts.size()):
 		if is_instance_valid(arm_parts[i]):
-			arm_parts[i].rotation.x = stride * (0.42 if i == 0 else -0.42)
-			arm_parts[i].rotation.z = (-1.0 if i == 0 else 1.0) * -0.28
+			arm_parts[i].rotation.x = stride * (0.42 if i == 0 else -0.42) - (attack_pose * 0.92 if i == 1 else 0.0)
+			arm_parts[i].rotation.z = ((-1.0 if i == 0 else 1.0) * -0.28) - (attack_pose * 0.34 if i == 1 else 0.0)
 	for i in range(leg_parts.size()):
 		if is_instance_valid(leg_parts[i]):
 			leg_parts[i].rotation.x = stride * (-0.55 if i == 0 else 0.55)
@@ -459,6 +485,10 @@ func attack() -> void:
 		body_root.rotation.x = -0.10 if combo_stage < 3 else -0.18
 		recoil.tween_property(body_root, "rotation:x", 0.055 if combo_stage == 3 else 0.025, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		recoil.tween_property(body_root, "rotation:x", 0.0, 0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# The sword arm chambers and follows through with the blade instead of staying rigid.
+	attack_pose = 1.0
+	var arm_follow := create_tween()
+	arm_follow.tween_property(self, "attack_pose", 0.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	# A measured step-in gives each swing weight without turning attacks into a forced dash.
 	attack_step_time = 0.105 if combo_stage < 3 else 0.15
 	attack_step_speed = [4.0, 5.0, 7.0][combo_stage - 1]
