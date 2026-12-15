@@ -105,6 +105,8 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("AshenWatchFort", true, false) != null, "Returning to chapter one must rebuild its own location")
 
 	current_stage = "persistent Forge mastery economy"
+	assert(game.find_child("Mastery_blade", true, false) != null and game.find_child("Mastery_vitality", true, false) != null and game.find_child("Mastery_dash", true, false) != null, "Forge hub must expose all three permanent mastery paths")
+	assert(game.find_child("ForgeShardWallet", true, false) != null, "Forge hub must show the persistent Ashen Shard balance")
 	game.forge_shards = 30
 	var mastery_wallet := Label.new()
 	var mastery_button := Button.new()
@@ -387,8 +389,10 @@ func _run_smoke_tests() -> void:
 	enemy.position = Vector3(2.0, 0.2, 0.0)
 	game.enemies.append(enemy)
 	var previous_kills: int = game.total_kills
+	var previous_shards: int = game.forge_shards
 	enemy.take_hit(10000, Vector3.ZERO)
 	assert(game.total_kills == previous_kills + 1, "Enemy death must update run kill count")
+	assert(game.forge_shards == previous_shards + 2, "A normal enemy kill must award two persistent Ashen Shards")
 	assert(not game.enemies.has(enemy), "Dead enemy must leave active enemy list")
 	assert(game.find_child("SoulReleaseRing", true, false) != null, "Enemy death must release a visible soul ring")
 	print("SMOKE: enemy death and cleanup passed")
