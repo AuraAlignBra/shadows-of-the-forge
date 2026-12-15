@@ -2169,7 +2169,10 @@ func _spawn_damage_number(origin: Vector3, amount: int, finisher: bool) -> void:
 	number.outline_size = 9
 	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	number.modulate = Color(1.0, 0.68, 0.24) if finisher else Color(0.72, 0.9, 1.0)
-	number.position = origin + Vector3(rng.randf_range(-0.22, 0.22), 1.45, 0.0)
+	# Offset successive numbers in a short hit window so crowd hits remain readable.
+	var lane := float((combo_count - 1) % 5) - 2.0
+	var side := Vector3.FORWARD.cross(player.facing).normalized() if is_instance_valid(player) else Vector3.RIGHT
+	number.position = origin + Vector3.UP * 1.45 + side * lane * 0.24 + Vector3(rng.randf_range(-0.06, 0.06), 0.0, rng.randf_range(-0.06, 0.06))
 	add_child(number)
 	var rise := create_tween()
 	rise.set_parallel(true)
