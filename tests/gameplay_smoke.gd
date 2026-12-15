@@ -353,10 +353,12 @@ func _run_smoke_tests() -> void:
 	assert(boss.health == 280, "Boss damage must reduce health before phase transition")
 	boss._update_boss_phase()
 	assert(boss.boss_phase == 2, "Boss must enter phase two below 285 health")
+	assert(game.hud.find_children("BossPhaseBanner", "Label", true, false).size() >= 1, "Phase two must announce the guardian escalation with a HUD banner")
 	boss.take_hit(170, Vector3.ZERO)
 	assert(boss.health == 110, "Second boss hit must reduce health below phase-three threshold")
 	boss._physics_process(0.016)
 	assert(boss.boss_phase == 3, "Boss must enter phase three below 130 health")
+	assert(game.hud.find_children("BossPhaseBanner", "Label", true, false).size() >= 2, "Phase three must trigger a second escalation announcement")
 	current_stage = "boss charge contact"
 	player.invulnerable_time = 0.0
 	player.global_position = Vector3(0.0, 0.2, 0.0)

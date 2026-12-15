@@ -546,6 +546,8 @@ func _update_boss_phase() -> void:
 	damage = 22 + (boss_phase - 1) * 5
 	attack_timer = 0.45
 	hit_flash = 1.0
+	if game and game.has_method("boss_phase_changed"):
+		game.boss_phase_changed(self, boss_phase)
 	if game and game.has_method("boss_telegraph"):
 		game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else 6.0)
 

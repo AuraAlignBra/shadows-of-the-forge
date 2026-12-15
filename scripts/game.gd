@@ -1662,6 +1662,64 @@ func boss_telegraph(origin: Vector3, radius: float) -> void:
 	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.32, 0.48)
 	warning_tween.tween_callback(warning.queue_free)
 
+func boss_phase_changed(boss: ForgeEnemy, phase: int) -> void:
+	# Guardian thresholds now land as authored encounter beats, not silent stat changes.
+	var phase_color: Color = [Color(1.0, 0.22, 0.035), Color(0.04, 0.72, 0.94), Color(0.88, 0.055, 0.20)][clampi(boss.enemy_variant, 0, 2)]
+	var phase_roman := "II" if phase == 2 else "III"
+	_play_sfx("boss", 0.72 if phase == 2 else 0.58)
+	camera_shake = maxf(camera_shake, 0.34 if phase == 2 else 0.52)
+	camera_fov_kick = maxf(camera_fov_kick, 3.2 if phase == 2 else 5.0)
+	_spawn_burst(boss.global_position + Vector3.UP * 1.5, phase_color, 24 if phase == 2 else 36)
+	if is_instance_valid(hud):
+		var banner := Label.new()
+		banner.name = "BossPhaseBanner"
+		banner.text = "PHASE %s   /   %s" % [phase_roman, CAMPAIGN_WORLD_SCRIPT.chapter_boss(_current_boss_chapter())]
+		banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		banner.anchor_left = 0.04
+		banner.anchor_right = 0.96
+		banner.anchor_top = 0.34
+		banner.anchor_bottom = 0.34
+		banner.offset_top = -28.0
+		banner.offset_bottom = 30.0
+		banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		banner.modulate = Color(1.0, 1.0, 1.0, 0.0)
+		banner.add_theme_font_size_override("font_size", 19 if hud_compact_layout else 27)
+		banner.add_theme_color_override("font_color", phase_color.lightened(0.42))
+		banner.add_theme_color_override("font_outline_color", Color(0.008, 0.012, 0.025, 0.98))
+		banner.add_theme_constant_override("outline_size", 8)
+		hud.add_child(banner)
+		var banner_tween := create_tween()
+		banner_tween.tween_property(banner, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		banner_tween.tween_interval(0.82 if phase == 2 else 1.05)
+		banner_tween.tween_property(banner, "modulate:a", 0.0, 0.42)
+		banner_tween.tween_callback(banner.queue_free)
+	# A realm-coloured shock ring makes the threshold visible even when the HUD is busy.
+	var shock_ring := MeshInstance3D.new()
+	shock_ring.name = "BossPhaseShockwave"
+	var shock_mesh := TorusMesh.new()
+	shock_mesh.inner_radius = 0.92
+	shock_mesh.outer_radius = 1.12
+	shock_mesh.rings = 10
+	shock_mesh.ring_segments = 64
+	var shock_material := StandardMaterial3D.new()
+	shock_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shock_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shock_material.albedo_color = Color(phase_color.r, phase_color.g, phase_color.b, 0.82)
+	shock_material.emission_enabled = true
+	shock_material.emission = phase_color
+	shock_material.emission_energy_multiplier = 2.8
+	shock_mesh.material = shock_material
+	shock_ring.mesh = shock_mesh
+	shock_ring.position = boss.global_position + Vector3.UP * 0.16
+	shock_ring.scale = Vector3.ONE * 0.45
+	add_child(shock_ring)
+	var ring_tween := create_tween()
+	ring_tween.tween_property(shock_ring, "scale", Vector3.ONE * 5.2, 0.72).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	ring_tween.parallel().tween_property(shock_material, "albedo_color:a", 0.0, 0.72)
+	ring_tween.tween_callback(shock_ring.queue_free)
+
+
 func boss_entrance_impact(origin: Vector3) -> void:
 	# The King tears into the arena with a low-frequency pulse and a spreading rune.
 	_play_sfx("boss", 0.88)
