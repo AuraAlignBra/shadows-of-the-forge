@@ -658,9 +658,9 @@ func _physics_process(delta: float) -> void:
 						charge_aim.y = 0.0
 						boss_charge_direction = charge_aim.normalized()
 						if game and game.has_method("boss_charge_telegraph"):
-							game.boss_charge_telegraph(global_position, target.global_position)
+							game.boss_charge_telegraph(global_position, target.global_position, attack_windup)
 					elif game and game.has_method("boss_telegraph"):
-						game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else (5.2 + float(boss_phase - 1) * 0.8))
+						game.boss_telegraph(global_position, 8.1 if boss_phase == 3 else (5.2 + float(boss_phase - 1) * 0.8), attack_windup)
 				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_telegraph"):
 					game.enemy_heavy_telegraph(global_position, 2.9)
 				elif game and game.has_method("enemy_light_telegraph"):
