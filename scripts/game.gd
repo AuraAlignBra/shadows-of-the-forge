@@ -2162,7 +2162,7 @@ func combat_hitstop(duration: float = 0.045, intensity: float = 0.16) -> void:
 	)
 
 
-func _spawn_damage_number(origin: Vector3, amount: int, finisher: bool) -> void:
+func _spawn_damage_number(origin: Vector3, amount: int, finisher: bool, hit_index: int = 0) -> void:
 	var number := Label3D.new()
 	number.text = str(amount)
 	number.font_size = 48 if finisher else 34
@@ -2170,7 +2170,7 @@ func _spawn_damage_number(origin: Vector3, amount: int, finisher: bool) -> void:
 	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	number.modulate = Color(1.0, 0.68, 0.24) if finisher else Color(0.72, 0.9, 1.0)
 	# Offset successive numbers in a short hit window so crowd hits remain readable.
-	var lane := float((combo_count - 1) % 5) - 2.0
+	var lane := float(hit_index % 5) - 2.0
 	var side := Vector3.FORWARD.cross(player.facing).normalized() if is_instance_valid(player) else Vector3.RIGHT
 	number.position = origin + Vector3.UP * 1.45 + side * lane * 0.24 + Vector3(rng.randf_range(-0.06, 0.06), 0.0, rng.randf_range(-0.06, 0.06))
 	add_child(number)
@@ -2202,7 +2202,7 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 		if distance <= reach and (distance < 0.1 or direction.dot(offset.normalized()) > 0.12):
 			var knock: Vector3 = offset.normalized()
 			enemy.take_hit(damage, knock * (2.0 if finisher else 1.0))
-			_spawn_damage_number(enemy.global_position, damage, finisher)
+			_spawn_damage_number(enemy.global_position, damage, finisher, confirmed_hits)
 			confirmed_hits += 1
 			combo_count += 1
 			combo_timer = 2.2
