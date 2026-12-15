@@ -975,14 +975,15 @@ func _show_title() -> void:
 	var compact_layout: bool = viewport_size.x < 620.0
 	var menu_width := minf(480.0, maxf(240.0, viewport_size.x - 32.0))
 	message_label.add_theme_font_size_override("font_size", 20 if compact_layout else 24)
-	var menu_height := minf(490.0, maxf(260.0, viewport_size.y * 0.86))
+	var menu_top := maxf(124.0, viewport_size.y * 0.16)
+	var menu_height := minf(490.0, maxf(160.0, viewport_size.y - menu_top - 12.0))
 	var menu_scroll := ScrollContainer.new()
 	menu_scroll.name = "CampaignModeMenu"
 	menu_scroll.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	menu_scroll.offset_left = -menu_width * 0.5
-	menu_scroll.offset_top = -menu_height * 0.5
+	menu_scroll.offset_top = menu_top - viewport_size.y * 0.5
 	menu_scroll.offset_right = menu_width * 0.5
-	menu_scroll.offset_bottom = menu_height * 0.5
+	menu_scroll.offset_bottom = menu_top + menu_height - viewport_size.y * 0.5
 	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	menu_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	menu_scroll.follow_focus = true
