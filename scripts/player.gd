@@ -13,6 +13,8 @@ const STARTING_ATTACK_DAMAGE := 34
 var max_health := 100
 var health := 100
 var attack_cooldown := 0.0
+var attack_buffer_time := 0.0
+const ATTACK_BUFFER_DURATION := 0.18
 var special_cooldown := 0.0
 var attack_damage := STARTING_ATTACK_DAMAGE
 var movement_bonus := 0.0
@@ -369,6 +371,7 @@ func _build_body() -> void:
 
 func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	attack_buffer_time = maxf(0.0, attack_buffer_time - delta)
 	combo_chain_timer = maxf(0.0, combo_chain_timer - delta)
 	if combo_chain_timer <= 0.0:
 		combo_stage = 0
@@ -408,6 +411,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	if Input.is_action_just_pressed("attack"):
+		attack_buffer_time = ATTACK_BUFFER_DURATION
+	if attack_buffer_time > 0.0 and attack_cooldown <= 0.0:
+		attack_buffer_time = 0.0
 		attack()
 	if Input.is_action_just_pressed("special"):
 		special_attack()

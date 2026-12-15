@@ -157,6 +157,17 @@ func _run_smoke_tests() -> void:
 	game._process(0.016)
 	assert(game.find_child("dash_touch_button", true, false).text == "DASH", "Dash button must return to ready state")
 	assert(game.find_child("special_touch_button", true, false).text == "NOVA", "Nova button must return to ready state")
+	# A strike tapped just before recovery ends must not be discarded.
+	player.combo_stage = 0
+	player.combo_chain_timer = 0.0
+	player.attack_cooldown = 0.10
+	player.attack_buffer_time = player.ATTACK_BUFFER_DURATION
+	player._physics_process(0.11)
+	assert(player.combo_stage == 1, "Buffered strike input must execute on the first available recovery frame")
+	assert(player.attack_buffer_time == 0.0 and player.attack_cooldown > 0.0, "A buffered strike must be consumed exactly once")
+	player.attack_cooldown = 0.0
+	player.combo_stage = 0
+	player.combo_chain_timer = 0.0
 	for frame_index in range(30):
 		await process_frame
 	assert(game.camera.global_position.y > player.global_position.y + 6.0, "Combat camera must frame the hero from an elevated tactical angle")
