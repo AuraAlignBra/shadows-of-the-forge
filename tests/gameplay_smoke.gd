@@ -11,6 +11,10 @@ func _initialize() -> void:
 	call_deferred("_run_smoke_tests")
 
 func _run_smoke_tests() -> void:
+	current_stage = "mobile frame pacing defaults"
+	assert(int(ProjectSettings.get_setting("application/run/max_fps", 0)) == 60, "Mobile-friendly default frame pacing must be capped at 60 FPS")
+	print("SMOKE: mobile frame pacing defaults passed")
+
 	current_stage = "procedural PBR surface pipeline"
 	var surface_script := preload("res://scripts/surface_factory.gd")
 	var test_surface: StandardMaterial3D = surface_script.make_material(Color(0.18, 0.22, 0.28), 0.62, 0.24, 99123, 1.1, true)
