@@ -128,6 +128,12 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("dash_touch_button", true, false) is Button, "Dash touch control must expose cooldown feedback")
 	assert(game.find_child("special_touch_button", true, false) is Button, "Nova touch control must expose cooldown feedback")
 	assert(game.find_child("attack_touch_button", true, false).visible, "Touch combat controls must appear when the run starts")
+	var strike_touch := game.find_child("attack_touch_button", true, false) as Button
+	var dash_touch := game.find_child("dash_touch_button", true, false) as Button
+	var nova_touch := game.find_child("special_touch_button", true, false) as Button
+	assert(strike_touch.anchor_left == 1.0 and strike_touch.offset_right < 0.0, "Strike control must stay inset from the right screen edge")
+	assert(dash_touch.anchor_left == 1.0 and dash_touch.offset_right < 0.0, "Dash control must stay inset from the right screen edge")
+	assert(nova_touch.anchor_left == 1.0 and nova_touch.offset_right < 0.0, "Nova control must stay inset from the right screen edge")
 	assert(is_instance_valid(game.player), "Player must spawn")
 	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
 	game._toggle_pause()
