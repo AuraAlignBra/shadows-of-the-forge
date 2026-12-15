@@ -1274,7 +1274,8 @@ func _start_wave() -> void:
 	elif game_mode == "eclipse_siege" and (wave == 5 or wave == 10):
 		message_label.text = "SEAL GATE %d  /  %s\nTHE ECLIPSE DEEPENS" % [1 if wave == 5 else 2, CAMPAIGN_WORLD_SCRIPT.chapter_boss(_current_boss_chapter())]
 	elif wave == 1 and game_mode == "story":
-		message_label.text = "%s\n%s" % [CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter), CAMPAIGN_WORLD_SCRIPT.chapter_subtitle(story_chapter)]
+		# Teach the core verbs inside the opening scene instead of blocking play with a tutorial screen.
+		message_label.text = "%s\n%s\nMOVE • STRIKE • DASH TO EVADE • NOVA TO UNLEASH" % [CAMPAIGN_WORLD_SCRIPT.chapter_title(story_chapter), CAMPAIGN_WORLD_SCRIPT.chapter_subtitle(story_chapter)]
 	elif wave == 1:
 		message_label.text = "RIFT SURVIVAL\nHOLD THE LINE"
 	else:
