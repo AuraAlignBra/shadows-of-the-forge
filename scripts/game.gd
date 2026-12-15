@@ -1549,13 +1549,13 @@ func _spawn_enemy() -> void:
 	enemies.append(enemy)
 
 
-func enemy_ranged_telegraph(target_position: Vector3, radius: float) -> void:
+func enemy_ranged_telegraph(target_position: Vector3, duration: float = 0.78) -> void:
 	# The Ash Seer marks the impact point, not the player model: move out before the bolt arrives.
 	var marker := MeshInstance3D.new()
 	marker.name = "AshSeerTargetMark"
 	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = radius - 0.09
-	ring_mesh.outer_radius = radius
+	ring_mesh.inner_radius = 0.96
+	ring_mesh.outer_radius = 1.05
 	ring_mesh.rings = 8
 	ring_mesh.ring_segments = 48
 	var ring_mat := StandardMaterial3D.new()
@@ -1571,8 +1571,8 @@ func enemy_ranged_telegraph(target_position: Vector3, radius: float) -> void:
 	marker.scale = Vector3.ONE * 0.55
 	add_child(marker)
 	var warning := create_tween()
-	warning.tween_property(marker, "scale", Vector3.ONE * 1.0, 0.72).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	warning.parallel().tween_property(ring_mat, "albedo_color:a", 0.0, 0.78)
+	warning.tween_property(marker, "scale", Vector3.ONE * 1.0, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	warning.parallel().tween_property(ring_mat, "albedo_color:a", 0.0, duration)
 	warning.tween_callback(marker.queue_free)
 
 func enemy_ranged_attack(origin: Vector3, target_position: Vector3, hit_damage: int) -> void:
