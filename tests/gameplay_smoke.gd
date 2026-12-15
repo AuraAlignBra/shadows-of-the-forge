@@ -104,6 +104,18 @@ func _run_smoke_tests() -> void:
 	await process_frame
 	assert(game.find_child("AshenWatchFort", true, false) != null, "Returning to chapter one must rebuild its own location")
 
+	current_stage = "persistent Forge mastery economy"
+	game.forge_shards = 30
+	var mastery_wallet := Label.new()
+	var mastery_button := Button.new()
+	game._buy_mastery("blade", mastery_button, mastery_wallet)
+	assert(game.blade_mastery_rank == 1 and game.forge_shards == 0, "Buying Tempered Edge must spend shards and permanently raise its mastery rank")
+	assert(mastery_button.text.contains("RANK 1/5") and mastery_wallet.text.ends_with("0"), "Mastery purchase must update its rank and shard wallet immediately")
+	var mastery_save := ConfigFile.new()
+	assert(mastery_save.load(game.save_path) == OK, "Mastery purchases must persist to the player save")
+	assert(int(mastery_save.get_value("mastery", "blade_rank", 0)) == 1, "Mastery rank must survive a restart")
+	print("SMOKE: persistent Forge mastery economy passed")
+
 	current_stage = "start run"
 	game._start_game()
 	await process_frame
@@ -153,6 +165,7 @@ func _run_smoke_tests() -> void:
 	assert(dash_touch.anchor_left == 1.0 and dash_touch.offset_right < 0.0, "Dash control must stay inset from the right screen edge")
 	assert(nova_touch.anchor_left == 1.0 and nova_touch.offset_right < 0.0, "Nova control must stay inset from the right screen edge")
 	assert(is_instance_valid(game.player), "Player must spawn")
+	assert(game.player.attack_damage == 37, "Permanent Tempered Edge mastery must improve starting sword damage")
 	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
 	assert(str(game.message_label.text).contains("DASH TO EVADE") and str(game.message_label.text).contains("NOVA TO UNLEASH"), "Opening story beat must teach core combat verbs without a blocking tutorial")
 	game._toggle_pause()
