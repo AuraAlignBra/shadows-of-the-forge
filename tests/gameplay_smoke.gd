@@ -484,7 +484,22 @@ func _run_smoke_tests() -> void:
 	var health_before_eruption: int = player.health
 	game._update_forge_hazard(0.02)
 	assert(player.health < health_before_eruption, "Standing in the Forge eruption must cause damage")
-	print("SMOKE: Forge eruption warning and damage passed")
+	if is_instance_valid(game.forge_hazard_marker):
+		game.forge_hazard_marker.queue_free()
+	game.forge_hazard_marker = null
+	game.forge_hazard_active = false
+	player.global_position = Vector3(16.2, 0.2, 0.0)
+	game.rng.seed = 4821
+	game._begin_forge_hazard()
+	var edge_warning_offset: Vector3 = game.forge_hazard_position - player.global_position
+	edge_warning_offset.y = 0.0
+	assert(edge_warning_offset.length() >= 4.0, "Arena-edge hazards must preserve enough distance for a meaningful dodge")
+	if is_instance_valid(game.forge_hazard_marker):
+		game.forge_hazard_marker.queue_free()
+	game.forge_hazard_marker = null
+	game.forge_hazard_active = false
+	player.global_position = Vector3.ZERO
+	print("SMOKE: Forge eruption warning, damage and edge dodge space passed")
 
 	current_stage = "pause and resume"
 	game._toggle_pause()
