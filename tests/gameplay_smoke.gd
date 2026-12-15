@@ -145,6 +145,13 @@ func _run_smoke_tests() -> void:
 	var return_button: Button = game.pause_panel.find_child("ReturnToForgeButton", true, false)
 	var return_connections := return_button.pressed.get_connections()
 	assert(not return_connections.is_empty() and return_connections[0].callable.get_method() == "_return_to_forge", "Return to Forge must navigate to the campaign selector, not restart the run")
+	var shake_option := game.pause_panel.find_child("ScreenShakeToggle", true, false) as Button
+	var effects_option := game.pause_panel.find_child("ReducedEffectsToggle", true, false) as Button
+	assert(is_instance_valid(shake_option) and is_instance_valid(effects_option), "Pause menu must expose screen-shake and reduced-effects accessibility settings")
+	shake_option.pressed.emit()
+	assert(not game.screen_shake_enabled and shake_option.text == "SCREEN SHAKE: OFF", "Screen-shake preference must apply immediately")
+	effects_option.pressed.emit()
+	assert(game.reduced_effects_enabled and effects_option.text == "VISUAL EFFECTS: REDUCED", "Reduced visual effects must apply immediately")
 	game._resume_game()
 	var player: Variant = game.player
 	player.dash_cooldown = 0.8
