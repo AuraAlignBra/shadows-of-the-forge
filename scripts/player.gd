@@ -475,6 +475,7 @@ func _play_dash_wake() -> void:
 	dash_ring.scale = Vector3.ONE * 0.42
 	dash_ring_material.albedo_color = Color(0.12, 0.72, 1.0, 0.82)
 	dash_ring_material.emission = Color(0.035, 0.42, 1.0)
+	dash_ring_material.emission_energy_multiplier = 2.0
 	dash_ring_tween = create_tween()
 	dash_ring_tween.set_parallel(true)
 	dash_ring_tween.tween_property(dash_ring, "scale", Vector3.ONE * 2.35, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
