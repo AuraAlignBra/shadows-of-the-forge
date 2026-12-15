@@ -6,7 +6,8 @@
 - Strengthened Nova hit confirmation with per-target damage numbers, localized impact bursts, and one shared hit-stop on confirmed hits.
 - Added regression coverage for Nova area damage and impact feedback.
 - Synchronized guardian ring and charge-lane warning fades to each boss phase's actual strike timing, removing the late-phase warning gap.
-- Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (Actions run [49491274232](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49491274232), source commit `08170d1a9985ecd545900161e8b10d1e174948b8`). Physical-device playtesting remains outstanding.
+- Faded guardian telegraph emission together with alpha so warning rings and charge lanes resolve cleanly at impact.
+- Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (Actions run [49491790420](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49491790420), source commit `5dbf4497327cf2c964550e73620eff84d7cf6570`). Physical-device playtesting remains outstanding.
 
 ## 1.1.0 — Three-realms campaign update (CI validated; device testing outstanding)
 
