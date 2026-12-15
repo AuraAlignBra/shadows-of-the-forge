@@ -1119,7 +1119,7 @@ func _add_forge_mastery_shop(menu: VBoxContainer, menu_width: float, compact_lay
 		button.name = "Mastery_%s" % upgrade["kind"]
 		button.custom_minimum_size = Vector2(menu_width, 48 if compact_layout else 52)
 		button.add_theme_font_size_override("font_size", 12 if compact_layout else 14)
-		button.text = "%s  •  RANK %d/5\\n%s  •  %s SHARDS" % [upgrade["name"], rank, upgrade["benefit"], "MAX" if rank >= 5 else str(_mastery_cost(rank))]
+		button.text = "%s  •  RANK %d/5\n%s  •  %s SHARDS" % [upgrade["name"], rank, upgrade["benefit"], "MAX" if rank >= 5 else str(_mastery_cost(rank))]
 		button.disabled = rank >= 5
 		button.pressed.connect(_buy_mastery.bind(str(upgrade["kind"]), button, wallet))
 		menu.add_child(button)
@@ -1146,7 +1146,7 @@ func _buy_mastery(kind: String, button: Button, wallet: Label) -> void:
 	wallet.text = "ASHEN SHARDS  •  %d" % forge_shards
 	var titles := {"blade": "TEMPERED EDGE", "vitality": "EMBER HEART", "dash": "PHANTOM TRAINING"}
 	var benefits := {"blade": "+3 starting sword damage", "vitality": "+10 starting maximum vitality", "dash": "Dash recovers 0.06s faster"}
-	button.text = "%s  •  RANK %d/5\\n%s  •  %s SHARDS" % [titles[kind], rank, benefits[kind], "MAX" if rank >= 5 else str(_mastery_cost(rank))]
+	button.text = "%s  •  RANK %d/5\n%s  •  %s SHARDS" % [titles[kind], rank, benefits[kind], "MAX" if rank >= 5 else str(_mastery_cost(rank))]
 	button.disabled = rank >= 5
 
 func _apply_hud_compact_layout(compact: bool) -> void:
@@ -1228,6 +1228,7 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 	player.health_changed.connect(_on_health_changed)
 	player.died.connect(_on_player_died)
 	add_child(player)
+	_on_health_changed(player.health, player.max_health)
 	wave = 0
 	kills = 0
 	total_kills = 0
