@@ -1347,9 +1347,21 @@ func _begin_forge_hazard() -> void:
 		return
 	var angle := rng.randf_range(0.0, TAU)
 	var direction := Vector3(cos(angle), 0.0, sin(angle))
-	forge_hazard_position = player.global_position + direction * 5.2
+	var hazard_origin := player.global_position
+	forge_hazard_position = hazard_origin + direction * 5.2
 	forge_hazard_position.x = clampf(forge_hazard_position.x, -16.5, 16.5)
 	forge_hazard_position.z = clampf(forge_hazard_position.z, -16.5, 16.5)
+	# Near an arena wall, clamping an outward marker can collapse it onto the
+	# player. Redirect that warning inward so every eruption leaves real dodge space.
+	var planar_separation := forge_hazard_position - hazard_origin
+	planar_separation.y = 0.0
+	if planar_separation.length() < 4.2:
+		var inward := Vector3(-hazard_origin.x, 0.0, -hazard_origin.z).normalized()
+		if inward.length_squared() < 0.01:
+			inward = -direction
+		forge_hazard_position = hazard_origin + inward * 5.2
+		forge_hazard_position.x = clampf(forge_hazard_position.x, -16.5, 16.5)
+		forge_hazard_position.z = clampf(forge_hazard_position.z, -16.5, 16.5)
 	forge_hazard_position.y = 0.0
 	forge_hazard_marker = Node3D.new()
 	forge_hazard_marker.name = "ForgeEruptionWarning"
