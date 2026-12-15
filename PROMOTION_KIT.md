@@ -35,7 +35,7 @@ The Forge is changing.
 
 **Shadows of the Forge** is growing beyond its original arena into a three-realm dark-fantasy campaign. Travel through the Ashen March, Drowned Basilica, and Hollow Crown, face three distinct guardians, and choose between Story Campaign, Rift Survival, and Boss Rush.
 
-Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (build [49491274232](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49491274232), source commit `08170d1a9985ecd545900161e8b10d1e174948b8`). Physical-device testing is still outstanding. Promote it as an automated-test-passed beta, not as a device-verified release.
+Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (build [49491790420](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49491790420), source commit `5dbf4497327cf2c964550e73620eff84d7cf6570`). Physical-device testing is still outstanding. Promote it as an automated-test-passed beta, not as a device-verified release.
 
 ## Honest release status
 
