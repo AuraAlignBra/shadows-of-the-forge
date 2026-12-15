@@ -227,6 +227,7 @@ func _run_smoke_tests() -> void:
 	player.take_damage(25)
 	assert(player.health == starting_health, "Dash invulnerability must prevent damage")
 	assert(is_equal_approx(player.riposte_bonus, 0.65), "Perfect dodge must charge riposte")
+	assert(player.dash_ring.visible and player.dash_ring_material.albedo_color.r > 0.9, "Perfect dodge must turn the dash wake into a bright golden confirmation")
 	player.attack()
 	assert(is_equal_approx(player.riposte_bonus, 0.0), "Next attack must consume riposte")
 	assert(player.attack_pose > 0.0, "Sword attack must animate the hero's weapon arm")
