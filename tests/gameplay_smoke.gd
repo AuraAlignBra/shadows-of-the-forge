@@ -59,6 +59,13 @@ func _run_smoke_tests() -> void:
 	var saved_audio_settings := ConfigFile.new()
 	assert(saved_audio_settings.load(game.save_path) == OK, "Audio settings must persist to the run save")
 	assert(not bool(saved_audio_settings.get_value("settings", "sound_enabled", true)), "Muted state must persist")
+	game.unlocked_chapter = 2
+	game._save_run()
+	var saved_campaign_progress := ConfigFile.new()
+	assert(saved_campaign_progress.load(game.save_path) == OK, "Campaign progress save must be readable")
+	assert(int(saved_campaign_progress.get_value("records", "unlocked_chapter", 0)) == 2, "Cleared chapter unlocks must persist across launches")
+	game.unlocked_chapter = 0
+	game._save_run()
 	game.sound_enabled = true
 	current_stage = "chapter environment streaming"
 	game._build_world(1)
