@@ -251,6 +251,25 @@ func _run_smoke_tests() -> void:
 	game.enemies.erase(nova_target)
 	nova_target.free()
 
+	current_stage = "single-beat melee hit-stop"
+	var melee_targets: Array[Variant] = []
+	for target_index in range(2):
+		var melee_target: Variant = enemy_script.new()
+		game.add_child(melee_target)
+		melee_target.setup(player, game, 0, false, 0)
+		melee_target.position = player.global_position + Vector3(float(target_index) * 0.45, 0.0, -2.0 - float(target_index) * 0.35)
+		melee_target.health = 100
+		game.enemies.append(melee_target)
+		melee_targets.append(melee_target)
+	var melee_hitstop_before: int = game.hitstop_serial
+	var combo_before_melee: int = game.combo_count
+	game.player_attack(player.global_position, Vector3(0.0, 0.0, -1.0), 3.2, 20, false, 2)
+	assert(game.combo_count == combo_before_melee + 2, "One melee swing must register every enemy caught in its arc")
+	assert(game.hitstop_serial == melee_hitstop_before + 1, "A multi-target melee swing must create one shared hit-stop beat, not reset it per target")
+	for melee_target in melee_targets:
+		game.enemies.erase(melee_target)
+		melee_target.free()
+
 	current_stage = "evaded enemy telegraph recovery"
 	var windup_enemy: Variant = enemy_script.new()
 	game.add_child(windup_enemy)
