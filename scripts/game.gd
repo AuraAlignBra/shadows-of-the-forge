@@ -50,6 +50,8 @@ var sfx_streams: Dictionary = {}
 var sfx_players: Array[AudioStreamPlayer] = []
 var sfx_cursor := 0
 var sound_enabled := true
+var screen_shake_enabled := true
+var reduced_effects_enabled := false
 var soul_leech := 0
 var forge_hazard_cooldown := 9.0
 var forge_hazard_timer := 0.0
@@ -891,9 +893,9 @@ func _toggle_pause() -> void:
 	var panel_width := minf(380.0, maxf(250.0, viewport_size.x - 28.0))
 	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	pause_panel.offset_left = -panel_width * 0.5
-	pause_panel.offset_top = -150
+	pause_panel.offset_top = -196
 	pause_panel.offset_right = panel_width * 0.5
-	pause_panel.offset_bottom = 150
+	pause_panel.offset_bottom = 196
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.012, 0.024, 0.048, 0.98)
 	panel_style.border_color = Color(0.18, 0.56, 0.92, 0.98)
@@ -931,6 +933,28 @@ func _toggle_pause() -> void:
 		_save_settings()
 	)
 	stack.add_child(sound_toggle)
+	var shake_toggle := Button.new()
+	shake_toggle.name = "ScreenShakeToggle"
+	shake_toggle.text = "SCREEN SHAKE: ON" if screen_shake_enabled else "SCREEN SHAKE: OFF"
+	shake_toggle.custom_minimum_size = Vector2(panel_width - 36.0, 42)
+	shake_toggle.pressed.connect(func():
+		screen_shake_enabled = not screen_shake_enabled
+		if not screen_shake_enabled:
+			camera_shake = 0.0
+		shake_toggle.text = "SCREEN SHAKE: ON" if screen_shake_enabled else "SCREEN SHAKE: OFF"
+		_save_settings()
+	)
+	stack.add_child(shake_toggle)
+	var effects_toggle := Button.new()
+	effects_toggle.name = "ReducedEffectsToggle"
+	effects_toggle.text = "VISUAL EFFECTS: REDUCED" if reduced_effects_enabled else "VISUAL EFFECTS: FULL"
+	effects_toggle.custom_minimum_size = Vector2(panel_width - 36.0, 42)
+	effects_toggle.pressed.connect(func():
+		reduced_effects_enabled = not reduced_effects_enabled
+		effects_toggle.text = "VISUAL EFFECTS: REDUCED" if reduced_effects_enabled else "VISUAL EFFECTS: FULL"
+		_save_settings()
+	)
+	stack.add_child(effects_toggle)
 	var restart := Button.new()
 	restart.text = "RESTART RUN"
 	restart.custom_minimum_size = Vector2(panel_width - 36.0, 44)
@@ -1279,7 +1303,7 @@ func _process(delta: float) -> void:
 			camera_height += 1.0
 		var desired: Vector3 = player.global_position + Vector3.UP * camera_height + camera_back * camera_distance
 		var shake: Vector3 = Vector3.ZERO
-		if camera_shake > 0.0:
+		if screen_shake_enabled and camera_shake > 0.0:
 			shake = Vector3(rng.randf_range(-camera_shake, camera_shake), rng.randf_range(-camera_shake, camera_shake), 0.0)
 		camera.global_position = camera.global_position.lerp(desired + shake, minf(1.0, delta * 4.8))
 		camera_fov_kick = move_toward(camera_fov_kick, 0.0, delta * 7.0)
@@ -2073,8 +2097,8 @@ func _spawn_burst(pos: Vector3, tint: Color, amount: int) -> void:
 	particle_mat.emission_energy_multiplier = 2.0
 	particle_mesh.material = particle_mat
 	particles.draw_pass_1 = particle_mesh
-	particles.amount = amount
-	particles.lifetime = 0.75
+	particles.amount = maxi(3, int(ceil(float(amount) / 3.0))) if reduced_effects_enabled else amount
+	particles.lifetime = 0.42 if reduced_effects_enabled else 0.75
 	particles.one_shot = true
 	particles.position = pos
 	add_child(particles)
@@ -2540,6 +2564,8 @@ func _load_save() -> void:
 		best_souls = int(data.get_value("records", "best_souls", 0))
 		unlocked_chapter = clampi(int(data.get_value("records", "unlocked_chapter", 0)), 0, 2)
 		sound_enabled = bool(data.get_value("settings", "sound_enabled", true))
+		screen_shake_enabled = bool(data.get_value("settings", "screen_shake_enabled", true))
+		reduced_effects_enabled = bool(data.get_value("settings", "reduced_effects_enabled", false))
 
 func _save_run() -> void:
 	best_wave = maxi(best_wave, wave)
@@ -2549,12 +2575,16 @@ func _save_run() -> void:
 	data.set_value("records", "best_souls", best_souls)
 	data.set_value("records", "unlocked_chapter", unlocked_chapter)
 	data.set_value("settings", "sound_enabled", sound_enabled)
+	data.set_value("settings", "screen_shake_enabled", screen_shake_enabled)
+	data.set_value("settings", "reduced_effects_enabled", reduced_effects_enabled)
 	data.save(save_path)
 
 func _save_settings() -> void:
 	var data := ConfigFile.new()
 	data.load(save_path)
 	data.set_value("settings", "sound_enabled", sound_enabled)
+	data.set_value("settings", "screen_shake_enabled", screen_shake_enabled)
+	data.set_value("settings", "reduced_effects_enabled", reduced_effects_enabled)
 	data.save(save_path)
 
 func _run_again() -> void:
