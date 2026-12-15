@@ -42,4 +42,4 @@ GitHub Actions → **Build Android APK** exports an ARM64 debug APK as the shado
 
 ## Release status
 
-Latest automated gameplay validation and ARM64 Android export passed on 15 December 2026 (GitHub Actions run [49491274232](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49491274232), source commit `08170d1a9985ecd545900161e8b10d1e174948b8`). Physical Android installation and playtesting are still outstanding; do not claim device-tested performance or final release readiness yet. The CI APK is debug-signed for sideloading; Google Play release requires a private signing key and release AAB.
+Latest automated gameplay validation and ARM64 Android export passed on 15 December 2026 (GitHub Actions run [49491790420](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49491790420), source commit `5dbf4497327cf2c964550e73620eff84d7cf6570`). Physical Android installation and playtesting are still outstanding; do not claim device-tested performance or final release readiness yet. The CI APK is debug-signed for sideloading; Google Play release requires a private signing key and release AAB.
