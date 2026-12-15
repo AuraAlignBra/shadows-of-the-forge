@@ -175,6 +175,7 @@ func _run_smoke_tests() -> void:
 	assert(player.find_child("BladeFuller", true, false) != null, "Hero sword must include its emissive fuller")
 	assert(player.find_child("ForgedGreave", true, false) != null, "Hero must spawn with layered leg armor")
 	assert(player.find_child("DashWakeRing", true, false) != null, "Hero must have a reusable spectral dash wake for evasive movement")
+	assert(player.find_child("DashWakeRing", true, false).get_parent() == player, "Dash wake must remain visible outside the hero body invulnerability flicker")
 	game.player_attack(player.global_position, Vector3.FORWARD, 0.1, 1, false, 2)
 	assert(game.find_child("SlashArc_Stage_2", true, false) != null, "Second combo strike must use its own violet slash arc")
 	assert(player.find_child("HeroWarPauldron", true, false) != null, "Hero must spawn with sculpted shoulder armor")
