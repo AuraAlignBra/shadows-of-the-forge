@@ -62,6 +62,8 @@ var game_mode := "story"
 var unlocked_chapter := 0
 var hud_compact_layout := false
 var hud_brand_label: Label
+var hud_top_row: HBoxContainer
+var hud_pause_button: Button
 
 func _ready() -> void:
 	rng.randomize()
@@ -653,6 +655,7 @@ func _build_hud() -> void:
 	top_backplate.add_theme_stylebox_override("panel", top_plate_style)
 	root.add_child(top_backplate)
 	var top := HBoxContainer.new()
+	hud_top_row = top
 	top.add_theme_constant_override("separation", 7 if hud_compact else 18)
 	top.anchor_left = 0.0
 	top.anchor_right = 1.0
@@ -684,6 +687,7 @@ func _build_hud() -> void:
 	combo_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
 	top.add_child(combo_label)
 	var pause_button := Button.new()
+	hud_pause_button = pause_button
 	pause_button.text = "Ⅱ"
 	pause_button.custom_minimum_size = Vector2(40, 34) if hud_compact else Vector2(52, 36)
 	pause_button.add_theme_font_size_override("font_size", 18 if hud_compact else 20)
@@ -1018,6 +1022,11 @@ func _show_title() -> void:
 
 func _apply_hud_compact_layout(compact: bool) -> void:
 	hud_compact_layout = compact
+	if is_instance_valid(hud_top_row):
+		hud_top_row.add_theme_constant_override("separation", 7 if compact else 18)
+	if is_instance_valid(hud_pause_button):
+		hud_pause_button.custom_minimum_size = Vector2(40, 34) if compact else Vector2(52, 36)
+		hud_pause_button.add_theme_font_size_override("font_size", 18 if compact else 20)
 	if is_instance_valid(hud_brand_label):
 		hud_brand_label.text = "FORGE" if compact else "SHADOWS  /  THE FORGE"
 		hud_brand_label.visible = true
