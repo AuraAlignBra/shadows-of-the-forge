@@ -717,7 +717,7 @@ func _physics_process_ranged(delta: float) -> void:
 			# can evade the marked impact point instead of being silently tracked.
 			ranged_aim_position = target.global_position
 			if game and game.has_method("enemy_ranged_telegraph"):
-				game.enemy_ranged_telegraph(ranged_aim_position, 1.05)
+				game.enemy_ranged_telegraph(ranged_aim_position, attack_windup)
 		if attack_windup > 0.0:
 			attack_windup = maxf(0.0, attack_windup - delta)
 			if attack_windup <= 0.0:
