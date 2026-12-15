@@ -5,6 +5,7 @@
 - Added regression coverage for dash-wake intensity restoration after perfect dodges.
 - Strengthened Nova hit confirmation with per-target damage numbers, localized impact bursts, and one shared hit-stop on confirmed hits.
 - Added regression coverage for Nova area damage and impact feedback.
+- Synchronized guardian ring and charge-lane warning fades to each boss phase's actual strike timing, removing the late-phase warning gap.
 - Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (Actions run [49490707885](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49490707885)). Physical-device playtesting remains outstanding.
 
 ## 1.1.0 — Three-realms campaign update (CI validated; device testing outstanding)
