@@ -1000,8 +1000,9 @@ func _restart_from_pause() -> void:
 
 
 func _return_to_forge() -> void:
-	# Reloading the main scene returns to the campaign selector instead of
-	# silently starting another run under a misleading menu label.
+	# Persist earned currency before leaving a run; the player may choose to
+	# return to the forge without completing the current encounter.
+	_save_run()
 	get_tree().paused = false
 	_restart_game()
 
