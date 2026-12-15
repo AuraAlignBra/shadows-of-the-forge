@@ -1636,7 +1636,7 @@ func boss_is_guarded() -> bool:
 	return false
 
 
-func boss_telegraph(origin: Vector3, radius: float) -> void:
+func boss_telegraph(origin: Vector3, radius: float, warning_duration: float = 0.72) -> void:
 	_play_sfx("boss")
 	var warning := MeshInstance3D.new()
 	var ring := TorusMesh.new()
@@ -1658,8 +1658,9 @@ func boss_telegraph(origin: Vector3, radius: float) -> void:
 	warning.scale = Vector3.ONE * 0.82
 	add_child(warning)
 	var warning_tween := create_tween()
-	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.72, 0.12)
-	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.32, 0.48)
+	var flash_time := minf(0.12, maxf(0.06, warning_duration * 0.22))
+	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.72, flash_time)
+	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.0, maxf(0.12, warning_duration - flash_time))
 	warning_tween.tween_callback(warning.queue_free)
 
 func boss_phase_changed(boss: ForgeEnemy, phase: int) -> void:
@@ -1750,7 +1751,7 @@ func boss_entrance_impact(origin: Vector3) -> void:
 	reveal.parallel().tween_property(seal_material, "albedo_color:a", 0.0, 0.9)
 	reveal.tween_callback(seal.queue_free)
 
-func boss_charge_telegraph(origin: Vector3, target_position: Vector3) -> void:
+func boss_charge_telegraph(origin: Vector3, target_position: Vector3, warning_duration: float = 0.72) -> void:
 	_play_sfx("boss", 0.82)
 	# A bright floor lane gives the player a readable dodge window.
 	var offset := target_position - origin
@@ -1774,7 +1775,7 @@ func boss_charge_telegraph(origin: Vector3, target_position: Vector3) -> void:
 	lane.rotation.y = atan2(-offset.x, -offset.z)
 	add_child(lane)
 	var lane_tween := create_tween()
-	lane_tween.tween_property(lane_mat, "albedo_color:a", 0.12, 0.58)
+	lane_tween.tween_property(lane_mat, "albedo_color:a", 0.0, maxf(0.15, warning_duration))
 	lane_tween.tween_callback(lane.queue_free)
 
 func boss_charge_impact(origin: Vector3) -> void:
