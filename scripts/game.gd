@@ -28,6 +28,7 @@ var dash_touch_button: Button
 var nova_touch_button: Button
 var wave_label: Label
 var kills_label: Label
+var threat_label: Label
 var boss_bar: ProgressBar
 var boss_status_label: Label
 var combo_label: Label
@@ -681,6 +682,11 @@ func _build_hud() -> void:
 	wave_label.add_theme_font_size_override("font_size", 13 if hud_compact else 18)
 	wave_label.add_theme_color_override("font_color", Color(0.78, 0.86, 1.0))
 	top.add_child(wave_label)
+	threat_label = Label.new()
+	threat_label.name = "HudThreatCount"
+	threat_label.add_theme_font_size_override("font_size", 12 if hud_compact else 16)
+	threat_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.32))
+	top.add_child(threat_label)
 	kills_label = Label.new()
 	kills_label.add_theme_font_size_override("font_size", 12 if hud_compact else 17)
 	kills_label.add_theme_color_override("font_color", Color(0.58, 0.78, 0.96))
@@ -1361,6 +1367,12 @@ func _process(delta: float) -> void:
 	else:
 		wave_label.text = ("RIFT / W%02d" if hud_compact_layout else "RIFT  •  WAVE %02d") % wave
 	kills_label.text = ("K %03d" if hud_compact_layout else "SOULS  %03d") % total_kills
+	var living_threats := 0
+	for enemy: ForgeEnemy in enemies:
+		if is_instance_valid(enemy) and not enemy.dead:
+			living_threats += 1
+	var remaining_threats := wave_remaining + pending_enemy_spawns + living_threats
+	threat_label.text = ("FOES %02d" if hud_compact_layout else "HOSTILES  %02d") % remaining_threats
 	if (wave == 5 or (game_mode == "eclipse_siege" and wave == 10)) and enemies.size() > 0 and is_instance_valid(enemies[0]) and enemies[0].is_boss:
 		boss_bar.value = enemies[0].health
 		var warded := boss_is_guarded()
