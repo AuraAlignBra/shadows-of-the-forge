@@ -433,6 +433,23 @@ func _run_smoke_tests() -> void:
 	game._start_wave()
 	assert(game.wave == 5 and game.wave_remaining == 0, "Boss Rush must skip directly to the final encounter")
 	assert(game.message_label.text.begins_with("BOSS RUSH"), "Boss Rush must show its own mode introduction")
+	game.game_mode = "eclipse_siege"
+	game.wave = 4
+	game._start_wave()
+	assert(game.wave == 5 and game.wave_remaining == 0, "Eclipse Siege must open its first seal gate on wave five")
+	assert(game.message_label.text.begins_with("SEAL GATE 1"), "Eclipse Siege must identify its first seal encounter")
+	game.game_state = "won"
+	game.wave = 5
+	game.boss_defeated = true
+	game._start_wave()
+	assert(game.wave == 6 and game.wave_remaining == 16, "Eclipse Siege must resume with a full second-realm wave after its first seal")
+	assert(game.find_child("RealmTransitionFade", true, false) != null, "Eclipse Siege must conceal its realm change with a cinematic transition")
+	await create_timer(1.0, true).timeout
+	assert(game.story_chapter == 2 and game.find_child("HollowCrownMonolith", true, false) != null, "Eclipse Siege must move the actual world into the Hollow Crown after wave five")
+	game.wave = 9
+	game._start_wave()
+	assert(game.wave == 10 and game.wave_remaining == 0, "Eclipse Siege must reserve wave ten for its final seal boss")
+	assert(game.message_label.text.begins_with("SEAL GATE 2"), "Eclipse Siege must identify its final seal encounter")
 	current_stage = "campaign transition hazard cleanup"
 	game.story_chapter = 0
 	var campaign_hazard := Node3D.new()
