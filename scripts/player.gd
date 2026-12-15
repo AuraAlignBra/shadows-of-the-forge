@@ -109,7 +109,9 @@ func _build_body() -> void:
 	dash_ring.rotation.x = PI * 0.5
 	dash_ring.position = Vector3(0.0, 0.12, 0.0)
 	dash_ring.visible = false
-	body_root.add_child(dash_ring)
+	# Keep the wake outside the blinking invulnerability mesh hierarchy so its
+	# readability survives the dash's own i-frame flicker.
+	add_child(dash_ring)
 
 	var head := MeshInstance3D.new()
 	head_visual = head
