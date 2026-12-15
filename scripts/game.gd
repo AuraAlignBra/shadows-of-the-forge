@@ -908,7 +908,7 @@ func _toggle_pause() -> void:
 	pause_panel.add_theme_stylebox_override("panel", panel_style)
 	hud.add_child(pause_panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 12)
+	stack.add_theme_constant_override("separation", 8)
 	pause_panel.add_child(stack)
 	var heading := Label.new()
 	heading.text = "FORGE PAUSED"
