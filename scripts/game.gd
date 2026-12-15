@@ -687,6 +687,7 @@ func _build_hud() -> void:
 	combo_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
 	top.add_child(combo_label)
 	var pause_button := Button.new()
+	pause_button.name = "HudPauseButton"
 	hud_pause_button = pause_button
 	pause_button.text = "Ⅱ"
 	pause_button.custom_minimum_size = Vector2(40, 34) if hud_compact else Vector2(52, 36)
