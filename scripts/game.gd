@@ -1672,7 +1672,7 @@ func boss_phase_changed(boss: ForgeEnemy, phase: int) -> void:
 	_spawn_burst(boss.global_position + Vector3.UP * 1.5, phase_color, 24 if phase == 2 else 36)
 	if is_instance_valid(hud):
 		var banner := Label.new()
-		banner.name = "BossPhaseBanner"
+		banner.name = "BossPhaseBanner_Phase%s" % phase
 		banner.text = "PHASE %s   /   %s" % [phase_roman, CAMPAIGN_WORLD_SCRIPT.chapter_boss(_current_boss_chapter())]
 		banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
