@@ -1660,7 +1660,9 @@ func boss_telegraph(origin: Vector3, radius: float, warning_duration: float = 0.
 	var warning_tween := create_tween()
 	var flash_time := minf(0.12, maxf(0.06, warning_duration * 0.22))
 	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.72, flash_time)
-	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.0, maxf(0.12, warning_duration - flash_time))
+	var fade_time := maxf(0.12, warning_duration - flash_time)
+	warning_tween.tween_property(warning_mat, "albedo_color:a", 0.0, fade_time)
+	warning_tween.parallel().tween_property(warning_mat, "emission_energy_multiplier", 0.0, fade_time)
 	warning_tween.tween_callback(warning.queue_free)
 
 func boss_phase_changed(boss: ForgeEnemy, phase: int) -> void:
@@ -1775,7 +1777,9 @@ func boss_charge_telegraph(origin: Vector3, target_position: Vector3, warning_du
 	lane.rotation.y = atan2(-offset.x, -offset.z)
 	add_child(lane)
 	var lane_tween := create_tween()
-	lane_tween.tween_property(lane_mat, "albedo_color:a", 0.0, maxf(0.15, warning_duration))
+	var lane_fade_time := maxf(0.15, warning_duration)
+	lane_tween.tween_property(lane_mat, "albedo_color:a", 0.0, lane_fade_time)
+	lane_tween.parallel().tween_property(lane_mat, "emission_energy_multiplier", 0.0, lane_fade_time)
 	lane_tween.tween_callback(lane.queue_free)
 
 func boss_charge_impact(origin: Vector3) -> void:
