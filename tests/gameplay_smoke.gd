@@ -236,6 +236,21 @@ func _run_smoke_tests() -> void:
 	assert(player.attack_pose > 0.0, "Sword attack must animate the hero's weapon arm")
 	print("SMOKE: perfect dodge and riposte passed")
 
+	current_stage = "Nova impact confirmation"
+	var nova_target: Variant = enemy_script.new()
+	game.add_child(nova_target)
+	nova_target.setup(player, game, 0, false, 0)
+	nova_target.position = player.global_position + Vector3(0.0, 0.0, -2.0)
+	nova_target.health = 100
+	game.enemies.append(nova_target)
+	var nova_hitstop_before: int = game.hitstop_serial
+	game.player_special(player.global_position, 4.0, 20)
+	assert(nova_target.health == 80, "Nova must apply its area damage to enemies inside the pulse")
+	assert(game.hitstop_serial == nova_hitstop_before + 1, "A confirmed Nova hit must trigger one shared impact hit-stop")
+	assert(game.find_children("*", "Label3D", true, false).size() > 0, "Nova hits must display floating damage confirmation")
+	game.enemies.erase(nova_target)
+	nova_target.free()
+
 	current_stage = "evaded enemy telegraph recovery"
 	var windup_enemy: Variant = enemy_script.new()
 	game.add_child(windup_enemy)
