@@ -233,6 +233,16 @@ func _run_smoke_tests() -> void:
 	assert(player.attack_pose > 0.0, "Sword attack must animate the hero's weapon arm")
 	print("SMOKE: perfect dodge and riposte passed")
 
+	current_stage = "evaded enemy telegraph recovery"
+	var windup_enemy: Variant = enemy_script.new()
+	game.add_child(windup_enemy)
+	windup_enemy.setup(player, game, 0, false, 0)
+	windup_enemy.position = player.global_position + Vector3(0.0, 0.0, -12.0)
+	windup_enemy.attack_windup = 0.5
+	windup_enemy._physics_process(0.1)
+	assert(is_equal_approx(windup_enemy.attack_windup, 0.4), "An enemy telegraph must finish while the player evades outside melee range")
+	windup_enemy.free()
+
 	current_stage = "Ash Seer ranged attack"
 	var seer: Variant = enemy_script.new()
 	game.add_child(seer)
