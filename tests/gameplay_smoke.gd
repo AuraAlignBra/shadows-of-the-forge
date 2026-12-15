@@ -40,7 +40,7 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("Mode_RelicTrial", true, false) != null, "Relic Trial must be selectable as a distinct elite challenge")
 	assert(game.find_child("Mode_EclipseSiege", true, false) != null, "Eclipse Siege must be selectable as the ten-wave campaign gauntlet")
 	assert(game.find_child("ChapterSelect_2", true, false) != null, "The Hollow Crown chapter must have a selectable campaign entry")
-	assert(game.find_child("ChapterSelect_2", true, false).disabled, "The final story realm must remain locked until the campaign is earned")	
+	assert(game.find_child("ChapterSelect_2", true, false).disabled, "The final story realm must remain locked until the campaign is earned")
 	assert(game.find_child("CampaignModeMenu", true, false).size.x <= game.get_viewport().get_visible_rect().size.x, "Campaign menu must fit the active viewport width")
 	assert(game.find_children("BasilicaWaterRipple_*", "MeshInstance3D", true, false).is_empty(), "Ashen March must not contain Basilica water effects")
 	assert(game.find_child("CampaignModeMenu", true, false).find_child("ChapterSelect_0", true, false) != null, "Campaign menu must contain chapter select entries")
