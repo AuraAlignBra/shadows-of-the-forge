@@ -665,22 +665,27 @@ func _physics_process(delta: float) -> void:
 					game.enemy_heavy_telegraph(global_position, 2.9)
 				elif game and game.has_method("enemy_light_telegraph"):
 					game.enemy_light_telegraph(global_position, 1.85)
-		if attack_windup > 0.0:
-			attack_windup = maxf(0.0, attack_windup - delta)
-			var slam_radius := 5.2 + float(boss_phase - 1) * 0.8 + (1.15 if enemy_variant == 1 else 0.0)
-			if attack_windup <= 0.0 and distance <= (slam_radius if is_boss else (2.9 if enemy_variant == 2 else 2.0)):
-				if is_boss and boss_phase >= 2 and boss_attack_count % (3 if enemy_variant == 1 else 2) == 0:
-					boss_charge_time = 0.42 + (0.10 if enemy_variant == 0 else 0.0)
-					boss_charge_hit = false
-					attack_timer = maxf(attack_timer, 1.15)
-				elif is_boss and game and game.has_method("boss_slam"):
-					game.boss_slam(global_position, slam_radius, damage + (2 if enemy_variant == 1 else 0), boss_phase)
-				elif enemy_variant == 2 and game and game.has_method("enemy_heavy_slam"):
-					game.enemy_heavy_slam(global_position, 2.9, damage)
-				elif target.has_method("take_damage"):
-					target.take_damage(damage)
-				if not is_boss and enemy_variant == 1 and distance < 2.8 and game and game.has_method("enemy_lunge"):
-					game.enemy_lunge(self, (target.global_position - global_position).normalized())
+	if attack_windup > 0.0 and stagger_timer <= 0.0:
+		# Resolve the committed telegraph even if the player has moved out of
+		# melee range. The strike should miss cleanly, not freeze in mid-windup.
+		attack_windup = maxf(0.0, attack_windup - delta)
+		var slam_radius := 5.2 + float(boss_phase - 1) * 0.8 + (1.15 if enemy_variant == 1 else 0.0)
+		var current_offset := target.global_position - global_position
+		current_offset.y = 0.0
+		var current_distance := current_offset.length()
+		if attack_windup <= 0.0 and current_distance <= (slam_radius if is_boss else (2.9 if enemy_variant == 2 else 2.0)):
+			if is_boss and boss_phase >= 2 and boss_attack_count % (3 if enemy_variant == 1 else 2) == 0:
+				boss_charge_time = 0.42 + (0.10 if enemy_variant == 0 else 0.0)
+				boss_charge_hit = false
+				attack_timer = maxf(attack_timer, 1.15)
+			elif is_boss and game and game.has_method("boss_slam"):
+				game.boss_slam(global_position, slam_radius, damage + (2 if enemy_variant == 1 else 0), boss_phase)
+			elif enemy_variant == 2 and game and game.has_method("enemy_heavy_slam"):
+				game.enemy_heavy_slam(global_position, 2.9, damage)
+			elif target.has_method("take_damage"):
+				target.take_damage(damage)
+			if not is_boss and enemy_variant == 1 and current_distance < 2.8 and game and game.has_method("enemy_lunge"):
+				game.enemy_lunge(self, current_offset.normalized())
 	velocity.y -= 22.0 * delta
 	if is_on_floor():
 		velocity.y = -0.5
