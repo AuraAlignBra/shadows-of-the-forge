@@ -7,7 +7,7 @@
 - Added regression coverage for Nova area damage and impact feedback.
 - Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (Actions run [49490707885](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49490707885)). Physical-device playtesting remains outstanding.
 
-## 1.1.0 — Three-realms campaign update (in validation)
+## 1.1.0 — Three-realms campaign update (CI validated; device testing outstanding)
 
 ### Story campaign
 - Replaced the shared ruined-temple arena with three distinct locations: Ashen March, Drowned Basilica, and Hollow Crown.
