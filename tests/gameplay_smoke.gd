@@ -108,6 +108,16 @@ func _run_smoke_tests() -> void:
 	game._start_game()
 	await process_frame
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
+	current_stage = "readable enemy entrance telegraph"
+	var enemy_count_before_telegraph: int = game.enemies.size()
+	var pending_before_telegraph: int = game.pending_enemy_spawns
+	game._spawn_enemy()
+	assert(game.pending_enemy_spawns == pending_before_telegraph + 1, "Enemy spawn must remain pending during its warning window")
+	assert(game.find_child("EnemySpawnTelegraph", true, false) != null, "Enemy entrance must display a world-space warning ring")
+	await create_timer(0.78).timeout
+	assert(game.pending_enemy_spawns == pending_before_telegraph, "Enemy spawn warning must resolve its pending encounter count")
+	assert(game.enemies.size() >= enemy_count_before_telegraph + 1, "Enemy must materialize after the warning window")
+	print("SMOKE: readable enemy entrance telegraph passed")
 	assert(game.find_child("HudTopBackplate", true, false) != null, "Combat HUD must have a readable top information plate")
 	assert(game.find_child("HudVitalityBackplate", true, false) != null, "Combat HUD must have a distinct vitality plate")
 	game._apply_hud_compact_layout(true)
