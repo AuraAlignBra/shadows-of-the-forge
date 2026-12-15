@@ -32,6 +32,9 @@ var game: Node3D
 var blade: MeshInstance3D
 var blade_pivot: Node3D
 var body_root: Node3D
+var dash_ring: MeshInstance3D
+var dash_ring_material: StandardMaterial3D
+var dash_ring_tween: Tween
 var body_visual: MeshInstance3D
 var body_flash_material: StandardMaterial3D
 var cape_visual: MeshInstance3D
@@ -85,6 +88,28 @@ func _build_body() -> void:
 	body_mesh.material_override = body_flash_material
 	body_mesh.position.y = 1.0
 	body_root.add_child(body_mesh)
+
+	# A low-profile spectral wake makes every evasive dash readable on mobile.
+	dash_ring = MeshInstance3D.new()
+	dash_ring.name = "DashWakeRing"
+	var dash_ring_mesh := TorusMesh.new()
+	dash_ring_mesh.inner_radius = 0.72
+	dash_ring_mesh.outer_radius = 0.79
+	dash_ring_mesh.rings = 8
+	dash_ring_mesh.ring_segments = 32
+	dash_ring_material = StandardMaterial3D.new()
+	dash_ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dash_ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dash_ring_material.albedo_color = Color(0.12, 0.72, 1.0, 0.0)
+	dash_ring_material.emission_enabled = true
+	dash_ring_material.emission = Color(0.035, 0.42, 1.0)
+	dash_ring_material.emission_energy_multiplier = 2.0
+	dash_ring_mesh.material = dash_ring_material
+	dash_ring.mesh = dash_ring_mesh
+	dash_ring.rotation.x = PI * 0.5
+	dash_ring.position = Vector3(0.0, 0.12, 0.0)
+	dash_ring.visible = false
+	body_root.add_child(dash_ring)
 
 	var head := MeshInstance3D.new()
 	head_visual = head
@@ -392,6 +417,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("dash") and dash_cooldown <= 0.0:
 		dash_time = 0.2
 		dash_cooldown = dash_cooldown_duration
+		_play_dash_wake()
 		invulnerable_time = 0.28
 		if game and game.has_method("player_dash"):
 			game.player_dash(global_position, facing)
@@ -418,6 +444,23 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("special"):
 		special_attack()
 
+
+func _play_dash_wake() -> void:
+	if not is_instance_valid(dash_ring) or not is_instance_valid(dash_ring_material):
+		return
+	if dash_ring_tween and dash_ring_tween.is_running():
+		dash_ring_tween.kill()
+	dash_ring.visible = true
+	dash_ring.scale = Vector3.ONE * 0.42
+	dash_ring_material.albedo_color.a = 0.82
+	dash_ring_tween = create_tween()
+	dash_ring_tween.set_parallel(true)
+	dash_ring_tween.tween_property(dash_ring, "scale", Vector3.ONE * 2.35, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	dash_ring_tween.tween_property(dash_ring_material, "albedo_color:a", 0.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	dash_ring_tween.chain().tween_callback(func() -> void:
+		if is_instance_valid(dash_ring):
+			dash_ring.visible = false
+	)
 
 func _process(delta: float) -> void:
 	animation_clock += delta
