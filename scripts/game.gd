@@ -1623,7 +1623,9 @@ func _spawn_enemy() -> void:
 	var warning := create_tween()
 	warning.tween_property(marker, "scale", Vector3.ONE * 1.28, warning_duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	warning.parallel().tween_property(ring_material, "albedo_color:a", 0.0, warning_duration)
-	warning.tween_callback(func(): _complete_enemy_spawn(spawn_position, variant, marker, generation))
+	# A SceneTree timer owns the spawn deadline so the encounter cannot stall if
+	# a visual tween is interrupted by a scene transition or effect cleanup.
+	get_tree().create_timer(warning_duration, false).timeout.connect(func(): _complete_enemy_spawn(spawn_position, variant, marker, generation))
 
 
 func _complete_enemy_spawn(spawn_position: Vector3, variant: int, marker: MeshInstance3D, generation: int) -> void:
