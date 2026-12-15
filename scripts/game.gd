@@ -956,15 +956,24 @@ func _show_title() -> void:
 	var compact_layout: bool = viewport_size.x < 620.0
 	var menu_width := minf(480.0, maxf(240.0, viewport_size.x - 32.0))
 	message_label.add_theme_font_size_override("font_size", 20 if compact_layout else 24)
+	var menu_height := minf(490.0, maxf(260.0, viewport_size.y * 0.86))
+	var menu_scroll := ScrollContainer.new()
+	menu_scroll.name = "CampaignModeMenu"
+	menu_scroll.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	menu_scroll.offset_left = -menu_width * 0.5
+	menu_scroll.offset_top = -menu_height * 0.5
+	menu_scroll.offset_right = menu_width * 0.5
+	menu_scroll.offset_bottom = menu_height * 0.5
+	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	menu_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	menu_scroll.follow_focus = true
+	hud.add_child(menu_scroll)
 	var menu := VBoxContainer.new()
-	menu.name = "CampaignModeMenu"
-	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	menu.offset_left = -menu_width * 0.5
-	menu.offset_top = -245 if viewport_size.y >= 700.0 else -230
-	menu.offset_right = menu_width * 0.5
-	menu.offset_bottom = 245 if viewport_size.y >= 700.0 else 230
+	menu.name = "CampaignModeList"
+	menu.custom_minimum_size.x = menu_width
+	menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	menu.add_theme_constant_override("separation", 5 if compact_layout else 6)
-	hud.add_child(menu)
+	menu_scroll.add_child(menu)
 	var story_heading := Label.new()
 	story_heading.text = "STORY CAMPAIGN"
 	story_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
