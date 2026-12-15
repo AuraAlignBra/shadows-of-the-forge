@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 — Combat clarity and evasion polish (CI validated)
+- Fixed committed melee telegraphs so they finish cleanly when the player evades outside impact range; escaped strikes now miss instead of freezing.
+- Added regression coverage for dash-wake intensity restoration after perfect dodges.
+- Strengthened Nova hit confirmation with per-target damage numbers, localized impact bursts, and one shared hit-stop on confirmed hits.
+- Added regression coverage for Nova area damage and impact feedback.
+- Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (Actions run [49490707885](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49490707885)). Physical-device playtesting remains outstanding.
+
 ## 1.1.0 — Three-realms campaign update (in validation)
 
 ### Story campaign
