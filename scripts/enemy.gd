@@ -106,7 +106,10 @@ func _build_boss_signature() -> void:
 		halo.mesh = halo_mesh
 		halo.position = Vector3(0.0, 2.7, 0.12)
 		halo.rotation.x = PI * 0.5
+		halo.add_to_group("boss_signature_animated")
 		add_child(halo)
+		var halo_orbit := halo.create_tween().set_loops()
+		halo_orbit.tween_property(halo, "rotation:y", TAU, 18.0).from(halo.rotation.y).set_trans(Tween.TRANS_LINEAR)
 		for i in range(5):
 			var fin := MeshInstance3D.new()
 			fin.name = "MatriarchTideFin"
@@ -118,7 +121,13 @@ func _build_boss_signature() -> void:
 			var angle := TAU * float(i) / 5.0
 			fin.position = Vector3(cos(angle) * 0.95, 2.45 + float(i % 2) * 0.22, sin(angle) * 0.72)
 			fin.rotation.z = cos(angle) * 0.32
+			fin.add_to_group("boss_signature_animated")
 			add_child(fin)
+			var fin_sway := fin.create_tween().set_loops()
+			var fin_base_y := fin.position.y
+			fin_sway.tween_property(fin, "position:y", fin_base_y + 0.11, 1.35 + float(i % 3) * 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			fin_sway.parallel().tween_property(fin, "rotation:z", fin.rotation.z + 0.08, 1.35 + float(i % 3) * 0.18).set_trans(Tween.TRANS_SINE)
+			fin_sway.tween_property(fin, "position:y", fin_base_y - 0.04, 1.35 + float(i % 3) * 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	else:
 		var shard_count := 5 if enemy_variant == 0 else 7
 		for i in range(shard_count):
@@ -131,7 +140,16 @@ func _build_boss_signature() -> void:
 			var angle := TAU * float(i) / float(shard_count)
 			shard.position = Vector3(cos(angle) * 0.78, 3.85 + float(i % 2) * 0.12, sin(angle) * 0.78)
 			shard.rotation.z = cos(angle) * 0.22
+			shard.add_to_group("boss_signature_animated")
 			add_child(shard)
+			# The crown levitates in staggered rhythms, giving each guardian a living silhouette.
+			var shard_float := shard.create_tween().set_loops()
+			var shard_home_y := shard.position.y
+			var shard_lift := 0.12 + float(i % 3) * 0.035
+			var shard_duration := 1.45 + float(i % 4) * 0.16
+			shard_float.tween_property(shard, "position:y", shard_home_y + shard_lift, shard_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			shard_float.parallel().tween_property(shard, "rotation:y", shard.rotation.y + 0.28, shard_duration).set_trans(Tween.TRANS_SINE)
+			shard_float.tween_property(shard, "position:y", shard_home_y - shard_lift * 0.45, shard_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _build_enemy() -> void:
 	var torso := MeshInstance3D.new()
