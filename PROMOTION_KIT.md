@@ -21,7 +21,7 @@ Chain directional sword strikes into heavy finishers. Dash through attacks to ea
 - Chapter guardians with unique silhouettes, health profiles, and attack pressure.
 - Ashen March burnt forest and watch-fort; Drowned Basilica flooded nave, cathedral ribs and animated water; Hollow Crown floating citadel, void islands and throne.
 - Chapter-specific environmental threats: cinder eruptions, tidal surges, and void implosions.
-- Three-stage sword combos, heavy finishers, hit-stop, floating damage feedback and impact reactions.
+- Three-stage sword combos, heavy finishers, Nova area-hit confirmation, hit-stop, floating damage feedback and impact reactions.
 - Dash evasion with perfect-dodge riposte rewards.
 - Nova ability, healing shards, and permanent forge blessings.
 - Swift flankers, armored brutes, ranged Ash Seers, and royal ward sentinels.
@@ -35,7 +35,7 @@ The Forge is changing.
 
 **Shadows of the Forge** is growing beyond its original arena into a three-realm dark-fantasy campaign. Travel through the Ashen March, Drowned Basilica, and Hollow Crown, face three distinct guardians, and choose between Story Campaign, Rift Survival, and Boss Rush.
 
-Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (build [49476432973](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49476432973)). Physical-device testing is still outstanding. Promote it as an automated-test-passed beta, not as a device-verified release.
+Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (build [49490707885](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49490707885), source commit `e4db3631235ae2e189a6f94dce679518ad79015f`). Physical-device testing is still outstanding. Promote it as an automated-test-passed beta, not as a device-verified release.
 
 ## Honest release status
 
