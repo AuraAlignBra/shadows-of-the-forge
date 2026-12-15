@@ -15,6 +15,7 @@ var total_kills := 0
 var game_state := "menu"
 var spawn_timer := 0.0
 var wave_remaining := 0
+var pending_enemy_spawns := 0
 var boss_spawned := false
 var boss_defeated := false
 var result_panel: PanelContainer
@@ -1107,6 +1108,7 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 	boss_defeated = false
 	wave_transition = false
 	wave_remaining = 0
+	pending_enemy_spawns = 0
 	spawn_timer = 0.0
 	combo_count = 0
 	combo_timer = 0.0
@@ -1339,9 +1341,9 @@ func _process(delta: float) -> void:
 			_spawn_enemy()
 			wave_remaining -= 1
 			spawn_timer = maxf(0.45, 1.25 - wave * 0.035)
-	if (wave == 5 or (game_mode == "eclipse_siege" and wave == 10)) and not boss_spawned and wave_remaining == 0:
+	if (wave == 5 or (game_mode == "eclipse_siege" and wave == 10)) and not boss_spawned and wave_remaining == 0 and pending_enemy_spawns == 0:
 		_spawn_boss()
-	if wave_remaining == 0 and enemies.is_empty() and not wave_transition:
+	if wave_remaining == 0 and pending_enemy_spawns == 0 and enemies.is_empty() and not wave_transition:
 		if wave < 5 or (game_mode == "eclipse_siege" and wave == 5 and boss_defeated):
 			wave_transition = true
 			_show_upgrade_choice()
@@ -1576,11 +1578,50 @@ func _roll_enemy_variant() -> int:
 func _spawn_enemy() -> void:
 	if not is_instance_valid(player):
 		return
-	var enemy: ForgeEnemy = ENEMY_SCRIPT.new()
 	var angle := rng.randf_range(0.0, TAU)
 	var radius := rng.randf_range(14.0, 20.0)
-	enemy.position = Vector3(cos(angle) * radius, 0.2, sin(angle) * radius)
+	var spawn_position := Vector3(cos(angle) * radius, 0.2, sin(angle) * radius)
 	var variant := _roll_enemy_variant()
+	var generation := run_generation
+	pending_enemy_spawns += 1
+
+	# Give the player a readable, world-space warning before an enemy enters.
+	# This replaces surprise spawns with a dodgeable combat beat.
+	var marker := MeshInstance3D.new()
+	marker.name = "EnemySpawnTelegraph"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.62
+	ring_mesh.outer_radius = 0.76
+	ring_mesh.rings = 8
+	ring_mesh.ring_segments = 32
+	var ring_material := StandardMaterial3D.new()
+	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_material.albedo_color = Color(1.0, 0.19, 0.055, 0.88)
+	ring_material.emission_enabled = true
+	ring_material.emission = Color(1.0, 0.075, 0.018)
+	ring_material.emission_energy_multiplier = 2.1
+	ring_mesh.material = ring_material
+	marker.mesh = ring_mesh
+	marker.position = Vector3(spawn_position.x, 0.12, spawn_position.z)
+	marker.rotation.x = PI * 0.5
+	marker.scale = Vector3.ONE * 0.62
+	add_child(marker)
+	var warning_duration := 0.42 if reduced_effects_enabled else 0.62
+	var warning := create_tween()
+	warning.tween_property(marker, "scale", Vector3.ONE * 1.28, warning_duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	warning.parallel().tween_property(ring_material, "albedo_color:a", 0.0, warning_duration)
+	warning.tween_callback(func(): _complete_enemy_spawn(spawn_position, variant, marker, generation))
+
+
+func _complete_enemy_spawn(spawn_position: Vector3, variant: int, marker: MeshInstance3D, generation: int) -> void:
+	if is_instance_valid(marker):
+		marker.queue_free()
+	pending_enemy_spawns = maxi(0, pending_enemy_spawns - 1)
+	if generation != run_generation or game_state != "playing" or not is_instance_valid(player):
+		return
+	var enemy: ForgeEnemy = ENEMY_SCRIPT.new()
+	enemy.position = spawn_position
 	add_child(enemy)
 	enemy.setup(player, self, maxi(0, wave - 1) + story_chapter + (2 if game_mode == "trial" else 0), false, variant)
 	enemies.append(enemy)
