@@ -2184,6 +2184,7 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 		active_combo_stage = int(player.combo_stage)
 	_spawn_slash_arc(origin, direction, finisher, active_combo_stage)
 	var active_enemies: Array[ForgeEnemy] = enemies.duplicate()
+	var confirmed_hits := 0
 	for enemy: ForgeEnemy in active_enemies:
 		if not is_instance_valid(enemy):
 			enemies.erase(enemy)
@@ -2200,13 +2201,17 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 			enemy.take_hit(damage, knock * (2.0 if finisher else 1.0))
 			_play_sfx("impact", 0.84 if finisher else rng.randf_range(0.96, 1.12))
 			_spawn_damage_number(enemy.global_position, damage, finisher)
-			combat_hitstop(0.065 if finisher else 0.038, 0.12 if finisher else 0.22)
+			confirmed_hits += 1
 			combo_count += 1
 			combo_timer = 2.2
 			camera_shake = maxf(camera_shake, 0.34 if finisher else 0.12)
 			if finisher:
 				camera_fov_kick = maxf(camera_fov_kick, 3.0)
 			_spawn_burst(enemy.global_position + Vector3.UP, Color(1.0, 0.48, 0.16) if finisher else Color(0.2, 0.7, 1.0), 16 if finisher else 7)
+	# One attack is one impact beat. Aggregate the targets so a wide finisher
+	# does not repeatedly reset hit-stop and weaken its own impact pause.
+	if confirmed_hits > 0:
+		combat_hitstop(0.065 if finisher else 0.038, 0.12 if finisher else 0.22)
 
 func _enemy_death_impact(origin: Vector3, variant: int) -> void:
 	var soul_color := Color(0.16, 0.62, 1.0)
