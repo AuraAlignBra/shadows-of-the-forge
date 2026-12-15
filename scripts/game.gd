@@ -2199,7 +2199,6 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 		if distance <= reach and (distance < 0.1 or direction.dot(offset.normalized()) > 0.12):
 			var knock: Vector3 = offset.normalized()
 			enemy.take_hit(damage, knock * (2.0 if finisher else 1.0))
-			_play_sfx("impact", 0.84 if finisher else rng.randf_range(0.96, 1.12))
 			_spawn_damage_number(enemy.global_position, damage, finisher)
 			confirmed_hits += 1
 			combo_count += 1
@@ -2211,6 +2210,10 @@ func player_attack(origin: Vector3, direction: Vector3, reach: float, damage: in
 	# One attack is one impact beat. Aggregate the targets so a wide finisher
 	# does not repeatedly reset hit-stop and weaken its own impact pause.
 	if confirmed_hits > 0:
+		# A single layered impact cue keeps multi-target swings punchy without
+		# stacking several identical sound voices on top of one another.
+		var impact_pitch := 0.84 if finisher else (0.92 if confirmed_hits > 1 else rng.randf_range(0.96, 1.12))
+		_play_sfx("impact", impact_pitch)
 		combat_hitstop(0.065 if finisher else 0.038, 0.12 if finisher else 0.22)
 
 func _enemy_death_impact(origin: Vector3, variant: int) -> void:
