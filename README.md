@@ -28,7 +28,7 @@ Each chapter has its own architecture, lighting, enemy composition, environmenta
 - Nova with Q / NOVA.
 - Swift flankers, armored brutes, and ranged Ash Seers use different pressure patterns.
 - Guardians have distinct health, attack cadence, animated signature silhouettes, phase escalation banners, expanding shockwaves, and telegraphed attacks.
-- Floating damage numbers, hit-stop, impact reactions, healing shards, and original synthesized combat audio support combat readability.
+- Floating damage numbers, confirmed Nova hit markers, shared impact hit-stop, impact reactions, healing shards, and original synthesized combat audio support combat readability.
 - Permanent forge blessings improve damage, vitality, movement, Nova, or soul leech.
 
 ## Android build
@@ -42,4 +42,4 @@ GitHub Actions → **Build Android APK** exports an ARM64 debug APK as the shado
 
 ## Release status
 
-Latest automated gameplay validation and ARM64 Android export passed on 15 December 2026 (GitHub Actions run [49476432973](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49476432973)). Physical Android installation and playtesting are still outstanding; do not claim device-tested performance or final release readiness yet. The CI APK is debug-signed for sideloading; Google Play release requires a private signing key and release AAB.
+Latest automated gameplay validation and ARM64 Android export passed on 15 December 2026 (GitHub Actions run [49490707885](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49490707885), source commit `e4db3631235ae2e189a6f94dce679518ad79015f`). Physical Android installation and playtesting are still outstanding; do not claim device-tested performance or final release readiness yet. The CI APK is debug-signed for sideloading; Google Play release requires a private signing key and release AAB.
