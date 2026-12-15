@@ -824,10 +824,12 @@ func _add_touch_button(parent: Control, caption: String, action: String, pos: Ve
 	if viewport_size.x < 720.0:
 		# Stack the three right-hand actions when their original desktop spacing
 		# would collapse on narrow phones or compact landscape screens.
-		match action:
-			"dash": anchor_y = 0.48
-			"special": anchor_y = 0.68
-			"attack": anchor_y = 0.88
+		if action == "dash":
+			anchor_y = 0.48
+		elif action == "special":
+			anchor_y = 0.68
+		elif action == "attack":
+			anchor_y = 0.88
 	button.anchor_top = anchor_y
 	button.anchor_bottom = anchor_y
 	button.offset_top = -dimensions.y * 0.5
