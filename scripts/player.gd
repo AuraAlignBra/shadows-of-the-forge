@@ -447,6 +447,25 @@ func _physics_process(delta: float) -> void:
 		special_attack()
 
 
+func _play_perfect_dodge_wake() -> void:
+	if not is_instance_valid(dash_ring) or not is_instance_valid(dash_ring_material):
+		return
+	if dash_ring_tween and dash_ring_tween.is_running():
+		dash_ring_tween.kill()
+	dash_ring.visible = true
+	dash_ring.scale = Vector3.ONE * 0.72
+	dash_ring_material.albedo_color = Color(1.0, 0.76, 0.24, 0.96)
+	dash_ring_material.emission = Color(1.0, 0.42, 0.055)
+	dash_ring_material.emission_energy_multiplier = 3.2
+	dash_ring_tween = create_tween()
+	dash_ring_tween.set_parallel(true)
+	dash_ring_tween.tween_property(dash_ring, "scale", Vector3.ONE * 2.8, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	dash_ring_tween.tween_property(dash_ring_material, "albedo_color:a", 0.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	dash_ring_tween.chain().tween_callback(func() -> void:
+		if is_instance_valid(dash_ring):
+			dash_ring.visible = false
+	)
+
 func _play_dash_wake() -> void:
 	if not is_instance_valid(dash_ring) or not is_instance_valid(dash_ring_material):
 		return
@@ -454,7 +473,8 @@ func _play_dash_wake() -> void:
 		dash_ring_tween.kill()
 	dash_ring.visible = true
 	dash_ring.scale = Vector3.ONE * 0.42
-	dash_ring_material.albedo_color.a = 0.82
+	dash_ring_material.albedo_color = Color(0.12, 0.72, 1.0, 0.82)
+	dash_ring_material.emission = Color(0.035, 0.42, 1.0)
 	dash_ring_tween = create_tween()
 	dash_ring_tween.set_parallel(true)
 	dash_ring_tween.tween_property(dash_ring, "scale", Vector3.ONE * 2.35, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -553,6 +573,7 @@ func take_damage(amount: int) -> void:
 		if dash_time > 0.0 and perfect_dodge_lockout <= 0.0:
 			perfect_dodge_lockout = 0.7
 			riposte_bonus = 0.65
+			_play_perfect_dodge_wake()
 			if game and game.has_method("player_perfect_dodge"):
 				game.player_perfect_dodge(global_position)
 		return
