@@ -114,6 +114,8 @@ func _run_smoke_tests() -> void:
 	var mastery_save := ConfigFile.new()
 	assert(mastery_save.load(game.save_path) == OK, "Mastery purchases must persist to the player save")
 	assert(int(mastery_save.get_value("mastery", "blade_rank", 0)) == 1, "Mastery rank must survive a restart")
+	mastery_button.free()
+	mastery_wallet.free()
 	print("SMOKE: persistent Forge mastery economy passed")
 
 	current_stage = "start run"
