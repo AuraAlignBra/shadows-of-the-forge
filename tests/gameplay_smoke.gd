@@ -244,6 +244,10 @@ func _run_smoke_tests() -> void:
 	windup_enemy.attack_windup = 0.5
 	windup_enemy._physics_process(0.1)
 	assert(is_equal_approx(windup_enemy.attack_windup, 0.4), "An enemy telegraph must finish while the player evades outside melee range")
+	var health_before_evaded_strike: int = player.health
+	windup_enemy._physics_process(0.5)
+	assert(is_zero_approx(windup_enemy.attack_windup), "An evaded melee telegraph must resolve instead of remaining permanently committed")
+	assert(player.health == health_before_evaded_strike, "A melee strike must miss cleanly when the player has escaped its impact radius")
 	windup_enemy.free()
 
 	current_stage = "Ash Seer ranged attack"
