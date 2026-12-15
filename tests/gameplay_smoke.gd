@@ -44,6 +44,7 @@ func _run_smoke_tests() -> void:
 	assert(game.find_child("CampaignModeMenu", true, false).size.x <= game.get_viewport().get_visible_rect().size.x, "Campaign menu must fit the active viewport width")
 	assert(game.find_child("CampaignModeMenu", true, false) is ScrollContainer, "Campaign menu must remain scrollable on short mobile screens")
 	assert(game.find_child("CampaignModeMenu", true, false).size.y <= game.get_viewport().get_visible_rect().size.y, "Campaign menu must stay within the active viewport height")
+	assert(game.find_child("CampaignModeMenu", true, false).offset_top + game.get_viewport().get_visible_rect().size.y * 0.5 >= 124.0, "Campaign menu must stay below the title banner on short screens")
 	assert(game.find_child("CampaignModeList", true, false) != null, "Scrollable campaign menu must retain its full list of chapter and mode choices")
 	assert(game.find_children("BasilicaWaterRipple_*", "MeshInstance3D", true, false).is_empty(), "Ashen March must not contain Basilica water effects")
 	assert(game.find_child("CampaignModeMenu", true, false).find_child("ChapterSelect_0", true, false) != null, "Campaign menu must contain chapter select entries")
