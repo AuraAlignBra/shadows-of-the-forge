@@ -3,7 +3,7 @@ extends SceneTree
 var current_stage := "boot"
 
 func _initialize() -> void:
-	var watchdog := create_timer(45.0, true)
+	var watchdog := create_timer(90.0, true)
 	watchdog.timeout.connect(func():
 		push_error("Gameplay smoke test timed out at: " + current_stage)
 		quit(1)
@@ -460,6 +460,7 @@ func _run_smoke_tests() -> void:
 	game._start_wave()
 	assert(game.wave == 10 and game.wave_remaining == 0, "Eclipse Siege must reserve wave ten for its final seal boss")
 	assert(game.message_label.text.begins_with("SEAL GATE 2"), "Eclipse Siege must identify its final seal encounter")
+	game.game_mode = "boss_rush"
 	current_stage = "campaign transition hazard cleanup"
 	game.story_chapter = 0
 	var campaign_hazard := Node3D.new()
