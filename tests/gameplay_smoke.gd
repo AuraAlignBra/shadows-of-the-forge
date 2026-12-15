@@ -157,6 +157,12 @@ func _run_smoke_tests() -> void:
 	assert(not game.screen_shake_enabled and shake_option.text == "SCREEN SHAKE: OFF", "Screen-shake preference must apply immediately")
 	effects_option.pressed.emit()
 	assert(game.reduced_effects_enabled and effects_option.text == "VISUAL EFFECTS: REDUCED", "Reduced visual effects must apply immediately")
+	game._spawn_burst(Vector3.ZERO, Color.WHITE, 12)
+	var reduced_bursts: Array = game.get_children().filter(func(node): return node is GPUParticles3D)
+	assert(not reduced_bursts.is_empty() and reduced_bursts.back().amount == 4, "Reduced-effects mode must lower burst particle load")
+	var saved_preferences := ConfigFile.new()
+	assert(saved_preferences.load(game.save_path) == OK, "Accessibility preferences must persist to the local save file")
+	assert(not bool(saved_preferences.get_value("settings", "screen_shake_enabled", true)) and bool(saved_preferences.get_value("settings", "reduced_effects_enabled", false)), "Accessibility preferences must survive restarting the game")
 	game._resume_game()
 	var player: Variant = game.player
 	player.dash_cooldown = 0.8
