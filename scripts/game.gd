@@ -2017,12 +2017,23 @@ func player_special(origin: Vector3, radius: float, damage: int) -> void:
 	pulse_tween.tween_property(pulse, "scale", Vector3.ONE * radius, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	pulse_tween.parallel().tween_property(pulse_mat, "albedo_color:a", 0.0, 0.38)
 	pulse_tween.tween_callback(pulse.queue_free)
+	var confirmed_hits := 0
 	for enemy: ForgeEnemy in enemies.duplicate():
-		if is_instance_valid(enemy):
-			var offset: Vector3 = enemy.global_position - origin
-			offset.y = 0.0
-			if offset.length() <= radius:
-				enemy.take_hit(damage, offset.normalized() * 2.8)
+		if not is_instance_valid(enemy) or enemy.dead:
+			continue
+		if enemy.is_boss and boss_is_guarded():
+			continue
+		var offset: Vector3 = enemy.global_position - origin
+		offset.y = 0.0
+		if offset.length() <= radius:
+			enemy.take_hit(damage, offset.normalized() * 2.8)
+			confirmed_hits += 1
+			_spawn_damage_number(enemy.global_position, damage, true)
+			_spawn_burst(enemy.global_position + Vector3.UP * 0.85, Color(0.16, 0.66, 1.0), 9)
+	if confirmed_hits > 0:
+		_play_sfx("impact", 0.88)
+		combat_hitstop(0.055, 0.18)
+		camera_shake = maxf(camera_shake, 0.72)
 
 func _spawn_burst(pos: Vector3, tint: Color, amount: int) -> void:
 	var particles := GPUParticles3D.new()
