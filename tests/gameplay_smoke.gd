@@ -106,6 +106,9 @@ func _run_smoke_tests() -> void:
 	assert(game.kills_label.get_theme_font_size("font_size") == 17, "Expanded HUD must restore kill-counter typography")
 	assert(game.combo_label.get_theme_font_size("font_size") == 18, "Expanded HUD must restore combo typography")
 	assert(game.message_label.get_theme_font_size("font_size") == 30, "Expanded HUD must restore full-size combat messages")
+	assert(game.hud_top_row.get_theme_constant_override("separation") == 18, "Expanded HUD must restore top-row spacing")
+	var hud_pause := game.find_child("HudPauseButton", true, false) as Button
+	assert(is_instance_valid(hud_pause) and hud_pause.custom_minimum_size == Vector2(52, 36), "Expanded HUD must restore the full-size pause control")
 	assert(game.find_child("attack_touch_button", true, false) != null, "Touch combat controls must expose a strike button")
 	assert(game.find_child("dash_touch_button", true, false) != null, "Touch combat controls must expose a dash button")
 	assert(game.find_child("special_touch_button", true, false) != null, "Touch combat controls must expose a Nova button")
