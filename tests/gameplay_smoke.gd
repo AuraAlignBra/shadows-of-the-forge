@@ -109,6 +109,12 @@ func _run_smoke_tests() -> void:
 	await process_frame
 	assert(str(game.game_state) == "playing", "Start button path must enter gameplay")
 	current_stage = "readable enemy entrance telegraph"
+	var saved_wave_remaining: int = game.wave_remaining
+	var saved_spawn_timer: float = game.spawn_timer
+	var saved_wave_transition: bool = game.wave_transition
+	game.wave_remaining = 0
+	game.spawn_timer = 99.0
+	game.wave_transition = true
 	var enemy_count_before_telegraph: int = game.enemies.size()
 	var pending_before_telegraph: int = game.pending_enemy_spawns
 	game._spawn_enemy()
@@ -117,6 +123,9 @@ func _run_smoke_tests() -> void:
 	await create_timer(0.78).timeout
 	assert(game.pending_enemy_spawns == pending_before_telegraph, "Enemy spawn warning must resolve its pending encounter count")
 	assert(game.enemies.size() >= enemy_count_before_telegraph + 1, "Enemy must materialize after the warning window")
+	game.wave_remaining = saved_wave_remaining
+	game.spawn_timer = saved_spawn_timer
+	game.wave_transition = saved_wave_transition
 	print("SMOKE: readable enemy entrance telegraph passed")
 	assert(game.find_child("HudTopBackplate", true, false) != null, "Combat HUD must have a readable top information plate")
 	assert(game.find_child("HudThreatCount", true, false) != null, "Combat HUD must expose a live encounter threat counter")
