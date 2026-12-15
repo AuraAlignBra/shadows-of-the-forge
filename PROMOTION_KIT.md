@@ -25,8 +25,9 @@ Chain directional sword strikes into heavy finishers. Dash through attacks to ea
 - Dash evasion with perfect-dodge riposte rewards.
 - Nova ability, healing shards, and permanent forge blessings.
 - Swift flankers, armored brutes, ranged Ash Seers, and royal ward sentinels.
-- Rift Survival and Boss Rush modes in addition to Story Campaign.
-- Touch-first mobile controls and saved chapter unlocks.
+- Four additional ways to play beyond the linked Story Campaign: Rift Survival, Boss Rush, the no-free-healing Relic Trial, and the ten-wave Eclipse Siege with two seal gates.
+- Touch-first mobile controls, buffered strike input for responsive combo timing, and saved chapter unlocks.
+- Guardian phase escalation feedback, animated boss signatures, and distinct arena landmarks for each story realm.
 
 ## Beta announcement
 
@@ -34,7 +35,7 @@ The Forge is changing.
 
 **Shadows of the Forge** is growing beyond its original arena into a three-realm dark-fantasy campaign. Travel through the Ashen March, Drowned Basilica, and Hollow Crown, face three distinct guardians, and choose between Story Campaign, Rift Survival, and Boss Rush.
 
-The campaign update is still being validated. Public promotion should wait until the latest Android build passes automated validation and has been tested on physical devices.
+Automated gameplay validation and Android ARM64 export passed on 15 December 2026 (build [49476432973](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49476432973)). Physical-device testing is still outstanding. Promote it as an automated-test-passed beta, not as a device-verified release.
 
 ## Honest release status
 
@@ -42,7 +43,8 @@ The campaign update is still being validated. Public promotion should wait until
 - Android target: ARM64.
 - Renderer: GL Compatibility.
 - Package: com.atum.shadowsforge.
-- No claim of device-tested performance or public-release readiness is made until physical Android testing is complete.
+- Automated gameplay smoke tests and Android APK export/signature verification passed on 15 December 2026.
+- Physical-device testing has not yet been completed; do not claim device-tested performance or final public-release readiness.
 - A debug-signed APK is for direct sideloading only, not a Google Play production release.
 - A production Play release still requires a private release signing key, a release AAB, store assets, a privacy policy, and Play Console completion.
 

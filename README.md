@@ -16,7 +16,9 @@ Each chapter has its own architecture, lighting, enemy composition, environmenta
 
 - **Story Campaign:** three linked chapters, five escalating waves per chapter, forge blessings between waves, and a unique guardian finale.
 - **Rift Survival:** a standalone five-wave challenge ending in a guardian encounter.
-- **Boss Rush:** skip directly to the Hollow King and his two royal sentinels.
+- **Boss Rush:** skip the campaign waves and face the Hollow King with his royal sentinels.
+- **Relic Trial:** an elite gauntlet with no automatic between-wave healing or free stat growth; manage your resources and survive the heavier enemy pressure.
+- **Eclipse Siege:** a ten-wave campaign gauntlet with two seal gates; cross from the Ashen March into the Hollow Crown and defeat both guardian encounters.
 
 ## Combat
 
@@ -25,7 +27,7 @@ Each chapter has its own architecture, lighting, enemy composition, environmenta
 - Dash with Shift / DASH. A perfectly timed dodge charges the next strike into a riposte.
 - Nova with Q / NOVA.
 - Swift flankers, armored brutes, and ranged Ash Seers use different pressure patterns.
-- Guardians have distinct health, attack cadence, visual signatures, phase changes, and telegraphed attacks.
+- Guardians have distinct health, attack cadence, animated signature silhouettes, phase escalation banners, expanding shockwaves, and telegraphed attacks.
 - Floating damage numbers, hit-stop, impact reactions, healing shards, and original synthesized combat audio support combat readability.
 - Permanent forge blessings improve damage, vitality, movement, Nova, or soul leech.
 
@@ -40,4 +42,4 @@ GitHub Actions → **Build Android APK** exports an ARM64 debug APK as the shado
 
 ## Release status
 
-The campaign update is under validation. Do not treat it as promotion-ready until the latest gameplay tests and Android export pass, and the APK has been exercised on physical Android hardware. The CI APK is debug-signed for sideloading; Google Play release requires a private signing key and release AAB.
+Latest automated gameplay validation and ARM64 Android export passed on 15 December 2026 (GitHub Actions run [49476432973](https://github.com/AuraAlignBra/shadows-of-the-forge/actions/runs/49476432973)). Physical Android installation and playtesting are still outstanding; do not claim device-tested performance or final release readiness yet. The CI APK is debug-signed for sideloading; Google Play release requires a private signing key and release AAB.
