@@ -819,16 +819,26 @@ func _add_touch_button(parent: Control, caption: String, action: String, pos: Ve
 	button.focus_mode = Control.FOCUS_NONE
 	button.text = caption
 	button.size = dimensions
-	var anchor_x := pos.x / 1280.0
+	var viewport_size := get_viewport().get_visible_rect().size
 	var anchor_y := pos.y / 720.0
-	button.anchor_left = anchor_x
-	button.anchor_right = anchor_x
 	button.anchor_top = anchor_y
 	button.anchor_bottom = anchor_y
-	button.offset_left = -dimensions.x * 0.5
-	button.offset_right = dimensions.x * 0.5
 	button.offset_top = -dimensions.y * 0.5
 	button.offset_bottom = dimensions.y * 0.5
+	if pos.x >= 900.0:
+		# Right-edge anchoring keeps the strike, dash and Nova controls inside
+		# narrow portrait and compact landscape viewports instead of clipping.
+		var right_margin := maxf(14.0, (1280.0 - pos.x - dimensions.x * 0.5) * minf(1.0, viewport_size.x / 1280.0))
+		button.anchor_left = 1.0
+		button.anchor_right = 1.0
+		button.offset_left = -right_margin - dimensions.x
+		button.offset_right = -right_margin
+	else:
+		var anchor_x := pos.x / 1280.0
+		button.anchor_left = anchor_x
+		button.anchor_right = anchor_x
+		button.offset_left = -dimensions.x * 0.5
+		button.offset_right = dimensions.x * 0.5
 	button.modulate = Color(0.92, 0.97, 1.0, 1.0)
 	button.add_theme_font_size_override("font_size", 17)
 	button.add_theme_color_override("font_color", Color(0.78, 0.91, 1.0))
