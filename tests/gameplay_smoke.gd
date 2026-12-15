@@ -261,12 +261,13 @@ func _run_smoke_tests() -> void:
 		melee_target.health = 100
 		game.enemies.append(melee_target)
 		melee_targets.append(melee_target)
+	var damage_labels_before: Array = game.get_children().filter(func(node): return node is Label3D and node.text == "20")
 	var melee_hitstop_before: int = game.hitstop_serial
 	var combo_before_melee: int = game.combo_count
 	game.player_attack(player.global_position, Vector3(0.0, 0.0, -1.0), 3.2, 20, false, 2)
 	assert(game.combo_count == combo_before_melee + 2, "One melee swing must register every enemy caught in its arc")
 	assert(game.hitstop_serial == melee_hitstop_before + 1, "A multi-target melee swing must create one shared hit-stop beat, not reset it per target")
-	var damage_labels: Array = game.get_children().filter(func(node): return node is Label3D and node.text == "20")
+	var damage_labels: Array = game.get_children().filter(func(node): return node is Label3D and node.text == "20" and not damage_labels_before.has(node))
 	assert(damage_labels.size() == 2, "Each confirmed melee target must receive a damage number")
 	if damage_labels.size() == 2:
 		assert(not damage_labels[0].position.is_equal_approx(damage_labels[1].position), "Simultaneous damage numbers must occupy distinct readable positions")
