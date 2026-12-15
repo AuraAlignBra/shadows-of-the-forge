@@ -29,6 +29,7 @@ var nova_touch_button: Button
 var wave_label: Label
 var kills_label: Label
 var threat_label: Label
+var shard_label: Label
 var boss_bar: ProgressBar
 var boss_status_label: Label
 var combo_label: Label
@@ -40,6 +41,10 @@ var upgrade_panel: PanelContainer
 var pause_panel: PanelContainer
 var best_wave := 0
 var best_souls := 0
+var forge_shards := 0
+var blade_mastery_rank := 0
+var vitality_mastery_rank := 0
+var dash_mastery_rank := 0
 var save_path := "user://forge_save.cfg"
 var message_label: Label
 var camera: Camera3D
@@ -691,6 +696,11 @@ func _build_hud() -> void:
 	kills_label.add_theme_font_size_override("font_size", 12 if hud_compact else 17)
 	kills_label.add_theme_color_override("font_color", Color(0.58, 0.78, 0.96))
 	top.add_child(kills_label)
+	shard_label = Label.new()
+	shard_label.name = "HudShardWallet"
+	shard_label.add_theme_font_size_override("font_size", 12 if hud_compact else 15)
+	shard_label.add_theme_color_override("font_color", Color(0.94, 0.72, 0.36))
+	top.add_child(shard_label)
 	combo_label = Label.new()
 	combo_label.add_theme_font_size_override("font_size", 13 if hud_compact else 18)
 	combo_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
@@ -1080,6 +1090,64 @@ func _show_title() -> void:
 	eclipse_siege.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
 	eclipse_siege.pressed.connect(_start_game.bind(0, "eclipse_siege"))
 	menu.add_child(eclipse_siege)
+	_add_forge_mastery_shop(menu, menu_width, compact_layout)
+
+func _mastery_cost(rank: int) -> int:
+	return 30 + rank * 25
+
+func _add_forge_mastery_shop(menu: VBoxContainer, menu_width: float, compact_layout: bool) -> void:
+	var heading := Label.new()
+	heading.text = "THE FORGE / PERMANENT MASTERY"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 15 if compact_layout else 17)
+	heading.add_theme_color_override("font_color", Color(0.92, 0.62, 0.32))
+	menu.add_child(heading)
+	var wallet := Label.new()
+	wallet.name = "ForgeShardWallet"
+	wallet.text = "ASHEN SHARDS  •  %d" % forge_shards
+	wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	wallet.add_theme_color_override("font_color", Color(0.72, 0.84, 1.0))
+	menu.add_child(wallet)
+	var upgrades := [
+		{"kind": "blade", "name": "TEMPERED EDGE", "rank": blade_mastery_rank, "benefit": "+3 starting sword damage"},
+		{"kind": "vitality", "name": "EMBER HEART", "rank": vitality_mastery_rank, "benefit": "+10 starting maximum vitality"},
+		{"kind": "dash", "name": "PHANTOM TRAINING", "rank": dash_mastery_rank, "benefit": "Dash recovers 0.06s faster"}
+	]
+	for upgrade: Dictionary in upgrades:
+		var rank := int(upgrade["rank"])
+		var button := Button.new()
+		button.name = "Mastery_%s" % upgrade["kind"]
+		button.custom_minimum_size = Vector2(menu_width, 48 if compact_layout else 52)
+		button.add_theme_font_size_override("font_size", 12 if compact_layout else 14)
+		button.text = "%s  •  RANK %d/5\\n%s  •  %s SHARDS" % [upgrade["name"], rank, upgrade["benefit"], "MAX" if rank >= 5 else str(_mastery_cost(rank))]
+		button.disabled = rank >= 5
+		button.pressed.connect(_buy_mastery.bind(str(upgrade["kind"]), button, wallet))
+		menu.add_child(button)
+
+func _buy_mastery(kind: String, button: Button, wallet: Label) -> void:
+	var rank := 0
+	match kind:
+		"blade": rank = blade_mastery_rank
+		"vitality": rank = vitality_mastery_rank
+		"dash": rank = dash_mastery_rank
+	if rank >= 5:
+		return
+	var cost := _mastery_cost(rank)
+	if forge_shards < cost:
+		button.text = "NEED %d MORE ASHEN SHARDS" % (cost - forge_shards)
+		return
+	forge_shards -= cost
+	rank += 1
+	match kind:
+		"blade": blade_mastery_rank = rank
+		"vitality": vitality_mastery_rank = rank
+		"dash": dash_mastery_rank = rank
+	_save_run()
+	wallet.text = "ASHEN SHARDS  •  %d" % forge_shards
+	var titles := {"blade": "TEMPERED EDGE", "vitality": "EMBER HEART", "dash": "PHANTOM TRAINING"}
+	var benefits := {"blade": "+3 starting sword damage", "vitality": "+10 starting maximum vitality", "dash": "Dash recovers 0.06s faster"}
+	button.text = "%s  •  RANK %d/5\\n%s  •  %s SHARDS" % [titles[kind], rank, benefits[kind], "MAX" if rank >= 5 else str(_mastery_cost(rank))]
+	button.disabled = rank >= 5
 
 func _apply_hud_compact_layout(compact: bool) -> void:
 	hud_compact_layout = compact
@@ -1152,6 +1220,10 @@ func _start_game(chapter_index: int = 0, mode: String = "story") -> void:
 		result_panel.queue_free()
 	player = PLAYER_SCRIPT.new()
 	player.game = self
+	player.attack_damage += blade_mastery_rank * 3
+	player.max_health += vitality_mastery_rank * 10
+	player.health = player.max_health
+	player.dash_cooldown_duration = maxf(0.72, player.dash_cooldown_duration - float(dash_mastery_rank) * 0.06)
 	player.position = Vector3(0, 0.2, 5.0)
 	player.health_changed.connect(_on_health_changed)
 	player.died.connect(_on_player_died)
@@ -1367,6 +1439,7 @@ func _process(delta: float) -> void:
 	else:
 		wave_label.text = ("RIFT / W%02d" if hud_compact_layout else "RIFT  •  WAVE %02d") % wave
 	kills_label.text = ("K %03d" if hud_compact_layout else "SOULS  %03d") % total_kills
+	shard_label.text = ("S %03d" if hud_compact_layout else "SHARDS  %03d") % forge_shards
 	var living_threats := 0
 	for enemy: ForgeEnemy in enemies:
 		if is_instance_valid(enemy) and not enemy.dead:
@@ -2378,6 +2451,7 @@ func _boss_death_impact(origin: Vector3) -> void:
 func enemy_killed(enemy: ForgeEnemy) -> void:
 	enemies.erase(enemy)
 	total_kills += 1
+	forge_shards += 12 if enemy.is_boss else 2
 	if not enemy.is_boss:
 		_enemy_death_impact(enemy.global_position, enemy.enemy_variant)
 	if is_instance_valid(player) and soul_leech > 0 and not enemy.is_boss:
@@ -2617,6 +2691,10 @@ func _load_save() -> void:
 		best_wave = int(data.get_value("records", "best_wave", 0))
 		best_souls = int(data.get_value("records", "best_souls", 0))
 		unlocked_chapter = clampi(int(data.get_value("records", "unlocked_chapter", 0)), 0, 2)
+		forge_shards = maxi(0, int(data.get_value("mastery", "forge_shards", 0)))
+		blade_mastery_rank = clampi(int(data.get_value("mastery", "blade_rank", 0)), 0, 5)
+		vitality_mastery_rank = clampi(int(data.get_value("mastery", "vitality_rank", 0)), 0, 5)
+		dash_mastery_rank = clampi(int(data.get_value("mastery", "dash_rank", 0)), 0, 5)
 		sound_enabled = bool(data.get_value("settings", "sound_enabled", true))
 		screen_shake_enabled = bool(data.get_value("settings", "screen_shake_enabled", true))
 		reduced_effects_enabled = bool(data.get_value("settings", "reduced_effects_enabled", false))
@@ -2628,6 +2706,10 @@ func _save_run() -> void:
 	data.set_value("records", "best_wave", best_wave)
 	data.set_value("records", "best_souls", best_souls)
 	data.set_value("records", "unlocked_chapter", unlocked_chapter)
+	data.set_value("mastery", "forge_shards", forge_shards)
+	data.set_value("mastery", "blade_rank", blade_mastery_rank)
+	data.set_value("mastery", "vitality_rank", vitality_mastery_rank)
+	data.set_value("mastery", "dash_rank", dash_mastery_rank)
 	data.set_value("settings", "sound_enabled", sound_enabled)
 	data.set_value("settings", "screen_shake_enabled", screen_shake_enabled)
 	data.set_value("settings", "reduced_effects_enabled", reduced_effects_enabled)
