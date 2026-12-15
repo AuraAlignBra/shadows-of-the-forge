@@ -141,6 +141,7 @@ func _run_smoke_tests() -> void:
 	assert(nova_touch.anchor_left == 1.0 and nova_touch.offset_right < 0.0, "Nova control must stay inset from the right screen edge")
 	assert(is_instance_valid(game.player), "Player must spawn")
 	assert(game.story_chapter == 0 and game.game_mode == "story", "New game must enter the first story chapter by default")
+	assert(str(game.message_label.text).contains("DASH TO EVADE") and str(game.message_label.text).contains("NOVA TO UNLEASH"), "Opening story beat must teach core combat verbs without a blocking tutorial")
 	game._toggle_pause()
 	await process_frame
 	assert(paused and is_instance_valid(game.pause_panel), "Pause action must open a functioning pause overlay")
