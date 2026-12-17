@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const mat=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const palette={grass:['#344a32','#3b5236','#40583a'],path:['#665747','#71604e','#5d4f43'],stone:['#34343b','#3c3a40','#454149'],water:'#244e61'};
-const geo={sphere:new THREE.SphereGeometry(1,18,14),small:new THREE.SphereGeometry(1,12,10),box:new THREE.BoxGeometry(1,1,1),cylinder:new THREE.CylinderGeometry(1,1,1,12),cone:new THREE.ConeGeometry(1,1,8),torus:new THREE.TorusGeometry(.5,.06,8,24)};
+const geo={head:new RoundedBoxGeometry(1.42,1.28,1.12,5,.22),sphere:new THREE.SphereGeometry(1,18,14),small:new THREE.SphereGeometry(1,12,10),box:new THREE.BoxGeometry(1,1,1),cylinder:new THREE.CylinderGeometry(1,1,1,12),cone:new THREE.ConeGeometry(1,1,8),torus:new THREE.TorusGeometry(.5,.06,8,24)};
 function mesh(g,m,p,pos=V(),scale=V(1,1,1),rot){const o=new THREE.Mesh(g,m);o.position.copy(pos);o.scale.copy(scale);if(rot)o.rotation.set(...rot);p.add(o);return o;}
 
 function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair='#211d22',boots='#30282b',scale=1,kind='hero'}={}){
@@ -12,16 +13,19 @@ function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair=
  const torso=mesh(geo.sphere,M.coat,body,V(0,.79,0),V(.43,.52,.32));
  mesh(geo.sphere,M.cloak,body,V(0,.82,-.23),V(.47,.55,.12));
  mesh(geo.sphere,M.accent,body,V(0,.92,.292),V(.18,.22,.035));
+ mesh(geo.box,M.boots,body,V(0,.55,.30),V(.68,.105,.07));mesh(geo.box,M.metal,body,V(0,.56,.35),V(.13,.12,.035));
+ mesh(geo.sphere,M.accent,body,V(-.39,1.08,0),V(.22,.19,.23));mesh(geo.sphere,M.accent,body,V(.39,1.08,0),V(.22,.19,.23));
+ mesh(geo.box,M.boots,body,V(-.37,.66,.04),V(.22,.29,.27));mesh(geo.box,M.metal,body,V(-.37,.67,.19),V(.1,.12,.035));
  const headPivot=new THREE.Group();headPivot.position.set(0,1.53,0);body.add(headPivot);
- mesh(geo.sphere,M.skin,headPivot,V(),V(.77,.72,.67));
+ mesh(geo.head,M.skin,headPivot,V(),V(1,1,1));
  mesh(geo.sphere,M.hair,headPivot,V(0,.49,-.02),V(.79,.31,.69));
  mesh(geo.sphere,M.hair,headPivot,V(-.49,.30,.25),V(.26,.32,.34));
  mesh(geo.sphere,M.hair,headPivot,V(.48,.28,.28),V(.27,.31,.33));
- mesh(geo.sphere,M.dark,headPivot,V(-.285,.02,.585),V(.105,.14,.075));
- mesh(geo.sphere,M.dark,headPivot,V(.285,.02,.585),V(.105,.14,.075));
+ mesh(geo.sphere,M.dark,headPivot,V(-.285,.02,.585),V(.13,.17,.075));
+ mesh(geo.sphere,M.dark,headPivot,V(.285,.02,.585),V(.13,.17,.075));
  mesh(geo.sphere,M.shine,headPivot,V(-.31,.075,.65),V(.028,.035,.018));
  mesh(geo.sphere,M.shine,headPivot,V(.26,.075,.65),V(.028,.035,.018));
- mesh(geo.sphere,M.skin,headPivot,V(0,-.10,.64),V(.075,.065,.07));
+ 
  const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.43,0);legR.position.set(.19,.43,0);body.add(legL,legR);
  for(const leg of [legL,legR]){mesh(geo.cylinder,M.coat,leg,V(0,-.13,0),V(.15,.38,.15));mesh(geo.sphere,M.boots,leg,V(0,-.31,.09),V(.19,.13,.28));}
  const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.43,1.02,0);armR.position.set(.43,1.02,0);body.add(armL,armR);
