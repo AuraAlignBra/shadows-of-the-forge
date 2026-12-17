@@ -41,6 +41,9 @@ jobs:
       - name: Install JavaScript dependencies
         working-directory: web-rpg
         run: npm install
+      - name: Run gameplay and world integrity tests
+        working-directory: web-rpg
+        run: npm test
       - name: Build web game
         working-directory: web-rpg
         run: npm run build

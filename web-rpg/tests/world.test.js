@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MAPS, OBJECTS } from '../src/data/world.js';
+
+const blocked = new Set(['#', 'w', 't']);
+function reachable(mapId) {
+  const map = MAPS[mapId];
+  const start = [Math.floor(map.spawn.x), Math.floor(map.spawn.y)];
+  const key = (x,y) => x+','+y;
+  const seen = new Set([key(...start)]), queue = [start];
+  while (queue.length) {
+    const [x,y] = queue.shift();
+    for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx=x+dx, ny=y+dy;
+      if (nx<0||ny<0||nx>=map.w||ny>=map.h||blocked.has(map.tiles[ny][nx])) continue;
+      const k=key(nx,ny); if (!seen.has(k)) { seen.add(k); queue.push([nx,ny]); }
+    }
+  }
+  return seen;
+}
+
+test('every map has a valid, walkable spawn and closed perimeter', () => {
+  for (const [id,map] of Object.entries(MAPS)) {
+    assert.ok(!blocked.has(map.tiles[Math.floor(map.spawn.y)][Math.floor(map.spawn.x)]), id+' spawn is blocked');
+    for(let x=0;x<map.w;x++) {
+      assert.equal(map.tiles[0][x], '#', id+' top boundary');
+      assert.equal(map.tiles[map.h-1][x], '#', id+' bottom boundary');
+    }
+    for(let y=0;y<map.h;y++) {
+      assert.equal(map.tiles[y][0], '#', id+' left boundary');
+      assert.equal(map.tiles[y][map.w-1], '#', id+' right boundary');
+    }
+  }
+});
+
+test('every world objective can be approached from the spawn region', () => {
+  for (const [id,objects] of Object.entries(OBJECTS)) {
+    const map=MAPS[id], seen=reachable(id);
+    for (const o of objects) {
+      const adjacent=[[o.x-1,o.y],[o.x+1,o.y],[o.x,o.y-1],[o.x,o.y+1]];
+      const canReach=adjacent.some(([x,y])=>seen.has(x+','+y));
+      assert.ok(canReach, id+' '+o.type+' at '+o.x+','+o.y+' is unreachable');
+    }
+  }
+});
+
+test('campaign has the required key, gate, dungeon exit, and Warden encounter', () => {
+  assert.ok(OBJECTS.wilds.some(o=>o.type==='chest'));
+  assert.ok(OBJECTS.wilds.some(o=>o.type==='gate'));
+  assert.ok(OBJECTS.dungeon.some(o=>o.type==='exit'));
+  assert.ok(OBJECTS.dungeon.some(o=>o.type==='boss'&&o.enemy==='boss'));
+});
