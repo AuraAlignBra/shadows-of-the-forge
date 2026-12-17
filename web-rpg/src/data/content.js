@@ -40,3 +40,10 @@ export const DIALOGUE = {
   scoutProgress:[{name:'Rook',text:'The stream still carries that awful song. The Ashen Husk and Cinder Wisp remain. Please, let the next traveller pass without hearing it.'}],
   scoutDone:[{name:'Rook',text:'The stream is quiet. I thought I would never hear it sound like water again. Take the tonic and gold. You have given this road back to us.'}]
 };
+export const TUTORIAL_STEPS = [
+  {title:'Move through Hearthglen',body:'Your hero moves freely through the world. On a phone, hold a direction on the lower-left D-pad. On a keyboard, use WASD or the arrow keys.',practice:'TRY IT: Walk around the square. Release the control to stop.'},
+  {title:'Find people and places',body:'Walk close to a character, chest, gate or creature. When the interaction label appears, the action button changes to match what you can do.',practice:'TRY IT: Approach Elder Maelin near the centre of Hearthglen. Look for the TALK prompt.'},
+  {title:'Listen, then choose',body:'Tap the action button to speak. Dialogue appears a line at a time; tap CONTINUE to finish a line. Some conversations offer a choice that changes your active objective.',practice:'TRY IT: Hear Maelin out and accept the Ashen Key quest when you are ready.'},
+  {title:'Read your field journal',body:'Open BAG to see your equipment and items. Choose JOURNAL to review the main objective, optional tasks and the next destination. OPTIONS contains sound, reduced motion and this replayable guide.',practice:'TRY IT: Open BAG, then JOURNAL. Return to the world when you are ready.'},
+  {title:'Fight with intention',body:'Combat is turn-based. STRIKE is your reliable attack; EMBERBRAND spends MP for a stronger hit; KINDLE restores health. Use tonics and ether when needed. GUARD reduces the next incoming hit.',practice:'WATCH THE ENEMY: Their warning text tells you when a heavy attack is coming. Guard before it lands; do not spend every turn attacking.'}
+];
