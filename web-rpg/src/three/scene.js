@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const mat=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const palette={grass:['#344a32','#3b5236','#40583a'],path:['#665747','#71604e','#5d4f43'],stone:['#34343b','#3c3a40','#454149'],water:'#244e61'};
-const geo={head:new RoundedBoxGeometry(1.42,1.28,1.12,5,.22),sphere:new THREE.SphereGeometry(1,18,14),small:new THREE.SphereGeometry(1,12,10),box:new THREE.BoxGeometry(1,1,1),cylinder:new THREE.CylinderGeometry(1,1,1,12),cone:new THREE.ConeGeometry(1,1,8),torus:new THREE.TorusGeometry(.5,.06,8,24)};
+const geo={head:new RoundedBoxGeometry(1.42,1.28,1.12,5,.22),sphere:new THREE.SphereGeometry(1,18,14),small:new THREE.SphereGeometry(1,12,10),box:new THREE.BoxGeometry(1,1,1),cylinder:new THREE.CylinderGeometry(1,1,1,12),cone:new THREE.ConeGeometry(1,1,8),torus:new THREE.TorusGeometry(.5,.06,8,24),shadow:new THREE.CircleGeometry(1,24)};
 function mesh(g,m,p,pos=V(),scale=V(1,1,1),rot){const o=new THREE.Mesh(g,m);o.position.copy(pos);o.scale.copy(scale);if(rot)o.rotation.set(...rot);p.add(o);return o;}
 
 function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair='#211d22',boots='#30282b',scale=1,kind='hero'}={}){
@@ -52,6 +52,7 @@ function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair=
  mesh(geo.box,M.dark,headPivot,V(-.285,.205,.645),V(.18,.045,.035),[0,0,-.12]);
  mesh(geo.box,M.dark,headPivot,V(.285,.205,.645),V(.18,.045,.035),[0,0,.12]);
  mesh(geo.box,mat('#71453b'),headPivot,V(0,-.235,.605),V(.18,.025,.025));
+ mesh(geo.shadow,new THREE.MeshBasicMaterial({color:'#08090b',transparent:true,opacity:.24,depthWrite:false}),root,V(0,.094,0),V(.58,.43,1),[-Math.PI/2,0,0]);
  const base=mesh(geo.cylinder,mat('#4b3b31',.5,.2),root,V(0,.035,0),V(.42,.07,.42));
  root.userData={body,headPivot,legL,legR,armL,armR,weapon,materials:M,flashMeshes:[torso],kind};return root;
 }
