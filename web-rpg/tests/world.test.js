@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, OBJECTS } from '../src/data/world.js';
+import { ITEMS } from '../src/data/content.js';
 
 const blocked = new Set(['#', 'w', 't']);
 function reachable(mapId) {
@@ -54,4 +55,16 @@ test('campaign has the required key, gate, dungeon exit, and Warden encounter', 
 test('Rook side quest targets the Ashen Husk and Cinder Wisp in Cinderwood', () => {
   const targets = OBJECTS.wilds.filter(o => o.type === 'enemy').map(o => o.enemy).sort();
   assert.deepEqual(targets, ['husk', 'wisp']);
+});
+
+test('Hollow Watch contains two reachable relic caches with meaningful upgrades', () => {
+  const caches = OBJECTS.dungeon.filter(o => o.type === 'chest' && o.reward);
+  assert.deepEqual(caches.map(o => o.reward).sort(), ['starforged', 'wardenplate']);
+  const seen = reachable('dungeon');
+  for (const chest of caches) {
+    const adjacent = [[chest.x-1,chest.y],[chest.x+1,chest.y],[chest.x,chest.y-1],[chest.x,chest.y+1]];
+    assert.ok(adjacent.some(([x,y]) => seen.has(x+','+y)), chest.reward+' cache is reachable');
+  }
+  assert.ok(ITEMS.starforged.atk > ITEMS.ironblade.atk);
+  assert.ok(ITEMS.wardenplate.def > ITEMS.ward.def);
 });
