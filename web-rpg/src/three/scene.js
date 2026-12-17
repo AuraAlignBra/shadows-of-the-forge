@@ -63,11 +63,13 @@ export function createWorld3D(canvas){
  const worldGroup=new THREE.Group(),objectGroup=new THREE.Group(),actorGroup=new THREE.Group(),fxGroup=new THREE.Group();scene.add(worldGroup,objectGroup,actorGroup,fxGroup);
  const player=createVinylFigure({skin:'#b97850',coat:'#263e4b',accent:'#d58a45',hair:'#211d22',boots:'#30282b'});actorGroup.add(player);
  const torchLights=[],objectNodes=new Map(),particles=[],waterWaves=[];let target=V(11.5,0,12.5),walking=false,facing=0,attackClock=0,flashClock=0,combatFocus=null,shakeTime=0,shakePower=0;
+ const sharedGeometries=new Set(Object.values(geo));
+ function disposeGroup(group){const materials=new Set();group.traverse(node=>{if(node.geometry&&!sharedGeometries.has(node.geometry))node.geometry.dispose();if(node.material){for(const material of Array.isArray(node.material)?node.material:[node.material])materials.add(material);}});materials.forEach(material=>material.dispose());group.clear();}
  function fit(){const w=window.innerWidth,h=window.innerHeight,aspect=w/h,f=9;camera.left=-f*aspect;camera.right=f*aspect;camera.top=f;camera.bottom=-f;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));}
  window.addEventListener('resize',fit);
  function batch(geometry,material,items,scaleFn){if(!items.length)return null;const m=new THREE.InstancedMesh(geometry,material,items.length),dummy=new THREE.Object3D();m.instanceMatrix.setUsage(THREE.StaticDrawUsage);items.forEach((it,i)=>{dummy.position.set(it.x,it.y??0,it.z);dummy.scale.copy(scaleFn?scaleFn(it):V(1,1,1));dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);if(it.color)m.setColorAt(i,new THREE.Color(it.color));});m.instanceMatrix.needsUpdate=true;worldGroup.add(m);return m;}
  function buildMap(id,data,objects){
-  worldGroup.clear();objectGroup.clear();torchLights.length=0;waterWaves.length=0;objectNodes.clear();
+  disposeGroup(worldGroup);disposeGroup(objectGroup);torchLights.length=0;waterWaves.length=0;objectNodes.clear();
   const floors={grass:[],path:[],stone:[],water:[]},walls=[],trees=[],foam=[];
   for(let z=0;z<data.h;z++)for(let x=0;x<data.w;x++){
    const t=data.tiles[z]?.[x]||'#',tile={x:x+.5,z:z+.5};
