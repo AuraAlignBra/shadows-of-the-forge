@@ -28,7 +28,7 @@ function showInteraction(){let label='',action='ACT';if(state===STATES.EXPLORE&&
 const ENEMY_LABELS={husk:'ASHEN HUSK',wisp:'CINDER WISP',knight:'HOLLOW KNIGHT',boss:'THE CINDER WARDEN'};
 function nearby(){near=(OBJECTS[map]||[]).find(o=>!o.dead&&Math.hypot(o.x+.5-player.x,o.y+.5-player.y)<1.55)||null;showInteraction();}
 function startDialog(id){dialogId=id;dialog=DIALOGUE[id]||[];dialogIndex=0;dialogTyped=0;dialogChoice=false;state=STATES.DIALOGUE;renderOverlay();}
-function advanceDialog(){if(!dialog||dialogChoice)return;const d=dialog[dialogIndex];if(dialogTyped<d.text.length){dialogTyped=d.text.length;renderOverlay();return;}if(dialogId==='elder'&&quest==='none'&&dialogIndex===dialog.length-1){dialogChoice=true;renderOverlay();return;}if(dialogId==='scout'&&sideQuest==='none'&&dialogIndex===dialog.length-1){sideQuest='accepted';dialog=null;dialogId=null;state=STATES.EXPLORE;persist();const done=completeSideQuest();renderOverlay();if(!done)say('ROOK’S TASK ACCEPTED · Clear the Ashen Husk and Cinder Wisp.');return;}dialogIndex++;if(dialogIndex>=dialog.length){dialog=null;dialogId=null;state=STATES.EXPLORE;renderOverlay();}else{dialogTyped=0;renderOverlay();}}
+function advanceDialog(){if(!dialog||dialogChoice)return;const d=dialog[dialogIndex];if(dialogTyped<d.text.length){dialogTyped=d.text.length;renderOverlay();return;}if(dialogId==='elder'&&quest==='none'&&dialogIndex===dialog.length-1){dialogChoice=true;renderOverlay();return;}if(dialogId==='scout'&&sideQuest==='none'&&dialogIndex===dialog.length-1){sideQuest='accepted';dialog=null;dialogId=null;state=STATES.EXPLORE;persist();const done=completeSideQuest();renderOverlay();if(!done)say('ROOK’S TASK ACCEPTED · Clear the Ashen Husk and Cinder Wisp.');return;}dialogIndex++;if(dialogIndex>=dialog.length){const nextState=dialogId==='merchant'?STATES.MENU:STATES.EXPLORE;dialog=null;dialogId=null;state=nextState;if(nextState===STATES.MENU)menuTab='shop';renderOverlay();}else{dialogTyped=0;renderOverlay();}}
 function interact(){
  if(state===STATES.DIALOGUE){advanceDialog();return;}
  if(state!==STATES.EXPLORE)return;
@@ -36,7 +36,7 @@ function interact(){
  const o=near;
  if(o.type==='elder')startDialog('elder');
  else if(o.type==='healer'){if(player.hp===player.maxHp&&player.mp===player.maxMp)startDialog('healer');else if(player.gold>=8){player.gold-=8;player.hp=player.maxHp;player.mp=player.maxMp;sfx.heal();say('Full restoration · 8 gold');persist();}else say('You need 8 gold for a full rest.');}
- else if(o.type==='merchant'){state=STATES.MENU;menuTab='shop';renderOverlay();}
+ else if(o.type==='merchant')startDialog('merchant');
  else if(o.type==='scout')startDialog(sideQuest==='none'?'scout':sideQuest==='accepted'?'scoutProgress':'scoutDone');
  else if(o.type==='chest'){if(o.opened)say('The cache is empty.');else{o.opened=true;if(o.reward){const equipped=player.weapon===o.reward||player.armor===o.reward;if(!equipped)equip(o.reward);else player.gold+=30;player.items.potion=(player.items.potion||0)+1;player.gold+=20;sfx.coin();say((equipped?'RELIC CACHE RECLAIMED':'RELIC EQUIPPED')+' · '+ITEMS[o.reward].name+' · +1 TONIC · +20 GOLD');}else{hasKey=true;player.items.potion=(player.items.potion||0)+1;player.gold+=15;sfx.coin();say('ASHEN KEY FOUND · +1 TONIC · +15 GOLD');}world.setObjectActive(o,false);persist();}}
  else if(o.type==='door'||o.type==='gate'){if(hasKey)changeMap('dungeon',2.5,14);else say('The Forge-marked gate needs the Ashen Key.');}
