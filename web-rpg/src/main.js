@@ -6,7 +6,7 @@ import {save,load,clear} from './core/save.js';
 import {makeEnemy,playerAttack,enemyAttack} from './systems/combat.js';
 import {createWorld3D} from './three/scene.js';
 
-const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction'),minimap=document.querySelector('#minimap');
+const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction'),minimap=document.querySelector('#minimap'),interactButton=document.querySelector('[data-act="interact"]');
 const world=createWorld3D(canvas);
 const STATES={TITLE:'TITLE',EXPLORE:'EXPLORE',DIALOGUE:'DIALOGUE',COMBAT:'COMBAT',MENU:'MENU',VICTORY:'VICTORY'};
 let state=STATES.TITLE,map='town',player={x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3.2,xp:0,level:1,gold:35,weapon:null,armor:null,items:{potion:3,ether:1}},quest='none',sideQuest='none',hasKey=false,wardenDead=false,near=null,dialog=null,dialogId=null,dialogIndex=0,dialogTyped=0,dialogChoice=false,combat=null,menuTab='items',message='',messageTime=0,last=0,saveClock=0,move={x:0,y:0},keys={},facing=0,lastHud=0;
@@ -24,7 +24,7 @@ function canMove(nx,ny){const r=.22;if(solid(nx-r,ny-r)||solid(nx+r,ny-r)||solid
 function refreshMap(){world.buildMap(map,MAPS[map],OBJECTS[map]);for(const o of OBJECTS[map])if(o.dead||o.opened)world.setObjectActive(o,false);world.setPlayer(player.x,player.y,false,facing);world.setEquipment(player.weapon,player.armor);}
 function changeMap(next,x,y){map=next;player.x=x;player.y=y;near=null;showInteraction();refreshMap();persist();say(MAPS[next].name);}
 let promptText='';
-function showInteraction(){let label='';if(state===STATES.EXPLORE&&near){const names={elder:'ELDER MAELIN',healer:'SISTER VALE',merchant:'TOVIN’S FORGE',scout:'ROOK',chest:near.opened?'EMPTY CACHE':near.reward?'WATCHKEEPER CACHE':'ASHEN CHEST',door:'SEALED DOOR',gate:'FORGE GATE',exit:near.label||'TRAVEL',enemy:ENEMY_LABELS[near.enemy]||'ENEMY',boss:'THE CINDER WARDEN'};label='INTERACT  ·  '+(names[near.type]||'');}if(label!==promptText){promptText=label;interaction.textContent=label;interaction.classList.toggle('visible',!!label);}}
+function showInteraction(){let label='',action='ACT';if(state===STATES.EXPLORE&&near){const names={elder:'ELDER MAELIN',healer:'SISTER VALE',merchant:'TOVIN’S FORGE',scout:'ROOK',chest:near.opened?'EMPTY CACHE':near.reward?'WATCHKEEPER CACHE':'ASHEN CHEST',door:'SEALED DOOR',gate:'FORGE GATE',exit:near.label||'TRAVEL',enemy:ENEMY_LABELS[near.enemy]||'ENEMY',boss:'THE CINDER WARDEN'};const actions={elder:'TALK',healer:'TALK',merchant:'TRADE',scout:'TALK',chest:near.opened?'CHECK':'OPEN',door:'OPEN',gate:'OPEN',exit:'TRAVEL',enemy:'FIGHT',boss:'FIGHT'};label='INTERACT  ·  '+(names[near.type]||'');action=actions[near.type]||'ACT';}if(interactButton&&interactButton.textContent!==action)interactButton.textContent=action;if(label!==promptText){promptText=label;interaction.textContent=label;interaction.classList.toggle('visible',!!label);}}
 const ENEMY_LABELS={husk:'ASHEN HUSK',wisp:'CINDER WISP',knight:'HOLLOW KNIGHT',boss:'THE CINDER WARDEN'};
 function nearby(){near=(OBJECTS[map]||[]).find(o=>!o.dead&&Math.hypot(o.x+.5-player.x,o.y+.5-player.y)<1.55)||null;showInteraction();}
 function startDialog(id){dialogId=id;dialog=DIALOGUE[id]||[];dialogIndex=0;dialogTyped=0;dialogChoice=false;state=STATES.DIALOGUE;renderOverlay();}
