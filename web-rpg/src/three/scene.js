@@ -33,6 +33,25 @@ function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair=
  const weapon=new THREE.Group();weapon.position.set(.54,.64,.08);weapon.rotation.z=-.45;body.add(weapon);
  mesh(geo.cylinder,M.boots,weapon,V(0,-.05,0),V(.07,.22,.07));mesh(geo.box,M.metal,weapon,V(0,.13,0),V(.28,.055,.09));mesh(geo.cone,M.metal,weapon,V(0,.48,0),V(.12,.42,.075));mesh(geo.sphere,M.accent,weapon,V(0,-.17,0),V(.09,.09,.09));
  mesh(geo.torus,M.accent,body,V(0,1.16,0),V(.43,.43,.18),[Math.PI/2,0,0]);
+ // Layered costume work: readable silhouette accents, stitched panels and practical gear.
+ const leather=mat('#382a25',.88), trim=mat('#d7b77e',.42,.18), cloth=mat(kind==='boss'?'#652e2b':'#344a50',.9);
+ mesh(geo.box,leather,body,V(0,.65,.318),V(.72,.13,.055));
+ mesh(geo.box,trim,body,V(0,.65,.354),V(.13,.15,.035));
+ mesh(geo.box,leather,body,V(-.25,.67,.34),V(.13,.2,.075),[0,0,-.12]);
+ mesh(geo.box,leather,body,V(.25,.67,.34),V(.13,.2,.075),[0,0,.12]);
+ mesh(geo.box,trim,body,V(-.29,.83,.31),V(.045,.27,.035),[0,0,-.24]);
+ mesh(geo.box,trim,body,V(.29,.83,.31),V(.045,.27,.035),[0,0,.24]);
+ mesh(geo.box,cloth,body,V(0,.98,.326),V(.16,.31,.045),[0,0,-.2]);
+ mesh(geo.box,trim,body,V(0,.99,.356),V(.035,.28,.018),[0,0,-.2]);
+ mesh(geo.sphere,M.accent,body,V(-.46,1.12,.02),V(.24,.14,.25));
+ mesh(geo.sphere,M.metal,body,V(-.47,1.17,.18),V(.17,.075,.16));
+ mesh(geo.sphere,leather,body,V(.46,1.11,.02),V(.22,.13,.23));
+ mesh(geo.box,leather,body,V(.48,.49,.19),V(.2,.2,.18),[0,0,-.12]);
+ mesh(geo.box,trim,body,V(.48,.49,.292),V(.1,.09,.025));
+ mesh(geo.sphere,trim,headPivot,V(0,.59,.02),V(.17,.12,.18));
+ mesh(geo.box,M.dark,headPivot,V(-.285,.205,.645),V(.18,.045,.035),[0,0,-.12]);
+ mesh(geo.box,M.dark,headPivot,V(.285,.205,.645),V(.18,.045,.035),[0,0,.12]);
+ mesh(geo.box,mat('#71453b'),headPivot,V(0,-.235,.605),V(.18,.025,.025));
  const base=mesh(geo.cylinder,mat('#4b3b31',.5,.2),root,V(0,.035,0),V(.42,.07,.42));
  root.userData={body,headPivot,legL,legR,armL,armR,weapon,materials:M,flashMeshes:[torso],kind};return root;
 }
