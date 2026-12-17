@@ -49,7 +49,7 @@ function createFigureObject(o){
  };
  const isBoss=o.type==='boss',figure=createVinylFigure({...styles[o.enemy||o.type]||styles.scout,scale:isBoss?1.45:o.type==='enemy'?1.02:.9,kind:isBoss?'boss':'npc'});
  const group=new THREE.Group();group.add(figure);group.userData={figure,kind:o.type};
- if(isBoss){const crown=mat('#d27a39',.3,.7);for(let i=-1;i<=1;i++)mesh(geo.cone,crown,figure,V(i*.32,2.48,0),V(.12,.34,.12),[0,0,i*.12]);const aura=mesh(geo.torus,mat('#d46a32',.45,.15),group,V(0,.12,0),V(1.2,1.2,.2),[Math.PI/2,0,0]);aura.material.transparent=true;aura.material.opacity=.45;}
+ if(isBoss){const crown=mat('#d27a39',.3,.7);for(let i=-1;i<=1;i++)mesh(geo.cone,crown,figure,V(i*.32,2.48,0),V(.12,.34,.12),[0,0,i*.12]);const aura=mesh(geo.torus,mat('#d46a32',.45,.15),group,V(0,.12,0),V(1.2,1.2,.2),[Math.PI/2,0,0]);aura.material.transparent=true;aura.material.opacity=.45;group.userData.aura=aura;}
  return group;
 }
 function addTorch(parent,x,z){mesh(geo.cylinder,mat('#514036'),parent,V(x,.48,z),V(.10,.78,.10));const flame=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#ff9a43'}),parent,V(x,.98,z),V(.13,.24,.13));const core=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#ffe4a2'}),parent,V(x,1.02,z+.025),V(.055,.14,.055));const light=new THREE.PointLight('#ff9a4b',1.25,5,2);light.position.set(x,1.15,z);parent.add(light);return {flame,core,light,seed:x*13+z*7};}
@@ -99,6 +99,7 @@ export function createWorld3D(canvas){
  function setObjectActive(o,active){const node=objectNodes.get(o.type+':'+o.x+':'+o.y);if(node)node.visible=active;}
  function setPlayer(x,y,walk=false,dir=0){target.set(x,0,y);walking=walk;facing=dir;player.rotation.y=facing;}
  function setCombatTarget(x,y){combatFocus=x===null?null:V(x,0,y);}
+ function setBossEnraged(active){objectNodes.forEach(n=>{const figure=n.children[0]?.userData?.figure;if(figure?.userData?.kind==='boss'){const m=figure.userData.materials;m.coat.color.set(active?'#742b2c':'#442b30');m.accent.color.set(active?'#ffb04a':'#ed8a43');const aura=n.userData.aura;if(aura?.material){aura.material.color.set(active?'#ff4b24':'#d46a32');aura.material.opacity=active?.82:.45;}}});}
  function attack(){attackClock=.42;}function animateObject(o){const n=objectNodes.get(o.type+':'+o.x+':'+o.y);if(n?.children[0]?.userData?.figure){const a=n.children[0].userData.figure.userData;a.armR.rotation.x=-1.25;a.weapon.rotation.z=-1.2;setTimeout(()=>{a.armR.rotation.x=0;a.weapon.rotation.z=-.45;},220);}}function shake(power=0.22){shakePower=power;shakeTime=.18;}
  function hitAt(x,y,color='#ffbd72'){const group=new THREE.Group();group.position.set(x,.75,y);fxGroup.add(group);for(let i=0;i<9;i++){const m=mesh(geo.small,new THREE.MeshBasicMaterial({color}),group,V(),V(.055,.055,.055));const a=i/9*Math.PI*2;m.userData.vel=V(Math.cos(a)*(.8+Math.random()),.5+Math.random()*1.2,Math.sin(a)*(.8+Math.random()));}particles.push({group,life:.55,kind:'burst'});}
  function damageText(x,y,text,color='#fff0bf'){const c=document.createElement('canvas');c.width=160;c.height=72;const g=c.getContext('2d');g.font='bold 42px system-ui';g.textAlign='center';g.strokeStyle='#231c1a';g.lineWidth=8;g.strokeText(text,80,50);g.fillStyle=color;g.fillText(text,80,50);const texture=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));sprite.position.set(x,2.2,y);sprite.scale.set(1.35,.6,1);fxGroup.add(sprite);particles.push({group:sprite,life:.9,kind:'text',texture});}
@@ -117,5 +118,5 @@ export function createWorld3D(canvas){
  }
  function render(){renderer.render(scene,camera);}function start(loop){renderer.setAnimationLoop(loop);}function stop(){renderer.setAnimationLoop(null);}
  buildMap('town',{w:1,h:1,tiles:['#']},[]);setPlayer(11.5,12.5);
- return {renderer,player,buildMap,setPlayer,setObjectActive,attack,animateObject,shake,hitAt,damageText,setFlash,setCombatTarget,update,render,start,stop};
+ return {renderer,player,buildMap,setPlayer,setObjectActive,attack,animateObject,shake,hitAt,damageText,setFlash,setCombatTarget,setBossEnraged,update,render,start,stop};
 }
