@@ -74,6 +74,7 @@ test('exploration includes reachable story shrines with narrative clues', () => 
     const adjacent = [[shrine.x-1,shrine.y],[shrine.x+1,shrine.y],[shrine.x,shrine.y-1],[shrine.x,shrine.y+1]];
     assert.ok(adjacent.some(([x,y]) => seen.has(x+','+y)), id+' is reachable');
     assert.ok(LORE[id]?.length, id+' has lore text');
+    assert.ok(LORE[id][0].text.length > 80, id+' contains a meaningful discovery');
   }
 });
 
