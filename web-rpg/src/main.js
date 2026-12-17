@@ -37,7 +37,7 @@ function interact(){
  else if(o.type==='exit'){if(map==='town')changeMap('wilds',2.5,14);else if(map==='wilds')changeMap('town',11.5,14);else changeMap('wilds',20.5,14);}
  else if(o.type==='enemy'||o.type==='boss'){if(o.dead){say('Only ash remains.');return;}beginCombat(o);}
 }
-function startDialog(id){dialog=DIALOGUE[id]||[];dialogIndex=0;state=STATES.DIALOGUE;renderOverlay();}
+
 function beginCombat(o){combat={object:o,enemy:makeEnemy(o.enemy),turn:'PLAYER_TURN',log:makeEnemy(o.enemy).name+' challenges you.',anim:0};state=STATES.COMBAT;world.setCombatTarget(o.x+.5,o.y+.5);renderOverlay();}
 function endCombat(victory){
  const o=combat.object;
