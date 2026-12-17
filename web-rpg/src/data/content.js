@@ -10,10 +10,10 @@ export const SKILLS = {
   mend:{name:'Kindle',cost:5,heal:32,desc:'Restore 32 HP.'}
 };
 export const ENEMIES = {
-  husk:{name:'Ashen Husk',hp:25,atk:7,def:1,xp:16,gold:9,art:'#8b7770'},
-  wisp:{name:'Cinder Wisp',hp:19,atk:9,def:0,xp:18,gold:12,art:'#e18b4b'},
-  knight:{name:'Hollow Knight',hp:42,atk:11,def:4,xp:30,gold:20,art:'#65727b'},
-  boss:{name:'The Cinder Warden',hp:145,atk:14,def:5,xp:140,gold:120,art:'#c65d38'}
+  husk:{name:'Ashen Husk',hp:25,atk:7,def:1,xp:16,gold:9,art:'#8b7770',drop:{item:'potion',chance:.22,count:1}},
+  wisp:{name:'Cinder Wisp',hp:19,atk:9,def:0,xp:18,gold:12,art:'#e18b4b',drop:{item:'ether',chance:.28,count:1}},
+  knight:{name:'Hollow Knight',hp:42,atk:11,def:4,xp:30,gold:20,art:'#65727b',drop:{item:'potion',chance:.24,count:1}},
+  boss:{name:'The Cinder Warden',hp:145,atk:14,def:5,xp:140,gold:120,art:'#c65d38',drop:{item:'ether',chance:1,count:2}}
 };
 export const DIALOGUE = {
   elder:[{name:'Elder Maelin',text:'The First Flame has gone quiet. Beneath the old watch-fort, something is feeding on its heart.'},{name:'Elder Maelin',text:'Bring me the Warden’s seal. The road west is buried, but the old key still sleeps in the wilds.'}],
