@@ -25,6 +25,14 @@ function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair=
  mesh(geo.sphere,M.dark,headPivot,V(.285,.02,.585),V(.13,.17,.075));
  mesh(geo.sphere,M.shine,headPivot,V(-.31,.075,.65),V(.028,.035,.018));
  mesh(geo.sphere,M.shine,headPivot,V(.26,.075,.65),V(.028,.035,.018));
+ if(kind==='hero'){
+  const emberMark=new THREE.MeshStandardMaterial({color:'#ffbd73',emissive:'#9d3d19',emissiveIntensity:1.15,roughness:.32,metalness:.12});
+  mesh(geo.cone,M.accent,headPivot,V(0,.31,.61),V(.075,.14,.055),[0,0,Math.PI]);
+  mesh(geo.small,emberMark,headPivot,V(0,.29,.665),V(.055,.075,.025));
+  mesh(geo.torus,M.metal,headPivot,V(0,.31,.61),V(.12,.12,.025),[0,0,0]);
+  mesh(geo.small,emberMark,body,V(0,1.03,.38),V(.09,.12,.045));
+  mesh(geo.box,M.accent,body,V(-.08,.82,.34),V(.11,.42,.04),[0,0,-.28]);
+ }
  
  const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.43,0);legR.position.set(.19,.43,0);body.add(legL,legR);
  for(const leg of [legL,legR]){mesh(geo.cylinder,M.coat,leg,V(0,-.13,0),V(.15,.38,.15));mesh(geo.sphere,M.boots,leg,V(0,-.31,.09),V(.19,.13,.28));}
