@@ -90,3 +90,31 @@ test('enemy loot tables reference valid consumables and the Warden guarantees a 
   }
   assert.equal(ENEMIES.boss.drop.chance, 1);
 });
+
+test('Ashen Husk telegraphs and lands a crushing swing every third turn', () => {
+  const oldRandom = Math.random; Math.random = () => 0;
+  try {
+    const player = { hp: 100, def: 2, mp: 0 };
+    const husk = { id: 'husk', atk: 10, hp: 25, maxHp: 25, turns: 0 };
+    enemyAttack(player, husk); enemyAttack(player, husk);
+    const damage = enemyAttack(player, husk);
+    assert.equal(husk.lastHeavy, true);
+    assert.equal(damage, 11);
+    assert.equal(player.hp, 73);
+  } finally { Math.random = oldRandom; }
+});
+
+test('Cinder Wisp drains MP on every second attack, even through Guard', () => {
+  const oldRandom = Math.random; Math.random = () => 0;
+  try {
+    const player = { hp: 50, def: 2, mp: 8 };
+    const wisp = { id: 'wisp', atk: 6, hp: 19, maxHp: 19, turns: 0 };
+    enemyAttack(player, wisp);
+    assert.equal(player.mp, 8);
+    const damage = enemyAttack(player, wisp, true);
+    assert.equal(wisp.lastDrain, true);
+    assert.equal(wisp.lastDrainAmount, 3);
+    assert.equal(player.mp, 5);
+    assert.equal(damage, 1);
+  } finally { Math.random = oldRandom; }
+});
