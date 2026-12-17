@@ -43,6 +43,6 @@ export const OBJECTS={
  ],
  dungeon:[
   {x:8,y:6,type:'enemy',enemy:'knight',solid:false},{x:15,y:9,type:'enemy',enemy:'knight',solid:false},
-  {x:19,y:4,type:'boss',enemy:'boss',solid:false},{x:2,y:15,type:'exit',label:'Back to Wilds'}
+  {x:19,y:4,type:'boss',enemy:'boss',solid:false},{x:5,y:11,type:'chest',reward:'starforged',solid:true},{x:13,y:3,type:'chest',reward:'wardenplate',solid:true},{x:2,y:15,type:'exit',label:'Back to Wilds'}
  ]
 };
