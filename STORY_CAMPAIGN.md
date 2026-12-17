@@ -1,53 +1,63 @@
-# Story Campaign — Shadows of the Forge
+# Story Bible — Shadows of the Forge
 
-## The premise
+## Canon premise
 
-The Forge was built where three realms meet. Its First Flame kept the boundaries stable, while three seals held the Hollow beyond the veil. The Hollow King broke the seals. The First Ember was stolen into the Ashen March, the Tide Seal sank with the Drowned Basilica, and the final seal was carried to the Hollow Crown.
+The world was built around the First Flame, a living fire that keeps the boundary between the waking lands and the Hollow intact. The ancient Forge-bearers raised three watch-seals to contain the Hollow. Their guardians were meant to protect the seals, not rule the people who lived beneath them.
 
-The player is the last Forge-bearer. Each chapter recovers one part of the binding, weakening the Hollow King's protection until the final assault.
+The seals have begun to fail. The First Flame is dimming, ash is spreading through rivers and forests, and the guardians are changing. The player bears the last ember-mark: a sign that the Forge has chosen a new bearer, though neither the player nor the people of Hearthglen understand why.
 
-## Chapter I — The Ashen March
+**Story promise:** a small, expressive hero grows into a legend through courage, relationships, discovery and hard-won mastery—not because the world simply tells them they are special.
 
-**Location:** A burned forest road running through basalt escarpments toward a shattered watch-fort.
+## The playable opening — A Quiet Flame
 
-**Objective:** Hunt the Cinder Warden and reclaim the First Ember.
+**Hub:** Hearthglen, a refuge built around the old forge. It is warm, lived-in and increasingly anxious. The smith preserves the craft, Sister Vale protects the wounded, Rook watches the western road, and Elder Maelin remembers fragments of the old oath.
 
-**Guardian:** The Cinder Warden is an aggressive close-range executioner. It has the fastest opening pressure of the three guardians and wears a crown of ember shards. Its later phases accelerate the committed rush and punish players who remain in its lane.
+**Inciting event:** the First Flame stops answering the forge bell. Maelin reveals that the Cinder Warden, once guardian of the Hollow Watch, has turned against its oath and is drawing power from the Flame.
 
-**Environmental threat:** Cinder eruptions mark a section of ground before detonating. Move out of the warning ring.
+**Player objective:** find the Ashen Key in Cinderwood, open the sealed road to the Hollow Watch, defeat the Warden and recover its seal.
 
-**Story turn:** The Warden's core reveals a stair descending beneath the drowned bells. The First Ember rekindles the path to the Basilica.
+**Personal stakes:** Rook's sister disappeared when the stream turned black. The Cinder Wisp now repeats her voice. Rook's optional field task is not generic monster-clearing; it is an attempt to make the road safe and quiet again.
 
-## Chapter II — The Drowned Basilica
+### Hearthglen cast
 
-**Location:** A flooded cathedral nave with banded stone piers, broken ribs, submerged transepts, and cold blue-green light.
+- **Elder Maelin — Keeper of the Oath:** knows the old history but is withholding no convenient secret; his uncertainty is part of the mystery.
+- **Sister Vale — Sanctuary healer:** believes survival and compassion are acts of resistance. Her sanctuary gives the player a safe return point.
+- **Tovin the Smith — Relic craftsperson:** maintains the tools and techniques of the old watch. Equipment should carry history, not just statistics.
+- **Rook — Western-road scout:** practical, grieving and protective of ordinary travellers. The optional Cinderwood task deepens the cost of the corruption.
 
-**Objective:** Defeat the Drowned Matriarch and break the Tide Seal.
+### Chapter I locations and story beats
 
-**Guardian:** The Matriarch is slower and more heavily armored than the Warden. A tide halo and fin-like crown mark the guardian. Its larger vitality pool and wider shockwaves reward patient openings rather than reckless trades.
+1. **Hearthglen:** meet the cast, learn the controls, receive the Ashen Key objective and prepare.
+2. **Cinderwood Wilds:** follow the old stream path, discover the corrupted water, recover the key and optionally help Rook.
+3. **The Hollow Watch:** pass the sealed gate, find the relic caches, confront the Hollow Knights and face the Cinder Warden.
+4. **The seal's memory:** the Warden's defeat should reveal that the guardians were corrupted by something deeper. The First Flame is not fully safe; the recovered seal points toward the next broken boundary.
 
-**Environmental threat:** Tidal surges erupt from marked water. The warning is blue-green; dodge beyond its radius before impact.
+## Planned campaign arc — future content, not yet represented as playable chapters
 
-**Story turn:** Breaking the Tide Seal reveals the route to the Hollow Crown, where the Hollow King has gathered the remaining power.
+### Chapter II — The Drowned Basilica
 
-## Chapter III — The Hollow Crown
+A drowned cathedral where the Tide Seal has sunk beneath the nave. The Drowned Matriarch guards it. This chapter explores memory, grief and what the old Forge-bearers sacrificed to maintain the boundary. Tidal hazards should be clearly telegraphed and mechanically distinct from Chapter I.
 
-**Location:** A broken citadel suspended above a lightless gulf, surrounded by floating stone islands and crowned by a throne of jagged shards.
+### Chapter III — The Hollow Crown
 
-**Objective:** Defeat the Hollow King and restore the Three Seals.
+A fractured citadel suspended above the Hollow. The Hollow King has manipulated the guardians and wants to extinguish the First Flame so the boundary collapses permanently. The final conflict should test mastery of mechanics taught throughout the campaign and resolve the history of the ember-mark.
 
-**Guardian:** The Hollow King has the largest vitality pool and strongest base damage. His seven-shard crown and crimson core distinguish the final form. The final phase is the most dangerous and demands disciplined dodges.
+These chapters are narrative direction only until their maps, mechanics, art, dialogue, progression and tests exist in the game.
 
-**Environmental threat:** Void implosions pull toward their marked center. Break away from the pull before the collapse.
+## Character and visual direction
 
-**Ending:** With the King defeated, the Three Seals return to the Forge. The First Flame burns again and the realms are released from the Hollow.
+The cast uses an original collectible-vinyl fantasy language: oversized expressive heads, compact readable bodies, strong silhouettes and tactile materials. Each character must have a distinct head shape, hair or headwear, costume silhouette, palette, accessory and animation personality. Do not rely on recolouring one identical model to communicate identity.
 
-## Modes
+- Hearthglen residents: warm cloth, worn leather, brass and handmade details.
+- Cinderwood creatures: cracked soot surfaces, ember seams and unstable light.
+- Hollow Watch knights: cold iron, old heraldic marks and damaged ceremonial armour.
+- Cinder Warden: enlarged silhouette, broken crown, scorched mantle and a heavy, deliberate presence.
 
-- **Story Campaign:** Three linked chapters. Each chapter runs five escalating waves, offers forge blessings between waves, and ends with its own guardian.
-- **Rift Survival:** A standalone five-wave challenge ending in a guardian encounter.
-- **Boss Rush:** A direct challenge against the Hollow King and his two royal sentinels.
+## Narrative and gameplay rules
 
-## Progression
-
-Chapter unlocks are saved locally. Forge blessings and player upgrades carry from one chapter into the next during a campaign run. The campaign can be resumed from the highest unlocked chapter from the title menu.
+- Dialogue should reveal character, place or motive; avoid repeating quest instructions as filler.
+- Every optional task should have a human reason and a visible consequence.
+- Bosses must telegraph attacks clearly and teach a response before demanding mastery.
+- Relics should tell a story through their names, appearance and descriptions.
+- The tutorial must teach the actual shipped controls and mechanics in short playable steps; never teach a feature that is not implemented.
+- Future chapters must not be presented in menus or marketing as playable until they are built and verified.
