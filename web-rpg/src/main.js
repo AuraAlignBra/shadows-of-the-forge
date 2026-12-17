@@ -92,4 +92,5 @@ window.addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowD
 window.addEventListener('keyup',e=>keys[e.key]=false);
 document.querySelectorAll('[data-dir]').forEach(b=>{const stop=()=>{move={x:0,y:0};};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);move={x:b.dataset.dir==='left'?-1:b.dataset.dir==='right'?1:0,y:b.dataset.dir==='up'?-1:b.dataset.dir==='down'?1:0};});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);});
 document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.act==='interact')interact();else toggleMenu();}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)world.stop();else{last=performance.now();world.start(frame);}});window.addEventListener('pagehide',()=>world.stop());window.addEventListener('pageshow',()=>{last=performance.now();world.start(frame);});
 refreshMap();renderHud();renderOverlay();world.start(frame);
