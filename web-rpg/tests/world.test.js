@@ -50,3 +50,8 @@ test('campaign has the required key, gate, dungeon exit, and Warden encounter', 
   assert.ok(OBJECTS.dungeon.some(o=>o.type==='exit'));
   assert.ok(OBJECTS.dungeon.some(o=>o.type==='boss'&&o.enemy==='boss'));
 });
+
+test('Rook side quest targets the Ashen Husk and Cinder Wisp in Cinderwood', () => {
+  const targets = OBJECTS.wilds.filter(o => o.type === 'enemy').map(o => o.enemy).sort();
+  assert.deepEqual(targets, ['husk', 'wisp']);
+});
