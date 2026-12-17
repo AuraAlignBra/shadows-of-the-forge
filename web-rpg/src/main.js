@@ -6,7 +6,7 @@ import {save,load,clear} from './core/save.js';
 import {makeEnemy,playerAttack,enemyAttack} from './systems/combat.js';
 import {createWorld3D} from './three/scene.js';
 
-const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay');
+const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction');
 const world=createWorld3D(canvas);
 const STATES={TITLE:'TITLE',EXPLORE:'EXPLORE',DIALOGUE:'DIALOGUE',COMBAT:'COMBAT',MENU:'MENU',VICTORY:'VICTORY'};
 let state=STATES.TITLE,map='town',player={x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3.2,xp:0,level:1,gold:35,weapon:null,armor:null,items:{potion:3,ether:1}},quest='none',hasKey=false,wardenDead=false,near=null,dialog=null,dialogId=null,dialogIndex=0,dialogTyped=0,dialogChoice=false,combat=null,menuTab='items',message='',messageTime=0,last=0,saveClock=0,move={x:0,y:0},keys={},facing=0,lastHud=0;
@@ -20,7 +20,10 @@ function solid(x,y){const t=tileAt(x,y);return t==='#'||t==='w'||t==='t';}
 function canMove(nx,ny){const r=.22;if(solid(nx-r,ny-r)||solid(nx+r,ny-r)||solid(nx-r,ny+r)||solid(nx+r,ny+r))return false;return !(OBJECTS[map]||[]).some(o=>o.solid&&!o.dead&&Math.hypot(o.x+.5-nx,o.y+.5-ny)<.62);}
 function refreshMap(){world.buildMap(map,MAPS[map],OBJECTS[map]);for(const o of OBJECTS[map])if(o.dead||o.opened)world.setObjectActive(o,false);world.setPlayer(player.x,player.y,false,facing);}
 function changeMap(next,x,y){map=next;player.x=x;player.y=y;refreshMap();persist();say(MAPS[next].name);}
-function nearby(){near=(OBJECTS[map]||[]).find(o=>!o.dead&&Math.hypot(o.x+.5-player.x,o.y+.5-player.y)<1.55)||null;}
+let promptText='';
+function showInteraction(){let label='';if(state===STATES.EXPLORE&&near){const names={elder:'ELDER MAELIN',healer:'SISTER VALE',merchant:'TOVIN’S FORGE',scout:'ROOK',chest:near.opened?'EMPTY CHEST':'ASHEN CHEST',door:'SEALED DOOR',gate:'FORGE GATE',exit:near.label||'TRAVEL',enemy:ENEMY_LABELS[near.enemy]||'ENEMY',boss:'THE CINDER WARDEN'};label='INTERACT  ·  '+(names[near.type]||'');}if(label!==promptText){promptText=label;interaction.textContent=label;interaction.classList.toggle('visible',!!label);}}
+const ENEMY_LABELS={husk:'ASHEN HUSK',wisp:'CINDER WISP',knight:'HOLLOW KNIGHT',boss:'THE CINDER WARDEN'};
+function nearby(){near=(OBJECTS[map]||[]).find(o=>!o.dead&&Math.hypot(o.x+.5-player.x,o.y+.5-player.y)<1.55)||null;showInteraction();}
 function startDialog(id){dialogId=id;dialog=DIALOGUE[id]||[];dialogIndex=0;dialogTyped=0;dialogChoice=false;state=STATES.DIALOGUE;renderOverlay();}
 function advanceDialog(){if(!dialog||dialogChoice)return;const d=dialog[dialogIndex];if(dialogTyped<d.text.length){dialogTyped=d.text.length;renderOverlay();return;}if(dialogId==='elder'&&quest==='none'&&dialogIndex===dialog.length-1){dialogChoice=true;renderOverlay();return;}dialogIndex++;if(dialogIndex>=dialog.length){dialog=null;dialogId=null;state=STATES.EXPLORE;renderOverlay();}else{dialogTyped=0;renderOverlay();}}
 function interact(){
@@ -76,7 +79,7 @@ function renderOverlay(){
 }
 function toggleMenu(){if(state===STATES.EXPLORE){state=STATES.MENU;menuTab='items';renderOverlay();}else if(state===STATES.MENU){state=STATES.EXPLORE;renderOverlay();}}
 function update(dt,time){
- saveClock+=dt;if(saveClock>5){persist();saveClock=0;}
+ showInteraction();saveClock+=dt;if(saveClock>5){persist();saveClock=0;}
  if(messageTime>0){messageTime-=dt;if(messageTime<=0&&state===STATES.EXPLORE)overlay.innerHTML='';}
  if(state===STATES.DIALOGUE&&dialog&&!dialogChoice){const d=dialog[dialogIndex];dialogTyped=Math.min(d.text.length,dialogTyped+dt*52);const textNode=document.querySelector('#dialog-text');if(textNode)textNode.textContent=d.text.slice(0,Math.floor(dialogTyped));}
  if(state===STATES.EXPLORE){
