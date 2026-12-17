@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, OBJECTS } from '../src/data/world.js';
-import { ITEMS } from '../src/data/content.js';
+import { ITEMS, DIALOGUE, TUTORIAL_STEPS } from '../src/data/content.js';
 
 const blocked = new Set(['#', 'w', 't']);
 function reachable(mapId) {
@@ -52,13 +52,18 @@ test('campaign has the required key, gate, dungeon exit, and Warden encounter', 
   assert.ok(OBJECTS.dungeon.some(o=>o.type==='boss'&&o.enemy==='boss'));
 });
 
-test('opening story gives the hero, allies, and optional quest distinct motivations', async () => {
-  const { DIALOGUE } = await import('../src/data/content.js');
+test('opening story gives the hero, allies, and optional quest distinct motivations', () => {
   assert.ok(DIALOGUE.elder.length >= 4);
   assert.match(DIALOGUE.elder.map(line => line.text).join(' '), /last ember-mark/i);
   assert.match(DIALOGUE.scout.map(line => line.text).join(' '), /sister/i);
   assert.match(DIALOGUE.healer.map(line => line.text).join(' '), /sanctuary/i);
   assert.match(DIALOGUE.merchant.map(line => line.text).join(' '), /watch/i);
+});
+
+test('first-run tutorial teaches controls and shipped RPG systems', () => {
+  assert.equal(TUTORIAL_STEPS.length, 5);
+  const guide = TUTORIAL_STEPS.map(step => step.title+' '+step.body+' '+step.practice).join(' ');
+  for (const term of ['D-pad','WASD','TALK','JOURNAL','EMBERBRAND','GUARD']) assert.ok(guide.includes(term), 'tutorial covers '+term);
 });
 
 test('Rook side quest targets the Ashen Husk and Cinder Wisp in Cinderwood', () => {
