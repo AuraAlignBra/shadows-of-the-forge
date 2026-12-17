@@ -61,3 +61,7 @@ The cast uses an original collectible-vinyl fantasy language: oversized expressi
 - Relics should tell a story through their names, appearance and descriptions.
 - The tutorial must teach the actual shipped controls and mechanics in short playable steps; never teach a feature that is not implemented.
 - Future chapters must not be presented in menus or marketing as playable until they are built and verified.
+
+## Environmental memory shrines
+
+Two optional shrines are present in the playable opening: the Hearthglen carving hints at the three-part oath, while the Cinderwood streamstone reveals what the Wisp is doing with stolen voices. These are small discoveries, not mandatory quest gates. Their purpose is to reward curiosity and connect the central mystery to the people affected by it.
