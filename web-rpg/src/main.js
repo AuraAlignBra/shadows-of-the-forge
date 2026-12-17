@@ -75,7 +75,7 @@ function renderMinimap(){
  ctx.clearRect(0,0,minimap.width,minimap.height);
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const t=m.tiles[y][x];ctx.fillStyle=t==='#'?'#343438':t==='w'?'#477e8a':t==='t'?'#2e4d37':map==='dungeon'?'#514a44':'#68724d';ctx.fillRect(x*sx,y*sy,sx+.35,sy+.35);}
  const colors={elder:'#8dc7df',healer:'#8dc7df',merchant:'#8dc7df',scout:'#8dc7df',chest:'#f0c46e',enemy:'#e16c5c',boss:'#ff563f',gate:'#c6a3df',door:'#c6a3df',exit:'#e2d5bd'};
- for(const o of OBJECTS[map]){if(o.dead||o.opened)continue;ctx.fillStyle=colors[o.type]||'#e2d5bd';ctx.fillRect((o.x+.2)*sx,(o.y+.2)*sy,sx*.6,sy*.6);}
+ for(const o of OBJECTS[map]){if(o.dead||o.opened)continue;ctx.fillStyle=colors[o.type]||'#e2d5bd';ctx.fillRect((o.x+.2)*sx,(o.y+.2)*sy,sx*.6,sy*.6);const mainTarget=quest==='none'?map==='town'&&o.type==='elder':quest==='accepted'&&!hasKey?map==='wilds'&&o.type==='chest'&&!o.reward:quest==='accepted'&&hasKey?(map==='wilds'&&o.type==='gate'||map==='dungeon'&&o.type==='boss'):false;const sideTarget=sideQuest==='accepted'&&map==='wilds'&&o.type==='enemy';if(mainTarget||sideTarget){ctx.beginPath();ctx.arc((o.x+.5)*sx,(o.y+.5)*sy,Math.max(3,sx*.7),0,Math.PI*2);ctx.strokeStyle=mainTarget?'#fff0a4':'#b8e39b';ctx.lineWidth=1.5;ctx.stroke();}}
  ctx.beginPath();ctx.arc(player.x*sx,player.y*sy,Math.max(2.1,sx*.42),0,Math.PI*2);ctx.fillStyle='#ffe7a8';ctx.fill();ctx.strokeStyle='#33251d';ctx.lineWidth=1;ctx.stroke();
  ctx.strokeStyle='rgba(239,207,158,.55)';ctx.lineWidth=1;ctx.strokeRect(.5,.5,minimap.width-1,minimap.height-1);
 }
