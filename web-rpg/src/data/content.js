@@ -3,6 +3,8 @@ export const ITEMS = {
   ether:{name:'Blueglass Draught',type:'consumable',desc:'Restore 20 MP.',price:22,effect:20},
   ironblade:{name:'Cinder-Iron Blade',type:'weapon',desc:'+4 attack.',price:55,atk:4},
   ward:{name:'Wayfarer Mantle',type:'armor',desc:'+3 defence.',price:48,def:3},
+  starforged:{name:'Starforged Edge',type:'weapon',desc:'+6 attack. A relic blade from the old watch.',price:0,atk:6},
+  wardenplate:{name:'Wardenplate',type:'armor',desc:'+5 defence. Forged for the Hollow Watch.',price:0,def:5},
   key:{name:'Ashen Key',type:'key',desc:'A warm key bearing the old Forge mark.',price:0}
 };
 export const SKILLS = {
