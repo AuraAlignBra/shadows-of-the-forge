@@ -1,0 +1,49 @@
+name: Deploy browser RPG to GitHub Pages
+on:
+  push:
+    branches: [main, web-rpg-vertical-slice]
+    paths:
+      - 'web-rpg/**'
+      - '.github/workflows/deploy-web-rpg.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'web-rpg/**'
+      - '.github/workflows/deploy-web-rpg.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: web-rpg
+        run: npm install
+      - name: Build
+        working-directory: web-rpg
+        run: npm run build
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web-rpg/dist
+      - name: Deploy
+        if: github.event_name != 'pull_request'
+        id: deployment
+        uses: actions/deploy-pages@v4
