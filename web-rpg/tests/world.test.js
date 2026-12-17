@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, OBJECTS } from '../src/data/world.js';
-import { ITEMS, DIALOGUE, TUTORIAL_STEPS } from '../src/data/content.js';
+import { ITEMS, DIALOGUE, LORE, TUTORIAL_STEPS } from '../src/data/content.js';
 
 const blocked = new Set(['#', 'w', 't']);
 function reachable(mapId) {
@@ -64,6 +64,17 @@ test('first-run tutorial teaches controls and shipped RPG systems', () => {
   assert.equal(TUTORIAL_STEPS.length, 5);
   const guide = TUTORIAL_STEPS.map(step => step.title+' '+step.body+' '+step.practice).join(' ');
   for (const term of ['D-pad','WASD','TALK','JOURNAL','EMBERBRAND','GUARD']) assert.ok(guide.includes(term), 'tutorial covers '+term);
+});
+
+test('exploration includes reachable story shrines with narrative clues', () => {
+  for (const [zone,id] of [['town','hearthstone'],['wilds','streamstone']]) {
+    const shrine = OBJECTS[zone].find(o => o.type === 'memory' && o.id === id);
+    assert.ok(shrine, zone+' contains '+id);
+    const seen = reachable(zone);
+    const adjacent = [[shrine.x-1,shrine.y],[shrine.x+1,shrine.y],[shrine.x,shrine.y-1],[shrine.x,shrine.y+1]];
+    assert.ok(adjacent.some(([x,y]) => seen.has(x+','+y)), id+' is reachable');
+    assert.ok(LORE[id]?.length, id+' has lore text');
+  }
 });
 
 test('Rook side quest targets the Ashen Husk and Cinder Wisp in Cinderwood', () => {
