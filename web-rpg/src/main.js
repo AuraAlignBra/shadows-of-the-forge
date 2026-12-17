@@ -7,7 +7,7 @@ import {makeEnemy,playerAttack,enemyAttack} from './systems/combat.js';
 
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),touch=document.querySelector('#touch');
 const W=768,H=544;
-let mode='TITLE',map='town',player={x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3,xp:0,level:1,gold:35,weapon:null,armor:null,items:{potion:3,ether:1}},quest='none',hasKey=false,wardenDead=false,near=null,dialog=null,dialogIndex=0,combat=null,menuTab='items',message='',messageTime=0,last=0,acc=0,shake=0,particles=[],keys={},move={x:0,y:0},enemyObjects={};
+let saveClock=0,mode='TITLE',map='town',player={x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3,xp:0,level:1,gold:35,weapon:null,armor:null,items:{potion:3,ether:1}},quest='none',hasKey=false,wardenDead=false,near=null,dialog=null,dialogIndex=0,combat=null,menuTab='items',message='',messageTime=0,last=0,acc=0,shake=0,particles=[],keys={},move={x:0,y:0},enemyObjects={};
 const saved=load();if(saved){Object.assign(player,saved.player||{});map=saved.map||'town';quest=saved.quest||'none';hasKey=!!saved.hasKey;wardenDead=!!saved.wardenDead;const dead=new Set(saved.deadObjects||[]);for(const [mapId,list] of Object.entries(OBJECTS))for(const o of list)if(dead.has(mapId+':'+o.x+':'+o.y)){if(o.type==='chest')o.opened=true;else o.dead=true;}}
 function persist(){const deadObjects=[];for(const [mapId,list] of Object.entries(OBJECTS))for(const o of list)if(o.dead||o.opened)deadObjects.push(mapId+':'+o.x+':'+o.y);save({player,map,quest,hasKey,wardenDead,deadObjects});}
 function say(t){message=t;messageTime=2.2;}
@@ -44,7 +44,7 @@ function combatAction(action,id){if(!combat||combat.turn!=='PLAYER_TURN')return;
 function enemyTurn(){if(!combat)return;combat.turn='ENEMY_TURN';const dmg=enemyAttack(player,combat.enemy);floatText(dmg,'#ff7979',true);combat.log=combat.enemy.name+' hits you for '+dmg+'.';shake=4;if(player.hp<=0){endCombat(false);return;}combat.turn='PLAYER_TURN';renderOverlay();}
 function floatText(n,color,up=false){particles.push({x:W/2+(Math.random()-.5)*100,y:H/2-30,v:up?-42:-24,text:String(n),color,life:.8});}
 function nearby(){const px=player.x,py=player.y;near=(OBJECTS[map]||[]).find(o=>Math.hypot(o.x+.5-px,o.y+.5-py)<1.25)||null;}
-function update(dt){if(messageTime>0)messageTime-=dt;if(shake>0)shake=Math.max(0,shake-dt*22);particles.forEach(p=>{p.y+=p.v*dt;p.life-=dt;});particles=particles.filter(p=>p.life>0);
+function update(dt){saveClock+=dt;if(saveClock>=4){persist();saveClock=0;}if(messageTime>0)messageTime-=dt;if(shake>0)shake=Math.max(0,shake-dt*22);particles.forEach(p=>{p.y+=p.v*dt;p.life-=dt;});particles=particles.filter(p=>p.life>0);
  if(mode==='EXPLORE'){let dx=move.x,dy=move.y;if(!dx&&!dy){dx=(keys.ArrowRight||keys.d)?1:(keys.ArrowLeft||keys.a)?-1:0;dy=(keys.ArrowDown||keys.s)?1:(keys.ArrowUp||keys.w)?-1:0;}if(dx||dy){const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const nx=player.x+dx*player.spd*dt,ny=player.y+dy*player.spd*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;}nearby();}
  if(mode==='COMBAT'&&combat?.turn==='ANIMATING'){combat.anim-=dt;if(combat.anim<=0)enemyTurn();}
 }
