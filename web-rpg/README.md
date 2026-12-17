@@ -1,37 +1,17 @@
-# Shadows of the Forge — Browser RPG
+# Shadows of the Forge — Three.js Android RPG
 
-A self-contained, mobile-friendly 2D RPG built with HTML5 Canvas, JavaScript ES modules, Vite, CSS and Web Audio. No game engine, external art, remote fonts, audio files, or runtime asset downloads.
+A dark-fantasy RPG built with Three.js, Vite, JavaScript ES modules and Capacitor 9. The hero and cast are procedural collectible-style vinyl figures with oversized heads, expressive eyes, compact bodies, gear and animated movement. The world is a real 3D scene with a follow camera, instanced terrain, torches, water, trees, enemy models and combat effects.
 
-## Run locally
+## Web development
+Install dependencies with `npm install`, run `npm run dev`, and create a production bundle with `npm run build`.
 
-Requires Node.js 20+.
+## Android APK
+The GitHub Actions workflow `.github/workflows/android-apk.yml` installs Node 24, Java 21 and Android SDK 37, creates the Capacitor Android project, builds the game, syncs it into Android and runs Gradle `assembleDebug`. The installable debug-signed APK is uploaded as an artifact named `shadows-of-the-forge-apk`.
 
-```sh
-cd web-rpg
-npm install
-npm run dev
-```
-
-Open the local URL printed by Vite. For a production build:
-
-```sh
-npm run build
-npm run preview
-```
-
-## GitHub Pages
-
-The workflow at `.github/workflows/deploy-web-rpg.yml` builds `web-rpg/` and deploys its `dist/` directory to GitHub Pages after a push to `main` or `web-rpg-vertical-slice`. In repository Settings → Pages, set the source to **GitHub Actions**. The built app uses the repository base path `/shadows-of-the-forge/`.
+Open the repository Actions tab, choose **Build Android APK**, open the latest successful run and download the APK artifact. Debug APKs are signed with the Android debug key and are suitable for sideload testing. Store distribution and stable upgrade signing require a private release keystore.
 
 ## Controls
+Landscape is the intended layout. Move with WASD / arrow keys or the on-screen directional pad. Interact with Space / Enter or TALK. Open inventory with I / Escape or BAG. Combat offers Strike, Emberbrand, Kindle, Tonic, Ether and Retreat.
 
-- Move: WASD / arrow keys or the on-screen directional pad.
-- Interact / advance dialogue: Space or Enter; mobile TALK button.
-- Inventory: I / Escape; mobile BAG button.
-- Combat: choose Attack, Emberbrand, Kindle, Tonic, Ether, or Flee in the battle panel.
-
-## Included vertical slice
-
-Hearthglen town, NPC dialogue, healer, merchant, quest giver, Cinderwood Wilds, chest/key puzzle, sealed dungeon gate, Hollow Watch dungeon, two enemy types, Hollow Knights, Cinder Warden boss, turn-based combat, skills, consumables, XP/leveling, gold, equipment purchases, synthesized SFX, responsive touch controls, and local save/load.
-
-All visuals are drawn at runtime on Canvas. Save data is local to the player's browser and is not uploaded.
+## Runtime
+Characters, props, terrain and effects are generated from Three.js geometry and materials at runtime. No remote art, models, audio or fonts are required. Sound effects use Web Audio. Saves remain local to the device/browser.
