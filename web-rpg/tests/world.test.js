@@ -61,9 +61,9 @@ test('opening story gives the hero, allies, and optional quest distinct motivati
 });
 
 test('first-run tutorial teaches controls and shipped RPG systems', () => {
-  assert.equal(TUTORIAL_STEPS.length, 5);
+  assert.equal(TUTORIAL_STEPS.length, 6);
   const guide = TUTORIAL_STEPS.map(step => step.title+' '+step.body+' '+step.practice).join(' ');
-  for (const term of ['D-pad','WASD','TALK','JOURNAL','EMBERBRAND','GUARD']) assert.ok(guide.includes(term), 'tutorial covers '+term);
+  for (const term of ['D-pad','WASD','TALK','JOURNAL','EMBERBRAND','GUARD','XP','gold','Tovin']) assert.ok(guide.includes(term), 'tutorial covers '+term);
 });
 
 test('exploration includes reachable story shrines with narrative clues', () => {
