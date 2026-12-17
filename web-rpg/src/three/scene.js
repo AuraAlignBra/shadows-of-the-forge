@@ -98,6 +98,7 @@ export function createWorld3D(canvas){
  }
  function setObjectActive(o,active){const node=objectNodes.get(o.type+':'+o.x+':'+o.y);if(node)node.visible=active;}
  function setPlayer(x,y,walk=false,dir=0){target.set(x,0,y);walking=walk;facing=dir;player.rotation.y=facing;}
+ function setEquipment(weaponId,armorId){const m=player.userData.materials;const iron=weaponId==='ironblade',ward=armorId==='ward';m.metal.color.set(iron?'#d9e6ee':ward?'#9bb9bf':'#b8a17c');m.metal.metalness=iron?.82:ward?.68:.65;m.metal.roughness=iron?.25:.3;m.cloak.color.set(ward?'#496e78':'#1b2934');m.cloak.roughness=ward?.48:.8;}
  function setCombatTarget(x,y){combatFocus=x===null?null:V(x,0,y);}
  function setBossEnraged(active){objectNodes.forEach(n=>{const figure=n.children[0]?.userData?.figure;if(figure?.userData?.kind==='boss'){const m=figure.userData.materials;m.coat.color.set(active?'#742b2c':'#442b30');m.accent.color.set(active?'#ffb04a':'#ed8a43');const aura=n.children[0]?.userData?.aura;if(aura?.material){aura.material.color.set(active?'#ff4b24':'#d46a32');aura.material.opacity=active?.82:.45;}}});}
  function attack(){attackClock=.42;}function animateObject(o){const n=objectNodes.get(o.type+':'+o.x+':'+o.y);if(n?.children[0]?.userData?.figure){const a=n.children[0].userData.figure.userData;a.armR.rotation.x=-1.25;a.weapon.rotation.z=-1.2;setTimeout(()=>{a.armR.rotation.x=0;a.weapon.rotation.z=-.45;},220);}}function shake(power=0.22){shakePower=power;shakeTime=.18;}
@@ -118,5 +119,5 @@ export function createWorld3D(canvas){
  }
  function render(){renderer.render(scene,camera);}function start(loop){renderer.setAnimationLoop(loop);}function stop(){renderer.setAnimationLoop(null);}
  buildMap('town',{w:1,h:1,tiles:['#']},[]);setPlayer(11.5,12.5);
- return {renderer,player,buildMap,setPlayer,setObjectActive,attack,animateObject,shake,hitAt,damageText,setFlash,setCombatTarget,setBossEnraged,update,render,start,stop};
+ return {renderer,player,buildMap,setPlayer,setEquipment,setObjectActive,attack,animateObject,shake,hitAt,damageText,setFlash,setCombatTarget,setBossEnraged,update,render,start,stop};
 }
