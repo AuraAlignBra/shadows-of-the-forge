@@ -19,7 +19,7 @@ function tileAt(x,y){const m=MAPS[map],ix=Math.floor(x),iy=Math.floor(y);if(ix<0
 function solid(x,y){const t=tileAt(x,y);return t==='#'||t==='w'||t==='t';}
 function canMove(nx,ny){const r=.22;if(solid(nx-r,ny-r)||solid(nx+r,ny-r)||solid(nx-r,ny+r)||solid(nx+r,ny+r))return false;return !(OBJECTS[map]||[]).some(o=>o.solid&&!o.dead&&Math.hypot(o.x+.5-nx,o.y+.5-ny)<.62);}
 function refreshMap(){world.buildMap(map,MAPS[map],OBJECTS[map]);for(const o of OBJECTS[map])if(o.dead||o.opened)world.setObjectActive(o,false);world.setPlayer(player.x,player.y,false,facing);}
-function changeMap(next,x,y){map=next;player.x=x;player.y=y;refreshMap();persist();say(MAPS[next].name);}
+function changeMap(next,x,y){map=next;player.x=x;player.y=y;near=null;showInteraction();refreshMap();persist();say(MAPS[next].name);}
 let promptText='';
 function showInteraction(){let label='';if(state===STATES.EXPLORE&&near){const names={elder:'ELDER MAELIN',healer:'SISTER VALE',merchant:'TOVIN’S FORGE',scout:'ROOK',chest:near.opened?'EMPTY CHEST':'ASHEN CHEST',door:'SEALED DOOR',gate:'FORGE GATE',exit:near.label||'TRAVEL',enemy:ENEMY_LABELS[near.enemy]||'ENEMY',boss:'THE CINDER WARDEN'};label='INTERACT  ·  '+(names[near.type]||'');}if(label!==promptText){promptText=label;interaction.textContent=label;interaction.classList.toggle('visible',!!label);}}
 const ENEMY_LABELS={husk:'ASHEN HUSK',wisp:'CINDER WISP',knight:'HOLLOW KNIGHT',boss:'THE CINDER WARDEN'};
