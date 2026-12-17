@@ -52,6 +52,15 @@ test('campaign has the required key, gate, dungeon exit, and Warden encounter', 
   assert.ok(OBJECTS.dungeon.some(o=>o.type==='boss'&&o.enemy==='boss'));
 });
 
+test('opening story gives the hero, allies, and optional quest distinct motivations', async () => {
+  const { DIALOGUE } = await import('../src/data/content.js');
+  assert.ok(DIALOGUE.elder.length >= 4);
+  assert.match(DIALOGUE.elder.map(line => line.text).join(' '), /last ember-mark/i);
+  assert.match(DIALOGUE.scout.map(line => line.text).join(' '), /sister/i);
+  assert.match(DIALOGUE.healer.map(line => line.text).join(' '), /sanctuary/i);
+  assert.match(DIALOGUE.merchant.map(line => line.text).join(' '), /watch/i);
+});
+
 test('Rook side quest targets the Ashen Husk and Cinder Wisp in Cinderwood', () => {
   const targets = OBJECTS.wilds.filter(o => o.type === 'enemy').map(o => o.enemy).sort();
   assert.deepEqual(targets, ['husk', 'wisp']);
