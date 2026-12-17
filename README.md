@@ -2,7 +2,7 @@
 
 **Active edition: a 3D collectible-figure RPG built for Android and the browser.**
 
-The active game is in [`web-rpg/`](web-rpg/). It uses Three.js for real-time 3D rendering, Vite and JavaScript ES modules for the game, and Capacitor 9 for its Android application shell. Characters and environments are generated procedurally; no remote model, sprite, audio or font files are required.
+The active game is in [`web-rpg/`](web-rpg/). It uses Three.js for real-time 3D rendering, Vite and JavaScript ES modules for the game, and Capacitor 8 for its Android application shell. Characters and environments are generated procedurally; no remote model, sprite, audio or font files are required.
 
 ## Build the Android APK
 
