@@ -47,3 +47,8 @@ export const TUTORIAL_STEPS = [
   {title:'Read your field journal',body:'Open BAG to see your equipment and items. Choose JOURNAL to review the main objective, optional tasks and the next destination. OPTIONS contains sound, reduced motion and this replayable guide.',practice:'TRY IT: Open BAG, then JOURNAL. Return to the world when you are ready.'},
   {title:'Fight with intention',body:'Combat is turn-based. STRIKE is your reliable attack; EMBERBRAND spends MP for a stronger hit; KINDLE restores health. Use tonics and ether when needed. GUARD reduces the next incoming hit.',practice:'WATCH THE ENEMY: Their warning text tells you when a heavy attack is coming. Guard before it lands; do not spend every turn attacking.'}
 ];
+
+export const LORE = {
+  hearthstone:[{name:'The Old Forge',text:'The carving is older than Hearthglen. Three hands hold one flame: the keeper, the guardian and the bearer. When one hand closes into a fist, the light begins to die.'}],
+  streamstone:[{name:'A Voice in Stone',text:'The river remembers every name it carried. The Cinder Wisp does not steal voices; it traps the last words people spoke before the ash took them. Rook was right to fear its song.'}]
+};
