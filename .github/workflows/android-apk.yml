@@ -1,116 +1,71 @@
 name: Build Android APK
-
 on:
-  workflow_dispatch:
   push:
-    branches: [main, 'feature/**']
-    paths:
-      - '**.gd'
-      - '**/*.gd'
-      - '**.tscn'
-      - '**.godot'
-      - 'export_presets.cfg'
-      - '.github/workflows/android-apk.yml'
-
+    branches: [main, threejs-android-edition]
+    paths: ['web-rpg/**', '.github/workflows/android-apk.yml']
+  pull_request:
+    branches: [main]
+    paths: ['web-rpg/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
 concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
-
-permissions:
-  contents: read
-
 jobs:
-  export:
-    name: Validate and export Android APK
+  android:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-
-      - name: Install Android build components
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
-          SDKMANAGER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -name sdkmanager -type f | sort | tail -n 1)"
-          fi
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "platforms;android-34" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
-
-      - name: Set up Godot
-        uses: chickensoft-games/setup-godot@v2
+          java-version: '21'
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
-          version: 4.4.1
-          use-dotnet: false
-          include-templates: true
-
-      - name: Configure Godot Android paths and signing
-        shell: bash
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web-rpg/package-lock.json
+      - uses: android-actions/setup-android@v3
+      - name: Install Android 17 SDK
+        run: sdkmanager "platform-tools" "platforms;android-37"
+      - name: Install JavaScript dependencies
+        working-directory: web-rpg
+        run: npm install
+      - name: Build web game
+        working-directory: web-rpg
+        run: npm run build
+      - name: Generate Capacitor Android project
+        working-directory: web-rpg
+        run: npx cap add android
+      - name: Sync game into Android
+        working-directory: web-rpg
+        run: npx cap sync android
+      - name: Set landscape orientation
+        working-directory: web-rpg
         run: |
-          set -euo pipefail
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          EOF
-          keytool -genkeypair -v -keystore "$HOME/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          cat >> export_presets.cfg <<EOF
-          keystore/debug="$HOME/debug.keystore"
-          keystore/debug_user="androiddebugkey"
-          keystore/debug_password="android"
-          EOF
-
-      - name: Validate project scripts
-        shell: bash
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="landscape"')
+          p.write_text(s)
+          PY
+      - name: Build installable debug APK
+        working-directory: web-rpg/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Stage APK
+        if: github.event_name != 'pull_request'
         run: |
-          set -euo pipefail
-          godot --version
-          run_godot_checked() {
-            local label="$1"
-            shift
-            local log_file="/tmp/godot-${label}.log"
-            godot "$@" 2>&1 | tee "$log_file"
-            # Godot 4.4's headless dummy renderer emits this non-fatal GLB texture lookup diagnostic.
-            # Keep failing on every other engine/script error.
-            if grep -Ev 'ERROR: Parameter "t" is null\.' "$log_file" | grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error'; then
-              echo "Godot reported an engine or script error during: $label"
-              exit 1
-            fi
-          }
-          run_godot_checked player --headless --path . --script res://tests/parse_player.gd
-          run_godot_checked editor --headless --editor --path . --quit
-          run_godot_checked boot --headless --path . --quit-after 5
-          run_godot_checked smoke --headless --path . --script res://tests/gameplay_smoke.gd
-
-      - name: Export Android APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p build
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/debug.keystore"
-          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
-          godot --headless --verbose --path . --export-debug "Android" build/shadows-of-the-forge.apk
-          test -s build/shadows-of-the-forge.apk
-          file build/shadows-of-the-forge.apk
-          jarsigner -verify build/shadows-of-the-forge.apk
-          unzip -l build/shadows-of-the-forge.apk | grep -q 'icon.png'
-          unzip -l build/shadows-of-the-forge.apk | grep -q 'icon_foreground.png'
-
-      - name: Upload APK
+          mkdir -p release
+          cp web-rpg/android/app/build/outputs/apk/debug/app-debug.apk release/Shadows-of-the-Forge-debug.apk
+      - name: Upload APK artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: shadows-of-the-forge-android
-          path: build/shadows-of-the-forge.apk
+          name: shadows-of-the-forge-apk
+          path: release/Shadows-of-the-Forge-debug.apk
           if-no-files-found: error
           retention-days: 30
