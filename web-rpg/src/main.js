@@ -17,7 +17,7 @@ setMuted(soundMuted);world.setReducedMotion(reducedMotion);
 function mapKey(zone,o){return zone+':'+o.type+':'+o.x+':'+o.y;}
 function persist(){save({version:2,player,map,quest,sideQuest,hasKey,wardenDead,soundMuted,reducedMotion,tutorialDone,tutorialStep,deadObjects:Object.entries(OBJECTS).flatMap(([zone,list])=>list.filter(o=>o.dead||o.opened).map(o=>mapKey(zone,o)))});}
 function completeSideQuest(){if(sideQuest!=='accepted')return false;const threats=OBJECTS.wilds.filter(o=>o.type==='enemy'&&(o.enemy==='husk'||o.enemy==='wisp'));if(!threats.length||!threats.every(o=>o.dead))return false;sideQuest='done';player.gold+=35;player.items.potion=(player.items.potion||0)+1;sfx.coin();message='ROOK’S BOUNTY · +35 GOLD · +1 EMBER TONIC';messageTime=3.6;persist();return true;}
-function say(t){message=t;messageTime=2.8;if(state===STATES.EXPLORE)overlay.innerHTML='<div class="toast">'+t+'</div>';}
+function say(t){message=t;messageTime=2.8;if(state===STATES.EXPLORE&&!tutorialActive)overlay.innerHTML='<div class="toast">'+t+'</div>';}
 function tileAt(x,y){const m=MAPS[map],ix=Math.floor(x),iy=Math.floor(y);if(ix<0||iy<0||ix>=m.w||iy>=m.h)return '#';return m.tiles[iy][ix];}
 function solid(x,y){const t=tileAt(x,y);return t==='#'||t==='w'||t==='t';}
 function canMove(nx,ny){const r=.22;if(solid(nx-r,ny-r)||solid(nx+r,ny-r)||solid(nx-r,ny+r)||solid(nx+r,ny+r))return false;return !(OBJECTS[map]||[]).some(o=>o.solid&&!o.dead&&Math.hypot(o.x+.5-nx,o.y+.5-ny)<.62);}
@@ -103,7 +103,7 @@ function renderTutorial(){
 function toggleMenu(){if(state===STATES.EXPLORE){state=STATES.MENU;menuTab='items';renderOverlay();}else if(state===STATES.MENU){state=STATES.EXPLORE;renderOverlay();}}
 function update(dt,time){
  showInteraction();saveClock+=dt;if(saveClock>5){persist();saveClock=0;}
- if(messageTime>0){messageTime-=dt;if(messageTime<=0&&state===STATES.EXPLORE)overlay.innerHTML='';}
+ if(messageTime>0){messageTime-=dt;if(messageTime<=0&&state===STATES.EXPLORE&&!tutorialActive)overlay.innerHTML='';}
  if(state===STATES.DIALOGUE&&dialog&&!dialogChoice){const d=dialog[dialogIndex];dialogTyped=Math.min(d.text.length,dialogTyped+dt*52);const textNode=document.querySelector('#dialog-text');if(textNode)textNode.textContent=d.text.slice(0,Math.floor(dialogTyped));}
  if(state===STATES.EXPLORE){
   let dx=move.x,dy=move.y;if(!dx&&!dy){dx=(keys.ArrowRight||keys.d)?1:(keys.ArrowLeft||keys.a)?-1:0;dy=(keys.ArrowDown||keys.s)?1:(keys.ArrowUp||keys.w)?-1:0;}
