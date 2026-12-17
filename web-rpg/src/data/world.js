@@ -33,11 +33,11 @@ export const MAPS={
 export const OBJECTS={
  town:[
   {x:11,y:5,type:'elder',solid:true},{x:5,y:7,type:'healer',solid:true},
-  {x:18,y:7,type:'merchant',solid:true},{x:14,y:11,type:'scout',solid:true},
+  {x:18,y:7,type:'merchant',solid:true},{x:14,y:11,type:'scout',solid:true},{x:8,y:13,type:'memory',id:'hearthstone',solid:true},
   {x:11,y:15,type:'exit',label:'To Cinderwood'}
  ],
  wilds:[
-  {x:8,y:5,type:'chest',solid:true},{x:13,y:9,type:'enemy',enemy:'husk',solid:false},
+  {x:8,y:5,type:'chest',solid:true},{x:5,y:10,type:'memory',id:'streamstone',solid:true},{x:13,y:9,type:'enemy',enemy:'husk',solid:false},
   {x:18,y:5,type:'enemy',enemy:'wisp',solid:false},{x:21,y:13,type:'door',solid:true},
   {x:2,y:15,type:'exit',label:'To Hearthglen'},{x:21,y:14,type:'gate',label:'The Hollow Watch'}
  ],
