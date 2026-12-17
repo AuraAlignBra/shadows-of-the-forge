@@ -66,7 +66,55 @@ function createFigureObject(o){
   knight:{skin:'#9b9a92',coat:'#4c5660',accent:'#a9a9a0',hair:'#262c32'},
   boss:{skin:'#a85d42',coat:'#442b30',accent:'#ed8a43',hair:'#241d24'}
  };
- const isBoss=o.type==='boss',figure=createVinylFigure({...styles[o.enemy||o.type]||styles.scout,scale:isBoss?1.45:o.type==='enemy'?1.02:.9,kind:isBoss?'boss':'npc'});
+ const isBoss=o.type==='boss',type=o.enemy||o.type,figure=createVinylFigure({...styles[type]||styles.scout,scale:isBoss?1.45:o.type==='enemy'?1.02:.9,kind:isBoss?'boss':'npc'});
+ const head=figure.userData.headPivot,body=figure.userData.body,trim=mat('#d8b477',.4,.28),leather=mat('#3a2a24',.9),dark=mat('#242329',.42),metal=mat('#aeb8b8',.28,.72);
+ // NPCs and enemies get different silhouettes and signature equipment, not just palette swaps.
+ if(type==='elder'){
+  mesh(geo.sphere,figure.userData.materials.skin,head,V(0,-.25,.58),V(.22,.29,.12));
+  mesh(geo.cone,figure.userData.materials.skin,head,V(0,-.43,.58),V(.17,.27,.11),[Math.PI,0,0]);
+  mesh(geo.sphere,figure.userData.materials.hair,head,V(0,.48,-.05),V(.82,.25,.7));
+  mesh(geo.torus,trim,head,V(0,.42,0),V(.62,.62,.13),[Math.PI/2,0,0]);
+  mesh(geo.cylinder,leather,body,V(-.57,.62,-.04),V(.045,.68,.045),[0,0,-.08]);
+  mesh(geo.sphere,trim,body,V(-.57,1.02,-.04),V(.12,.12,.12));
+ }else if(type==='healer'){
+  mesh(geo.sphere,figure.userData.materials.cloak,head,V(0,.04,-.22),V(.82,.82,.55));
+  mesh(geo.torus,trim,head,V(0,.02,.04),V(.68,.72,.13),[Math.PI/2,0,0]);
+  mesh(geo.box,figure.userData.materials.accent,body,V(0,.72,.35),V(.22,.34,.05));
+  mesh(geo.sphere,trim,body,V(0,1.18,.02),V(.13,.13,.13));
+ }else if(type==='merchant'){
+  mesh(geo.cylinder,leather,head,V(0,.55,0),V(.48,.075,.42));
+  mesh(geo.cylinder,figure.userData.materials.accent,head,V(0,.67,0),V(.3,.2,.3));
+  mesh(geo.box,leather,body,V(0,.78,.36),V(.55,.42,.07));
+  mesh(geo.box,trim,body,V(0,.78,.405),V(.09,.28,.025));
+  mesh(geo.box,leather,body,V(-.48,.48,.18),V(.23,.25,.22));
+  mesh(geo.box,trim,body,V(-.48,.49,.30),V(.14,.12,.025));
+ }else if(type==='scout'){
+  mesh(geo.sphere,figure.userData.materials.cloak,head,V(0,.12,-.2),V(.83,.82,.55));
+  mesh(geo.torus,figure.userData.materials.accent,head,V(0,.05,.03),V(.68,.7,.12),[Math.PI/2,0,0]);
+  mesh(geo.cylinder,leather,body,V(-.49,.9,-.18),V(.12,.42,.12),[0,0,-.2]);
+  mesh(geo.cone,trim,body,V(-.49,1.34,-.18),V(.13,.16,.13));
+  mesh(geo.box,trim,body,V(.05,.91,.36),V(.07,.4,.035),[0,0,-.28]);
+ }else if(type==='husk'){
+  for(const side of [-1,1]){
+   mesh(geo.cone,dark,body,V(side*.42,1.24,0),V(.16,.4,.16),[0,0,side*.6]);
+   mesh(geo.cone,figure.userData.materials.accent,head,V(side*.54,.15,.12),V(.13,.28,.13),[0,0,side*.65]);
+  }
+  mesh(geo.sphere,figure.userData.materials.accent,body,V(0,.88,.34),V(.17,.22,.07));
+ }else if(type==='wisp'){
+  const glow=new THREE.MeshBasicMaterial({color:'#ffb45e',transparent:true,opacity:.7});
+  for(let i=0;i<3;i++){const a=i*Math.PI*2/3;mesh(geo.sphere,glow,head,V(Math.cos(a)*.63,.12+Math.sin(a)*.18,-.02),V(.11,.18,.11));}
+  const wispRing=mesh(geo.torus,glow,figure,V(0,.78,0),V(.72,.72,.12),[Math.PI/2,0,0]);wispRing.material.depthWrite=false;
+ }else if(type==='knight'){
+  mesh(geo.sphere,metal,head,V(0,.12,-.04),V(.79,.8,.68));
+  mesh(geo.box,dark,head,V(0,-.04,.61),V(.57,.15,.08));
+  mesh(geo.box,trim,head,V(0,.2,.63),V(.58,.06,.06));
+  mesh(geo.cone,metal,head,V(0,.68,0),V(.16,.34,.16));
+  mesh(geo.box,metal,body,V(0,1.05,.34),V(.62,.17,.08));
+ }else if(type==='boss'){
+  for(const side of [-1,1])mesh(geo.cone,trim,body,V(side*.52,1.18,-.02),V(.22,.48,.22),[0,0,side*.5]);
+  mesh(geo.sphere,figure.userData.materials.accent,body,V(0,.9,.36),V(.22,.25,.09));
+ }
+ figure.userData.characterType=type;
  const group=new THREE.Group();group.add(figure);group.userData={figure,kind:o.type};
  if(isBoss){const crown=mat('#d27a39',.3,.7);for(let i=-1;i<=1;i++)mesh(geo.cone,crown,figure,V(i*.32,2.48,0),V(.12,.34,.12),[0,0,i*.12]);const aura=mesh(geo.torus,mat('#d46a32',.45,.15),group,V(0,.12,0),V(1.2,1.2,.2),[Math.PI/2,0,0]);aura.material.transparent=true;aura.material.opacity=.45;group.userData.aura=aura;}
  return group;
@@ -131,7 +179,7 @@ export function createWorld3D(canvas){
   p.legL.rotation.x=walking?Math.sin(time*12)*.42:0;p.legR.rotation.x=walking?-Math.sin(time*12)*.42:0;p.armL.rotation.x=walking?-Math.sin(time*12)*.18:0;
   if(attackClock>0){attackClock=Math.max(0,attackClock-dt);p.armR.rotation.x=-Math.sin((.42-attackClock)/.42*Math.PI)*1.6;p.weapon.rotation.z=-.45-Math.sin((.42-attackClock)/.42*Math.PI)*.95;}else{p.armR.rotation.x=walking?Math.sin(time*12)*.18:Math.sin(time*1.3)*.04;p.weapon.rotation.z=-.45;}
   if(flashClock>0){flashClock-=dt;if(flashClock<=0)p.flashMeshes.forEach(m=>m.material.emissive.set('#000000'));}
-  objectNodes.forEach(n=>{const fig=n.children[0]?.userData?.figure;if(fig){const u=fig.userData;fig.position.y=Math.sin(time*2.2+n.position.x*1.7)*.025;if(u.kind==='boss')fig.rotation.y=Math.sin(time*.7)*.06;}});
+  objectNodes.forEach(n=>{const fig=n.children[0]?.userData?.figure;if(fig){const u=fig.userData;fig.position.y=Math.sin(time*2.2+n.position.x*1.7)*.025;if(u.kind==='boss')fig.rotation.y=Math.sin(time*.7)*.06;if(u.characterType==='wisp')fig.position.y=.16+Math.sin(time*3.4+n.position.x)*.09;if(u.characterType==='elder')u.headPivot.rotation.x=Math.sin(time*.8)*.025;if(u.characterType==='scout')u.armL.rotation.x=Math.sin(time*1.1)*.035;}});
   torchLights.forEach(t=>{const f=1+Math.sin(time*9+t.seed)*.15;t.flame.scale.y=.24*f;t.core.scale.y=.14*f;t.light.intensity=1.15*f;});
   waterWaves.forEach(w=>{w.mesh.position.y=.055+Math.sin(time*2.4+w.seed)*.018;});
   for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.kind==='burst')p.group.children.forEach(m=>{m.position.addScaledVector(m.userData.vel,dt);m.scale.multiplyScalar(.94);});else{p.group.position.y+=dt*1.15;p.group.material.opacity=Math.max(0,p.life);p.group.scale.multiplyScalar(1+dt*.2);}if(p.life<=0){fxGroup.remove(p.group);if(p.material)p.material.dispose();if(p.texture)p.texture.dispose();particles.splice(i,1);}}
