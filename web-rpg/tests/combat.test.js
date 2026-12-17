@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEnemy, playerAttack, enemyAttack } from '../src/systems/combat.js';
+import { ENEMIES, ITEMS } from '../src/data/content.js';
 
 test('player basic attack applies defence and can critically strike', () => {
   const oldRandom = Math.random;
@@ -78,4 +79,14 @@ test('enemy defeat clamps health to zero and reports death', () => {
     assert.equal(result.dead, true);
     assert.equal(enemy.hp, 0);
   } finally { Math.random = oldRandom; }
+});
+
+test('enemy loot tables reference valid consumables and the Warden guarantees a relic draught', () => {
+  for (const [id, enemy] of Object.entries(ENEMIES)) {
+    if (!enemy.drop) continue;
+    assert.ok(ITEMS[enemy.drop.item], id+' drop item exists');
+    assert.ok(enemy.drop.chance >= 0 && enemy.drop.chance <= 1, id+' drop chance is bounded');
+    assert.ok(Number.isInteger(enemy.drop.count) && enemy.drop.count > 0, id+' drop count is positive');
+  }
+  assert.equal(ENEMIES.boss.drop.chance, 1);
 });
