@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const mat=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const palette={grass:['#344a32','#3b5236','#40583a'],path:['#665747','#71604e','#5d4f43'],stone:['#34343b','#3c3a40','#454149'],water:'#244e61'};
-const geo={head:new RoundedBoxGeometry(1.42,1.28,1.12,5,.22),sphere:new THREE.SphereGeometry(1,18,14),small:new THREE.SphereGeometry(1,12,10),box:new THREE.BoxGeometry(1,1,1),cylinder:new THREE.CylinderGeometry(1,1,1,12),cone:new THREE.ConeGeometry(1,1,8),torus:new THREE.TorusGeometry(.5,.06,8,24)};
+const geo={head:new RoundedBoxGeometry(1.42,1.28,1.12,5,.22),sphere:new THREE.SphereGeometry(1,18,14),small:new THREE.SphereGeometry(1,12,10),box:new THREE.BoxGeometry(1,1,1),cylinder:new THREE.CylinderGeometry(1,1,1,12),cone:new THREE.ConeGeometry(1,1,8),torus:new THREE.TorusGeometry(.5,.06,8,24),shadow:new THREE.CircleGeometry(1,24)};
 function mesh(g,m,p,pos=V(),scale=V(1,1,1),rot){const o=new THREE.Mesh(g,m);o.position.copy(pos);o.scale.copy(scale);if(rot)o.rotation.set(...rot);p.add(o);return o;}
 
 function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair='#211d22',boots='#30282b',scale=1,kind='hero'}={}){
@@ -25,6 +25,14 @@ function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair=
  mesh(geo.sphere,M.dark,headPivot,V(.285,.02,.585),V(.13,.17,.075));
  mesh(geo.sphere,M.shine,headPivot,V(-.31,.075,.65),V(.028,.035,.018));
  mesh(geo.sphere,M.shine,headPivot,V(.26,.075,.65),V(.028,.035,.018));
+ if(kind==='hero'){
+  const emberMark=new THREE.MeshStandardMaterial({color:'#ffbd73',emissive:'#9d3d19',emissiveIntensity:1.15,roughness:.32,metalness:.12});
+  mesh(geo.cone,M.accent,headPivot,V(0,.31,.61),V(.075,.14,.055),[0,0,Math.PI]);
+  mesh(geo.small,emberMark,headPivot,V(0,.29,.665),V(.055,.075,.025));
+  mesh(geo.torus,M.metal,headPivot,V(0,.31,.61),V(.12,.12,.025),[0,0,0]);
+  mesh(geo.small,emberMark,body,V(0,1.03,.38),V(.09,.12,.045));
+  mesh(geo.box,M.accent,body,V(-.08,.82,.34),V(.11,.42,.04),[0,0,-.28]);
+ }
  
  const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.43,0);legR.position.set(.19,.43,0);body.add(legL,legR);
  for(const leg of [legL,legR]){mesh(geo.cylinder,M.coat,leg,V(0,-.13,0),V(.15,.38,.15));mesh(geo.sphere,M.boots,leg,V(0,-.31,.09),V(.19,.13,.28));}
@@ -33,6 +41,26 @@ function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair=
  const weapon=new THREE.Group();weapon.position.set(.54,.64,.08);weapon.rotation.z=-.45;body.add(weapon);
  mesh(geo.cylinder,M.boots,weapon,V(0,-.05,0),V(.07,.22,.07));mesh(geo.box,M.metal,weapon,V(0,.13,0),V(.28,.055,.09));mesh(geo.cone,M.metal,weapon,V(0,.48,0),V(.12,.42,.075));mesh(geo.sphere,M.accent,weapon,V(0,-.17,0),V(.09,.09,.09));
  mesh(geo.torus,M.accent,body,V(0,1.16,0),V(.43,.43,.18),[Math.PI/2,0,0]);
+ // Layered costume work: readable silhouette accents, stitched panels and practical gear.
+ const leather=mat('#382a25',.88), trim=mat('#d7b77e',.42,.18), cloth=mat(kind==='boss'?'#652e2b':'#344a50',.9);
+ mesh(geo.box,leather,body,V(0,.65,.318),V(.72,.13,.055));
+ mesh(geo.box,trim,body,V(0,.65,.354),V(.13,.15,.035));
+ mesh(geo.box,leather,body,V(-.25,.67,.34),V(.13,.2,.075),[0,0,-.12]);
+ mesh(geo.box,leather,body,V(.25,.67,.34),V(.13,.2,.075),[0,0,.12]);
+ mesh(geo.box,trim,body,V(-.29,.83,.31),V(.045,.27,.035),[0,0,-.24]);
+ mesh(geo.box,trim,body,V(.29,.83,.31),V(.045,.27,.035),[0,0,.24]);
+ mesh(geo.box,cloth,body,V(0,.98,.326),V(.16,.31,.045),[0,0,-.2]);
+ mesh(geo.box,trim,body,V(0,.99,.356),V(.035,.28,.018),[0,0,-.2]);
+ mesh(geo.sphere,M.accent,body,V(-.46,1.12,.02),V(.24,.14,.25));
+ mesh(geo.sphere,M.metal,body,V(-.47,1.17,.18),V(.17,.075,.16));
+ mesh(geo.sphere,leather,body,V(.46,1.11,.02),V(.22,.13,.23));
+ mesh(geo.box,leather,body,V(.48,.49,.19),V(.2,.2,.18),[0,0,-.12]);
+ mesh(geo.box,trim,body,V(.48,.49,.292),V(.1,.09,.025));
+ mesh(geo.sphere,trim,headPivot,V(0,.59,.02),V(.17,.12,.18));
+ mesh(geo.box,M.dark,headPivot,V(-.285,.205,.645),V(.18,.045,.035),[0,0,-.12]);
+ mesh(geo.box,M.dark,headPivot,V(.285,.205,.645),V(.18,.045,.035),[0,0,.12]);
+ mesh(geo.box,mat('#71453b'),headPivot,V(0,-.235,.605),V(.18,.025,.025));
+ mesh(geo.shadow,new THREE.MeshBasicMaterial({color:'#08090b',transparent:true,opacity:.24,depthWrite:false}),root,V(0,.094,0),V(.58,.43,1),[-Math.PI/2,0,0]);
  const base=mesh(geo.cylinder,mat('#4b3b31',.5,.2),root,V(0,.035,0),V(.42,.07,.42));
  root.userData={body,headPivot,legL,legR,armL,armR,weapon,materials:M,flashMeshes:[torso],kind};return root;
 }
@@ -47,7 +75,55 @@ function createFigureObject(o){
   knight:{skin:'#9b9a92',coat:'#4c5660',accent:'#a9a9a0',hair:'#262c32'},
   boss:{skin:'#a85d42',coat:'#442b30',accent:'#ed8a43',hair:'#241d24'}
  };
- const isBoss=o.type==='boss',figure=createVinylFigure({...styles[o.enemy||o.type]||styles.scout,scale:isBoss?1.45:o.type==='enemy'?1.02:.9,kind:isBoss?'boss':'npc'});
+ const isBoss=o.type==='boss',type=o.enemy||o.type,figure=createVinylFigure({...styles[type]||styles.scout,scale:isBoss?1.45:o.type==='enemy'?1.02:.9,kind:isBoss?'boss':'npc'});
+ const head=figure.userData.headPivot,body=figure.userData.body,trim=mat('#d8b477',.4,.28),leather=mat('#3a2a24',.9),dark=mat('#242329',.42),metal=mat('#aeb8b8',.28,.72);
+ // NPCs and enemies get different silhouettes and signature equipment, not just palette swaps.
+ if(type==='elder'){
+  mesh(geo.sphere,figure.userData.materials.skin,head,V(0,-.25,.58),V(.22,.29,.12));
+  mesh(geo.cone,figure.userData.materials.skin,head,V(0,-.43,.58),V(.17,.27,.11),[Math.PI,0,0]);
+  mesh(geo.sphere,figure.userData.materials.hair,head,V(0,.48,-.05),V(.82,.25,.7));
+  mesh(geo.torus,trim,head,V(0,.42,0),V(.62,.62,.13),[Math.PI/2,0,0]);
+  mesh(geo.cylinder,leather,body,V(-.57,.62,-.04),V(.045,.68,.045),[0,0,-.08]);
+  mesh(geo.sphere,trim,body,V(-.57,1.02,-.04),V(.12,.12,.12));
+ }else if(type==='healer'){
+  mesh(geo.sphere,figure.userData.materials.cloak,head,V(0,.04,-.22),V(.82,.82,.55));
+  mesh(geo.torus,trim,head,V(0,.02,.04),V(.68,.72,.13),[Math.PI/2,0,0]);
+  mesh(geo.box,figure.userData.materials.accent,body,V(0,.72,.35),V(.22,.34,.05));
+  mesh(geo.sphere,trim,body,V(0,1.18,.02),V(.13,.13,.13));
+ }else if(type==='merchant'){
+  mesh(geo.cylinder,leather,head,V(0,.55,0),V(.48,.075,.42));
+  mesh(geo.cylinder,figure.userData.materials.accent,head,V(0,.67,0),V(.3,.2,.3));
+  mesh(geo.box,leather,body,V(0,.78,.36),V(.55,.42,.07));
+  mesh(geo.box,trim,body,V(0,.78,.405),V(.09,.28,.025));
+  mesh(geo.box,leather,body,V(-.48,.48,.18),V(.23,.25,.22));
+  mesh(geo.box,trim,body,V(-.48,.49,.30),V(.14,.12,.025));
+ }else if(type==='scout'){
+  mesh(geo.sphere,figure.userData.materials.cloak,head,V(0,.12,-.2),V(.83,.82,.55));
+  mesh(geo.torus,figure.userData.materials.accent,head,V(0,.05,.03),V(.68,.7,.12),[Math.PI/2,0,0]);
+  mesh(geo.cylinder,leather,body,V(-.49,.9,-.18),V(.12,.42,.12),[0,0,-.2]);
+  mesh(geo.cone,trim,body,V(-.49,1.34,-.18),V(.13,.16,.13));
+  mesh(geo.box,trim,body,V(.05,.91,.36),V(.07,.4,.035),[0,0,-.28]);
+ }else if(type==='husk'){
+  for(const side of [-1,1]){
+   mesh(geo.cone,dark,body,V(side*.42,1.24,0),V(.16,.4,.16),[0,0,side*.6]);
+   mesh(geo.cone,figure.userData.materials.accent,head,V(side*.54,.15,.12),V(.13,.28,.13),[0,0,side*.65]);
+  }
+  mesh(geo.sphere,figure.userData.materials.accent,body,V(0,.88,.34),V(.17,.22,.07));
+ }else if(type==='wisp'){
+  const glow=new THREE.MeshBasicMaterial({color:'#ffb45e',transparent:true,opacity:.7});
+  for(let i=0;i<3;i++){const a=i*Math.PI*2/3;mesh(geo.sphere,glow,head,V(Math.cos(a)*.63,.12+Math.sin(a)*.18,-.02),V(.11,.18,.11));}
+  const wispRing=mesh(geo.torus,glow,figure,V(0,.78,0),V(.72,.72,.12),[Math.PI/2,0,0]);wispRing.material.depthWrite=false;
+ }else if(type==='knight'){
+  mesh(geo.sphere,metal,head,V(0,.12,-.04),V(.79,.8,.68));
+  mesh(geo.box,dark,head,V(0,-.04,.61),V(.57,.15,.08));
+  mesh(geo.box,trim,head,V(0,.2,.63),V(.58,.06,.06));
+  mesh(geo.cone,metal,head,V(0,.68,0),V(.16,.34,.16));
+  mesh(geo.box,metal,body,V(0,1.05,.34),V(.62,.17,.08));
+ }else if(type==='boss'){
+  for(const side of [-1,1])mesh(geo.cone,trim,body,V(side*.52,1.18,-.02),V(.22,.48,.22),[0,0,side*.5]);
+  mesh(geo.sphere,figure.userData.materials.accent,body,V(0,.9,.36),V(.22,.25,.09));
+ }
+ figure.userData.characterType=type;
  const group=new THREE.Group();group.add(figure);group.userData={figure,kind:o.type};
  if(isBoss){const crown=mat('#d27a39',.3,.7);for(let i=-1;i<=1;i++)mesh(geo.cone,crown,figure,V(i*.32,2.48,0),V(.12,.34,.12),[0,0,i*.12]);const aura=mesh(geo.torus,mat('#d46a32',.45,.15),group,V(0,.12,0),V(1.2,1.2,.2),[Math.PI/2,0,0]);aura.material.transparent=true;aura.material.opacity=.45;group.userData.aura=aura;}
  return group;
@@ -62,7 +138,7 @@ export function createWorld3D(canvas){
  scene.add(new THREE.HemisphereLight('#d9e4f0','#40352d',2));const sun=new THREE.DirectionalLight('#ffe2bd',2.2);sun.position.set(-7,13,8);scene.add(sun);const fill=new THREE.DirectionalLight('#7997ba',.7);fill.position.set(8,7,-8);scene.add(fill);
  const worldGroup=new THREE.Group(),objectGroup=new THREE.Group(),actorGroup=new THREE.Group(),fxGroup=new THREE.Group();scene.add(worldGroup,objectGroup,actorGroup,fxGroup);
  const player=createVinylFigure({skin:'#b97850',coat:'#263e4b',accent:'#d58a45',hair:'#211d22',boots:'#30282b'});actorGroup.add(player);
- const torchLights=[],objectNodes=new Map(),particles=[],waterWaves=[];let target=V(11.5,0,12.5),walking=false,facing=0,attackClock=0,flashClock=0,combatFocus=null,shakeTime=0,shakePower=0,reducedMotion=false;
+ const torchLights=[],objectNodes=new Map(),particles=[],waterWaves=[];let target=V(11.5,0,12.5),walking=false,facing=0,attackClock=0,guardClock=0,flashClock=0,combatFocus=null,shakeTime=0,shakePower=0,reducedMotion=false;
  const sharedGeometries=new Set(Object.values(geo));
  function disposeGroup(group){const materials=new Set();group.traverse(node=>{if(node.geometry&&!sharedGeometries.has(node.geometry))node.geometry.dispose();if(node.material){for(const material of Array.isArray(node.material)?node.material:[node.material])materials.add(material);}});materials.forEach(material=>material.dispose());group.clear();}
  function fit(){const w=window.innerWidth,h=window.innerHeight,aspect=w/h,f=9;camera.left=-f*aspect;camera.right=f*aspect;camera.top=f;camera.bottom=-f;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));}
@@ -91,6 +167,7 @@ export function createWorld3D(canvas){
    const node=new THREE.Group();node.position.set(o.x+.5,0,o.y+.5);node.userData={data:o,key:o.type+':'+o.x+':'+o.y};
    if(['elder','healer','merchant','scout','enemy','boss'].includes(o.type))node.add(createFigureObject(o));
    else if(o.type==='chest'){const wood=mat('#986039'),gold=mat('#d3a14f',.35,.45);mesh(geo.box,wood,node,V(0,.32,0),V(.66,.48,.5));mesh(geo.box,gold,node,V(0,.56,.02),V(.68,.1,.52));mesh(geo.box,gold,node,V(0,.32,.27),V(.11,.2,.035));}
+   else if(o.type==='memory'){const stone=mat('#55535a',.82,.18),rune=mat('#d4a66d',.35,.45);mesh(geo.box,stone,node,V(0,.52,0),V(.58,1.02,.34));mesh(geo.box,rune,node,V(0,.57,.19),V(.07,.64,.035));node.userData.ring=mesh(geo.torus,rune,node,V(0,.72,.22),V(.22,.22,.04));mesh(geo.box,mat('#39363b'),node,V(0,.08,0),V(.82,.16,.52));node.userData.glow=new THREE.PointLight('#d9a66c',.7,3.2,2);node.userData.glow.position.set(0,.82,.45);node.add(node.userData.glow);}
    else if(['gate','door'].includes(o.type)){mesh(geo.box,mat('#514943'),node,V(0,1,0),V(.9,2,.32));mesh(geo.box,mat('#b18a52',.45,.5),node,V(0,1,.19),V(.68,1.72,.08));mesh(geo.box,mat('#2a2422'),node,V(0,1,.245),V(.49,1.48,.035));}
    else if(o.type==='exit'){const ring=mesh(geo.torus,mat('#d09a55',.35,.45),node,V(0,.65,0),V(.62,.62,.15),[Math.PI/2,0,0]);const core=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#e6a75e',transparent:true,opacity:.25}),node,V(0,.68,0),V(.34,.48,.08));node.userData.ring=ring;node.userData.core=core;}
    objectGroup.add(node);objectNodes.set(node.userData.key,node);
@@ -101,7 +178,7 @@ export function createWorld3D(canvas){
  function setEquipment(weaponId,armorId){const m=player.userData.materials;const iron=weaponId==='ironblade',star=weaponId==='starforged',ward=armorId==='ward',plate=armorId==='wardenplate';m.metal.color.set(star?'#f3dfab':iron?'#d9e6ee':plate?'#c78b76':ward?'#9bb9bf':'#b8a17c');m.metal.metalness=star?.9:iron?.82:plate?.72:ward?.68:.65;m.metal.roughness=star?.2:iron?.25:plate?.3:ward?.48:.3;m.cloak.color.set(plate?'#6f3e49':ward?'#496e78':'#1b2934');m.cloak.roughness=plate?.4:ward?.48:.8;}
  function setCombatTarget(x,y){combatFocus=x===null?null:V(x,0,y);}
  function setBossEnraged(active){objectNodes.forEach(n=>{const figure=n.children[0]?.userData?.figure;if(figure?.userData?.kind==='boss'){const m=figure.userData.materials;m.coat.color.set(active?'#742b2c':'#442b30');m.accent.color.set(active?'#ffb04a':'#ed8a43');const aura=n.children[0]?.userData?.aura;if(aura?.material){aura.material.color.set(active?'#ff4b24':'#d46a32');aura.material.opacity=active?.82:.45;}}});}
- function attack(){attackClock=.42;}function animateObject(o){const n=objectNodes.get(o.type+':'+o.x+':'+o.y);if(n?.children[0]?.userData?.figure){const a=n.children[0].userData.figure.userData;a.armR.rotation.x=-1.25;a.weapon.rotation.z=-1.2;setTimeout(()=>{a.armR.rotation.x=0;a.weapon.rotation.z=-.45;},220);}}function shake(power=0.22){if(reducedMotion)return;shakePower=power;shakeTime=.18;}
+ function attack(){attackClock=.42;}function guard(){guardClock=.9;}function animateObject(o){const n=objectNodes.get(o.type+':'+o.x+':'+o.y);const fig=n?.children[0]?.userData?.figure;if(fig){fig.userData.attackTimer=.72;fig.userData.attackPose=true;}}function shake(power=0.22){if(reducedMotion)return;shakePower=power;shakeTime=.18;}
  function setReducedMotion(value){reducedMotion=!!value;if(reducedMotion){shakeTime=0;shakePower=0;flashClock=0;player.userData.flashMeshes.forEach(m=>m.material.emissive.set('#000000'));}}
  function hitAt(x,y,color='#ffbd72'){const group=new THREE.Group(),material=new THREE.MeshBasicMaterial({color});group.position.set(x,.75,y);fxGroup.add(group);for(let i=0;i<9;i++){const m=mesh(geo.small,material,group,V(),V(.055,.055,.055));const a=i/9*Math.PI*2;m.userData.vel=V(Math.cos(a)*(.8+Math.random()),.5+Math.random()*1.2,Math.sin(a)*(.8+Math.random()));}particles.push({group,life:.55,kind:'burst',material});}
  function damageText(x,y,text,color='#fff0bf'){const c=document.createElement('canvas');c.width=160;c.height=72;const g=c.getContext('2d');g.font='bold 42px system-ui';g.textAlign='center';g.strokeStyle='#231c1a';g.lineWidth=8;g.strokeText(text,80,50);g.fillStyle=color;g.fillText(text,80,50);const texture=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));sprite.position.set(x,2.2,y);sprite.scale.set(1.35,.6,1);fxGroup.add(sprite);particles.push({group:sprite,life:.9,kind:'text',texture,material:sprite.material});}
@@ -110,9 +187,9 @@ export function createWorld3D(canvas){
   const p=player.userData;player.position.x+=(target.x-player.position.x)*Math.min(1,dt*16);player.position.z+=(target.z-player.position.z)*Math.min(1,dt*16);
   p.body.position.y=walking?Math.abs(Math.sin(time*12))*.07:Math.sin(time*2.1)*.025;p.headPivot.rotation.z=walking?Math.sin(time*12)*.025:Math.sin(time*1.4)*.018;
   p.legL.rotation.x=walking?Math.sin(time*12)*.42:0;p.legR.rotation.x=walking?-Math.sin(time*12)*.42:0;p.armL.rotation.x=walking?-Math.sin(time*12)*.18:0;
-  if(attackClock>0){attackClock=Math.max(0,attackClock-dt);p.armR.rotation.x=-Math.sin((.42-attackClock)/.42*Math.PI)*1.6;p.weapon.rotation.z=-.45-Math.sin((.42-attackClock)/.42*Math.PI)*.95;}else{p.armR.rotation.x=walking?Math.sin(time*12)*.18:Math.sin(time*1.3)*.04;p.weapon.rotation.z=-.45;}
+  if(guardClock>0){guardClock=Math.max(0,guardClock-dt);p.armL.rotation.x=-.9;p.armR.rotation.x=-.55;p.weapon.rotation.z=-1.15;}else if(attackClock>0){attackClock=Math.max(0,attackClock-dt);p.armR.rotation.x=-Math.sin((.42-attackClock)/.42*Math.PI)*1.6;p.weapon.rotation.z=-.45-Math.sin((.42-attackClock)/.42*Math.PI)*.95;}else{p.armL.rotation.x=walking?-Math.sin(time*12)*.18:0;p.armR.rotation.x=walking?Math.sin(time*12)*.18:Math.sin(time*1.3)*.04;p.weapon.rotation.z=-.45;}
   if(flashClock>0){flashClock-=dt;if(flashClock<=0)p.flashMeshes.forEach(m=>m.material.emissive.set('#000000'));}
-  objectNodes.forEach(n=>{const fig=n.children[0]?.userData?.figure;if(fig){const u=fig.userData;fig.position.y=Math.sin(time*2.2+n.position.x*1.7)*.025;if(u.kind==='boss')fig.rotation.y=Math.sin(time*.7)*.06;}});
+  objectNodes.forEach(n=>{if(n.userData.data?.type==='memory'&&n.userData.glow){const pulse=1+Math.sin(time*2.1+n.position.x)*.09;n.userData.glow.intensity=.55+pulse*.25;if(n.userData.ring)n.userData.ring.scale.set(.22*pulse,.22*pulse,.04);}const fig=n.children[0]?.userData?.figure;if(fig){const u=fig.userData;fig.position.y=Math.sin(time*2.2+n.position.x*1.7)*.025;if(u.kind==='boss')fig.rotation.y=Math.sin(time*.7)*.06;if(u.characterType==='wisp')fig.position.y=.16+Math.sin(time*3.4+n.position.x)*.09;if(u.characterType==='elder')u.headPivot.rotation.x=Math.sin(time*.8)*.025;if(u.characterType==='scout')u.armL.rotation.x=Math.sin(time*1.1)*.035;if(u.characterType==='merchant')u.armR.rotation.x=Math.sin(time*1.7)*.055;if(u.characterType==='knight')fig.rotation.z=Math.sin(time*1.4+n.position.z)*.018;if(u.attackTimer>0){u.attackTimer=Math.max(0,u.attackTimer-dt);const progress=1-u.attackTimer/.72;if(progress<.68){const wind=progress/.68;u.armR.rotation.x=-wind*.82;u.weapon.rotation.z=-.45-wind*.38;}else{const strike=(progress-.68)/.32;u.armR.rotation.x=-.82-strike*.5;u.weapon.rotation.z=-.83-strike*.82;}}else if(u.attackPose){u.attackPose=false;u.armR.rotation.x=0;u.weapon.rotation.z=-.45;}}});
   torchLights.forEach(t=>{const f=1+Math.sin(time*9+t.seed)*.15;t.flame.scale.y=.24*f;t.core.scale.y=.14*f;t.light.intensity=1.15*f;});
   waterWaves.forEach(w=>{w.mesh.position.y=.055+Math.sin(time*2.4+w.seed)*.018;});
   for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.kind==='burst')p.group.children.forEach(m=>{m.position.addScaledVector(m.userData.vel,dt);m.scale.multiplyScalar(.94);});else{p.group.position.y+=dt*1.15;p.group.material.opacity=Math.max(0,p.life);p.group.scale.multiplyScalar(1+dt*.2);}if(p.life<=0){fxGroup.remove(p.group);if(p.material)p.material.dispose();if(p.texture)p.texture.dispose();particles.splice(i,1);}}
@@ -120,5 +197,5 @@ export function createWorld3D(canvas){
  }
  function render(){renderer.render(scene,camera);}function start(loop){renderer.setAnimationLoop(loop);}function stop(){renderer.setAnimationLoop(null);}
  buildMap('town',{w:1,h:1,tiles:['#']},[]);setPlayer(11.5,12.5);
- return {renderer,player,buildMap,setPlayer,setEquipment,setObjectActive,attack,animateObject,shake,hitAt,damageText,setFlash,setCombatTarget,setBossEnraged,setReducedMotion,update,render,start,stop};
+ return {renderer,player,buildMap,setPlayer,setEquipment,setObjectActive,attack,guard,animateObject,shake,hitAt,damageText,setFlash,setCombatTarget,setBossEnraged,setReducedMotion,update,render,start,stop};
 }

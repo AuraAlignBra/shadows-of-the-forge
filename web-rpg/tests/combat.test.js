@@ -104,6 +104,19 @@ test('Ashen Husk telegraphs and lands a crushing swing every third turn', () => 
   } finally { Math.random = oldRandom; }
 });
 
+test('Hollow Knight telegraphs a heavier cleave every third attack', () => {
+  const oldRandom = Math.random; Math.random = () => 0;
+  try {
+    const player = { hp: 100, def: 2, mp: 0 };
+    const knight = { id: 'knight', atk: 11, hp: 42, maxHp: 42, turns: 0 };
+    enemyAttack(player, knight); enemyAttack(player, knight);
+    const damage = enemyAttack(player, knight);
+    assert.equal(knight.lastHeavy, true);
+    assert.equal(damage, 14);
+    assert.equal(player.hp, 68);
+  } finally { Math.random = oldRandom; }
+});
+
 test('Cinder Wisp drains MP on every second attack, even through Guard', () => {
   const oldRandom = Math.random; Math.random = () => 0;
   try {

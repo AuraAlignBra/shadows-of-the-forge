@@ -18,10 +18,38 @@ export const ENEMIES = {
   boss:{name:'The Cinder Warden',hp:145,atk:14,def:5,xp:140,gold:120,art:'#c65d38',drop:{item:'ether',chance:1,count:2}}
 };
 export const DIALOGUE = {
-  elder:[{name:'Elder Maelin',text:'The First Flame has gone quiet. Beneath the old watch-fort, something is feeding on its heart.'},{name:'Elder Maelin',text:'Bring me the Warden’s seal. The road west is buried, but the old key still sleeps in the wilds.'}],
-  healer:[{name:'Sister Vale',text:'Rest is not weakness, Forge-bearer. I can mend your wounds for 8 gold.'}],
-  merchant:[{name:'Tovin the Smith',text:'Steel remembers every hand that shapes it. Take a look at my wares.'}],
-  scout:[{name:'Rook',text:'The stream path is crawling with ash-things. An Ashen Husk blocks the old crossing, and a Cinder Wisp keeps draining the life from anyone who gets close.'},{name:'Rook',text:'Clear both creatures from Cinderwood and I will pay you from the scout reserve. The path should belong to the living, not the flame-starved.'}],
-  scoutProgress:[{name:'Rook',text:'The Ashen Husk and Cinder Wisp still haunt the stream path. Put both down, and I will make the reward worth your trouble.'}],
-  scoutDone:[{name:'Rook',text:'The stream is quiet again. Hearthglen owes you more than coin, but take this tonic and gold for the road.'}]
+  elder:[
+    {name:'Elder Maelin',text:'Listen to Hearthglen. The forge-hammers have stopped, the wells taste of ash, and the First Flame no longer answers the bell.'},
+    {name:'Elder Maelin',text:'Long before our grandparents were born, the Forge-bearers bound the Hollow beneath the western watch. The Cinder Warden was sworn to guard that prison.'},
+    {name:'Elder Maelin',text:'Now the Warden has turned. It is drawing the First Flame into the dark below its fortress. If the heart goes cold, the Hollow will spill into every home.'},
+    {name:'Elder Maelin',text:'You carry the last ember-mark. I cannot tell you why it chose you, only that the Ashen Key was hidden in Cinderwood for the day it did. Find it, open the watch-gate, and bring back the Warden’s seal.'}
+  ],
+  healer:[
+    {name:'Sister Vale',text:'I keep the old sanctuary because people need somewhere to return to. The ash takes more than flesh; it makes the living forget what they are fighting for.'},
+    {name:'Sister Vale',text:'Rest is not weakness, Forge-bearer. For 8 gold, I can restore your health and focus. Come back whenever the road has taken too much.'}
+  ],
+  merchant:[
+    {name:'Tovin the Smith',text:'My master forged the first gate-chain. He said good steel is a promise: it holds when everything else gives way.'},
+    {name:'Tovin the Smith',text:'The old watch used cinder-iron and riverglass. I have a little of both. Spend carefully; the road west will test every piece of kit you carry.'}
+  ],
+  scout:[
+    {name:'Rook',text:'I used to patrol the western stream with my sister. One night the water turned black and the Cinder Wisp came up singing in her voice.'},
+    {name:'Rook',text:'An Ashen Husk blocks the crossing, and that Wisp is still out there. Clear both creatures from Cinderwood and I will pay from the scout reserve.'},
+    {name:'Rook',text:'Do this for the road, if not for me. The path should belong to the living, not the flame-starved.'}
+  ],
+  scoutProgress:[{name:'Rook',text:'The stream still carries that awful song. The Ashen Husk and Cinder Wisp remain. Please, let the next traveller pass without hearing it.'}],
+  scoutDone:[{name:'Rook',text:'The stream is quiet. I thought I would never hear it sound like water again. Take the tonic and gold. You have given this road back to us.'}]
+};
+export const TUTORIAL_STEPS = [
+  {title:'Move through Hearthglen',body:'Your hero moves freely through the world. On a phone, hold a direction on the lower-left D-pad. On a keyboard, use WASD or the arrow keys.',practice:'TRY IT: Walk around the square. Release the control to stop.'},
+  {title:'Find people and places',body:'Walk close to a character, chest, memory shrine, gate or creature. When the interaction label appears, the action button changes to match what you can do.',practice:'TRY IT: Approach Elder Maelin near the centre of Hearthglen. Look for the TALK prompt. A glowing MEMORY SHRINE can be read for story clues.'},
+  {title:'Listen, then choose',body:'Tap the action button to speak. Dialogue appears a line at a time; tap CONTINUE to finish a line. Some conversations offer a choice that changes your active objective.',practice:'TRY IT: Hear Maelin out and accept the Ashen Key quest when you are ready.'},
+  {title:'Read your field journal',body:'Open BAG to see your equipment and items. Choose JOURNAL to review the main objective, optional tasks and the next destination. OPTIONS contains sound, reduced motion and this replayable guide.',practice:'TRY IT: Open BAG, then JOURNAL. Return to the world when you are ready.'},
+  {title:'Fight with intention',body:'Combat is turn-based. STRIKE is your reliable attack; EMBERBRAND spends MP for a stronger hit; KINDLE restores health. Use tonics and ether when needed. GUARD reduces the next incoming hit.',practice:'WATCH THE ENEMY: Their warning text tells you when a heavy attack is coming. Guard before it lands; do not spend every turn attacking.'},
+  {title:'Make every victory count',body:'Battles reward XP and gold; some enemies drop useful items. Earn enough XP to level up, then visit Tovin to buy better gear. Equip a weapon to raise attack or armour to raise defence before taking on tougher enemies.',practice:'THE CORE LOOP: Explore → fight → earn rewards → improve your gear → take on a harder challenge. Optional tasks can provide extra supplies.'}
+];
+
+export const LORE = {
+  hearthstone:[{name:'The Old Forge',text:'The carving is older than Hearthglen. Three hands hold one flame: the keeper, the guardian and the bearer. When one hand closes into a fist, the light begins to die.'}],
+  streamstone:[{name:'A Voice in Stone',text:'The river remembers every name it carried. The Cinder Wisp does not steal voices; it traps the last words people spoke before the ash took them. Rook was right to fear its song.'}]
 };
