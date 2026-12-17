@@ -1,7 +1,7 @@
 name: Deploy browser RPG to GitHub Pages
 on:
   push:
-    branches: [main, web-rpg-vertical-slice]
+    branches: [main, threejs-android-edition]
     paths:
       - 'web-rpg/**'
       - '.github/workflows/deploy-web-rpg.yml'
@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Install dependencies
         working-directory: web-rpg
         run: npm install

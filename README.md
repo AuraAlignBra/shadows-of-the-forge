@@ -1,23 +1,15 @@
 # Shadows of the Forge
 
-**Active target: a complete, browser-playable 2D dark-fantasy RPG.** The web edition lives in [`web-rpg/`](web-rpg/), uses HTML5 Canvas 2D, JavaScript ES modules, Vite, CSS and Web Audio, and is designed for GitHub Pages and mobile browsers. It has no game-engine runtime or external sprite/audio dependencies.
+**Active edition: a 3D collectible-figure RPG built for Android and the browser.**
 
-## Browser edition
+The active game is in [`web-rpg/`](web-rpg/). It uses Three.js for real-time 3D rendering, Vite and JavaScript ES modules for the game, and Capacitor 9 for its Android application shell. Characters and environments are generated procedurally; no remote model, sprite, audio or font files are required.
 
-See [`web-rpg/README.md`](web-rpg/README.md) for setup, controls, architecture and GitHub Pages deployment. The browser game includes Hearthglen, Cinderwood Wilds, the Hollow Watch dungeon, NPC dialogue, a key-and-gate puzzle, turn-based combat, skills, consumables, merchant equipment, leveling, a boss finale, synthesized sound effects, touch controls and local saves.
+## Build the Android APK
 
-## Run locally
+The workflow [Build Android APK](.github/workflows/android-apk.yml) compiles an installable debug-signed APK and uploads it as the `shadows-of-the-forge-apk` artifact. Open the repository's Actions tab, select the latest successful build, and download the artifact.
 
-```sh
-cd web-rpg
-npm install
-npm run dev
-```
+## Run the browser version
 
-## Deploy
+From `web-rpg/`, run `npm install`, then `npm run dev`. Run `npm run build` for a production bundle.
 
-Set the repository's Pages source to **GitHub Actions**. The workflow `.github/workflows/deploy-web-rpg.yml` builds the browser edition and publishes it to GitHub Pages. The source is currently developed on the `web-rpg-release` branch; merge that branch into `main` when ready for the main Pages release.
-
-## Repository note
-
-The earlier native 3D prototype remains in the repository history and existing source tree for preservation. It is not used, imported, or required by the browser RPG. The active browser game is the `web-rpg/` project.
+The older Canvas prototype remains in Git history; it is not the active game renderer.

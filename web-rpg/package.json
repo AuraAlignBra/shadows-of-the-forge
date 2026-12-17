@@ -1,1 +1,21 @@
-{"name":"shadows-of-the-forge-web","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview"},"devDependencies":{"vite":"^6.1.0"}}
+{
+  "name": "shadows-of-the-forge",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1",
+    "vite": "^6.4.6"
+  }
+}

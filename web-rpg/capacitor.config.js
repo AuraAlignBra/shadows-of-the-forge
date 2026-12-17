@@ -1,0 +1,1 @@
+const config = { appId: 'com.auraalignbra.shadowsoftheforge', appName: 'Shadows of the Forge', webDir: 'dist', android: { backgroundColor: '#111315', allowMixedContent: false } }; export default config;
