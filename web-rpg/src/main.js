@@ -6,7 +6,7 @@ import {save,load,clear} from './core/save.js';
 import {makeEnemy,playerAttack,enemyAttack} from './systems/combat.js';
 import {createWorld3D} from './three/scene.js';
 
-const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction');
+const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction'),minimap=document.querySelector('#minimap');
 const world=createWorld3D(canvas);
 const STATES={TITLE:'TITLE',EXPLORE:'EXPLORE',DIALOGUE:'DIALOGUE',COMBAT:'COMBAT',MENU:'MENU',VICTORY:'VICTORY'};
 let state=STATES.TITLE,map='town',player={x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3.2,xp:0,level:1,gold:35,weapon:null,armor:null,items:{potion:3,ether:1}},quest='none',sideQuest='none',hasKey=false,wardenDead=false,near=null,dialog=null,dialogId=null,dialogIndex=0,dialogTyped=0,dialogChoice=false,combat=null,menuTab='items',message='',messageTime=0,last=0,saveClock=0,move={x:0,y:0},keys={},facing=0,lastHud=0;
@@ -68,8 +68,18 @@ function useItem(id,shop){
  if(it.type==='weapon'||it.type==='armor'){equip(id);persist();renderOverlay();return;}
  if(it.type==='consumable'&&player.items[id]){player.items[id]--;if(id==='potion')player.hp=Math.min(player.maxHp,player.hp+it.effect);if(id==='ether')player.mp=Math.min(player.maxMp,player.mp+it.effect);sfx.heal();persist();renderOverlay();}
 }
+function renderMinimap(){
+ if(!minimap)return;minimap.style.display=state===STATES.TITLE?'none':'block';if(state===STATES.TITLE)return;
+ const ctx=minimap.getContext('2d'),m=MAPS[map],sx=minimap.width/m.w,sy=minimap.height/m.h;
+ ctx.clearRect(0,0,minimap.width,minimap.height);
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const t=m.tiles[y][x];ctx.fillStyle=t==='#'?'#343438':t==='w'?'#477e8a':t==='t'?'#2e4d37':map==='dungeon'?'#514a44':'#68724d';ctx.fillRect(x*sx,y*sy,sx+.35,sy+.35);}
+ const colors={elder:'#8dc7df',healer:'#8dc7df',merchant:'#8dc7df',scout:'#8dc7df',chest:'#f0c46e',enemy:'#e16c5c',boss:'#ff563f',gate:'#c6a3df',door:'#c6a3df',exit:'#e2d5bd'};
+ for(const o of OBJECTS[map]){if(o.dead||o.opened)continue;ctx.fillStyle=colors[o.type]||'#e2d5bd';ctx.fillRect((o.x+.2)*sx,(o.y+.2)*sy,sx*.6,sy*.6);}
+ ctx.beginPath();ctx.arc(player.x*sx,player.y*sy,Math.max(2.1,sx*.42),0,Math.PI*2);ctx.fillStyle='#ffe7a8';ctx.fill();ctx.strokeStyle='#33251d';ctx.lineWidth=1;ctx.stroke();
+ ctx.strokeStyle='rgba(239,207,158,.55)';ctx.lineWidth=1;ctx.strokeRect(.5,.5,minimap.width-1,minimap.height-1);
+}
 function renderHud(){
- hud.innerHTML='<div class="hud-top"><div class="brand"><b>SHADOWS</b><i> OF THE FORGE</i></div><div class="zone">'+MAPS[map].name+'</div><div class="wallet">LV '+player.level+' <span>◆</span> '+player.gold+'G</div></div><div class="vitals"><div class="meter hp"><label>HP</label><div><i style="width:'+(player.hp/player.maxHp*100)+'%"></i></div><b>'+player.hp+'/'+player.maxHp+'</b></div><div class="meter mp"><label>MP</label><div><i style="width:'+(player.mp/player.maxMp*100)+'%"></i></div><b>'+player.mp+'/'+player.maxMp+'</b></div><div class="meter xp"><label>XP</label><div><i style="width:'+(player.xp/(player.level*45)*100)+'%"></i></div><b>'+player.xp+'/'+(player.level*45)+'</b></div></div><div class="quest">'+(quest==='done'?'✦ THE WARDEN’S SEAL RECLAIMED':quest==='accepted'?'QUEST · Find the Ashen Key. Defeat the Cinder Warden.':'QUEST · Speak with Elder Maelin')+(sideQuest==='accepted'?' · SIDE TASK: Clear the Husk & Wisp':sideQuest==='done'?' · ROOK’S TASK COMPLETE':'')+'</div>';
+ hud.innerHTML='<div class="hud-top"><div class="brand"><b>SHADOWS</b><i> OF THE FORGE</i></div><div class="zone">'+MAPS[map].name+'</div><div class="wallet">LV '+player.level+' <span>◆</span> '+player.gold+'G</div></div><div class="vitals"><div class="meter hp"><label>HP</label><div><i style="width:'+(player.hp/player.maxHp*100)+'%"></i></div><b>'+player.hp+'/'+player.maxHp+'</b></div><div class="meter mp"><label>MP</label><div><i style="width:'+(player.mp/player.maxMp*100)+'%"></i></div><b>'+player.mp+'/'+player.maxMp+'</b></div><div class="meter xp"><label>XP</label><div><i style="width:'+(player.xp/(player.level*45)*100)+'%"></i></div><b>'+player.xp+'/'+(player.level*45)+'</b></div></div><div class="quest">'+(quest==='done'?'✦ THE WARDEN’S SEAL RECLAIMED':quest==='accepted'?'QUEST · Find the Ashen Key. Defeat the Cinder Warden.':'QUEST · Speak with Elder Maelin')+(sideQuest==='accepted'?' · SIDE TASK: Clear the Husk & Wisp':sideQuest==='done'?' · ROOK’S TASK COMPLETE':'')+'</div>';renderMinimap();
 }
 function renderOverlay(){
  if(state===STATES.TITLE){overlay.innerHTML='<section class="panel title"><div class="sigil">✦</div><p class="eyebrow">A COLLECTIBLE DARK-FANTASY ADVENTURE</p><h1>SHADOWS<br><em>OF THE FORGE</em></h1><p class="tagline">A little hero. A dying flame. A world worth saving.</p><div class="title-actions"><button id="start" class="primary">BEGIN YOUR JOURNEY</button><button id="continue" class="secondary">CONTINUE JOURNEY</button></div><div class="micro">MOVE · LEFT PAD / WASD &nbsp; INTERACT · TALK / SPACE &nbsp; BAG · MENU</div></section>';document.querySelector('#start').onclick=()=>{if(!saved){player.x=11.5;player.y=12.5;map='town';quest='none';sideQuest='none';hasKey=false;wardenDead=false;}state=STATES.EXPLORE;refreshMap();tone(440,.18);renderOverlay();};document.querySelector('#continue').onclick=()=>{state=STATES.EXPLORE;refreshMap();renderOverlay();};return;}
