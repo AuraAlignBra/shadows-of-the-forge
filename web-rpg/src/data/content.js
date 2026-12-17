@@ -19,5 +19,7 @@ export const DIALOGUE = {
   elder:[{name:'Elder Maelin',text:'The First Flame has gone quiet. Beneath the old watch-fort, something is feeding on its heart.'},{name:'Elder Maelin',text:'Bring me the Warden’s seal. The road west is buried, but the old key still sleeps in the wilds.'}],
   healer:[{name:'Sister Vale',text:'Rest is not weakness, Forge-bearer. I can mend your wounds for 8 gold.'}],
   merchant:[{name:'Tovin the Smith',text:'Steel remembers every hand that shapes it. Take a look at my wares.'}],
-  scout:[{name:'Rook',text:'The Ashen Key is in a chest beyond the stream. The Warden waits behind the sealed gate.'}]
+  scout:[{name:'Rook',text:'The stream path is crawling with ash-things. An Ashen Husk blocks the old crossing, and a Cinder Wisp keeps draining the life from anyone who gets close.'},{name:'Rook',text:'Clear both creatures from Cinderwood and I will pay you from the scout reserve. The path should belong to the living, not the flame-starved.'}],
+  scoutProgress:[{name:'Rook',text:'The Ashen Husk and Cinder Wisp still haunt the stream path. Put both down, and I will make the reward worth your trouble.'}],
+  scoutDone:[{name:'Rook',text:'The stream is quiet again. Hearthglen owes you more than coin, but take this tonic and gold for the road.'}]
 };
