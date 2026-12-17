@@ -159,6 +159,7 @@ export function createWorld3D(canvas){
    const node=new THREE.Group();node.position.set(o.x+.5,0,o.y+.5);node.userData={data:o,key:o.type+':'+o.x+':'+o.y};
    if(['elder','healer','merchant','scout','enemy','boss'].includes(o.type))node.add(createFigureObject(o));
    else if(o.type==='chest'){const wood=mat('#986039'),gold=mat('#d3a14f',.35,.45);mesh(geo.box,wood,node,V(0,.32,0),V(.66,.48,.5));mesh(geo.box,gold,node,V(0,.56,.02),V(.68,.1,.52));mesh(geo.box,gold,node,V(0,.32,.27),V(.11,.2,.035));}
+   else if(o.type==='memory'){const stone=mat('#55535a',.82,.18),rune=mat('#d4a66d',.35,.45);mesh(geo.box,stone,node,V(0,.52,0),V(.58,1.02,.34));mesh(geo.box,rune,node,V(0,.57,.19),V(.07,.64,.035));mesh(geo.torus,rune,node,V(0,.72,.22),V(.22,.22,.04));mesh(geo.box,mat('#39363b'),node,V(0,.08,0),V(.82,.16,.52));}
    else if(['gate','door'].includes(o.type)){mesh(geo.box,mat('#514943'),node,V(0,1,0),V(.9,2,.32));mesh(geo.box,mat('#b18a52',.45,.5),node,V(0,1,.19),V(.68,1.72,.08));mesh(geo.box,mat('#2a2422'),node,V(0,1,.245),V(.49,1.48,.035));}
    else if(o.type==='exit'){const ring=mesh(geo.torus,mat('#d09a55',.35,.45),node,V(0,.65,0),V(.62,.62,.15),[Math.PI/2,0,0]);const core=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#e6a75e',transparent:true,opacity:.25}),node,V(0,.68,0),V(.34,.48,.08));node.userData.ring=ring;node.userData.core=core;}
    objectGroup.add(node);objectNodes.set(node.userData.key,node);
