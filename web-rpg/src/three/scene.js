@@ -48,7 +48,7 @@ function createFigureObject(o){
  if(isBoss){const crown=mat('#d27a39',.3,.7);for(let i=-1;i<=1;i++)mesh(geo.cone,crown,figure,V(i*.32,2.48,0),V(.12,.34,.12),[0,0,i*.12]);const aura=mesh(geo.torus,mat('#d46a32',.45,.15),group,V(0,.12,0),V(1.2,1.2,.2),[Math.PI/2,0,0]);aura.material.transparent=true;aura.material.opacity=.45;}
  return group;
 }
-function addTorch(parent,x,z){const flame=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#ff9a43'}),parent,V(x,.98,z),V(.13,.24,.13));const core=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#ffe4a2'}),parent,V(x,1.02,z+.025),V(.055,.14,.055));const light=new THREE.PointLight('#ff9a4b',1.25,5,2);light.position.set(x,1.15,z);parent.add(light);return {flame,core,light,seed:x*13+z*7};}
+function addTorch(parent,x,z){mesh(geo.cylinder,mat('#514036'),parent,V(x,.48,z),V(.10,.78,.10));const flame=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#ff9a43'}),parent,V(x,.98,z),V(.13,.24,.13));const core=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#ffe4a2'}),parent,V(x,1.02,z+.025),V(.055,.14,.055));const light=new THREE.PointLight('#ff9a4b',1.25,5,2);light.position.set(x,1.15,z);parent.add(light);return {flame,core,light,seed:x*13+z*7};}
 
 export function createWorld3D(canvas){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -70,8 +70,8 @@ export function createWorld3D(canvas){
    if(t==='#'){walls.push({...tile,y:.82,color:['#29292c','#323034','#28282b'][(x*7+z*3)%3]});continue;}
    if(t==='w'){floors.water.push({...tile,y:-.06,color:palette.water});foam.push(tile);continue;}
    if(t==='t'){floors.grass.push({...tile,color:palette.grass[(x+z)%3]});trees.push(tile);continue;}
-   const arr=t==='.'?floors.path:id==='dungeon'?floors.stone:floors.grass;
-   arr.push({...tile,color:(t==='.'?palette.path:id==='dungeon'?palette.stone:palette.grass)[(x*3+z*5)%3]});
+   const arr=id==='dungeon'?floors.stone:t==='.'?floors.path:floors.grass;
+   arr.push({...tile,color:(id==='dungeon'?palette.stone:t==='.'?palette.path:palette.grass)[(x*3+z*5)%3]});
   }
   const floorGeo=new THREE.BoxGeometry(1,.18,1);
   for(const [type,items] of Object.entries(floors)){if(!items.length)continue;const material=type==='water'?mat('#315f70',.3,.1):new THREE.MeshStandardMaterial({color:'#fff',roughness:type==='path'?.95:.9});batch(floorGeo,material,items,()=>V(1,1,1));}
