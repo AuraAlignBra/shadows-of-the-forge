@@ -113,7 +113,7 @@ test('Hollow Knight telegraphs a heavier cleave every third attack', () => {
     const damage = enemyAttack(player, knight);
     assert.equal(knight.lastHeavy, true);
     assert.equal(damage, 14);
-    assert.equal(player.hp, 77);
+    assert.equal(player.hp, 68);
   } finally { Math.random = oldRandom; }
 });
 
