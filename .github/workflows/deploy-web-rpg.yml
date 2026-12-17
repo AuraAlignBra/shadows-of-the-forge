@@ -39,15 +39,17 @@ jobs:
         run: npm run build
       - name: Configure Pages
         if: github.event_name != 'pull_request'
+        id: pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
         with:
           enablement: true
       - name: Upload artifact
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: web-rpg/dist
       - name: Deploy
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.pages.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
