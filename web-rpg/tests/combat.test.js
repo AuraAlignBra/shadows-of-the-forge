@@ -142,3 +142,19 @@ test('a successful parry consumes the enemy attack and staggers normal foes long
   assert.equal(boss.turns, 5);
   assert.equal(resolveParry(null), 0);
 });
+
+
+test('real-time hits build posture and trigger a break at the enemy threshold', () => {
+  const enemy = makeEnemy('husk');
+  const player = { atk: 10 };
+  const oldRandom = Math.random; Math.random = () => .99;
+  try {
+    const first = playerAttack(player, enemy);
+    assert.equal(first.staggered, false);
+    assert.equal(enemy.posture, 14);
+    playerAttack(player, enemy); playerAttack(player, enemy);
+    const fourth = playerAttack(player, enemy);
+    assert.equal(fourth.staggered, true);
+    assert.equal(enemy.posture, 0);
+  } finally { Math.random = oldRandom; }
+});
