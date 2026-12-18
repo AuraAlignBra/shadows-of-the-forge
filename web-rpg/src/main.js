@@ -56,7 +56,11 @@ function interact(){
  else if(o.type==='enemy'||o.type==='boss'){if(o.dead){say('Only ash remains.');return;}beginCombat(o);}
 }
 
-function beginCombat(o){const enemy=makeEnemy(o.enemy);combat={object:o,enemy,turn:'PLAYER_TURN',log:enemy.name+' challenges you.',anim:0,guard:false};state=STATES.COMBAT;world.setCombatTarget(o.x+.5,o.y+.5);renderOverlay();}
+function beginCombat(o){
+ const enemy=makeEnemy(o.enemy);
+ combat={object:o,enemy,log:enemy.name+' approaches.',attackCooldown:0,enemyCooldown:1.15,telegraph:0,guardTimer:0,dodgeTimer:0,combo:0,comboTimer:0};
+ state=STATES.COMBAT;world.setCombatTarget(o.x+.5,o.y+.5);renderOverlay();
+}
 function endCombat(victory){
  const o=combat.object;
  if(victory){if(tutorialActive&&tutorialStep===4){tutorialReady=true;persist();}o.dead=true;player.xp+=combat.enemy.xp;player.gold+=combat.enemy.gold;const drop=combat.enemy.drop;let loot='';if(drop&&Math.random()<drop.chance){player.items[drop.item]=(player.items[drop.item]||0)+drop.count;loot=' · +'+drop.count+' '+ITEMS[drop.item].name;}message='VICTORY · +'+combat.enemy.xp+' XP · +'+combat.enemy.gold+' GOLD'+loot;messageTime=3;world.setObjectActive(o,false);world.hitAt(o.x+.5,o.y+.5,'#ffb35d');world.damageText(o.x+.5,o.y+.5,'✦','#ffd58b');if(o.type==='boss'){wardenDead=true;quest='done';state=STATES.VICTORY;victoryReward=message;sfx.win();}else state=STATES.EXPLORE;levelCheck();completeSideQuest();persist();}
@@ -65,15 +69,59 @@ function endCombat(victory){
 }
 function levelCheck(){let gained=0;while(player.xp>=player.level*45){player.xp-=player.level*45;player.level++;player.maxHp+=14;player.maxMp+=5;player.atk+=3;player.def+=1;player.hp=player.maxHp;player.mp=player.maxMp;gained++;}if(gained){sfx.win();message='LEVEL UP · LEVEL '+player.level+(gained>1?' · '+gained+' LEVELS':'');messageTime=3;}}
 function combatAction(action,id){
- if(!combat||combat.turn!=='PLAYER_TURN')return;const e=combat.enemy,o=combat.object;
- if(action==='attack'){const r=playerAttack(player,e);combat.log=(r.crit?'CRITICAL HIT! ':'')+'You strike for '+r.dmg+'.';world.attack();world.shake(r.crit?.42:.16);world.hitAt(o.x+.5,o.y+.5,r.crit?'#ffe18b':'#ff9a58');world.damageText(o.x+.5,o.y+.5,String(r.dmg),r.crit?'#ffe18b':'#fff0bf');}
- if(action==='skill'){const sk=SKILLS[id];if(!sk){combat.log='That skill is unavailable.';renderOverlay();return;}if(sk.heal&&player.hp===player.maxHp){combat.log='Your health is already full.';renderOverlay();return;}if(player.mp<sk.cost){combat.log='Not enough MP.';renderOverlay();return;}player.mp-=sk.cost;if(sk.heal){player.hp=Math.min(player.maxHp,player.hp+sk.heal);combat.log='Kindle restores '+sk.heal+' HP.';sfx.heal();}else{const r=playerAttack(player,e,sk);combat.log='EMBERBRAND · '+r.dmg+' DAMAGE';world.attack();world.shake(.32);world.hitAt(o.x+.5,o.y+.5,'#ff713e');world.damageText(o.x+.5,o.y+.5,String(r.dmg),'#ffbd72');}}
- if(action==='item'){if(!player.items[id]){combat.log='You do not have that item.';renderOverlay();return;}if(id==='potion'&&player.hp===player.maxHp||id==='ether'&&player.mp===player.maxMp){combat.log='That resource is already full.';renderOverlay();return;}player.items[id]--;if(id==='potion'){const healed=Math.min(ITEMS.potion.effect,player.maxHp-player.hp);player.hp+=healed;sfx.heal();combat.log='Ember Tonic restores '+healed+' HP.';}else{const restored=Math.min(ITEMS.ether.effect,player.maxMp-player.mp);player.mp+=restored;sfx.heal();combat.log='Blueglass restores '+restored+' MP.';}}
- if(action==='guard'){combat.guard=true;world.guard();combat.log='You brace behind your weapon. Incoming damage will be reduced.';}
- if(action==='flee'){if(e.id==='boss'){combat.log='There is no escape from the Warden.';renderOverlay();return;}if(Math.random()<.72){combat=null;state=STATES.EXPLORE;world.setCombatTarget(null);say('You escaped.');renderOverlay();return;}combat.log='Escape failed!';}
- if(e.id==='boss')world.setBossEnraged(e.hp<=e.maxHp*.5);if(e.hp<=0){endCombat(true);return;}combat.turn='TELEGRAPH';combat.anim=.72;world.animateObject(o);if(e.id==='boss'){combat.log+=(combat.enemy.hp<=combat.enemy.maxHp*.5?' THE WARDEN IS ENRAGED. ':' ')+((combat.enemy.turns+1)%3===0?'CRUSHING BLOW INCOMING — GUARD!':'The Warden gathers its strength.');}else if(e.id==='husk'&&(combat.enemy.turns+1)%3===0)combat.log+=' The Husk winds up a crushing swing — GUARD!';else if(e.id==='knight'&&(combat.enemy.turns+1)%3===0)combat.log+=' The Hollow Knight raises its blade for a heavy cleave — GUARD!';else if(e.id==='wisp'&&(combat.enemy.turns+1)%2===0)combat.log+=' The Wisp gathers a mana-siphoning pulse.';else combat.log+=' '+e.name+' is preparing an attack.';renderOverlay();
+ if(!combat||state!==STATES.COMBAT)return;
+ const e=combat.enemy,o=combat.object,dist=Math.hypot(o.x+.5-player.x,o.y+.5-player.y);
+ if(action==='attack'){
+  if(combat.attackCooldown>0)return;
+  if(dist>2.05){combat.log='Move closer to strike.';updateCombatText();return;}
+  facing=Math.atan2(o.x+.5-player.x,o.y+.5-player.y);
+  const r=playerAttack(player,e);combat.combo=(combat.combo%4)+1;combat.comboTimer=2.1;combat.attackCooldown=.43;
+  combat.log=(r.crit?'CRITICAL! ':'')+'Combo '+combat.combo+' · '+r.dmg+' damage';
+  world.setPlayer(player.x,player.y,false,facing);world.attack();world.shake(r.crit?.38:.13);
+  world.hitAt(o.x+.5,o.y+.5,r.crit?'#ffe18b':'#ff9a58');world.damageText(o.x+.5,o.y+.5,String(r.dmg),r.crit?'#ffe18b':'#fff0bf');
+ }else if(action==='special'){
+  const sk=SKILLS.ember;
+  if(player.mp<sk.cost){combat.log='Not enough MP for Emberbrand.';updateCombatText();return;}
+  if(dist>2.8){combat.log='Get closer before unleashing Emberbrand.';updateCombatText();return;}
+  player.mp-=sk.cost;const r=playerAttack(player,e,sk);combat.attackCooldown=.85;combat.combo=0;
+  combat.log='EMBERBRAND · '+r.dmg+' damage';world.attack();world.shake(.32);world.hitAt(o.x+.5,o.y+.5,'#ff713e');world.damageText(o.x+.5,o.y+.5,String(r.dmg),'#ffbd72');
+ }else if(action==='dodge'){
+  if(combat.dodgeTimer>0)return;
+  let dx=move.x,dy=move.y;
+  if(!dx&&!dy){dx=player.x-(o.x+.5);dy=player.y-(o.y+.5);const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;}
+  const nx=player.x+dx*.95,ny=player.y+dy*.95;
+  if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;
+  combat.dodgeTimer=1.05;combat.invulnerable=.52;combat.log='Perfect evade window — counterattack now!';
+  world.setPlayer(player.x,player.y,true,Math.atan2(dx,dy));world.shake(.08);
+ }else if(action==='guard'){
+  combat.guardTimer=.9;combat.log='Guard raised. Hold your ground against the incoming strike.';world.guard();
+ }else if(action==='potion'){
+  if(!player.items.potion){combat.log='No Ember Tonics remaining.';updateCombatText();return;}
+  if(player.hp===player.maxHp){combat.log='Health is already full.';updateCombatText();return;}
+  player.items.potion--;const healed=Math.min(ITEMS.potion.effect,player.maxHp-player.hp);player.hp+=healed;combat.log='Ember Tonic restores '+healed+' HP.';sfx.heal();
+ }else if(action==='retreat'){
+  if(e.id==='boss'){combat.log='The Warden seals the arena. There is no escape.';updateCombatText();return;}
+  combat=null;state=STATES.EXPLORE;world.setCombatTarget(null);say('You broke away from the encounter.');renderOverlay();return;
+ }
+ if(e.id==='boss')world.setBossEnraged(e.hp<=e.maxHp*.5);
+ if(e.hp<=0){endCombat(true);return;}
+ updateCombatText();renderHud();
 }
-function enemyTurn(){if(!combat)return;combat.turn='ENEMY_TURN';const guarded=combat.guard;combat.guard=false;const dmg=enemyAttack(player,combat.enemy,guarded);world.shake(guarded?.12:.24);combat.log=guarded?'You block the blow, taking '+dmg+' damage.'+(combat.enemy.lastDrain?' The Wisp still siphons '+combat.enemy.lastDrainAmount+' MP.':''):combat.enemy.lastDrain?'The Cinder Wisp siphons '+combat.enemy.lastDrainAmount+' MP and hits for '+dmg+' damage.':combat.enemy.lastHeavy?combat.enemy.name+' unleashes a crushing blow for '+dmg+' damage!':combat.enemy.name+' hits you for '+dmg+'.';world.setFlash();world.hitAt(player.x,player.y,'#f26b57');world.damageText(player.x,player.y,String(dmg),'#ff8273');if(player.hp<=0){endCombat(false);return;}combat.turn='PLAYER_TURN';renderOverlay();}
+function updateCombatText(){
+ if(!combat)return;
+ const log=document.querySelector('#combat-log');if(log)log.textContent=combat.log;
+ const fill=document.querySelector('#combat-enemy-fill');if(fill)fill.style.width=(combat.enemy.hp/combat.enemy.maxHp*100)+'%';
+ const hp=document.querySelector('#combat-enemy-hp');if(hp)hp.textContent=combat.enemy.hp+' / '+combat.enemy.maxHp+' HP';
+}
+function enemyTurn(){
+ if(!combat)return;
+ const guarded=combat.guardTimer>0;
+ const dmg=enemyAttack(player,combat.enemy,guarded);combat.guardTimer=0;
+ combat.log=guarded?'Guard breaks the impact — '+dmg+' damage taken.':combat.enemy.lastHeavy?'Crushing strike · '+dmg+' damage!':combat.enemy.lastDrain?'The Wisp siphons '+combat.enemy.lastDrainAmount+' MP · '+dmg+' damage.':combat.enemy.name+' hits for '+dmg+'.';
+ world.setFlash();world.hitAt(player.x,player.y,'#f26b57');world.damageText(player.x,player.y,String(dmg),'#ff8273');world.shake(guarded?.1:.22);
+ if(player.hp<=0){endCombat(false);return;}
+ combat.enemyCooldown=combat.enemy.id==='boss'?.95:1.25;updateCombatText();renderHud();
+}
 function equip(id){const it=ITEMS[id];if(it.type==='weapon'){if(player.weapon===id){player.atk-=it.atk;player.weapon=null;}else{if(player.weapon)player.atk-=ITEMS[player.weapon].atk;player.weapon=id;player.atk+=it.atk;}}else if(it.type==='armor'){if(player.armor===id){player.def-=it.def;player.armor=null;}else{if(player.armor)player.def-=ITEMS[player.armor].def;player.armor=id;player.def+=it.def;}}world.setEquipment(player.weapon,player.armor);}
 function useItem(id,shop){
  const it=ITEMS[id];if(!it)return;
@@ -97,7 +145,7 @@ function renderHud(){
 function renderOverlay(){
  if(state===STATES.TITLE){overlay.innerHTML='<section class="panel title"><div class="sigil">✦</div><p class="eyebrow">A COLLECTIBLE DARK-FANTASY ADVENTURE</p><h1>SHADOWS<br><em>OF THE FORGE</em></h1><p class="tagline">A little hero. A dying flame. A world worth saving.</p><div class="title-actions"><button id="start" class="primary">BEGIN YOUR JOURNEY</button><button id="continue" class="secondary">CONTINUE JOURNEY</button></div><div class="micro">MOVE · LEFT PAD / WASD &nbsp; INTERACT · TALK / SPACE &nbsp; BAG · MENU</div></section>';document.querySelector('#start').onclick=resetJourney;document.querySelector('#continue').onclick=()=>{state=STATES.EXPLORE;tutorialActive=!tutorialDone;if(tutorialActive&&tutorialStep===0){tutorialOrigin={x:player.x,y:player.y};tutorialReady=false;}refreshMap();renderOverlay();};return;}
  if(state===STATES.DIALOGUE){const d=dialog[dialogIndex];overlay.innerHTML='<section class="dialog-card"><div class="portrait-ring"><div class="portrait">'+d.name[0]+'</div></div><div class="dialog-copy"><div class="speaker">'+d.name+'</div><p id="dialog-text"></p>'+(dialogChoice?'<div class="dialog-choices"><button id="accept-quest" class="primary">I’LL FIND THE KEY</button><button id="later-quest" class="secondary">NOT YET</button></div>':'<button id="next" class="primary">'+(dialogTyped<d.text.length?'SKIP TEXT':'CONTINUE')+' <span>↗</span></button>')+'</div></section>';document.querySelector('#dialog-text').textContent=d.text.slice(0,Math.floor(dialogTyped));if(dialogChoice){document.querySelector('#accept-quest').onclick=()=>{quest='accepted';dialog=null;dialogId=null;dialogChoice=false;state=STATES.EXPLORE;if(tutorialActive&&tutorialStep===2){tutorialStep=3;tutorialReady=false;}persist();renderOverlay();say('QUEST ACCEPTED · Find the Ashen Key.');};document.querySelector('#later-quest').onclick=()=>{dialog=null;dialogId=null;dialogChoice=false;state=STATES.EXPLORE;renderOverlay();say('Elder Maelin will be here when you are ready.');};}else document.querySelector('#next').onclick=advanceDialog;return;}
- if(state===STATES.COMBAT){const e=combat.enemy;overlay.innerHTML='<section class="battle-card"><div class="battle-top"><span>ENCOUNTER</span><span>'+combat.turn.replaceAll('_',' ')+'</span></div><div class="enemy-portrait" style="--enemy:'+e.art+'"><div class="enemy-gem">✦</div></div><h2>'+e.name+'</h2><div class="enemy-hp"><i style="width:'+(e.hp/e.maxHp*100)+'%"></i></div><div class="enemy-values">'+e.hp+' / '+e.maxHp+' HP</div><p class="battle-log">'+combat.log+'</p><div class="battle-actions"><button data-fight="attack" class="primary">⚔ STRIKE</button><button data-fight="skill" data-id="ember">✧ EMBERBRAND <small>6 MP</small></button><button data-fight="skill" data-id="mend">✦ KINDLE <small>5 MP</small></button><button data-fight="item" data-id="potion">TONIC ×'+(player.items.potion||0)+'</button><button data-fight="item" data-id="ether">ETHER ×'+(player.items.ether||0)+'</button><button data-fight="guard">🛡 GUARD</button><button data-fight="flee">RETREAT</button></div></section>';overlay.querySelectorAll('[data-fight]').forEach(b=>b.onclick=()=>combatAction(b.dataset.fight,b.dataset.id));return;}
+ if(state===STATES.COMBAT){const e=combat.enemy;overlay.innerHTML='<section class="combat-hud"><div class="combat-heading"><span>LOCKED TARGET</span><b>'+e.name+'</b><div class="combat-enemy-hp"><i id="combat-enemy-fill" style="width:'+(e.hp/e.maxHp*100)+'%"></i></div><small id="combat-enemy-hp">'+e.hp+' / '+e.maxHp+' HP</small></div><p id="combat-log">'+combat.log+'</p><div class="combat-actions"><button data-action="attack" class="combat-primary">⚔ LIGHT ATTACK <small>J / TAP</small></button><button data-action="special">✧ EMBERBRAND <small>6 MP</small></button><button data-action="dodge">↗ DODGE <small>K</small></button><button data-action="guard">▣ GUARD <small>L</small></button><button data-action="potion">✚ TONIC <small>'+(player.items.potion||0)+' LEFT</small></button><button data-action="retreat">RETREAT</button></div></section>';overlay.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>combatAction(b.dataset.action));return;}
  if(state===STATES.MENU){
  if(menuTab==='settings'){overlay.innerHTML='<section class="menu-card settings-card"><button class="close" id="close">×</button><div class="eyebrow">PLAYER PREFERENCES</div><h2>Game Settings</h2><div class="settings-row"><div><b>Sound effects</b><small>Mute or restore the synthesized game audio.</small></div><button id="toggle-sound" class="setting-toggle" aria-pressed="'+(!soundMuted)+'">'+(soundMuted?'MUTED':'ON')+'</button></div><div class="settings-row"><div><b>Reduced motion</b><small>Disable camera shake and impact flashes.</small></div><button id="toggle-motion" class="setting-toggle" aria-pressed="'+reducedMotion+'">'+(reducedMotion?'ON':'OFF')+'</button></div><button class="secondary save-btn" id="replay-tutorial">REPLAY TUTORIAL</button><button class="secondary save-btn" id="back-pack">BACK TO PACK</button></section>';document.querySelector('#close').onclick=()=>{state=STATES.EXPLORE;renderOverlay();};document.querySelector('#replay-tutorial').onclick=()=>{tutorialDone=false;tutorialStep=0;tutorialActive=true;tutorialReady=false;tutorialOrigin={x:player.x,y:player.y};state=STATES.EXPLORE;persist();renderOverlay();};document.querySelector('#back-pack').onclick=()=>{menuTab='items';renderOverlay();};document.querySelector('#toggle-sound').onclick=()=>{soundMuted=!soundMuted;setMuted(soundMuted);persist();renderOverlay();};document.querySelector('#toggle-motion').onclick=()=>{reducedMotion=!reducedMotion;world.setReducedMotion(reducedMotion);persist();renderOverlay();};return;}
  if(menuTab==='journal'){const stage=quest==='done'?4:quest==='accepted'?(hasKey?2:1):0,steps=['Speak with Elder Maelin in Hearthglen','Find the Ashen Key in Cinderwood','Open the Forge gate and enter the Hollow Watch','Defeat the Cinder Warden and reclaim its seal'];const summary=quest==='done'?'The First Flame burns again. The Warden’s seal is yours, and Hearthglen is safe.':quest==='accepted'?(hasKey?'The Ashen Key is warm in your pack. The Forge gate waits at the far edge of Cinderwood.':'The scout marked a chest beyond the stream. Search Cinderwood for the Ashen Key.'):'Elder Maelin has heard the First Flame falter. Speak with him to learn what has awakened beneath the old watch-fort.';const loreNames={hearthstone:'The Old Forge',streamstone:'A Voice in Stone'},loreStatus=Object.keys(LORE).map(id=>loreFound.includes(id)?loreNames[id]:'UNFOUND').join(' · ');const sideCount=OBJECTS.wilds.filter(o=>o.type==='enemy'&&o.dead).length,sideSummary=sideQuest==='done'?'COMPLETE · +35 GOLD · +1 EMBER TONIC':sideQuest==='accepted'?sideCount+'/2 threats cleared · Defeat the Ashen Husk and Cinder Wisp.':'OPTIONAL · Ask Rook in Hearthglen about the danger along the stream.';overlay.innerHTML='<section class="menu-card journal-card"><button class="close" id="close">×</button><div class="eyebrow">FIELD JOURNAL · HEARTHGLEN CHRONICLES</div><h2>'+(quest==='done'?'The First Flame':quest==='accepted'?'The Ashen Key':'A Quiet Flame')+'</h2><p class="journal-summary">'+summary+'</p><div class="statline">REGION '+MAPS[map].name+' · LEVEL '+player.level+' · '+player.gold+' GOLD</div><div class="journal-steps">'+steps.map((step,i)=>'<div class="journal-step '+(i<stage?'complete':i===stage?'current':'locked')+'"><span>'+(i<stage?'✓':i===stage?'◆':'○')+'</span><div><b>'+step+'</b><small>'+(i<stage?'COMPLETE':i===stage?'CURRENT OBJECTIVE':'NOT YET REVEALED')+'</small></div></div>').join('')+'</div><div class="sidequest-entry"><b>ROOK’S FIELD TASK</b><p>'+sideSummary+'</p></div><div class="lore-entry"><b>MEMORY FRAGMENTS · '+loreFound.length+'/'+Object.keys(LORE).length+'</b><p>'+loreStatus+'</p></div><div class="journal-controls"><b>FIELD NOTES</b><p>Move: D-pad or WASD · Interact: TALK or Space · Pack: BAG or I · Combat: choose a move, use Guard before a telegraphed strike.</p></div><button class="secondary save-btn" id="back-pack">BACK TO PACK</button></section>';document.querySelector('#close').onclick=()=>{state=STATES.EXPLORE;renderOverlay();};document.querySelector('#back-pack').onclick=()=>{menuTab='items';renderOverlay();};return;}
@@ -117,16 +165,23 @@ function update(dt,time){
  showInteraction();saveClock+=dt;if(saveClock>5){persist();saveClock=0;}
  if(messageTime>0){messageTime-=dt;if(messageTime<=0&&state===STATES.EXPLORE&&!tutorialActive)overlay.innerHTML='';}
  if(state===STATES.DIALOGUE&&dialog&&!dialogChoice){const d=dialog[dialogIndex];dialogTyped=Math.min(d.text.length,dialogTyped+dt*52);const textNode=document.querySelector('#dialog-text');if(textNode)textNode.textContent=d.text.slice(0,Math.floor(dialogTyped));}
- if(state===STATES.EXPLORE){
+ if(state===STATES.EXPLORE||state===STATES.COMBAT){
   let dx=move.x,dy=move.y;if(!dx&&!dy){dx=(keys.ArrowRight||keys.d)?1:(keys.ArrowLeft||keys.a)?-1:0;dy=(keys.ArrowDown||keys.s)?1:(keys.ArrowUp||keys.w)?-1:0;}
-  if(dx||dy){const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const nx=player.x+dx*player.spd*dt,ny=player.y+dy*player.spd*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;facing=Math.atan2(dx,dy);if(tutorialActive&&tutorialStep===0&&!tutorialReady&&Math.hypot(player.x-tutorialOrigin.x,player.y-tutorialOrigin.y)>1){tutorialReady=true;persist();renderTutorial();}nearby();}else nearby();
+  if(dx||dy){const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const nx=player.x+dx*player.spd*dt,ny=player.y+dy*player.spd*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;facing=Math.atan2(dx,dy);if(tutorialActive&&tutorialStep===0&&!tutorialReady&&Math.hypot(player.x-tutorialOrigin.x,player.y-tutorialOrigin.y)>1){tutorialReady=true;persist();renderTutorial();}if(state===STATES.EXPLORE)nearby();}else if(state===STATES.EXPLORE)nearby();
+  if(state===STATES.COMBAT&&combat){const o=combat.object;facing=Math.atan2(o.x+.5-player.x,o.y+.5-player.y);world.setCombatTarget(o.x+.5,o.y+.5);}
   world.setPlayer(player.x,player.y,!!(dx||dy),facing);
  }
- if(state===STATES.COMBAT&&combat?.turn==='TELEGRAPH'){combat.anim-=dt;if(combat.anim<=0)enemyTurn();}
+ if(state===STATES.COMBAT&&combat){
+  combat.attackCooldown=Math.max(0,combat.attackCooldown-dt);combat.dodgeTimer=Math.max(0,combat.dodgeTimer-dt);combat.invulnerable=Math.max(0,(combat.invulnerable||0)-dt);combat.guardTimer=Math.max(0,combat.guardTimer-dt);combat.comboTimer=Math.max(0,combat.comboTimer-dt);if(!combat.comboTimer)combat.combo=0;
+  if(combat.telegraph>0){combat.telegraph-=dt;if(combat.telegraph<=0){if(combat.invulnerable>0){combat.log='Perfect dodge! The enemy missed — punish the opening.';combat.enemyCooldown=.75;combat.enemy.turns++;updateCombatText();}else enemyTurn();}}
+  else if(combat.enemyCooldown>0)combat.enemyCooldown-=dt;
+  else if(Math.hypot(combat.object.x+.5-player.x,combat.object.y+.5-player.y)<2.7){combat.telegraph=.72;combat.log=combat.enemy.id==='boss'?'The godlike foe draws back for a devastating strike!':combat.enemy.name+' telegraphs an incoming attack!';world.animateObject(combat.object);updateCombatText();}
+  else combat.enemyCooldown=.25;
+ }
  world.update(dt,time);
 }
 function frame(t){const dt=Math.min((t-last)/1000,.04);last=t;update(dt,t/1000);world.render();if(t-lastHud>180){renderHud();lastHud=t;}}
-window.addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key===' '||e.key==='Enter'){if(state!==STATES.COMBAT)interact();}if(e.key.toLowerCase()==='i'||e.key==='Escape')toggleMenu();if(state===STATES.COMBAT&&['1','2','3'].includes(e.key))combatAction(e.key==='1'?'attack':'skill',e.key==='2'?'ember':'mend');});
+window.addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key===' '||e.key==='Enter'){if(state===STATES.COMBAT)combatAction('attack');else interact();}if(e.key.toLowerCase()==='i'||e.key==='Escape')toggleMenu();if(state===STATES.COMBAT){const k=e.key.toLowerCase();if(k==='j'||k==='1')combatAction('attack');if(k==='q'||k==='2')combatAction('special');if(k==='k')combatAction('dodge');if(k==='l')combatAction('guard');if(k==='h')combatAction('potion');}});
 window.addEventListener('keyup',e=>keys[e.key]=false);
 document.querySelectorAll('[data-dir]').forEach(b=>{const stop=()=>{move={x:0,y:0};};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);move={x:b.dataset.dir==='left'?-1:b.dataset.dir==='right'?1:0,y:b.dataset.dir==='up'?-1:b.dataset.dir==='down'?1:0};});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);});
 document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.act==='interact')interact();else toggleMenu();}));
