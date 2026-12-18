@@ -131,3 +131,15 @@ test('Cinder Wisp drains MP on every second attack, even through Guard', () => {
     assert.equal(damage, 1);
   } finally { Math.random = oldRandom; }
 });
+
+
+test('a successful parry consumes the enemy attack and staggers normal foes longer than bosses', async () => {
+  const { resolveParry } = await import('../src/systems/combat.js');
+  const husk = { id: 'husk', turns: 2 };
+  const boss = { id: 'boss', turns: 4 };
+  assert.equal(resolveParry(husk), 1.1);
+  assert.equal(husk.turns, 3);
+  assert.equal(resolveParry(boss), .62);
+  assert.equal(boss.turns, 5);
+  assert.equal(resolveParry(null), 0);
+});
