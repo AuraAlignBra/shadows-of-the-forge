@@ -1,6 +1,6 @@
 const NPC_TYPES = new Set(['elder','healer','merchant','scout']);
 const TARGET_NAMES = {
-  elder: 'ELDER MAELIN',
+  elder: 'ELDER WREXLIN',
   healer: 'SISTER VALE',
   merchant: "TOVIN'S FORGE",
   scout: 'ROOK',
