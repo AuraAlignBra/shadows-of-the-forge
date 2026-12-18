@@ -11,7 +11,7 @@ The GitHub Actions workflow `.github/workflows/android-apk.yml` installs Node 22
 Open the repository Actions tab, choose **Build Android APK**, open the latest successful run and download the APK artifact. Debug APKs are signed with the Android debug key and are suitable for sideload testing. Store distribution and stable upgrade signing require a private release keystore.
 
 ## Controls
-Landscape is the intended layout. Move with WASD / arrow keys or the on-screen directional pad. Interact with Space / Enter or TALK. Open inventory with I / Escape or BAG. Combat offers Strike, Emberbrand, Kindle, Tonic, Ether and Retreat.
+Landscape is the intended layout. Move with WASD / arrow keys or the on-screen directional pad. Interact with Space / Enter or TALK. Open inventory with I / Escape or BAG. Encounters are real-time: light strike (J / Space), heavy finisher (R), Emberbrand (Q), dodge (K), guard (L), timed parry (P), and tonic (H). On phones, use the combat buttons shown during an encounter and the directional pad to reposition. Light and heavy attacks build enemy posture; a posture break creates a punish window. A correctly timed parry cancels an incoming strike and staggers the attacker.
 
 ## Runtime
 Characters, props, terrain and effects are generated from Three.js geometry and materials at runtime. No remote art, models, audio or fonts are required. Sound effects use Web Audio. Saves remain local to the device/browser.
