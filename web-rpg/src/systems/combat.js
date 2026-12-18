@@ -1,10 +1,17 @@
 import {ENEMIES,SKILLS} from '../data/content.js';
 import {sfx} from '../core/audio.js';
 export function makeEnemy(id){const d=ENEMIES[id];return {id,...d,maxHp:d.hp,hp:d.hp,maxPosture:id==='boss'?120:id==='knight'?72:48,posture:0,turns:0,lastHeavy:false,enraged:false};}
+function applyPlayerHit(e,raw,postureGain,crit=false){
+ const dmg=Math.max(1,Math.floor(raw*(crit?1.7:1))-e.def);
+ e.hp=Math.max(0,e.hp-dmg);const postureMax=e.maxPosture||100;e.posture=Math.min(postureMax,(e.posture||0)+postureGain);const staggered=e.posture>=postureMax;if(staggered)e.posture=0;sfx.hit();return {dmg,crit,dead:e.hp<=0,staggered,posture:e.posture,postureMax};
+}
 export function playerAttack(p,e,skill=null){
  const raw=skill?Math.floor(p.atk*skill.power):p.atk+Math.floor(Math.random()*5);
- const crit=!skill&&Math.random()<.13, dmg=Math.max(1,Math.floor(raw*(crit?1.7:1))-e.def);
- e.hp=Math.max(0,e.hp-dmg);const postureMax=e.maxPosture||100;e.posture=Math.min(postureMax,(e.posture||0)+(skill?26:14));const staggered=e.posture>=postureMax;if(staggered)e.posture=0;sfx.hit();return {dmg,crit,dead:e.hp<=0,staggered,posture:e.posture,postureMax};
+ const crit=!skill&&Math.random()<.13;
+ return applyPlayerHit(e,raw,skill?26:14,crit);
+}
+export function playerHeavyAttack(p,e){
+ return applyPlayerHit(e,Math.floor(p.atk*1.65),34,false);
 }
 export function enemyAttack(p,e,guard=false){const turn=e.turns++;e.lastHeavy=(e.id==='boss'||e.id==='husk'||e.id==='knight')&&turn%3===2;e.lastDrain=e.id==='wisp'&&turn%2===1;e.lastDrainAmount=0;e.enraged=e.id==='boss'&&e.hp<=e.maxHp*.5;let raw=Math.max(1,e.atk-p.def+Math.floor(Math.random()*3));if(e.lastHeavy)raw=Math.ceil(raw*(e.id==='boss'?1.65:e.id==='knight'?1.5:1.35));if(e.enraged)raw=Math.ceil(raw*1.2);if(e.lastDrain){e.lastDrainAmount=Math.min(p.mp||0,3);p.mp=Math.max(0,(p.mp||0)-e.lastDrainAmount);}const dmg=guard?Math.max(1,Math.floor(raw*.4)):raw;p.hp=Math.max(0,p.hp-dmg);sfx.hit();return dmg;}
 export {SKILLS};
