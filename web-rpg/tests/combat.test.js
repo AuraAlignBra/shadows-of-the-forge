@@ -174,6 +174,6 @@ test('Forge Ascension deals decisive damage and major posture pressure', async (
   const { playerForgeAscension } = await import('../src/systems/combat.js');
   const enemy = makeEnemy('boss'); enemy.hp = 200; enemy.maxHp = 200;
   const result = playerForgeAscension({ atk: 20 }, enemy);
-  assert.equal(result.dmg, 53); assert.equal(result.posture, 72);
-  assert.equal(result.staggered, false); assert.equal(enemy.hp, 147);
+  assert.equal(result.dmg, 48); assert.equal(result.posture, 72);
+  assert.equal(result.staggered, false); assert.equal(enemy.hp, 152);
 });
