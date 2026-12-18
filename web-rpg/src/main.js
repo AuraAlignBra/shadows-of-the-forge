@@ -12,7 +12,7 @@ import {createInventoryController} from './systems/inventory.js';
 const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction'),minimap=document.querySelector('#minimap'),interactButton=document.querySelector('[data-act="interact"]');
 const world=createWorld3D(canvas);
 const STATES={TITLE:'TITLE',EXPLORE:'EXPLORE',DIALOGUE:'DIALOGUE',COMBAT:'COMBAT',MENU:'MENU',VICTORY:'VICTORY'};
-let state=STATES.TITLE,map='town',player={x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3.2,xp:0,level:1,gold:35,weapon:null,armor:null,items:{potion:3,ether:1}},quest='none',sideQuest='none',hasKey=false,wardenDead=false,near=null,dialog=null,dialogId=null,dialogIndex=0,dialogTyped=0,dialogChoice=false,combat=null,menuTab='items',message='',messageTime=0,last=0,saveClock=0,move={x:0,y:0},keys={},facing=0,lastHud=0;
+let state=STATES.TITLE,map='town',player={x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3.2,xp:0,level:1,gold:356,weapon:null,armor:null,items:{potion:3,ether:1}},quest='none',sideQuest='none',hasKey=false,wardenDead=false,near=null,dialog=null,dialogId=null,dialogIndex=0,dialogTyped=0,dialogChoice=false,combat=null,menuTab='items',message='',messageTime=0,last=0,saveClock=0,move={x:0,y:0},keys={},facing=0,lastHud=0;
 let victoryReward='',soundMuted=false,reducedMotion=false,tutorialActive=false,tutorialDone=false,tutorialStep=0,tutorialReady=false,tutorialOrigin={x:11.5,y:12.5},loreFound=[];
 const saved=load();
 if(saved){Object.assign(player,saved.player||{});map=saved.map||'town';quest=saved.quest||'none';sideQuest=saved.sideQuest||'none';hasKey=!!saved.hasKey;wardenDead=!!saved.wardenDead;soundMuted=!!saved.soundMuted;reducedMotion=!!saved.reducedMotion;tutorialDone=!!saved.tutorialDone;tutorialStep=Math.max(0,Math.min(TUTORIAL_STEPS.length-1,saved.tutorialStep||0));tutorialReady=!!saved.tutorialReady;tutorialOrigin={x:player.x,y:player.y};loreFound=Array.isArray(saved.loreFound)?saved.loreFound.filter(id=>LORE[id]):[];const dead=new Set(saved.deadObjects||[]);for(const [zone,list] of Object.entries(OBJECTS))for(const o of list){const legacy=o.type+':'+o.x+':'+o.y;if(dead.has(mapKey(zone,o))||(!saved.version&&dead.has(legacy))){if(o.type==='chest')o.opened=true;else o.dead=true;}}}
@@ -22,7 +22,7 @@ function persist(){save({version:2,player,map,quest,sideQuest,hasKey,wardenDead,
 function resetJourney(){
  clear();
  inventorySystem.close();dialogueSystem.close();interactionSystem.clear();
- Object.assign(player,{x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3.2,xp:0,level:1,gold:35,weapon:null,armor:null,items:{potion:3,ether:1}});
+ Object.assign(player,{x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3.2,xp:0,level:1,gold:356,weapon:null,armor:null,items:{potion:3,ether:1}});
  map='town';quest='none';sideQuest='none';hasKey=false;wardenDead=false;
  for(const list of Object.values(OBJECTS))for(const o of list){delete o.dead;delete o.opened;}
  near=null;dialog=null;dialogId=null;dialogIndex=0;dialogTyped=0;dialogChoice=false;combat=null;
