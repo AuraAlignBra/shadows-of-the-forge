@@ -145,7 +145,7 @@ test('a successful parry consumes the enemy attack and staggers normal foes long
 
 
 test('real-time hits build posture and trigger a break at the enemy threshold', () => {
-  const enemy = makeEnemy('husk');
+  const enemy = makeEnemy('husk'); enemy.hp = 100; enemy.maxHp = 100;
   const player = { atk: 10 };
   const oldRandom = Math.random; Math.random = () => .99;
   try {
