@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeEnemy, playerAttack, enemyAttack } from '../src/systems/combat.js';
+import { makeEnemy, playerAttack, enemyAttack, resolveParry } from '../src/systems/combat.js';
 import { ENEMIES, ITEMS } from '../src/data/content.js';
 
 test('player basic attack applies defence and can critically strike', () => {
@@ -134,7 +134,6 @@ test('Cinder Wisp drains MP on every second attack, even through Guard', () => {
 
 
 test('a successful parry consumes the enemy attack and staggers normal foes longer than bosses', async () => {
-  const { resolveParry } = await import('../src/systems/combat.js');
   const husk = { id: 'husk', turns: 2 };
   const boss = { id: 'boss', turns: 4 };
   assert.equal(resolveParry(husk), 1.1);
