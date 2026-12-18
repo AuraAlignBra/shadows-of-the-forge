@@ -39,3 +39,32 @@ button{font-family:ui-monospace,monospace;letter-spacing:.7px;cursor:pointer;tou
 .lore-entry p{margin:7px 0 0;color:#c8bca8;font-size:10px;line-height:1.55}
 
 .tutorial-actions button:disabled{opacity:.42;filter:grayscale(.75);cursor:not-allowed;box-shadow:none}
+
+
+/* Real-time action combat HUD */
+.combat-hud{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:min(310px,42vw);padding:14px;border:1px solid #a77b4e;border-radius:13px;background:linear-gradient(145deg,rgba(34,30,27,.96),rgba(12,14,16,.96));box-shadow:0 15px 50px #000b;backdrop-filter:blur(10px);text-align:left}
+.combat-heading>span{display:block;font:8px ui-monospace,monospace;letter-spacing:1.5px;color:#d6a66d}
+.combat-heading>b{display:block;margin:4px 0 8px;font-size:14px;color:#f3e4cf}
+.combat-enemy-hp{height:7px;border-radius:8px;background:#44312d;overflow:hidden}
+.combat-enemy-hp i{display:block;height:100%;background:linear-gradient(90deg,#a43d36,#ed895a);transition:width .12s}
+.combat-heading>small{display:block;margin-top:4px;font:8px ui-monospace,monospace;color:#b9a992}
+#combat-log{min-height:32px;margin:8px 0;color:#ebc991;font-size:10px;line-height:1.4}
+.combat-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.combat-actions button{min-height:42px;padding:6px 5px;border:1px solid #66513d;border-radius:8px;background:#292725;color:#f0dfc7;font:9px ui-monospace,monospace;letter-spacing:.3px}
+.combat-actions button small{display:block;margin-top:3px;color:#c1a77f;font-size:7px}
+.combat-actions .combat-primary{background:linear-gradient(135deg,#a65e3b,#75402f);border-color:#b98a5b}
+.combat-hud.telegraph{border-color:#d35e49;box-shadow:0 0 24px #d34e3544,0 15px 50px #000b}
+#touch:has(.dpad) .touch-actions{display:flex}
+@media(max-width:800px){
+ .combat-hud{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:min(224px,55vw);padding:9px}
+ .combat-heading>b{font-size:11px;margin:3px 0 6px}
+ #combat-log{min-height:27px;font-size:8px;margin:6px 0}
+ .combat-actions{gap:4px}
+ .combat-actions button{min-height:36px;font-size:8px;padding:4px 3px}
+ .combat-actions button small{font-size:6px}
+ #touch .touch-actions{display:none}
+}
+@media(max-width:380px){
+ .combat-hud{width:52vw;right:7px;padding:7px}
+ .combat-actions button{min-height:33px;font-size:7px}
+}
