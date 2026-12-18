@@ -5,6 +5,9 @@ import {sfx,tone,setMuted} from './core/audio.js';
 import {save,load,clear} from './core/save.js';
 import {makeEnemy,playerAttack,playerHeavyAttack,playerForgeAscension,playerMend,enemyAttack,resolveParry} from './systems/combat.js';
 import {createWorld3D} from './three/scene.js';
+import {createInteractionSystem} from './systems/interaction.js';
+import {createDialogueController} from './systems/dialogue.js';
+import {createInventoryController} from './systems/inventory.js';
 
 const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction'),minimap=document.querySelector('#minimap'),interactButton=document.querySelector('[data-act="interact"]');
 const world=createWorld3D(canvas);
@@ -35,11 +38,24 @@ function canMove(nx,ny){const r=.22;if(solid(nx-r,ny-r)||solid(nx+r,ny-r)||solid
 function refreshMap(){world.buildMap(map,MAPS[map],OBJECTS[map]);for(const o of OBJECTS[map])if(o.dead||o.opened)world.setObjectActive(o,false);world.setPlayer(player.x,player.y,false,facing);world.setEquipment(player.weapon,player.armor);}
 function changeMap(next,x,y){map=next;player.x=x;player.y=y;near=null;showInteraction();refreshMap();persist();say(MAPS[next].name);}
 let promptText='';
-function showInteraction(){let label='',action='ACT';if(state===STATES.EXPLORE&&near){const names={elder:'ELDER MAELIN',healer:'SISTER VALE',merchant:'TOVIN’S FORGE',scout:'ROOK',chest:near.opened?'EMPTY CACHE':near.reward?'WATCHKEEPER CACHE':'ASHEN CHEST',door:'SEALED DOOR',gate:'FORGE GATE',exit:near.label||'TRAVEL',memory:'MEMORY SHRINE',enemy:ENEMY_LABELS[near.enemy]||'ENEMY',boss:'THE CINDER WARDEN'};const actions={elder:'TALK',healer:'TALK',merchant:'TRADE',scout:'TALK',chest:near.opened?'CHECK':'OPEN',door:'OPEN',gate:'OPEN',exit:'TRAVEL',memory:'READ',enemy:'FIGHT',boss:'FIGHT'};label='INTERACT  ·  '+(names[near.type]||'');action=actions[near.type]||'ACT';}if(interactButton&&interactButton.textContent!==action)interactButton.textContent=action;if(label!==promptText){promptText=label;interaction.textContent=label;interaction.classList.toggle('visible',!!label);}}
+const dialogueSystem=createDialogueController();
+const inventorySystem=createInventoryController({initial:{items:{...(player.items||{})},equipment:{weapon:player.weapon??null,armor:player.armor??null},gold:Number.isFinite(player.gold)?player.gold:0}});
+const interactionSystem=createInteractionSystem({
+ getPlayer:()=>player,getMap:()=>map,getObjects:()=>Array.isArray(OBJECTS[map])?OBJECTS[map]:[],
+ onChange:({target,prompt,action})=>{
+  if(state!==STATES.EXPLORE)return;
+  near=target;
+  if(interaction){interaction.textContent=prompt;interaction.classList.toggle('visible',Boolean(prompt));}
+  if(interactButton)interactButton.textContent=action;
+  promptText=prompt;
+ }
+});
+function syncInventoryModel(){inventorySystem.sync({items:{...(player.items||{})},equipment:{weapon:player.weapon??null,armor:player.armor??null},gold:Number.isFinite(player.gold)?player.gold:0});}
+function showInteraction(){if(state!==STATES.EXPLORE)return;let label='',action='ACT';if(state===STATES.EXPLORE&&near){const names={elder:'ELDER MAELIN',healer:'SISTER VALE',merchant:'TOVIN’S FORGE',scout:'ROOK',chest:near.opened?'EMPTY CACHE':near.reward?'WATCHKEEPER CACHE':'ASHEN CHEST',door:'SEALED DOOR',gate:'FORGE GATE',exit:near.label||'TRAVEL',memory:'MEMORY SHRINE',enemy:ENEMY_LABELS[near.enemy]||'ENEMY',boss:'THE CINDER WARDEN'};const actions={elder:'TALK',healer:'TALK',merchant:'TRADE',scout:'TALK',chest:near.opened?'CHECK':'OPEN',door:'OPEN',gate:'OPEN',exit:'TRAVEL',memory:'READ',enemy:'FIGHT',boss:'FIGHT'};label='INTERACT  ·  '+(names[near.type]||'');action=actions[near.type]||'ACT';}if(interactButton&&interactButton.textContent!==action)interactButton.textContent=action;if(label!==promptText){promptText=label;interaction.textContent=label;interaction.classList.toggle('visible',!!label);}}
 const ENEMY_LABELS={husk:'ASHEN HUSK',wisp:'CINDER WISP',knight:'HOLLOW KNIGHT',boss:'THE CINDER WARDEN'};
-function nearby(){near=(OBJECTS[map]||[]).find(o=>!o.dead&&Math.hypot(o.x+.5-player.x,o.y+.5-player.y)<1.55)||null;showInteraction();if(tutorialActive&&tutorialStep===1&&near?.type==='elder'&&!tutorialReady){tutorialReady=true;persist();renderTutorial();}}
-function startDialog(id){dialogId=id;dialog=DIALOGUE[id]||LORE[id]||[];if(LORE[id]&&!loreFound.includes(id)){loreFound.push(id);player.xp+=10;levelCheck();message='MEMORY RECORDED · +10 XP';messageTime=3;persist();}dialogIndex=0;dialogTyped=0;dialogChoice=false;state=STATES.DIALOGUE;renderOverlay();}
-function advanceDialog(){if(!dialog||dialogChoice)return;const d=dialog[dialogIndex];if(dialogTyped<d.text.length){dialogTyped=d.text.length;renderOverlay();return;}if(dialogId==='elder'&&quest==='none'&&dialogIndex===dialog.length-1){dialogChoice=true;renderOverlay();return;}if(dialogId==='elder'&&tutorialActive&&tutorialStep===2&&quest!=='none'&&dialogIndex===dialog.length-1){tutorialStep=3;tutorialReady=false;dialog=null;dialogId=null;state=STATES.EXPLORE;persist();renderOverlay();return;}if(dialogId==='scout'&&sideQuest==='none'&&dialogIndex===dialog.length-1){sideQuest='accepted';dialog=null;dialogId=null;state=STATES.EXPLORE;persist();const done=completeSideQuest();renderOverlay();if(!done)say('ROOK’S TASK ACCEPTED · Clear the Ashen Husk and Cinder Wisp.');return;}dialogIndex++;if(dialogIndex>=dialog.length){const nextState=dialogId==='merchant'?STATES.MENU:STATES.EXPLORE;dialog=null;dialogId=null;state=nextState;if(nextState===STATES.MENU)menuTab='shop';renderOverlay();}else{dialogTyped=0;renderOverlay();}}
+function nearby(){near=interactionSystem.update().target||null;showInteraction();if(tutorialActive&&tutorialStep===1&&near?.type==='elder'&&!tutorialReady){tutorialReady=true;persist();renderTutorial();}}
+function startDialog(id){dialogId=id;dialog=DIALOGUE[id]||LORE[id]||[];dialogueSystem.openLines(id,dialog.map(line=>({speaker:line.name,text:line.text})));if(LORE[id]&&!loreFound.includes(id)){loreFound.push(id);player.xp+=10;levelCheck();message='MEMORY RECORDED · +10 XP';messageTime=3;persist();}dialogIndex=0;dialogTyped=0;dialogChoice=false;state=STATES.DIALOGUE;renderOverlay();}
+function advanceDialog(){if(!dialog||dialogChoice)return;dialogueSystem.advance();const d=dialog[dialogIndex];if(dialogTyped<d.text.length){dialogTyped=d.text.length;renderOverlay();return;}if(dialogId==='elder'&&quest==='none'&&dialogIndex===dialog.length-1){dialogChoice=true;renderOverlay();return;}if(dialogId==='elder'&&tutorialActive&&tutorialStep===2&&quest!=='none'&&dialogIndex===dialog.length-1){tutorialStep=3;tutorialReady=false;dialog=null;dialogId=null;state=STATES.EXPLORE;persist();renderOverlay();return;}if(dialogId==='scout'&&sideQuest==='none'&&dialogIndex===dialog.length-1){sideQuest='accepted';dialog=null;dialogId=null;state=STATES.EXPLORE;persist();const done=completeSideQuest();renderOverlay();if(!done)say('ROOK’S TASK ACCEPTED · Clear the Ashen Husk and Cinder Wisp.');return;}dialogIndex++;if(dialogIndex>=dialog.length){const nextState=dialogId==='merchant'?STATES.MENU:STATES.EXPLORE;dialog=null;dialogId=null;dialogueSystem.close();state=nextState;if(nextState===STATES.MENU)menuTab='shop';renderOverlay();}else{dialogTyped=0;renderOverlay();}}
 function interact(){
  if(state===STATES.DIALOGUE){advanceDialog();return;}
  if(state!==STATES.EXPLORE)return;
@@ -148,9 +164,9 @@ function enemyTurn(){
 function equip(id){const it=ITEMS[id];if(it.type==='weapon'){if(player.weapon===id){player.atk-=it.atk;player.weapon=null;}else{if(player.weapon)player.atk-=ITEMS[player.weapon].atk;player.weapon=id;player.atk+=it.atk;}}else if(it.type==='armor'){if(player.armor===id){player.def-=it.def;player.armor=null;}else{if(player.armor)player.def-=ITEMS[player.armor].def;player.armor=id;player.def+=it.def;}}world.setEquipment(player.weapon,player.armor);}
 function useItem(id,shop){
  const it=ITEMS[id];if(!it)return;
- if(shop){if(player.weapon===id||player.armor===id)equip(id);else{if(player.gold<it.price){say('Not enough gold.');return;}player.gold-=it.price;if(it.type==='consumable')player.items[id]=(player.items[id]||0)+1;else equip(id);sfx.coin();}persist();renderOverlay();return;}
- if(it.type==='weapon'||it.type==='armor'){equip(id);persist();renderOverlay();return;}
- if(it.type==='consumable'&&player.items[id]){player.items[id]--;if(id==='potion')player.hp=Math.min(player.maxHp,player.hp+it.effect);if(id==='ether')player.mp=Math.min(player.maxMp,player.mp+it.effect);sfx.heal();persist();renderOverlay();}
+ if(shop){if(player.weapon===id||player.armor===id)equip(id);else{if(player.gold<it.price){say('Not enough gold.');return;}player.gold-=it.price;if(it.type==='consumable')player.items[id]=(player.items[id]||0)+1;else equip(id);sfx.coin();}persist();syncInventoryModel();renderOverlay();return;}
+ if(it.type==='weapon'||it.type==='armor'){equip(id);persist();syncInventoryModel();renderOverlay();return;}
+ if(it.type==='consumable'&&player.items[id]){player.items[id]--;if(id==='potion')player.hp=Math.min(player.maxHp,player.hp+it.effect);if(id==='ether')player.mp=Math.min(player.maxMp,player.mp+it.effect);sfx.heal();persist();syncInventoryModel();renderOverlay();}
 }
 function renderMinimap(){
  if(!minimap)return;minimap.style.display=state===STATES.TITLE?'none':'block';if(state===STATES.TITLE)return;
@@ -163,7 +179,7 @@ function renderMinimap(){
  ctx.strokeStyle='rgba(239,207,158,.55)';ctx.lineWidth=1;ctx.strokeRect(.5,.5,minimap.width-1,minimap.height-1);
 }
 function renderHud(){
- hud.innerHTML='<div class="hud-top"><div class="brand"><b>SHADOWS</b><i> OF THE FORGE</i></div><div class="zone">'+MAPS[map].name+'</div><div class="wallet">LV '+player.level+' <span>◆</span> '+player.gold+'G</div></div><div class="vitals"><div class="meter hp"><label>HP</label><div><i style="width:'+(player.hp/player.maxHp*100)+'%"></i></div><b>'+player.hp+'/'+player.maxHp+'</b></div><div class="meter mp"><label>MP</label><div><i style="width:'+(player.mp/player.maxMp*100)+'%"></i></div><b>'+player.mp+'/'+player.maxMp+'</b></div><div class="meter xp"><label>XP</label><div><i style="width:'+(player.xp/(player.level*45)*100)+'%"></i></div><b>'+player.xp+'/'+(player.level*45)+'</b></div></div><div class="quest">'+(quest==='done'?'✦ THE WARDEN’S SEAL RECLAIMED':quest==='accepted'?'QUEST · Find the Ashen Key. Defeat the Cinder Warden.':'QUEST · Speak with Elder Maelin')+(sideQuest==='accepted'?' · SIDE TASK: Clear the Husk & Wisp':sideQuest==='done'?' · ROOK’S TASK COMPLETE':'')+'</div>';renderMinimap();
+ hud.innerHTML='<div class="hud-top"><div class="brand"><b>SHADOWS</b><i> OF THE FORGE</i></div><div class="zone">'+(map==='town'?'HEARTHGLEN':MAPS[map].name.toUpperCase())+'</div><div class="wallet">LV '+player.level+' <span>•</span> '+(Number.isFinite(player.gold)?player.gold:0)+'</div></div><div class="vitals"><div class="meter hp"><label>HP</label><div><i style="width:'+(player.hp/player.maxHp*100)+'%"></i></div><b>'+player.hp+'/'+player.maxHp+'</b></div><div class="meter mp"><label>MP</label><div><i style="width:'+(player.mp/player.maxMp*100)+'%"></i></div><b>'+player.mp+'/'+player.maxMp+'</b></div><div class="meter xp"><label>XP</label><div><i style="width:'+(player.xp/(player.level*45)*100)+'%"></i></div><b>'+player.xp+'/'+(player.level*45)+'</b></div></div><div class="quest">'+(quest==='done'?'QUEST COMPLETE: The Warden’s Seal Reclaimed':quest==='accepted'?'QUEST: Find the Ashen Key. Defeat the Cinder Warden.':'QUEST: Speak With Elder Wrexlin')+(sideQuest==='accepted'?' · SIDE TASK: Clear the Musk & Wisp':sideQuest==='done'?' · SIDE TASK COMPLETE':'')+'</div>';renderMinimap();
 }
 function renderOverlay(){
  document.body.classList.toggle('in-combat',state===STATES.COMBAT);
@@ -184,7 +200,7 @@ function renderTutorial(){
  document.querySelector('#tutorial-next').onclick=()=>{if(!ready)return;if(tutorialStep>=TUTORIAL_STEPS.length-1){tutorialActive=false;tutorialDone=true;tutorialReady=false;}else{tutorialStep++;tutorialReady=false;}persist();renderOverlay();};
  document.querySelector('#tutorial-skip').onclick=()=>{tutorialActive=false;tutorialDone=true;tutorialReady=false;persist();renderOverlay();};
 }
-function toggleMenu(){if(state===STATES.EXPLORE){state=STATES.MENU;menuTab='items';renderOverlay();}else if(state===STATES.MENU){state=STATES.EXPLORE;renderOverlay();}}
+function toggleMenu(){if(state===STATES.EXPLORE){syncInventoryModel();inventorySystem.open('items');state=STATES.MENU;menuTab='items';renderOverlay();}else if(state===STATES.MENU){inventorySystem.close();state=STATES.EXPLORE;renderOverlay();showInteraction();}}
 function update(dt,time){
  showInteraction();saveClock+=dt;if(saveClock>5){persist();saveClock=0;}
  if(messageTime>0){messageTime-=dt;if(messageTime<=0&&state===STATES.EXPLORE&&!tutorialActive)overlay.innerHTML='';}
@@ -206,10 +222,12 @@ function update(dt,time){
  world.update(dt,time);
 }
 function frame(t){const dt=Math.min((t-last)/1000,.04);last=t;update(dt,t/1000);world.render();if(t-lastHud>180){renderHud();lastHud=t;}}
-window.addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key===' '||e.key==='Enter'){if(state===STATES.COMBAT)combatAction('attack');else interact();}if(e.key.toLowerCase()==='i'||e.key==='Escape')toggleMenu();if(state===STATES.COMBAT){const k=e.key.toLowerCase();if(k==='j'||k==='1')combatAction('attack');if(k==='q'||k==='2')combatAction('special');if(k==='r')combatAction('heavy');if(k==='k')combatAction('dodge');if(k==='l')combatAction('guard');if(k==='p')combatAction('parry');if(k==='h')combatAction('potion');if(k==='m')combatAction('mend');}});
-window.addEventListener('keyup',e=>keys[e.key]=false);
-document.querySelectorAll('[data-dir]').forEach(b=>{const stop=()=>{move={x:0,y:0};};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);move={x:b.dataset.dir==='left'?-1:b.dataset.dir==='right'?1:0,y:b.dataset.dir==='up'?-1:b.dataset.dir==='down'?1:0};});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);});
-window.addEventListener('blur',()=>{keys={};move={x:0,y:0};});
-document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.act==='interact')interact();else toggleMenu();}));
+window.addEventListener('keydown',e=>{keys[e.key]=true;syncKeyboardPressed();if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key===' '||e.key==='Enter'){if(state===STATES.COMBAT)combatAction('attack');else interact();}if(e.key.toLowerCase()==='i'||e.key==='Escape')toggleMenu();if(state===STATES.COMBAT){const k=e.key.toLowerCase();if(k==='j'||k==='1')combatAction('attack');if(k==='q'||k==='2')combatAction('special');if(k==='r')combatAction('heavy');if(k==='k')combatAction('dodge');if(k==='l')combatAction('guard');if(k==='p')combatAction('parry');if(k==='h')combatAction('potion');if(k==='m')combatAction('mend');}});
+window.addEventListener('keyup',e=>{keys[e.key]=false;syncKeyboardPressed();});
+function setDirectionPressed(dir,pressed){const button=document.querySelector('[data-dir="'+dir+'"]');if(button)button.classList.toggle('is-pressed',pressed);}
+function syncKeyboardPressed(){setDirectionPressed('up',!!(keys.ArrowUp||keys.w));setDirectionPressed('down',!!(keys.ArrowDown||keys.s));setDirectionPressed('left',!!(keys.ArrowLeft||keys.a));setDirectionPressed('right',!!(keys.ArrowRight||keys.d));}
+document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const stop=()=>{move={x:0,y:0};b.classList.remove('is-pressed');};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);move={x:dir==='left'?-1:dir==='right'?1:0,y:dir==='up'?-1:dir==='down'?1:0};b.classList.add('is-pressed');});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);});
+window.addEventListener('blur',()=>{keys={};move={x:0,y:0};document.querySelectorAll('.is-pressed').forEach(b=>b.classList.remove('is-pressed'));});
+document.querySelectorAll('[data-act]').forEach(b=>{const stop=()=>b.classList.remove('is-pressed');b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('is-pressed');if(b.dataset.act==='interact')interact();else toggleMenu();});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){world.stop();keys={};move={x:0,y:0};}else{last=performance.now();world.start(frame);}});window.addEventListener('pagehide',()=>world.stop());window.addEventListener('pageshow',()=>{last=performance.now();world.start(frame);});
 refreshMap();renderHud();renderOverlay();world.start(frame);
