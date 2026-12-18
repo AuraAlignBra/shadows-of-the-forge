@@ -168,3 +168,12 @@ test('heavy finisher deals stronger damage and adds more posture than a light st
   assert.equal(enemy.posture, 34);
   assert.equal(heavy.staggered, false);
 });
+
+
+test('Forge Ascension deals decisive damage and major posture pressure', async () => {
+  const { playerForgeAscension } = await import('../src/systems/combat.js');
+  const enemy = makeEnemy('boss'); enemy.hp = 200; enemy.maxHp = 200;
+  const result = playerForgeAscension({ atk: 20 }, enemy);
+  assert.equal(result.dmg, 53); assert.equal(result.posture, 72);
+  assert.equal(result.staggered, false); assert.equal(enemy.hp, 147);
+});
