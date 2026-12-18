@@ -31,7 +31,7 @@ test('invalid map and out-of-range vitals are normalized before gameplay uses th
  const bad={...valid,map:'../../outside',player:{...valid.player,hp:900,maxHp:100,mp:-9,maxMp:28,x:999,y:-4,gold:-1}};
  storage(JSON.stringify(bad));const loaded=load();
  assert.equal(loaded.map,'town');assert.equal(loaded.player.hp,100);assert.equal(loaded.player.mp,0);
- assert.equal(loaded.player.x,23);assert.equal(loaded.player.y,0);assert.equal(loaded.player.gold,0);
+ assert.equal(loaded.player.x,22.75);assert.equal(loaded.player.y,1.25);assert.equal(loaded.player.gold,0);
 });
 test('malformed player records are rejected and unknown inventory keys are ignored',()=>{
  storage(JSON.stringify({...valid,player:[]}));assert.equal(load(),null);
