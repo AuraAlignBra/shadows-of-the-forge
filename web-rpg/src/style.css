@@ -76,3 +76,8 @@ button{font-family:ui-monospace,monospace;letter-spacing:.7px;cursor:pointer;tou
 
 /* Touch-first controls must remain available in landscape phones too. */
 @media(pointer:coarse){#touch{display:flex}#touch .touch-actions{display:flex}.in-combat #touch .touch-actions{display:none}}
+
+
+/* Keyboard and touch controls share the same visible pressed feedback. */
+#touch button.is-pressed{background:linear-gradient(135deg,#b87543,#70402e);border-color:#f0c17e;color:#fff2d8;box-shadow:0 0 0 2px #e7b66e55,0 0 20px #e7a45c99;transform:translateY(1px) scale(.96)}
+#touch button:focus-visible{outline:2px solid #f0c17e;outline-offset:3px}
