@@ -52,3 +52,13 @@ test('storage failures do not crash the game loop',()=>{
  globalThis.localStorage={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')},removeItem(){throw Error('blocked')}};
  assert.equal(load(),null);assert.equal(save(valid),false);assert.equal(clear(),false);
 });
+
+test('save writes normalized values instead of retaining invalid runtime state',()=>{
+ const values=storage();
+ const dirty={...valid,map:'../../bad',quest:'admin',player:{...valid.player,x:999,hp:999,maxHp:100,mp:-5,maxMp:28,items:{potion:2,'../../bad':99}}};
+ assert.equal(save(dirty),true);
+ const written=JSON.parse(values.get(KEY));
+ assert.equal(written.map,'town');assert.equal(written.quest,'none');
+ assert.equal(written.player.x,22.75);assert.equal(written.player.hp,100);assert.equal(written.player.mp,0);
+ assert.deepEqual(written.player.items,{potion:2});
+});
