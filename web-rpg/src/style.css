@@ -68,3 +68,5 @@ button{font-family:ui-monospace,monospace;letter-spacing:.7px;cursor:pointer;tou
  .combat-hud{width:52vw;right:7px;padding:7px}
  .combat-actions button{min-height:33px;font-size:7px}
 }
+
+.combat-posture{height:5px;margin-top:3px;border-radius:8px;background:#373d43;overflow:hidden}.combat-posture i{display:block;height:100%;background:linear-gradient(90deg,#68a9bf,#b8edee);transition:width .12s}
