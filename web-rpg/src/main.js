@@ -86,6 +86,7 @@ function combatAction(action,id){
   world.setPlayer(player.x,player.y,false,facing);world.attack(4);world.shake(.42);world.hitAt(o.x+.5,o.y+.5,'#ffd27d');world.damageText(o.x+.5,o.y+.5,String(r.dmg),'#ffd27d');
   if(r.staggered){combat.staggerTimer=combat.enemy.id==='boss'?.75:1.35;combat.telegraph=0;combat.enemyCooldown=.8;combat.log='POSTURE BREAK · '+combat.enemy.name+' staggered!';}
  }else if(action==='ultimate'){
+  if(combat.attackCooldown>0){combat.log='Recover before unleashing Forge Ascension.';updateCombatText();return;}
   if(combat.focus<100){combat.log='Forge Ascension needs 100 Focus. Keep the pressure on.';updateCombatText();return;}
   if(dist>3.1){combat.log='Close the distance before Forge Ascension.';updateCombatText();return;}
   combat.focus=0;combat.combo=0;const r=playerForgeAscension(player,e);combat.attackCooldown=1.15;
@@ -93,6 +94,7 @@ function combatAction(action,id){
   if(r.staggered){combat.staggerTimer=combat.enemy.id==='boss'?.95:1.6;combat.telegraph=0;combat.enemyCooldown=.9;combat.log='FORGE ASCENSION · POSTURE SHATTERED!';}
   world.setPlayer(player.x,player.y,false,facing);world.attack(4);world.shake(.58);world.hitAt(o.x+.5,o.y+.5,'#ffe09a');world.damageText(o.x+.5,o.y+.5,'ASCEND','#ffe09a');
  }else if(action==='special'){
+  if(combat.attackCooldown>0){combat.log='Recover before using Emberbrand again.';updateCombatText();return;}
   const sk=SKILLS.ember;
   if(player.mp<sk.cost){combat.log='Not enough MP for Emberbrand.';updateCombatText();return;}
   if(dist>2.8){combat.log='Get closer before unleashing Emberbrand.';updateCombatText();return;}
