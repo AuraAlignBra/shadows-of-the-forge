@@ -10,13 +10,13 @@ function mesh(g,m,p,pos=V(),scale=V(1,1,1),rot){const o=new THREE.Mesh(g,m);o.po
 function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair='#211d22',boots='#30282b',scale=1,kind='hero'}={}){
  const root=new THREE.Group();root.scale.setScalar(scale);const M={skin:mat(skin,.48),coat:mat(coat),accent:mat(accent,.48,.08),hair:mat(hair),boots:mat(boots),dark:mat('#17171b',.28),shine:mat('#fff2d5',.22),metal:mat('#b8a17c',.3,.65),cloak:mat(kind==='boss'?'#542b2b':'#1b2934')};
  const body=new THREE.Group();root.add(body);
- const torso=mesh(geo.sphere,M.coat,body,V(0,.82,0),V(.46,kind==='hero'?.61:.52,.34));
+ const torso=mesh(geo.sphere,M.coat,body,V(0,.86,0),V(.42,kind==='hero'?.68:.52,.31));
  mesh(geo.sphere,M.cloak,body,V(0,.84,-.23),V(.49,kind==='hero'?.63:.55,.13));
  mesh(geo.sphere,M.accent,body,V(0,.92,.292),V(.18,.22,.035));
  mesh(geo.box,M.boots,body,V(0,.55,.30),V(.68,.105,.07));mesh(geo.box,M.metal,body,V(0,.56,.35),V(.13,.12,.035));
  mesh(geo.sphere,M.accent,body,V(-.39,1.08,0),V(.22,.19,.23));mesh(geo.sphere,M.accent,body,V(.39,1.08,0),V(.22,.19,.23));
  mesh(geo.box,M.boots,body,V(-.37,.66,.04),V(.22,.29,.27));mesh(geo.box,M.metal,body,V(-.37,.67,.19),V(.1,.12,.035));
- const headPivot=new THREE.Group();headPivot.position.set(0,kind==='hero'?1.59:1.53,0);if(kind==='hero')headPivot.scale.set(.78,.84,.82);body.add(headPivot);
+ const headPivot=new THREE.Group();headPivot.position.set(0,kind==='hero'?1.68:1.53,0);if(kind==='hero')headPivot.scale.set(.62,.68,.64);body.add(headPivot);
  mesh(geo.head,M.skin,headPivot,V(),V(1,1,1));
  mesh(geo.sphere,M.hair,headPivot,V(0,.49,-.02),V(.79,.31,.69));
  mesh(geo.sphere,M.hair,headPivot,V(-.49,.30,.25),V(.26,.32,.34));
@@ -35,7 +35,7 @@ function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair=
  }
  
  const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.43,0);legR.position.set(.19,.43,0);body.add(legL,legR);
- for(const leg of [legL,legR]){mesh(geo.cylinder,M.coat,leg,V(0,-.15,0),V(.15,kind==='hero'?.43:.38,.15));mesh(geo.sphere,M.boots,leg,V(0,kind==='hero'?-.35:-.31,.09),V(.19,.13,.28));}
+ for(const leg of [legL,legR]){mesh(geo.cylinder,M.coat,leg,V(0,-.17,0),V(.13,kind==='hero'?.5:.38,.13));mesh(geo.sphere,M.boots,leg,V(0,kind==='hero'?-.4:-.31,.09),V(.17,.12,.25));}
  const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.43,1.02,0);armR.position.set(.43,1.02,0);body.add(armL,armR);
  for(const arm of [armL,armR]){mesh(geo.sphere,M.coat,arm,V(0,-.2,0),V(.17,kind==='hero'?.38:.34,.17));mesh(geo.sphere,M.skin,arm,V(0,-.41,.025),V(.14,.14,.14));}
  const weapon=new THREE.Group();weapon.position.set(.54,.64,.08);weapon.rotation.z=-.45;body.add(weapon);
@@ -61,7 +61,7 @@ function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair=
  mesh(geo.box,M.dark,headPivot,V(.285,.205,.645),V(.18,.045,.035),[0,0,.12]);
  mesh(geo.box,mat('#71453b'),headPivot,V(0,-.235,.605),V(.18,.025,.025));
  mesh(geo.shadow,new THREE.MeshBasicMaterial({color:'#08090b',transparent:true,opacity:.24,depthWrite:false}),root,V(0,.094,0),V(.58,.43,1),[-Math.PI/2,0,0]);
- const base=mesh(geo.cylinder,mat('#4b3b31',.5,.2),root,V(0,.035,0),V(.42,.07,.42));
+ if(kind!=='hero')mesh(geo.cylinder,mat('#4b3b31',.5,.2),root,V(0,.035,0),V(.42,.07,.42));
  root.userData={body,headPivot,legL,legR,armL,armR,weapon,materials:M,flashMeshes:[torso],kind};return root;
 }
 function createFigureObject(o){
@@ -162,14 +162,14 @@ export function createWorld3D(canvas){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(window.innerWidth,window.innerHeight,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=false;
  const scene=new THREE.Scene();scene.background=new THREE.Color('#17191b');scene.fog=new THREE.FogExp2('#17191b',.026);
- const camera=new THREE.OrthographicCamera(-9,9,9,-9,.1,100);camera.position.set(8,13,13);camera.lookAt(0,0,0);
+ const camera=new THREE.PerspectiveCamera(54,window.innerWidth/window.innerHeight,.1,180);camera.position.set(0,3.1,-6);camera.lookAt(0,1.1,0);
  scene.add(new THREE.HemisphereLight('#d9e4f0','#40352d',2));const sun=new THREE.DirectionalLight('#ffe2bd',2.2);sun.position.set(-7,13,8);scene.add(sun);const fill=new THREE.DirectionalLight('#7997ba',.7);fill.position.set(8,7,-8);scene.add(fill);
  const worldGroup=new THREE.Group(),objectGroup=new THREE.Group(),actorGroup=new THREE.Group(),fxGroup=new THREE.Group();scene.add(worldGroup,objectGroup,actorGroup,fxGroup);
  const player=createVinylFigure({skin:'#b97850',coat:'#263e4b',accent:'#d58a45',hair:'#211d22',boots:'#30282b'});actorGroup.add(player);
  const torchLights=[],objectNodes=new Map(),particles=[],waterWaves=[];let target=V(11.5,0,12.5),walking=false,facing=0,attackClock=0,attackStyle=0,dodgeClock=0,guardClock=0,flashClock=0,combatFocus=null,shakeTime=0,shakePower=0,reducedMotion=false;
  const sharedGeometries=new Set(Object.values(geo));
  function disposeGroup(group){const materials=new Set();group.traverse(node=>{if(node.geometry&&!sharedGeometries.has(node.geometry))node.geometry.dispose();if(node.material){for(const material of Array.isArray(node.material)?node.material:[node.material])materials.add(material);}});materials.forEach(material=>material.dispose());group.clear();}
- function fit(){const w=window.innerWidth,h=window.innerHeight,aspect=w/h,f=9;camera.left=-f*aspect;camera.right=f*aspect;camera.top=f;camera.bottom=-f;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));}
+ function fit(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));}
  window.addEventListener('resize',fit);
  function batch(geometry,material,items,scaleFn){if(!items.length)return null;const m=new THREE.InstancedMesh(geometry,material,items.length),dummy=new THREE.Object3D();m.instanceMatrix.setUsage(THREE.StaticDrawUsage);items.forEach((it,i)=>{dummy.position.set(it.x,it.y??0,it.z);dummy.scale.copy(scaleFn?scaleFn(it):V(1,1,1));dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);if(it.color)m.setColorAt(i,new THREE.Color(it.color));});m.instanceMatrix.needsUpdate=true;worldGroup.add(m);return m;}
  function buildMap(id,data,objects){
@@ -221,7 +221,7 @@ export function createWorld3D(canvas){
   torchLights.forEach(t=>{const f=1+Math.sin(time*9+t.seed)*.15;t.flame.scale.y=.24*f;t.core.scale.y=.14*f;t.light.intensity=1.15*f;});
   waterWaves.forEach(w=>{w.mesh.position.y=.055+Math.sin(time*2.4+w.seed)*.018;});
   for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.kind==='burst')p.group.children.forEach(m=>{m.position.addScaledVector(m.userData.vel,dt);m.scale.multiplyScalar(.94);});else{p.group.position.y+=dt*1.15;p.group.material.opacity=Math.max(0,p.life);p.group.scale.multiplyScalar(1+dt*.2);}if(p.life<=0){fxGroup.remove(p.group);if(p.material)p.material.dispose();if(p.texture)p.texture.dispose();particles.splice(i,1);}}
-  const focus=combatFocus||target,desired=V(focus.x+7.5,11.5,focus.z+9.5);camera.position.lerp(desired,Math.min(1,dt*3.2));if(shakeTime>0){shakeTime-=dt;camera.position.x+=(Math.random()-.5)*shakePower;camera.position.y+=(Math.random()-.5)*shakePower;}camera.lookAt(focus.x,0,focus.z);
+  const forward=V(Math.sin(facing),0,Math.cos(facing));const desired=V(player.position.x-forward.x*5.7,2.85,player.position.z-forward.z*5.7);camera.position.lerp(desired,Math.min(1,dt*5.2));const look=V(player.position.x,1.25,player.position.z);if(combatFocus)look.lerp(V(combatFocus.x,.95,combatFocus.z),.32);if(shakeTime>0){shakeTime-=dt;camera.position.x+=(Math.random()-.5)*shakePower;camera.position.y+=(Math.random()-.5)*shakePower;}camera.lookAt(look);
  }
  function render(){renderer.render(scene,camera);}function start(loop){renderer.setAnimationLoop(loop);}function stop(){renderer.setAnimationLoop(null);}
  buildMap('town',{w:1,h:1,tiles:['#']},[]);setPlayer(11.5,12.5);
