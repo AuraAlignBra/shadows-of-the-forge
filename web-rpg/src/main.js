@@ -91,7 +91,7 @@ function combatAction(action,id){
   if(!dx&&!dy){dx=player.x-(o.x+.5);dy=player.y-(o.y+.5);const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;}
   const nx=player.x+dx*.95,ny=player.y+dy*.95;
   if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;
-  combat.dodgeTimer=1.05;combat.invulnerable=.52;combat.log='Perfect evade window — counterattack now!';
+  combat.dodgeTimer=1.05;combat.invulnerable=.88;combat.log='Perfect evade window — counterattack now!';
   world.setPlayer(player.x,player.y,true,Math.atan2(dx,dy));world.shake(.08);
  }else if(action==='guard'){
   combat.guardTimer=.9;combat.log='Guard raised. Hold your ground against the incoming strike.';world.guard();
@@ -109,7 +109,7 @@ function combatAction(action,id){
 }
 function updateCombatText(){
  if(!combat)return;
- const log=document.querySelector('#combat-log');if(log)log.textContent=combat.log;
+ const panel=document.querySelector('.combat-hud');if(panel)panel.classList.toggle('telegraph',combat.telegraph>0);const log=document.querySelector('#combat-log');if(log)log.textContent=combat.log;
  const fill=document.querySelector('#combat-enemy-fill');if(fill)fill.style.width=(combat.enemy.hp/combat.enemy.maxHp*100)+'%';
  const hp=document.querySelector('#combat-enemy-hp');if(hp)hp.textContent=combat.enemy.hp+' / '+combat.enemy.maxHp+' HP';
 }
