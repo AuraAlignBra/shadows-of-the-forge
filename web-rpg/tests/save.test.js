@@ -62,3 +62,10 @@ test('save writes normalized values instead of retaining invalid runtime state',
  assert.equal(written.player.x,22.75);assert.equal(written.player.hp,100);assert.equal(written.player.mp,0);
  assert.deepEqual(written.player.items,{potion:2});
 });
+
+test('unknown equipment and non-item inventory keys cannot break inventory rendering',()=>{
+ const hostile={...valid,player:{...valid.player,weapon:'madeup-blade',armor:'admin',items:{potion:2,unknownitem:4,ether:1.8}}};
+ storage(JSON.stringify(hostile));const loaded=load();
+ assert.equal(loaded.player.weapon,undefined);assert.equal(loaded.player.armor,undefined);
+ assert.deepEqual(loaded.player.items,{potion:2,ether:1});
+});
