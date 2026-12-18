@@ -3,7 +3,7 @@ import {MAPS,OBJECTS} from './data/world.js';
 import {ITEMS,SKILLS,DIALOGUE,LORE,TUTORIAL_STEPS} from './data/content.js';
 import {sfx,tone,setMuted} from './core/audio.js';
 import {save,load,clear} from './core/save.js';
-import {makeEnemy,playerAttack,playerHeavyAttack,playerForgeAscension,enemyAttack,resolveParry} from './systems/combat.js';
+import {makeEnemy,playerAttack,playerHeavyAttack,playerForgeAscension,playerMend,enemyAttack,resolveParry} from './systems/combat.js';
 import {createWorld3D} from './three/scene.js';
 
 const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction'),minimap=document.querySelector('#minimap'),interactButton=document.querySelector('[data-act="interact"]');
@@ -99,10 +99,10 @@ function combatAction(action,id){
   player.mp-=sk.cost;const r=playerAttack(player,e,sk);combat.attackCooldown=.85;combat.combo=0;
   combat.log='EMBERBRAND · '+r.dmg+' damage';if(r.staggered){combat.staggerTimer=combat.enemy.id==='boss'?.75:1.35;combat.telegraph=0;combat.enemyCooldown=.8;combat.log='POSTURE BREAK · '+combat.enemy.name+' staggered!';}world.attack(4);world.shake(.32);world.hitAt(o.x+.5,o.y+.5,'#ff713e');world.damageText(o.x+.5,o.y+.5,String(r.dmg),'#ffbd72');
  }else if(action==='mend'){
-  const sk=SKILLS.mend;
-  if(player.mp<sk.cost){combat.log='Not enough MP for Kindle.';updateCombatText();return;}
-  if(player.hp===player.maxHp){combat.log='Health is already full.';updateCombatText();return;}
-  player.mp-=sk.cost;const healed=Math.min(sk.heal,player.maxHp-player.hp);player.hp+=healed;combat.log='KINDLE · RESTORED '+healed+' HP · '+sk.cost+' MP';sfx.heal();world.hitAt(player.x,player.y,'#9fe8b2');world.damageText(player.x,player.y,'+'+healed,'#baf5c7');
+  const result=playerMend(player);
+  if(result.reason==='mp'){combat.log='Not enough MP for Kindle.';updateCombatText();return;}
+  if(result.reason==='full'){combat.log='Health is already full.';updateCombatText();return;}
+  const healed=result.healed;combat.log='KINDLE · RESTORED '+healed+' HP · '+sk.cost+' MP';sfx.heal();world.hitAt(player.x,player.y,'#9fe8b2');world.damageText(player.x,player.y,'+'+healed,'#baf5c7');
  }else if(action==='dodge'){
   if(combat.dodgeTimer>0)return;
   let dx=move.x,dy=move.y;
