@@ -38,6 +38,11 @@ test('missing maximum vitals cannot restore health or mana above new-game defaul
  storage(JSON.stringify({...valid,player}));const loaded=load();
  assert.equal(loaded.player.hp,100);assert.equal(loaded.player.mp,28);
 });
+test('legacy saves retain the migration marker for old dead-object identifiers',()=>{
+ const legacy={...valid,version:undefined,deadObjects:['chest:8:5']};
+ storage(JSON.stringify(legacy));assert.equal(load().version,undefined);
+ assert.deepEqual(load().deadObjects,['chest:8:5']);
+});
 test('malformed player records are rejected and unknown inventory keys are ignored',()=>{
  storage(JSON.stringify({...valid,player:[]}));assert.equal(load(),null);
  storage(JSON.stringify({...valid,player:{...valid.player,items:{potion:2,'../../bad':50,ether:-1}}}));
