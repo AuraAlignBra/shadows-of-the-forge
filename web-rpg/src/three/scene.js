@@ -10,13 +10,13 @@ function mesh(g,m,p,pos=V(),scale=V(1,1,1),rot){const o=new THREE.Mesh(g,m);o.po
 function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair='#211d22',boots='#30282b',scale=1,kind='hero'}={}){
  const root=new THREE.Group();root.scale.setScalar(scale);const M={skin:mat(skin,.48),coat:mat(coat),accent:mat(accent,.48,.08),hair:mat(hair),boots:mat(boots),dark:mat('#17171b',.28),shine:mat('#fff2d5',.22),metal:mat('#b8a17c',.3,.65),cloak:mat(kind==='boss'?'#542b2b':'#1b2934')};
  const body=new THREE.Group();root.add(body);
- const torso=mesh(geo.sphere,M.coat,body,V(0,.79,0),V(.43,.52,.32));
- mesh(geo.sphere,M.cloak,body,V(0,.82,-.23),V(.47,.55,.12));
+ const torso=mesh(geo.sphere,M.coat,body,V(0,.82,0),V(.46,kind==='hero'?.61:.52,.34));
+ mesh(geo.sphere,M.cloak,body,V(0,.84,-.23),V(.49,kind==='hero'?.63:.55,.13));
  mesh(geo.sphere,M.accent,body,V(0,.92,.292),V(.18,.22,.035));
  mesh(geo.box,M.boots,body,V(0,.55,.30),V(.68,.105,.07));mesh(geo.box,M.metal,body,V(0,.56,.35),V(.13,.12,.035));
  mesh(geo.sphere,M.accent,body,V(-.39,1.08,0),V(.22,.19,.23));mesh(geo.sphere,M.accent,body,V(.39,1.08,0),V(.22,.19,.23));
  mesh(geo.box,M.boots,body,V(-.37,.66,.04),V(.22,.29,.27));mesh(geo.box,M.metal,body,V(-.37,.67,.19),V(.1,.12,.035));
- const headPivot=new THREE.Group();headPivot.position.set(0,1.53,0);body.add(headPivot);
+ const headPivot=new THREE.Group();headPivot.position.set(0,kind==='hero'?1.59:1.53,0);if(kind==='hero')headPivot.scale.set(.78,.84,.82);body.add(headPivot);
  mesh(geo.head,M.skin,headPivot,V(),V(1,1,1));
  mesh(geo.sphere,M.hair,headPivot,V(0,.49,-.02),V(.79,.31,.69));
  mesh(geo.sphere,M.hair,headPivot,V(-.49,.30,.25),V(.26,.32,.34));
@@ -35,9 +35,9 @@ function createVinylFigure({skin='#b97850',coat='#263e4b',accent='#d58a45',hair=
  }
  
  const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.43,0);legR.position.set(.19,.43,0);body.add(legL,legR);
- for(const leg of [legL,legR]){mesh(geo.cylinder,M.coat,leg,V(0,-.13,0),V(.15,.38,.15));mesh(geo.sphere,M.boots,leg,V(0,-.31,.09),V(.19,.13,.28));}
+ for(const leg of [legL,legR]){mesh(geo.cylinder,M.coat,leg,V(0,-.15,0),V(.15,kind==='hero'?.43:.38,.15));mesh(geo.sphere,M.boots,leg,V(0,kind==='hero'?-.35:-.31,.09),V(.19,.13,.28));}
  const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.43,1.02,0);armR.position.set(.43,1.02,0);body.add(armL,armR);
- for(const arm of [armL,armR]){mesh(geo.sphere,M.coat,arm,V(0,-.19,0),V(.19,.34,.19));mesh(geo.sphere,M.skin,arm,V(0,-.39,.025),V(.15,.14,.15));}
+ for(const arm of [armL,armR]){mesh(geo.sphere,M.coat,arm,V(0,-.2,0),V(.17,kind==='hero'?.38:.34,.17));mesh(geo.sphere,M.skin,arm,V(0,-.41,.025),V(.14,.14,.14));}
  const weapon=new THREE.Group();weapon.position.set(.54,.64,.08);weapon.rotation.z=-.45;body.add(weapon);
  mesh(geo.cylinder,M.boots,weapon,V(0,-.05,0),V(.07,.22,.07));mesh(geo.box,M.metal,weapon,V(0,.13,0),V(.28,.055,.09));mesh(geo.cone,M.metal,weapon,V(0,.48,0),V(.12,.42,.075));mesh(geo.sphere,M.accent,weapon,V(0,-.17,0),V(.09,.09,.09));
  mesh(geo.torus,M.accent,body,V(0,1.16,0),V(.43,.43,.18),[Math.PI/2,0,0]);
