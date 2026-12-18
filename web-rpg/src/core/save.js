@@ -34,7 +34,7 @@ export function load(){
   const value=JSON.parse(raw);if(!record(value))return null;
   const player=sanitizePlayer(value.player);if(!player)return null;
   return {
-   ...value,version:2,player,map:MAPS.has(value.map)?value.map:'town',
+   ...value,version:value.version===2?2:undefined,player,map:MAPS.has(value.map)?value.map:'town',
    quest:QUESTS.has(value.quest)?value.quest:'none',
    sideQuest:QUESTS.has(value.sideQuest)?value.sideQuest:'none',
    hasKey:!!value.hasKey,wardenDead:!!value.wardenDead,
