@@ -25,7 +25,12 @@ function sanitizePlayer(value){
  return player;
 }
 export function save(data){
- try{if(!record(data)||!sanitizePlayer(data.player))return false;localStorage.setItem(KEY,JSON.stringify(data));return true;}
+ try{
+  if(!record(data))return false;
+  const player=sanitizePlayer(data.player);if(!player)return false;
+  const safe={...data,player,map:MAPS.has(data.map)?data.map:'town',quest:QUESTS.has(data.quest)?data.quest:'none',sideQuest:QUESTS.has(data.sideQuest)?data.sideQuest:'none',hasKey:!!data.hasKey,wardenDead:!!data.wardenDead,deadObjects:Array.isArray(data.deadObjects)?data.deadObjects.filter(v=>typeof v==='string').slice(0,500):[],loreFound:Array.isArray(data.loreFound)?data.loreFound.filter(v=>typeof v==='string').slice(0,100):[]};
+  localStorage.setItem(KEY,JSON.stringify(safe));return true;
+ }
  catch{return false;}
 }
 export function load(){
