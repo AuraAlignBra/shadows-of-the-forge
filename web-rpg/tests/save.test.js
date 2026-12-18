@@ -33,6 +33,11 @@ test('invalid map and out-of-range vitals are normalized before gameplay uses th
  assert.equal(loaded.map,'town');assert.equal(loaded.player.hp,100);assert.equal(loaded.player.mp,0);
  assert.equal(loaded.player.x,22.75);assert.equal(loaded.player.y,1.25);assert.equal(loaded.player.gold,0);
 });
+test('missing maximum vitals cannot restore health or mana above new-game defaults',()=>{
+ const player={hp:999,maxHp:undefined,mp:999,maxMp:undefined};
+ storage(JSON.stringify({...valid,player}));const loaded=load();
+ assert.equal(loaded.player.hp,100);assert.equal(loaded.player.mp,28);
+});
 test('malformed player records are rejected and unknown inventory keys are ignored',()=>{
  storage(JSON.stringify({...valid,player:[]}));assert.equal(load(),null);
  storage(JSON.stringify({...valid,player:{...valid.player,items:{potion:2,'../../bad':50,ether:-1}}}));
