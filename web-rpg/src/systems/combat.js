@@ -8,3 +8,4 @@ export function playerAttack(p,e,skill=null){
 }
 export function enemyAttack(p,e,guard=false){const turn=e.turns++;e.lastHeavy=(e.id==='boss'||e.id==='husk'||e.id==='knight')&&turn%3===2;e.lastDrain=e.id==='wisp'&&turn%2===1;e.lastDrainAmount=0;e.enraged=e.id==='boss'&&e.hp<=e.maxHp*.5;let raw=Math.max(1,e.atk-p.def+Math.floor(Math.random()*3));if(e.lastHeavy)raw=Math.ceil(raw*(e.id==='boss'?1.65:e.id==='knight'?1.5:1.35));if(e.enraged)raw=Math.ceil(raw*1.2);if(e.lastDrain){e.lastDrainAmount=Math.min(p.mp||0,3);p.mp=Math.max(0,(p.mp||0)-e.lastDrainAmount);}const dmg=guard?Math.max(1,Math.floor(raw*.4)):raw;p.hp=Math.max(0,p.hp-dmg);sfx.hit();return dmg;}
 export {SKILLS};
+export function resolveParry(enemy){if(!enemy)return 0;enemy.turns=(enemy.turns||0)+1;return enemy.id==='boss'?.62:1.1;}
