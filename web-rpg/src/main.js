@@ -77,14 +77,14 @@ function combatAction(action,id){
   facing=Math.atan2(o.x+.5-player.x,o.y+.5-player.y);
   const r=playerAttack(player,e);combat.combo=(combat.combo%4)+1;combat.comboTimer=2.1;combat.attackCooldown=.43;
   combat.log=(r.crit?'CRITICAL! ':'')+'Combo '+combat.combo+' · '+r.dmg+' damage';
-  world.setPlayer(player.x,player.y,false,facing);world.attack();world.shake(r.crit?.38:.13);
+  world.setPlayer(player.x,player.y,false,facing);world.attack(combat.combo-1);world.shake(r.crit?.38:.13);
   world.hitAt(o.x+.5,o.y+.5,r.crit?'#ffe18b':'#ff9a58');world.damageText(o.x+.5,o.y+.5,String(r.dmg),r.crit?'#ffe18b':'#fff0bf');
  }else if(action==='special'){
   const sk=SKILLS.ember;
   if(player.mp<sk.cost){combat.log='Not enough MP for Emberbrand.';updateCombatText();return;}
   if(dist>2.8){combat.log='Get closer before unleashing Emberbrand.';updateCombatText();return;}
   player.mp-=sk.cost;const r=playerAttack(player,e,sk);combat.attackCooldown=.85;combat.combo=0;
-  combat.log='EMBERBRAND · '+r.dmg+' damage';world.attack();world.shake(.32);world.hitAt(o.x+.5,o.y+.5,'#ff713e');world.damageText(o.x+.5,o.y+.5,String(r.dmg),'#ffbd72');
+  combat.log='EMBERBRAND · '+r.dmg+' damage';world.attack(4);world.shake(.32);world.hitAt(o.x+.5,o.y+.5,'#ff713e');world.damageText(o.x+.5,o.y+.5,String(r.dmg),'#ffbd72');
  }else if(action==='dodge'){
   if(combat.dodgeTimer>0)return;
   let dx=move.x,dy=move.y;
@@ -92,7 +92,7 @@ function combatAction(action,id){
   const nx=player.x+dx*.95,ny=player.y+dy*.95;
   if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;
   combat.dodgeTimer=1.05;combat.invulnerable=.88;combat.log='Perfect evade window — counterattack now!';
-  world.setPlayer(player.x,player.y,true,Math.atan2(dx,dy));world.shake(.08);
+  world.setPlayer(player.x,player.y,true,Math.atan2(dx,dy));world.dodge();world.shake(.08);
  }else if(action==='guard'){
   combat.guardTimer=.9;combat.log='Guard raised. Hold your ground against the incoming strike.';world.guard();
  }else if(action==='potion'){
