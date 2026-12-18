@@ -13,8 +13,8 @@ function sanitizePlayer(value){
  for(const [key,[min,max]] of Object.entries(PLAYER_NUMBERS)){
   const n=boundedNumber(value[key],min,max);if(n!==null)player[key]=n;
  }
- if(player.maxHp!==undefined&&player.hp!==undefined)player.hp=Math.min(player.hp,player.maxHp);
- if(player.maxMp!==undefined&&player.mp!==undefined)player.mp=Math.min(player.mp,player.maxMp);
+ if(player.hp!==undefined)player.hp=Math.min(player.hp,player.maxHp??100);
+ if(player.mp!==undefined)player.mp=Math.min(player.mp,player.maxMp??28);
  for(const key of ['weapon','armor'])if(typeof value[key]==='string'||value[key]===null)player[key]=value[key];
  if(record(value.items)){
   player.items={};
