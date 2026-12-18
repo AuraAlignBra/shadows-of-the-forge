@@ -1,3 +1,4 @@
+import {ITEMS} from '../data/content.js';
 const KEY='shadows-forge-web-save-v1';
 const MAPS=new Set(['town','wilds','dungeon']);
 const QUESTS=new Set(['none','accepted','done']);
@@ -15,11 +16,13 @@ function sanitizePlayer(value){
  }
  if(player.hp!==undefined)player.hp=Math.min(player.hp,player.maxHp??100);
  if(player.mp!==undefined)player.mp=Math.min(player.mp,player.maxMp??28);
- for(const key of ['weapon','armor'])if(typeof value[key]==='string'||value[key]===null)player[key]=value[key];
+ if(typeof value.weapon==='string'&&ITEMS[value.weapon]?.type==='weapon')player.weapon=value.weapon;
+ if(typeof value.armor==='string'&&ITEMS[value.armor]?.type==='armor')player.armor=value.armor;
+ if(value.weapon===null)player.weapon=null;if(value.armor===null)player.armor=null;
  if(record(value.items)){
   player.items={};
   for(const [key,count] of Object.entries(value.items)){
-   if(/^[a-z][a-z0-9_-]{0,39}$/i.test(key)&&Number.isFinite(count)&&count>=0)player.items[key]=Math.min(999,count);
+   if(ITEMS[key]?.type==='consumable'&&Number.isFinite(count)&&count>=0)player.items[key]=Math.min(999,Math.floor(count));
   }
  }
  return player;
