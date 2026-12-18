@@ -3,7 +3,7 @@ import {MAPS,OBJECTS} from './data/world.js';
 import {ITEMS,SKILLS,DIALOGUE,LORE,TUTORIAL_STEPS} from './data/content.js';
 import {sfx,tone,setMuted} from './core/audio.js';
 import {save,load,clear} from './core/save.js';
-import {makeEnemy,playerAttack,enemyAttack} from './systems/combat.js';
+import {makeEnemy,playerAttack,enemyAttack,resolveParry} from './systems/combat.js';
 import {createWorld3D} from './three/scene.js';
 
 const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction'),minimap=document.querySelector('#minimap'),interactButton=document.querySelector('[data-act="interact"]');
@@ -117,7 +117,7 @@ function updateCombatText(){
 }
 function enemyTurn(){
  if(!combat)return;
- if(combat.parryTimer>0){combat.parryTimer=0;combat.guardTimer=0;combat.staggerTimer=combat.enemy.id==='boss'?.62:1.1;combat.enemyCooldown=.7;combat.log=combat.enemy.id==='boss'?'PERFECT PARRY · The Warden reels. Punish the opening!':'PERFECT PARRY · Enemy staggered. Strike now!';world.shake(.28);world.hitAt(combat.object.x+.5,combat.object.y+.5,'#9fe8ff');world.damageText(combat.object.x+.5,combat.object.y+.5,'PARRY','#a8edff');updateCombatText();return;}
+ if(combat.parryTimer>0){combat.parryTimer=0;combat.guardTimer=0;combat.staggerTimer=resolveParry(combat.enemy);combat.enemyCooldown=.7;combat.log=combat.enemy.id==='boss'?'PERFECT PARRY · The Warden reels. Punish the opening!':'PERFECT PARRY · Enemy staggered. Strike now!';world.shake(.28);world.hitAt(combat.object.x+.5,combat.object.y+.5,'#9fe8ff');world.damageText(combat.object.x+.5,combat.object.y+.5,'PARRY','#a8edff');updateCombatText();return;}
  const guarded=combat.guardTimer>0;
  const dmg=enemyAttack(player,combat.enemy,guarded);combat.guardTimer=0;
  combat.log=guarded?'Guard breaks the impact — '+dmg+' damage taken.':combat.enemy.lastHeavy?'Crushing strike · '+dmg+' damage!':combat.enemy.lastDrain?'The Wisp siphons '+combat.enemy.lastDrainAmount+' MP · '+dmg+' damage.':combat.enemy.name+' hits for '+dmg+'.';
