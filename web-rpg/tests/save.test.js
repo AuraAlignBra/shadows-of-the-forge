@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {save,load,clear} from '../src/core/save.js';
+
+const KEY='shadows-forge-web-save-v1';
+function storage(seed=null){
+ const values=new Map(seed===null?[]:[[KEY,seed]]);
+ globalThis.localStorage={
+  getItem:key=>values.has(key)?values.get(key):null,
+  setItem:(key,value)=>values.set(key,String(value)),
+  removeItem:key=>values.delete(key)
+ };
+ return values;
+}
+const valid={version:2,map:'wilds',quest:'accepted',sideQuest:'done',player:{
+ x:4.5,y:8,hp:80,maxHp:100,mp:12,maxMp:28,atk:18,def:5,spd:3.2,xp:20,level:2,gold:40,
+ weapon:'ironblade',armor:null,items:{potion:2,ether:1}
+}};
+
+test('save round-trips a valid journey and preserves campaign state',()=>{
+ storage();assert.equal(save(valid),true);
+ const loaded=load();assert.equal(loaded.map,'wilds');assert.equal(loaded.quest,'accepted');
+ assert.equal(loaded.player.hp,80);assert.equal(loaded.player.items.potion,2);
+});
+test('corrupt JSON and non-object saves safely fall back to a new journey',()=>{
+ storage('{broken');assert.equal(load(),null);
+ storage('42');assert.equal(load(),null);
+ storage('null');assert.equal(load(),null);
+});
+test('invalid map and out-of-range vitals are normalized before gameplay uses them',()=>{
+ const bad={...valid,map:'../../outside',player:{...valid.player,hp:900,maxHp:100,mp:-9,maxMp:28,x:999,y:-4,gold:-1}};
+ storage(JSON.stringify(bad));const loaded=load();
+ assert.equal(loaded.map,'town');assert.equal(loaded.player.hp,100);assert.equal(loaded.player.mp,0);
+ assert.equal(loaded.player.x,23);assert.equal(loaded.player.y,0);assert.equal(loaded.player.gold,0);
+});
+test('malformed player records are rejected and unknown inventory keys are ignored',()=>{
+ storage(JSON.stringify({...valid,player:[]}));assert.equal(load(),null);
+ storage(JSON.stringify({...valid,player:{...valid.player,items:{potion:2,'../../bad':50,ether:-1}}}));
+ assert.deepEqual(load().player.items,{potion:2});
+});
+test('storage failures do not crash the game loop',()=>{
+ globalThis.localStorage={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')},removeItem(){throw Error('blocked')}};
+ assert.equal(load(),null);assert.equal(save(valid),false);assert.equal(clear(),false);
+});
