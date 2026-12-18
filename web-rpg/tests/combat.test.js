@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeEnemy, playerAttack, playerHeavyAttack, enemyAttack, resolveParry } from '../src/systems/combat.js';
+import { makeEnemy, playerAttack, playerHeavyAttack, playerMend, enemyAttack, resolveParry } from '../src/systems/combat.js';
 import { ENEMIES, ITEMS } from '../src/data/content.js';
 
 test('player basic attack applies defence and can critically strike', () => {
@@ -176,4 +176,14 @@ test('Forge Ascension deals decisive damage and major posture pressure', async (
   const result = playerForgeAscension({ atk: 20 }, enemy);
   assert.equal(result.dmg, 48); assert.equal(result.posture, 72);
   assert.equal(result.staggered, false); assert.equal(enemy.hp, 152);
+});
+
+test('Kindle spends five MP and restores up to 32 missing HP',()=>{
+ const player={hp:40,maxHp:100,mp:10};
+ assert.deepEqual(playerMend(player),{healed:32,mpSpent:5,reason:null});
+ assert.equal(player.hp,72);assert.equal(player.mp,5);
+});
+test('Kindle cannot be used without MP or at full health',()=>{
+ const tired={hp:40,maxHp:100,mp:4};assert.equal(playerMend(tired).reason,'mp');assert.equal(tired.hp,40);assert.equal(tired.mp,4);
+ const full={hp:100,maxHp:100,mp:10};assert.equal(playerMend(full).reason,'full');assert.equal(full.mp,10);
 });
