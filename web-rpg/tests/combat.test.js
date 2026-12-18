@@ -187,3 +187,20 @@ test('Kindle cannot be used without MP or at full health',()=>{
  const tired={hp:40,maxHp:100,mp:4};assert.equal(playerMend(tired).reason,'mp');assert.equal(tired.hp,40);assert.equal(tired.mp,4);
  const full={hp:100,maxHp:100,mp:10};assert.equal(playerMend(full).reason,'full');assert.equal(full.mp,10);
 });
+
+
+test('basic attack chains gain escalating damage across four deliberate hits',()=>{
+ const oldRandom=Math.random;Math.random=()=>.99;
+ try{const enemy=makeEnemy('husk');enemy.hp=200;enemy.maxHp=200;const p={atk:10};const hits=[1,2,3,4].map(combo=>playerAttack(p,enemy,null,combo));assert.ok(hits[0].dmg<hits[1].dmg);assert.ok(hits[1].dmg<=hits[2].dmg);assert.ok(hits[2].dmg<hits[3].dmg);}
+ finally{Math.random=oldRandom;}
+});
+
+test('Cinder Warden escalates through three distinct health phases',async()=>{
+ const {bossPhase}=await import('../src/systems/combat.js');const boss=makeEnemy('boss');assert.equal(bossPhase(boss),1);boss.hp=95;assert.equal(bossPhase(boss),2);boss.hp=45;assert.equal(bossPhase(boss),3);
+});
+
+test('Warden phase three accelerates crushing attacks to every second turn',()=>{
+ const oldRandom=Math.random;Math.random=()=>0;
+ try{const boss=makeEnemy('boss');boss.hp=40;const p={hp:200,def:0,mp:0};enemyAttack(p,boss);assert.equal(boss.lastHeavy,false);enemyAttack(p,boss);assert.equal(boss.lastHeavy,true);assert.equal(boss.phase,3);}
+ finally{Math.random=oldRandom;}
+});
