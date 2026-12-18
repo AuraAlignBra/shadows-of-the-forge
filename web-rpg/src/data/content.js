@@ -19,10 +19,10 @@ export const ENEMIES = {
 };
 export const DIALOGUE = {
   elder:[
-    {name:'Elder Maelin',text:'Listen to Hearthglen. The forge-hammers have stopped, the wells taste of ash, and the First Flame no longer answers the bell.'},
-    {name:'Elder Maelin',text:'Long before our grandparents were born, the Forge-bearers bound the Hollow beneath the western watch. The Cinder Warden was sworn to guard that prison.'},
-    {name:'Elder Maelin',text:'Now the Warden has turned. It is drawing the First Flame into the dark below its fortress. If the heart goes cold, the Hollow will spill into every home.'},
-    {name:'Elder Maelin',text:'You carry the last ember-mark. I cannot tell you why it chose you, only that the Ashen Key was hidden in Cinderwood for the day it did. Find it, open the watch-gate, and bring back the Warden’s seal.'}
+    {name:'Elder Wrexlin',text:'Listen to Hearthglen. The forge-hammers have stopped, the wells taste of ash, and the First Flame no longer answers the bell.'},
+    {name:'Elder Wrexlin',text:'Long before our grandparents were born, the Forge-bearers bound the Hollow beneath the western watch. The Cinder Warden was sworn to guard that prison.'},
+    {name:'Elder Wrexlin',text:'Now the Warden has turned. It is drawing the First Flame into the dark below its fortress. If the heart goes cold, the Hollow will spill into every home.'},
+    {name:'Elder Wrexlin',text:'You carry the last ember-mark. I cannot tell you why it chose you, only that the Ashen Key was hidden in Cinderwood for the day it did. Find it, open the watch-gate, and bring back the Warden’s seal.'}
   ],
   healer:[
     {name:'Sister Vale',text:'I keep the old sanctuary because people need somewhere to return to. The ash takes more than flesh; it makes the living forget what they are fighting for.'},
@@ -42,8 +42,8 @@ export const DIALOGUE = {
 };
 export const TUTORIAL_STEPS = [
   {title:'Move through Hearthglen',body:'Your hero moves freely through the world. On a phone, hold a direction on the lower-left D-pad. On a keyboard, use WASD or the arrow keys.',practice:'TRY IT: Walk around the square. Release the control to stop.'},
-  {title:'Find people and places',body:'Walk close to a character, chest, memory shrine, gate or creature. When the interaction label appears, the action button changes to match what you can do.',practice:'TRY IT: Approach Elder Maelin near the centre of Hearthglen. Look for the TALK prompt. A glowing MEMORY SHRINE can be read for story clues and recorded in your journal.'},
-  {title:'Listen, then choose',body:'Tap the action button to speak. Dialogue appears a line at a time; tap CONTINUE to finish a line. Some conversations offer a choice that changes your active objective.',practice:'TRY IT: Hear Maelin out and accept the Ashen Key quest when you are ready.'},
+  {title:'Find people and places',body:'Walk close to a character, chest, memory shrine, gate or creature. When the interaction label appears, the action button changes to match what you can do.',practice:'TRY IT: Approach Elder Wrexlin near the centre of Hearthglen. Look for the TALK prompt. A glowing MEMORY SHRINE can be read for story clues and recorded in your journal.'},
+  {title:'Listen, then choose',body:'Tap the action button to speak. Dialogue appears a line at a time; tap CONTINUE to finish a line. Some conversations offer a choice that changes your active objective.',practice:'TRY IT: Hear Wrexlin out and accept the Ashen Key quest when you are ready.'},
   {title:'Read your field journal',body:'Open BAG to see your equipment and items. Choose JOURNAL to review the main objective, optional tasks and the next destination. OPTIONS contains sound, reduced motion and this replayable guide.',practice:'TRY IT: Open BAG, then JOURNAL. Return to the world when you are ready.'},
   {title:'Fight with intention',body:'Combat is real-time. Move to reposition, chain light strikes, use a heavy finisher, spend MP on Emberbrand, use Kindle to restore health, dodge telegraphed attacks, GUARD against pressure or time a parry. Build Focus through pressure and precision, then unleash Forge Ascension at 100 Focus.',practice:'WATCH THE ENEMY: Read the wind-up. Use EMBERBRAND when an opening appears, Kindle to recover, dodge through the strike or time a parry. Light and heavy hits build posture; posture breaks create punish windows. Build 100 Focus for Forge Ascension.'},
   {title:'Make every victory count',body:'Battles reward XP and gold; some enemies drop useful items. Earn enough XP to level up, then visit Tovin to buy better gear. Equip a weapon to raise attack or armour to raise defence before taking on tougher enemies.',practice:'THE CORE LOOP: Explore → fight → earn rewards → improve your gear → take on a harder challenge. Optional tasks can provide extra supplies.'}
