@@ -123,9 +123,37 @@ function createFigureObject(o){
   for(const side of [-1,1])mesh(geo.cone,trim,body,V(side*.52,1.18,-.02),V(.22,.48,.22),[0,0,side*.5]);
   mesh(geo.sphere,figure.userData.materials.accent,body,V(0,.9,.36),V(.22,.25,.09));
  }
+ // The hero alone keeps the collectible vinyl proportions. Town NPCs use a taller,
+ // more human silhouette; hostile creatures get the uncanny grey-alien facial language.
+ const isNpc=['elder','healer','merchant','scout'].includes(type);
+ const isAlien=['husk','wisp','knight'].includes(type);
+ if(isNpc){head.scale.set(.78,.84,.8);body.scale.y=1.1;figure.userData.legL.scale.y=1.12;figure.userData.legR.scale.y=1.12;}
+ if(isAlien){
+  figure.userData.materials.hair.color.set('#c8ceca');
+  figure.userData.materials.skin.color.set(type==='wisp'?'#aebdb8':'#aeb7b3');
+  figure.userData.materials.coat.color.set(type==='wisp'?'#394b50':'#465054');
+  const obsidian=mat('#10171b',.16,.18);
+  mesh(geo.sphere,obsidian,head,V(-.29,.025,.645),V(.19,.205,.105));
+  mesh(geo.sphere,obsidian,head,V(.29,.025,.645),V(.19,.205,.105));
+  const glint=new THREE.MeshBasicMaterial({color:'#78979a'});
+  mesh(geo.small,glint,head,V(-.34,.09,.735),V(.025,.035,.012));
+  mesh(geo.small,glint,head,V(.24,.09,.735),V(.025,.035,.012));
+ }
  figure.userData.characterType=type;
  const group=new THREE.Group();group.add(figure);group.userData={figure,kind:o.type};
- if(isBoss){const crown=mat('#d27a39',.3,.7);for(let i=-1;i<=1;i++)mesh(geo.cone,crown,figure,V(i*.32,2.48,0),V(.12,.34,.12),[0,0,i*.12]);const aura=mesh(geo.torus,mat('#d46a32',.45,.15),group,V(0,.12,0),V(1.2,1.2,.2),[Math.PI/2,0,0]);aura.material.transparent=true;aura.material.opacity=.45;group.userData.aura=aura;}
+ if(isBoss){
+  const crown=mat('#d27a39',.3,.7),divineGold=mat('#e4bc73',.24,.82),obsidian=mat('#281d25',.34,.55);
+  for(let i=-1;i<=1;i++)mesh(geo.cone,crown,figure,V(i*.32,2.48,0),V(.12,.34,.12),[0,0,i*.12]);
+  // God-king silhouette: broad relic pauldrons, a layered breastplate and a floating halo.
+  mesh(geo.sphere,obsidian,figure,V(-.62,1.18,0),V(.34,.22,.34));
+  mesh(geo.sphere,obsidian,figure,V(.62,1.18,0),V(.34,.22,.34));
+  mesh(geo.sphere,divineGold,figure,V(-.62,1.23,.18),V(.27,.12,.22));
+  mesh(geo.sphere,divineGold,figure,V(.62,1.23,.18),V(.27,.12,.22));
+  mesh(geo.box,divineGold,figure,V(0,1.03,.39),V(.34,.42,.09));
+  const halo=mesh(geo.torus,divineGold,group,V(0,2.35,-.08),V(.92,.92,.12),[Math.PI/2,0,0]);
+  halo.material.emissive=new THREE.Color('#8b4a1f');halo.material.emissiveIntensity=.42;
+  const aura=mesh(geo.torus,mat('#d46a32',.45,.15),group,V(0,.12,0),V(1.2,1.2,.2),[Math.PI/2,0,0]);aura.material.transparent=true;aura.material.opacity=.45;group.userData.aura=aura;group.userData.halo=halo;
+}
  return group;
 }
 function addTorch(parent,x,z){mesh(geo.cylinder,mat('#514036'),parent,V(x,.48,z),V(.10,.78,.10));const flame=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#ff9a43'}),parent,V(x,.98,z),V(.13,.24,.13));const core=mesh(geo.sphere,new THREE.MeshBasicMaterial({color:'#ffe4a2'}),parent,V(x,1.02,z+.025),V(.055,.14,.055));const light=new THREE.PointLight('#ff9a4b',1.25,5,2);light.position.set(x,1.15,z);parent.add(light);return {flame,core,light,seed:x*13+z*7};}
