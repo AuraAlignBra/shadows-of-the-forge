@@ -109,7 +109,7 @@ function combatAction(action,id){
  }else if(action==='guard'){
   combat.guardTimer=.9;combat.parryTimer=0;combat.log='Guard raised. Incoming damage reduced.';world.guard();
  }else if(action==='parry'){
-  combat.guardTimer=.9;combat.parryTimer=.4;combat.log='PARRY READY — time the impact.';world.guard();
+  combat.guardTimer=.9;combat.parryTimer=.82;combat.log='PARRY READY — time the impact.';world.guard();
  }else if(action==='potion'){
   if(!player.items.potion){combat.log='No Ember Tonics remaining.';updateCombatText();return;}
   if(player.hp===player.maxHp){combat.log='Health is already full.';updateCombatText();return;}
