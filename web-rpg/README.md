@@ -1,6 +1,6 @@
 # Shadows of the Forge — Three.js Android RPG
 
-A dark-fantasy RPG built with Three.js, Vite, JavaScript ES modules and Capacitor 8. The playable hero is a procedural collectible-style vinyl figure with oversized head, expressive eyes, compact body, relic gear and animated movement. Town NPCs use taller human-like proportions; hostile creatures have uncanny pale-grey alien features; the Cinder Warden is designed as a mythic god-king boss. The world is a real 3D scene with a follow camera, instanced terrain, torches, water, trees, enemy models and combat effects.
+A third-person dark-fantasy action RPG built with Three.js, Vite, JavaScript ES modules and Capacitor 8. The camera follows behind the player in a perspective view; the hero uses more human proportions and no collectible display base. The world is a real 3D scene with instanced terrain, torches, water, trees, enemy models and combat effects. The visual target is cinematic action-adventure framing, not an isometric MMORPG.
 
 ## Web development
 Install dependencies with `npm install`, run `npm run dev`, and create a production bundle with `npm run build`.
