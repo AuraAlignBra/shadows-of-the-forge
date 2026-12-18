@@ -72,3 +72,7 @@ button{font-family:ui-monospace,monospace;letter-spacing:.7px;cursor:pointer;tou
 .combat-posture{height:5px;margin-top:3px;border-radius:8px;background:#373d43;overflow:hidden}.combat-posture i{display:block;height:100%;background:linear-gradient(90deg,#68a9bf,#b8edee);transition:width .12s}
 
 .combat-focus{height:6px;margin-top:3px;border-radius:8px;background:#44392e;overflow:hidden}.combat-focus i{display:block;height:100%;background:linear-gradient(90deg,#a94d31,#ffd77f);box-shadow:0 0 12px #ffb45c88;transition:width .16s}.combat-actions button:disabled{opacity:.38;filter:grayscale(.7);cursor:not-allowed}
+
+
+/* Touch-first controls must remain available in landscape phones too. */
+@media(pointer:coarse){#touch{display:flex}#touch .touch-actions{display:flex}.in-combat #touch .touch-actions{display:none}}
