@@ -2,7 +2,7 @@ const KEY='shadows-forge-web-save-v1';
 const MAPS=new Set(['town','wilds','dungeon']);
 const QUESTS=new Set(['none','accepted','done']);
 const PLAYER_NUMBERS={
- x:[0,23],y:[0,16],hp:[0,9999],maxHp:[1,9999],mp:[0,9999],maxMp:[1,9999],
+ x:[1.25,22.75],y:[1.25,15.75],hp:[0,9999],maxHp:[1,9999],mp:[0,9999],maxMp:[1,9999],
  atk:[1,999],def:[0,999],spd:[0.1,20],xp:[0,1e9],level:[1,999],gold:[0,1e9]
 };
 function record(value){return value!==null&&typeof value==='object'&&!Array.isArray(value);}
