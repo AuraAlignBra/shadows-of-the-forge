@@ -102,7 +102,7 @@ function combatAction(action,id){
   const result=playerMend(player);
   if(result.reason==='mp'){combat.log='Not enough MP for Kindle.';updateCombatText();return;}
   if(result.reason==='full'){combat.log='Health is already full.';updateCombatText();return;}
-  const healed=result.healed;combat.log='KINDLE · RESTORED '+healed+' HP · '+sk.cost+' MP';sfx.heal();world.hitAt(player.x,player.y,'#9fe8b2');world.damageText(player.x,player.y,'+'+healed,'#baf5c7');
+  const healed=result.healed;combat.log='KINDLE · RESTORED '+healed+' HP · '+SKILLS.mend.cost+' MP';sfx.heal();world.hitAt(player.x,player.y,'#9fe8b2');world.damageText(player.x,player.y,'+'+healed,'#baf5c7');
  }else if(action==='dodge'){
   if(combat.dodgeTimer>0)return;
   let dx=move.x,dy=move.y;
