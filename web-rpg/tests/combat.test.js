@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeEnemy, playerAttack, enemyAttack, resolveParry } from '../src/systems/combat.js';
+import { makeEnemy, playerAttack, playerHeavyAttack, enemyAttack, resolveParry } from '../src/systems/combat.js';
 import { ENEMIES, ITEMS } from '../src/data/content.js';
 
 test('player basic attack applies defence and can critically strike', () => {
@@ -157,4 +157,14 @@ test('real-time hits build posture and trigger a break at the enemy threshold', 
     assert.equal(fourth.staggered, true);
     assert.equal(enemy.posture, 0);
   } finally { Math.random = oldRandom; }
+});
+
+
+test('heavy finisher deals stronger damage and adds more posture than a light strike', () => {
+  const enemy = makeEnemy('knight'); enemy.hp = 200; enemy.maxHp = 200;
+  const player = { atk: 20 };
+  const heavy = playerHeavyAttack(player, enemy);
+  assert.equal(heavy.dmg, 29);
+  assert.equal(enemy.posture, 34);
+  assert.equal(heavy.staggered, false);
 });
