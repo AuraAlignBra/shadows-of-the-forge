@@ -62,6 +62,45 @@ jobs:
           s = p.read_text()
           s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="landscape"')
           p.write_text(s)
+          # Use the entire Android display: hide both system bars and keep immersive
+          # mode after dialogs, focus changes and transient system UI interruptions.
+          import glob
+          activities = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          if not activities:
+              raise SystemExit("Capacitor MainActivity.java not found; refusing a non-fullscreen APK")
+          activity = Path(activities[0])
+          source = activity.read_text()
+          package = source.splitlines()[0]
+          activity.write_text(package + """
+          import android.os.Bundle;
+          import android.view.View;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  hideSystemUI();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) hideSystemUI();
+              }
+
+              private void hideSystemUI() {
+                  getWindow().getDecorView().setSystemUiVisibility(
+                      View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                      | View.SYSTEM_UI_FLAG_FULLSCREEN
+                      | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                      | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                      | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                      | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                  );
+              }
+          }
+          """)
           PY
       - name: Build installable debug APK
         working-directory: web-rpg/android
