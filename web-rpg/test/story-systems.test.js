@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createStoryManager, SAVE_KEY } from '../src/story-manager.js';
+import { createStoryManager, SAVE_KEY, RPG_SAVE_KEY } from '../src/story-manager.js';
 import { createCutsceneFSM, CUTSCENE_STATES } from '../src/cutscene-fsm.js';
 import { createStaffEchoFinisher } from '../src/staff-echo-finisher.js';
 import { createDeityMoodController, DEITY_MOODS } from '../src/deity-registry.js';
@@ -26,6 +26,21 @@ test('story manager preserves unrelated RPG save fields and versions its own rec
  assert.equal(saved.flags.intro_seen,true);
  assert.equal(saved.favor.dharmic_observer,2);
  assert.equal(manager.getChapter().id,'ch2_covenant');
+});
+
+test('story manager carries forward existing RPG save payload when versioning story state',()=>{
+ const storage=memoryStorage();
+ const rpgSave={version:2,map:'wilds',quest:'accepted',player:{level:9,hp:72},inventory:{embers:17},customFlags:{foundRelic:true}};
+ storage.setItem(RPG_SAVE_KEY,JSON.stringify(rpgSave));
+ const manager=createStoryManager({},storage);
+ manager.setFlag('pantheon_seen');
+ const saved=JSON.parse(storage.getItem(SAVE_KEY));
+ assert.equal(saved.version,1);
+ assert.equal(saved.rpgSave.version,2);
+ assert.equal(saved.rpgSave.player.level,9);
+ assert.equal(saved.rpgSave.inventory.embers,17);
+ assert.equal(saved.rpgSave.customFlags.foundRelic,true);
+ assert.equal(saved.rpgSave.quest,'accepted');
 });
 
 test('cutscene FSM clamps delta and always unlocks on skip and completion',()=>{
