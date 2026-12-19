@@ -6,6 +6,7 @@ import { createCutsceneFSM, CUTSCENE_STATES } from '../src/cutscene-fsm.js';
 import { createStaffEchoFinisher } from '../src/staff-echo-finisher.js';
 import { createDeityMoodController, DEITY_MOODS } from '../src/deity-registry.js';
 import { createMythicFlightArena } from '../src/mythic-flight-arena.js';
+import { CHARACTER_MODEL_MANIFEST } from '../src/model-manifest.js';
 
 function memoryStorage(){
  const data=new Map();
@@ -88,9 +89,23 @@ test('staff echo finisher uses one hero rig and completes its impact without clo
  assert.equal(scene.children.length,initialChildren);
 });
 
+test('character manifest declares independently normalized hero and boss slots',()=>{
+ assert.equal(CHARACTER_MODEL_MANIFEST.wukong.path,'./models/wukong.glb');
+ assert.equal(CHARACTER_MODEL_MANIFEST.cinderWarden.path,'./models/cinder-warden.glb');
+ assert.ok(CHARACTER_MODEL_MANIFEST.wukong.targetHeight>0);
+ assert.ok(CHARACTER_MODEL_MANIFEST.cinderWarden.targetHeight>CHARACTER_MODEL_MANIFEST.wukong.targetHeight);
+});
+
 test('mythic flight scene disposes chapter-owned geometry and materials',()=>{
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(),hero=new THREE.Group();
  const flight=createMythicFlightArena({scene,camera,hero});
+ const fallback=new THREE.Group();hero.add(fallback);
+ flight.setCharacterModel('wukong',fallback);
+ const loadedHero=new THREE.Group();flight.setCharacterModel('wukong',loadedHero);
+ assert.equal(hero.children.includes(loadedHero),true);
+ assert.equal(hero.children.includes(fallback),false);
+ const loadedWarden=new THREE.Group();flight.setCharacterModel('cinderWarden',loadedWarden);
+ assert.equal(flight.getCharacterModel('cinderWarden'),loadedWarden);
  flight.start();flight.update(.5,2);
  assert.equal(scene.children.length,1);
  assert.ok(Number.isFinite(hero.position.z));
