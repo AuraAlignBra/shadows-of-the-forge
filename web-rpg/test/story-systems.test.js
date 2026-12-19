@@ -7,6 +7,7 @@ import { createStaffEchoFinisher } from '../src/staff-echo-finisher.js';
 import { createDeityMoodController, DEITY_MOODS } from '../src/deity-registry.js';
 import { createMythicFlightArena } from '../src/mythic-flight-arena.js';
 import { CHARACTER_MODEL_MANIFEST } from '../src/model-manifest.js';
+import { ANIM_STATES, createCharacterAnimController } from '../src/anim-controller.js';
 
 function memoryStorage(){
  const data=new Map();
@@ -111,4 +112,36 @@ test('mythic flight scene disposes chapter-owned geometry and materials',()=>{
  assert.ok(Number.isFinite(hero.position.z));
  flight.dispose();
  assert.equal(scene.children.length,0);
+});
+
+
+test('character animation controller supports cached states, one-shots and bounded updates',()=>{
+ const root=new THREE.Group();
+ const clips=[
+  new THREE.AnimationClip('idle',.2,[]),
+  new THREE.AnimationClip('Wukong_run',.2,[]),
+  new THREE.AnimationClip('Armature|attack',.08,[]),
+  new THREE.AnimationClip('slam',.08,[]),
+  new THREE.AnimationClip('hit',.08,[]),
+ ];
+ const controller=createCharacterAnimController(root,clips);
+ assert.equal(controller.hasClips,true);
+ assert.equal(controller.current,ANIM_STATES.IDLE);
+ assert.equal(controller.play(ANIM_STATES.RUN),true);
+ assert.equal(controller.current,ANIM_STATES.RUN);
+ assert.equal(controller.play(ANIM_STATES.ATTACK,.08),true);
+ assert.equal(controller.current,ANIM_STATES.ATTACK);
+ controller.update(1);
+ assert.equal(controller.current,ANIM_STATES.IDLE);
+ controller.dispose();
+});
+
+test('fallback animation controller is safe without GLB clips',()=>{
+ const root=new THREE.Group(),calls=[];
+ const controller=createCharacterAnimController(root,[],(...args)=>calls.push(args));
+ assert.equal(controller.hasClips,false);
+ assert.equal(controller.play(ANIM_STATES.ATTACK),false);
+ controller.update(.2);
+ assert.deepEqual(calls,[[ANIM_STATES.ATTACK],['__tick',.04]]);
+ controller.dispose();
 });
