@@ -13,7 +13,7 @@ export function attachAnimDebugHook(getRigs) {
   const audited = new Set();
 
   const auditMissingClips = (slot, clips = []) => {
-    if (audited.has(slot)) return [];
+    if (audited.has(slot) || !Array.isArray(clips)) return [];
     audited.add(slot);
     const names = clips.map((clip) => (clip?.name || '').toLowerCase());
     const missing = CLIP_CYCLE.filter((state) => !names.some((name) => name.includes(state)));
