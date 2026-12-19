@@ -4,12 +4,12 @@ import { normalizeCharacterModel } from './wukong-entry.js';
 
 export const CHARACTER_MODEL_MANIFEST = Object.freeze({
   wukong: Object.freeze({
-    path: '/models/wukong.glb',
+    path: './models/wukong.glb',
     targetHeight: 2.0,
     yawOffset: Math.PI,
   }),
   cinderWarden: Object.freeze({
-    path: '/models/cinder-warden.glb',
+    path: './models/cinder-warden.glb',
     targetHeight: 3.5,
     yawOffset: 0,
   }),
