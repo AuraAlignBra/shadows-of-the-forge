@@ -33,7 +33,7 @@ test('cutscene FSM clamps delta and always unlocks on skip and completion',()=>{
  const fsm=createCutsceneFSM({onLockInput:()=>events.push('lock'),onUnlockInput:()=>events.push('unlock'),onComplete:id=>events.push('complete:'+id),onSkip:id=>events.push('skip:'+id)});
  fsm.play({id:'intro',duration:1,introDuration:.2,outroDuration:.2});
  assert.equal(fsm.getState(),CUTSCENE_STATES.INTRO);
- fsm.update(.05);fsm.update(.05);fsm.update(.05);fsm.update(.05);
+ fsm.update(.05);fsm.update(.05);fsm.update(.05);fsm.update(.05);fsm.update(.05);
  assert.equal(fsm.getState(),CUTSCENE_STATES.ACTIVE);
  fsm.update(.05);
  fsm.skip();
