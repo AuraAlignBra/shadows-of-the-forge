@@ -164,9 +164,9 @@ export function createWorld3D(canvas){
  const scene=new THREE.Scene();scene.background=new THREE.Color('#17191b');scene.fog=new THREE.FogExp2('#17191b',.026);
  const camera=new THREE.PerspectiveCamera(54,window.innerWidth/window.innerHeight,.1,180);camera.position.set(0,3.1,-6);camera.lookAt(0,1.1,0);
  scene.add(new THREE.HemisphereLight('#d9e4f0','#40352d',2));const sun=new THREE.DirectionalLight('#ffe2bd',2.2);sun.position.set(-7,13,8);scene.add(sun);const fill=new THREE.DirectionalLight('#7997ba',.7);fill.position.set(8,7,-8);scene.add(fill);
- const worldGroup=new THREE.Group(),objectGroup=new THREE.Group(),actorGroup=new THREE.Group(),fxGroup=new THREE.Group();scene.add(worldGroup,objectGroup,actorGroup,fxGroup);
+ const worldGroup=new THREE.Group(),objectGroup=new THREE.Group(),actorGroup=new THREE.Group(),fxGroup=new THREE.Group(),introGroup=new THREE.Group();scene.add(worldGroup,objectGroup,actorGroup,fxGroup,introGroup);introGroup.visible=false;
  const player=createVinylFigure({skin:'#b97850',coat:'#263e4b',accent:'#d58a45',hair:'#211d22',boots:'#30282b'});actorGroup.add(player);
- const torchLights=[],objectNodes=new Map(),particles=[],waterWaves=[];let target=V(11.5,0,12.5),walking=false,facing=0,attackClock=0,attackStyle=0,dodgeClock=0,guardClock=0,flashClock=0,combatFocus=null,shakeTime=0,shakePower=0,reducedMotion=false;
+ const torchLights=[],objectNodes=new Map(),particles=[],waterWaves=[];let target=V(11.5,0,12.5),walking=false,facing=0,cameraFacing=0,introActive=false,introTime=0,introCallback=null,attackClock=0,attackStyle=0,dodgeClock=0,guardClock=0,flashClock=0,combatFocus=null,shakeTime=0,shakePower=0,reducedMotion=false;
  const sharedGeometries=new Set(Object.values(geo));
  function disposeGroup(group){const materials=new Set();group.traverse(node=>{if(node.geometry&&!sharedGeometries.has(node.geometry))node.geometry.dispose();if(node.material){for(const material of Array.isArray(node.material)?node.material:[node.material])materials.add(material);}});materials.forEach(material=>material.dispose());group.clear();}
  function fit(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));}
@@ -212,6 +212,7 @@ export function createWorld3D(canvas){
  function damageText(x,y,text,color='#fff0bf'){const c=document.createElement('canvas');c.width=160;c.height=72;const g=c.getContext('2d');g.font='bold 42px system-ui';g.textAlign='center';g.strokeStyle='#231c1a';g.lineWidth=8;g.strokeText(text,80,50);g.fillStyle=color;g.fillText(text,80,50);const texture=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));sprite.position.set(x,2.2,y);sprite.scale.set(1.35,.6,1);fxGroup.add(sprite);particles.push({group:sprite,life:.9,kind:'text',texture,material:sprite.material});}
  function setFlash(){if(reducedMotion)return;flashClock=.18;player.userData.flashMeshes.forEach(m=>m.material.emissive.set('#7c281b'));}
  function update(dt,time){
+  if(introActive){introTime+=dt;const t=Math.min(1,introTime/7.2),ease=t*t*(3-2*t);camera.position.set(0,6.8-2.5*ease,-22+15.5*ease);camera.lookAt(0,3.8+Math.sin(ease*Math.PI)*.42,0);if(introTime>=7.2){introActive=false;introGroup.visible=false;worldGroup.visible=true;objectGroup.visible=true;actorGroup.visible=true;fxGroup.visible=true;const done=introCallback;introCallback=null;if(done)done();}return;}
   const p=player.userData;player.position.x+=(target.x-player.position.x)*Math.min(1,dt*16);player.position.z+=(target.z-player.position.z)*Math.min(1,dt*16);
   p.body.position.y=walking?Math.abs(Math.sin(time*12))*.07:Math.sin(time*2.1)*.025;p.headPivot.rotation.z=walking?Math.sin(time*12)*.025:Math.sin(time*1.4)*.018;
   p.legL.rotation.x=walking?Math.sin(time*12)*.42:0;p.legR.rotation.x=walking?-Math.sin(time*12)*.42:0;p.armL.rotation.x=walking?-Math.sin(time*12)*.18:0;
@@ -221,9 +222,42 @@ export function createWorld3D(canvas){
   torchLights.forEach(t=>{const f=1+Math.sin(time*9+t.seed)*.15;t.flame.scale.y=.24*f;t.core.scale.y=.14*f;t.light.intensity=1.15*f;});
   waterWaves.forEach(w=>{w.mesh.position.y=.055+Math.sin(time*2.4+w.seed)*.018;});
   for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.kind==='burst')p.group.children.forEach(m=>{m.position.addScaledVector(m.userData.vel,dt);m.scale.multiplyScalar(.94);});else{p.group.position.y+=dt*1.15;p.group.material.opacity=Math.max(0,p.life);p.group.scale.multiplyScalar(1+dt*.2);}if(p.life<=0){fxGroup.remove(p.group);if(p.material)p.material.dispose();if(p.texture)p.texture.dispose();particles.splice(i,1);}}
-  const forward=V(Math.sin(facing),0,Math.cos(facing));const desired=V(player.position.x-forward.x*5.7,2.85,player.position.z-forward.z*5.7);camera.position.lerp(desired,Math.min(1,dt*5.2));const look=V(player.position.x+forward.x*1.65,1.35,player.position.z+forward.z*1.65);if(combatFocus)look.lerp(V(combatFocus.x,.95,combatFocus.z),.42);if(shakeTime>0){shakeTime-=dt;camera.position.x+=(Math.random()-.5)*shakePower;camera.position.y+=(Math.random()-.5)*shakePower;}camera.lookAt(look);
+  const yawDelta=Math.atan2(Math.sin(facing-cameraFacing),Math.cos(facing-cameraFacing));cameraFacing+=yawDelta*Math.min(1,dt*3.8);const forward=V(Math.sin(cameraFacing),0,Math.cos(cameraFacing));const desired=V(player.position.x-forward.x*5.7,2.85,player.position.z-forward.z*5.7);camera.position.lerp(desired,Math.min(1,dt*4.2));const look=V(player.position.x+forward.x*1.65,1.35,player.position.z+forward.z*1.65);if(combatFocus)look.lerp(V(combatFocus.x,.95,combatFocus.z),.22);if(shakeTime>0){shakeTime-=dt;const envelope=Math.max(0,shakeTime/.18);camera.position.x+=Math.sin(time*43)*shakePower*envelope*.32;camera.position.y+=Math.sin(time*31)*shakePower*envelope*.14;}camera.lookAt(look);
+ }
+
+ function playIntro(onComplete){
+  introGroup.traverse(node=>{if(node.material){for(const m of Array.isArray(node.material)?node.material:[node.material])m.dispose();}});
+  introGroup.clear();introActive=true;introTime=0;introCallback=onComplete||null;
+  worldGroup.visible=false;objectGroup.visible=false;actorGroup.visible=false;fxGroup.visible=false;introGroup.visible=true;
+  const stone=new THREE.MeshStandardMaterial({color:'#27272d',roughness:.82,metalness:.18});
+  const dark=new THREE.MeshStandardMaterial({color:'#10151b',roughness:.42,metalness:.35});
+  const gold=new THREE.MeshStandardMaterial({color:'#b98a4d',roughness:.3,metalness:.78,emissive:'#5b2d12',emissiveIntensity:.7});
+  const ember=new THREE.MeshBasicMaterial({color:'#ff9a4b'});
+  const glow=new THREE.MeshBasicMaterial({color:'#f2a65a',transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false});
+  const floor=mesh(new THREE.PlaneGeometry(46,62),stone,introGroup,V(0,-.18,7),V(1,1,1),[-Math.PI/2,0,0]);
+  for(let i=0;i<13;i++){const step=mesh(geo.box,dark,introGroup,V(0,-.05+i*.055,12-i*1.35),V(10-i*.42,.18,1.42));}
+  for(const side of [-1,1]){
+   mesh(geo.box,stone,introGroup,V(side*4.8,4.2,0),V(1.15,8.4,1.35));
+   mesh(geo.cylinder,dark,introGroup,V(side*4.8,4.25,-.78),V(.22,3.25,.22));
+   for(let y=1.1;y<7.7;y+=1.55)mesh(geo.torus,gold,introGroup,V(side*4.8,y,-.79),V(.48,.48,.08),[Math.PI/2,0,0]);
+   mesh(geo.cone,stone,introGroup,V(side*4.8,8.8,0),V(1.05,1.4,1.05));
+   mesh(geo.box,gold,introGroup,V(side*4.8,7.95,.04),V(1.35,.18,1.55));
+  }
+  mesh(geo.torus,gold,introGroup,V(0,7.1,.05),V(4.95,5.15,.3));
+  mesh(geo.torus,stone,introGroup,V(0,7.1,.12),V(4.35,4.55,.26));
+  mesh(geo.box,dark,introGroup,V(0,3.1,.28),V(7.5,6.1,.38));
+  mesh(geo.box,glow,introGroup,V(0,3.1,.06),V(6.5,5.45,.04));
+  for(let i=0;i<9;i++){
+   const x=(i-4)*.74;
+   mesh(geo.cylinder,gold,introGroup,V(x,.28,-1.8-Math.abs(i-4)*.2),V(.035,.5,.035));
+   mesh(geo.sphere,ember,introGroup,V(x,.62,-1.8-Math.abs(i-4)*.2),V(.075,.12,.075));
+  }
+  const light=new THREE.PointLight('#e88b49',5,30,1.5);light.position.set(0,4.5,-1.2);introGroup.add(light);
+  const rim=new THREE.DirectionalLight('#9eb5d0',2.2);rim.position.set(-7,10,-8);introGroup.add(rim);
+  const warm=new THREE.DirectionalLight('#e7a15f',2.8);warm.position.set(5,8,5);introGroup.add(warm);
+  camera.position.set(0,6.8,-22);camera.lookAt(0,4,0);cameraFacing=0;
  }
  function render(){renderer.render(scene,camera);}function start(loop){renderer.setAnimationLoop(loop);}function stop(){renderer.setAnimationLoop(null);}
  buildMap('town',{w:1,h:1,tiles:['#']},[]);setPlayer(11.5,12.5);
- return {renderer,player,buildMap,setPlayer,setEquipment,setObjectActive,attack,dodge,guard,animateObject,shake,hitAt,damageText,setFlash,setCombatTarget,setBossEnraged,setReducedMotion,update,render,start,stop};
+ return {renderer,player,buildMap,setPlayer,setEquipment,setObjectActive,attack,dodge,guard,animateObject,shake,hitAt,damageText,setFlash,setCombatTarget,setBossEnraged,setReducedMotion,playIntro,update,render,start,stop};
 }
