@@ -8,7 +8,7 @@ on:
     paths: ['web-rpg/**', '.github/workflows/android-apk.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
