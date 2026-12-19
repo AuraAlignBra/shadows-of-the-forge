@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { createStoryManager, SAVE_KEY } from '../src/story-manager.js';
+import { createCutsceneFSM, CUTSCENE_STATES } from '../src/cutscene-fsm.js';
+import { createStaffEchoFinisher } from '../src/staff-echo-finisher.js';
+import { createDeityMoodController, DEITY_MOODS } from '../src/deity-registry.js';
+import { createMythicFlightArena } from '../src/mythic-flight-arena.js';
+
+function memoryStorage(){
+ const data=new Map();
+ return {getItem:key=>data.has(key)?data.get(key):null,setItem:(key,value)=>data.set(key,String(value)),data};
+}
+
+test('story manager preserves unrelated RPG save fields and versions its own record',()=>{
+ const storage=memoryStorage();
+ const manager=createStoryManager({player:{level:7},inventory:{embers:12},flags:{oldQuest:true}},storage);
+ manager.setFlag('intro_seen');
+ manager.addFavor('dharmic_observer',2);
+ manager.recordBossDefeat('cinder_warden');
+ const saved=JSON.parse(storage.getItem(SAVE_KEY));
+ assert.equal(saved.version,1);
+ assert.equal(saved.player.level,7);
+ assert.equal(saved.inventory.embers,12);
+ assert.equal(saved.flags.oldQuest,true);
+ assert.equal(saved.flags.intro_seen,true);
+ assert.equal(saved.favor.dharmic_observer,2);
+ assert.equal(manager.getChapter().id,'ch2_covenant');
+});
+
+test('cutscene FSM clamps delta and always unlocks on skip and completion',()=>{
+ const events=[];
+ const fsm=createCutsceneFSM({onLockInput:()=>events.push('lock'),onUnlockInput:()=>events.push('unlock'),onComplete:id=>events.push('complete:'+id),onSkip:id=>events.push('skip:'+id)});
+ fsm.play({id:'intro',duration:1,introDuration:.2,outroDuration:.2});
+ assert.equal(fsm.getState(),CUTSCENE_STATES.INTRO);
+ fsm.update(.25);
+ assert.equal(fsm.getState(),CUTSCENE_STATES.ACTIVE);
+ fsm.update(.05);
+ fsm.skip();
+ assert.equal(fsm.getState(),CUTSCENE_STATES.SKIPPED);
+ assert.deepEqual(events,['lock','unlock','skip:intro']);
+ fsm.play({id:'next',duration:.1});
+ fsm.update(.5);
+ assert.equal(fsm.getState(),CUTSCENE_STATES.COMPLETE);
+ assert.equal(events.at(-1),'complete:next');
+ assert.equal(events.filter(x=>x==='unlock').length,2);
+});
+
+test('deity mood controller updates gaze, cone opacity and eye emissive state',()=>{
+ const entry={eyeMat:{emissiveIntensity:0},coneMat:{opacity:0},cone:{rotation:{z:0}}};
+ const controller=createDeityMoodController([entry]);
+ controller.setMood(DEITY_MOODS.WRATH,1);
+ controller.update(1.2);
+ assert.ok(entry.eyeMat.emissiveIntensity>0);
+ assert.ok(entry.coneMat.opacity>0);
+ assert.notEqual(entry.cone.rotation.z,0);
+});
+
+test('staff echo finisher uses one hero rig and completes its impact without clone meshes',()=>{
+ const scene=new THREE.Scene(),hero=new THREE.Group(),boss=new THREE.Group(),staff=new THREE.Group();
+ hero.add(staff);scene.add(hero,boss);
+ boss.position.set(0,0,-4);hero.position.set(0,0,2);
+ const events=[];
+ const finisher=createStaffEchoFinisher(scene,{onImpact:()=>events.push('impact'),onComplete:()=>events.push('complete')});
+ const initialChildren=scene.children.length;
+ assert.equal(finisher.trigger({heroRig:hero,bossRig:boss,staff,originPos:hero.position.clone()}),true);
+ assert.equal(scene.children.length,initialChildren+1);
+ for(let i=0;i<60;i++)finisher.update(.05);
+ assert.deepEqual(events,['impact','complete']);
+ assert.equal(finisher.isActive(),false);
+ assert.equal(scene.children.length,initialChildren+1);
+ finisher.dispose();
+ assert.equal(scene.children.length,initialChildren);
+});
+
+test('mythic flight scene disposes chapter-owned geometry and materials',()=>{
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(),hero=new THREE.Group();
+ const flight=createMythicFlightArena({scene,camera,hero});
+ flight.start();flight.update(.5,2);
+ assert.equal(scene.children.length,1);
+ assert.ok(Number.isFinite(hero.position.z));
+ flight.dispose();
+ assert.equal(scene.children.length,0);
+});
