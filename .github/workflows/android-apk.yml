@@ -110,11 +110,3 @@ jobs:
         run: |
           mkdir -p release
           cp web-rpg/android/app/build/outputs/apk/debug/app-debug.apk release/Shadows-of-the-Forge-debug.apk
-      - name: Upload APK artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: shadows-of-the-forge-apk
-          path: release/Shadows-of-the-Forge-debug.apk
-          if-no-files-found: error
-          retention-days: 30
