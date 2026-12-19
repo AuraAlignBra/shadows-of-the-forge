@@ -212,7 +212,7 @@ export function createWorld3D(canvas){
  function damageText(x,y,text,color='#fff0bf'){const c=document.createElement('canvas');c.width=160;c.height=72;const g=c.getContext('2d');g.font='bold 42px system-ui';g.textAlign='center';g.strokeStyle='#231c1a';g.lineWidth=8;g.strokeText(text,80,50);g.fillStyle=color;g.fillText(text,80,50);const texture=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));sprite.position.set(x,2.2,y);sprite.scale.set(1.35,.6,1);fxGroup.add(sprite);particles.push({group:sprite,life:.9,kind:'text',texture,material:sprite.material});}
  function setFlash(){if(reducedMotion)return;flashClock=.18;player.userData.flashMeshes.forEach(m=>m.material.emissive.set('#7c281b'));}
  function update(dt,time){
-  if(introActive){introTime+=dt;const t=Math.min(1,introTime/7.2),ease=t*t*(3-2*t);camera.position.set(0,6.8-2.5*ease,-22+15.5*ease);camera.lookAt(0,3.8+Math.sin(ease*Math.PI)*.42,0);if(introTime>=7.2){introActive=false;introGroup.visible=false;worldGroup.visible=true;objectGroup.visible=true;actorGroup.visible=true;fxGroup.visible=true;const done=introCallback;introCallback=null;if(done)done();}return;}
+  if(introActive){introTime+=dt;const t=Math.min(1,introTime/7.2),ease=t*t*(3-2*t);camera.position.set(0,6.8-2.5*ease,-22+15.5*ease);camera.lookAt(0,3.8+Math.sin(ease*Math.PI)*.42,0);if(introTime>=7.2){introActive=false;introGroup.visible=false;clearIntroGroup();worldGroup.visible=true;objectGroup.visible=true;actorGroup.visible=true;fxGroup.visible=true;const done=introCallback;introCallback=null;if(done)done();}return;}
   const p=player.userData;player.position.x+=(target.x-player.position.x)*Math.min(1,dt*16);player.position.z+=(target.z-player.position.z)*Math.min(1,dt*16);
   p.body.position.y=walking?Math.abs(Math.sin(time*12))*.07:Math.sin(time*2.1)*.025;p.headPivot.rotation.z=walking?Math.sin(time*12)*.025:Math.sin(time*1.4)*.018;
   p.legL.rotation.x=walking?Math.sin(time*12)*.42:0;p.legR.rotation.x=walking?-Math.sin(time*12)*.42:0;p.armL.rotation.x=walking?-Math.sin(time*12)*.18:0;
@@ -225,9 +225,9 @@ export function createWorld3D(canvas){
   const yawDelta=Math.atan2(Math.sin(facing-cameraFacing),Math.cos(facing-cameraFacing));cameraFacing+=yawDelta*Math.min(1,dt*3.8);const forward=V(Math.sin(cameraFacing),0,Math.cos(cameraFacing));const desired=V(player.position.x-forward.x*5.7,2.85,player.position.z-forward.z*5.7);camera.position.lerp(desired,Math.min(1,dt*4.2));const look=V(player.position.x+forward.x*1.65,1.35,player.position.z+forward.z*1.65);if(combatFocus)look.lerp(V(combatFocus.x,.95,combatFocus.z),.22);if(shakeTime>0){shakeTime-=dt;const envelope=Math.max(0,shakeTime/.18);camera.position.x+=Math.sin(time*43)*shakePower*envelope*.32;camera.position.y+=Math.sin(time*31)*shakePower*envelope*.14;}camera.lookAt(look);
  }
 
+ function clearIntroGroup(){introGroup.traverse(node=>{if(node.geometry&&!sharedGeometries.has(node.geometry))node.geometry.dispose();if(node.material){for(const m of Array.isArray(node.material)?node.material:[node.material])m.dispose();}});introGroup.clear();}
  function playIntro(onComplete){
-  introGroup.traverse(node=>{if(node.material){for(const m of Array.isArray(node.material)?node.material:[node.material])m.dispose();}});
-  introGroup.clear();introActive=true;introTime=0;introCallback=onComplete||null;
+  clearIntroGroup();introActive=true;introTime=0;introCallback=onComplete||null;
   worldGroup.visible=false;objectGroup.visible=false;actorGroup.visible=false;fxGroup.visible=false;introGroup.visible=true;
   const stone=new THREE.MeshStandardMaterial({color:'#27272d',roughness:.82,metalness:.18});
   const dark=new THREE.MeshStandardMaterial({color:'#10151b',roughness:.42,metalness:.35});
