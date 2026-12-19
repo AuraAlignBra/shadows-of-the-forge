@@ -44,7 +44,7 @@ loadCharacterAsset('wukong',warrior).then(asset=>{
   mythicFlight.setCharacterModel('wukong',asset.group);
 });
 const cleanupAnimDebug=attachAnimDebugHook(()=>({
-  hero:{anim:activeHeroAnim,animations:loadedWukong?.animations||[]},
+  hero:{anim:activeHeroAnim,animations:loadedWukong?.animations},
   boss:{anim:activeBossAnim,animations:loadedWarden?.animations||[]},
 }));
 const cameraRaycaster=new THREE.Raycaster();const cameraBlockers=[];
@@ -101,7 +101,7 @@ if(!cutsceneLocked&&locked&&!locked.dead&&Math.hypot(stick.x,stick.y)<.12&&phase
 if(finisherActive){staffEchoFinisher.update(dt);}
 if(attack){attack.t+=dt;if(attack.t>.18&&attack.t<attack.duration*.72&&!attack.hit){attack.hit=true;const target=locked&&!locked.dead?locked:acquire();if(target)damage(target,attack.heavy);}if(attack.t>=attack.duration)attack=null;}
 if(dodge>0){dodge=Math.max(0,dodge-dt);fighterState='dodge';}else if(!attack&&fighterState!=='stagger')fighterState=input.lengthSq()>.01?'move':'idle';
-if(!attack&&dodge<=0&&fighterState!=='stagger')activeHeroAnim?.play(input.lengthSq()>.01?ANIM_STATES.RUN:ANIM_STATES.IDLE,0.14);if(invuln>0)invuln-=dt;if(comboClock>0)comboClock-=dt;else combo=0;
+if(phase!=='finisher'&&!attack&&dodge<=0&&fighterState!=='stagger')activeHeroAnim?.play(input.lengthSq()>.01?ANIM_STATES.RUN:ANIM_STATES.IDLE,0.14);if(invuln>0)invuln-=dt;if(comboClock>0)comboClock-=dt;else combo=0;
 for(const e of enemies){if(e.dead||phase==='finisher')continue;const v=hero.position.clone().sub(e.mesh.position);v.y=0;const dist=v.length();e.mesh.rotation.y=Math.atan2(v.x,v.z);e.timer-=dt;
 if(e.mode==='stagger'){if(e.timer<=0)e.mode='approach';}
 else if(e.mode==='approach'){if(dist>2.5)e.mesh.position.addScaledVector(v.normalize(),dt*(e.boss?1.35:1.65));else{e.mode='windup';e.timer=e.boss?1.15:.82;message(e.boss?'WARDEN · CRUSHING TELL':'SENTINEL · ATTACK TELL');}}
