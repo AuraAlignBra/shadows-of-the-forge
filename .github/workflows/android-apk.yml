@@ -47,6 +47,9 @@ jobs:
       - name: Build web game
         working-directory: web-rpg
         run: npm run build
+      - name: Select original SHADOWS action game for Android
+        working-directory: web-rpg
+        run: cp dist/action.html dist/index.html
       - name: Generate Capacitor Android project
         working-directory: web-rpg
         run: npx cap add android
