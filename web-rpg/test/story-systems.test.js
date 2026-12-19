@@ -68,7 +68,7 @@ test('staff echo finisher uses one hero rig and completes its impact without clo
  for(let i=0;i<60;i++)finisher.update(.05);
  assert.deepEqual(events,['impact','complete']);
  assert.equal(finisher.isActive(),false);
- assert.equal(scene.children.length,initialChildren+1);
+ assert.equal(scene.children.length,initialChildren);
  finisher.dispose();
  assert.equal(scene.children.length,initialChildren);
 });
