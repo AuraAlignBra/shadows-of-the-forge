@@ -131,7 +131,7 @@ test('character animation controller supports cached states, one-shots and bound
  assert.equal(controller.current,ANIM_STATES.RUN);
  assert.equal(controller.play(ANIM_STATES.ATTACK,.08),true);
  assert.equal(controller.current,ANIM_STATES.ATTACK);
- controller.update(1);
+ controller.update(0.04);controller.update(0.04);
  assert.equal(controller.current,ANIM_STATES.IDLE);
  controller.dispose();
 });
