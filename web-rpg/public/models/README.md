@@ -5,8 +5,9 @@ Place the production character files in this directory with these exact names:
 - `wukong.glb` — player / Destined One character.
 - `cinder-warden.glb` — Cinder Warden boss.
 
-The runtime manifest references these files at `/models/wukong.glb` and
-`/models/cinder-warden.glb`. Keep the filenames and paths exact. The GLB files
+The runtime manifest requests these files using app-relative public URLs
+(`./models/wukong.glb` and `./models/cinder-warden.glb`), so they work under both
+Vite's relative base and the Capacitor app shell. Keep the filenames and paths exact. The GLB files
 are intentionally not placeholder files: add the approved, optimized character
 exports here when available. Until then, the matching character slot falls back
 independently to the in-game `warrior()` rig.
