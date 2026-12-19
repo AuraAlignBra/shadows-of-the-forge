@@ -11,7 +11,7 @@ export const CHARACTER_MODEL_MANIFEST = Object.freeze({
   cinderWarden: Object.freeze({
     path: './models/cinder-warden.glb',
     targetHeight: 3.5,
-    yawOffset: 0,
+    yawOffset: Math.PI,
   }),
 });
 
