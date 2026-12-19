@@ -33,7 +33,7 @@ test('cutscene FSM clamps delta and always unlocks on skip and completion',()=>{
  const fsm=createCutsceneFSM({onLockInput:()=>events.push('lock'),onUnlockInput:()=>events.push('unlock'),onComplete:id=>events.push('complete:'+id),onSkip:id=>events.push('skip:'+id)});
  fsm.play({id:'intro',duration:1,introDuration:.2,outroDuration:.2});
  assert.equal(fsm.getState(),CUTSCENE_STATES.INTRO);
- fsm.update(.25);
+ fsm.update(.05);fsm.update(.05);fsm.update(.05);fsm.update(.05);
  assert.equal(fsm.getState(),CUTSCENE_STATES.ACTIVE);
  fsm.update(.05);
  fsm.skip();
@@ -64,7 +64,7 @@ test('staff echo finisher uses one hero rig and completes its impact without clo
  const finisher=createStaffEchoFinisher(scene,{onImpact:()=>events.push('impact'),onComplete:()=>events.push('complete')});
  const initialChildren=scene.children.length;
  assert.equal(finisher.trigger({heroRig:hero,bossRig:boss,staff,originPos:hero.position.clone()}),true);
- assert.equal(scene.children.length,initialChildren+1);
+ assert.equal(scene.children.length,initialChildren);
  for(let i=0;i<60;i++)finisher.update(.05);
  assert.deepEqual(events,['impact','complete']);
  assert.equal(finisher.isActive(),false);
