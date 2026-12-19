@@ -10,13 +10,13 @@ export function createMythicFlightArena({scene,camera,hero,watcher,watcherLight}
  const watcherCones=watcher?.children.find(o=>o.isGroup&&o.children.length===2)?.children||[];
  const watcherEntries=watcherEyes.map((eye,i)=>({eyeMat:eye.material,cone:watcherCones[i],coneMat:watcherCones[i]?.material}));
  if(watcherLight)watcherEntries.push({light:watcherLight,baseLight:75});
- scene.add(root);const mood=createDeityMoodController([...entries,...watcherEntries]);const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,13,24),new THREE.Vector3(-5,17,7),new THREE.Vector3(5,12,-12),new THREE.Vector3(-3,7,-13),new THREE.Vector3(0,0,0)]);const point=new THREE.Vector3(),tangent=new THREE.Vector3(),lookTarget=new THREE.Vector3(),cameraOffset=new THREE.Vector3(0,3,0);let started=false,disposed=false;
+ scene.add(root);let mood=createDeityMoodController([...entries,...watcherEntries]);const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,13,24),new THREE.Vector3(-5,17,7),new THREE.Vector3(5,12,-12),new THREE.Vector3(-3,7,-13),new THREE.Vector3(0,0,0)]);const point=new THREE.Vector3(),tangent=new THREE.Vector3(),lookTarget=new THREE.Vector3(),cameraOffset=new THREE.Vector3(0,3,0);let started=false,disposed=false;
  return {
   mood,
   start(){started=true;root.visible=true;},
   update(progress,elapsed=0){if(!started||disposed)return;const p=THREE.MathUtils.clamp(progress,0,1);curve.getPointAt(p,point);curve.getTangentAt(p,tangent).normalize();hero.position.copy(point);lookTarget.copy(point).add(tangent);hero.lookAt(lookTarget);camera.position.copy(point).addScaledVector(tangent,-9).add(cameraOffset);lookTarget.copy(point).addScaledVector(tangent,12);camera.lookAt(lookTarget);camera.fov=THREE.MathUtils.lerp(58,68,Math.min(1,p*1.6));camera.updateProjectionMatrix();mood.update(elapsed);if(watcher)watcher.rotation.y=Math.sin(elapsed*.3)*.1;if(watcherLight)watcherLight.intensity=70+Math.sin(elapsed*2)*18;},
   setMood(name,intensity){mood.setMood(name,intensity);},
   updateMood(elapsed=0){mood.update(elapsed);},
-  dispose(){if(disposed)return;disposed=true;scene.remove(root);for(const item of owned){item.geometry.dispose();if(Array.isArray(item.material))item.material.forEach(m=>m.dispose());else item.material.dispose();}trees.clear();root.clear();}
+  dispose(){if(disposed)return;disposed=true;const moodState=mood.getState();scene.remove(root);for(const item of owned){item.geometry.dispose();if(Array.isArray(item.material))item.material.forEach(m=>m.dispose());else item.material.dispose();}trees.clear();root.clear();mood=createDeityMoodController(watcherEntries);mood.setMood(moodState.mood,moodState.intensity);}
  };
 }
