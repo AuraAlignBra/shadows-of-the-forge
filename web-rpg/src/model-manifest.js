@@ -1,6 +1,6 @@
-import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { normalizeCharacterModel } from './wukong-entry.js';
+import { createCharacterAnimController } from './anim-controller.js';
 
 export const CHARACTER_MODEL_MANIFEST = Object.freeze({
   wukong: Object.freeze({
@@ -17,11 +17,24 @@ export const CHARACTER_MODEL_MANIFEST = Object.freeze({
 
 const warnedSlots = new Set();
 
+function makeFallback(slotKey, fallbackFactory, fallbackAction) {
+  const group = fallbackFactory();
+  if (!group?.isObject3D) {
+    throw new TypeError(`Fallback factory for "${slotKey}" must return a THREE.Object3D`);
+  }
+  return {
+    group,
+    animations: [],
+    anim: createCharacterAnimController(group, [], fallbackAction),
+    source: 'fallback',
+  };
+}
+
 /**
  * Load and normalize one named character slot. A failed asset affects only
- * that slot; the returned fallback is expected to be a Three.js Object3D.
+ * that slot; its result always carries a group, clips, controller and source.
  */
-export async function loadCharacterAsset(slotKey, fallbackFactory) {
+export async function loadCharacterAsset(slotKey, fallbackFactory, fallbackAction = null) {
   const spec = CHARACTER_MODEL_MANIFEST[slotKey];
   if (!spec) throw new RangeError(`Unknown character model slot: ${slotKey}`);
   if (typeof fallbackFactory !== 'function') {
@@ -33,38 +46,31 @@ export async function loadCharacterAsset(slotKey, fallbackFactory) {
     const gltf = await loader.loadAsync(spec.path);
     if (!gltf?.scene?.isObject3D) throw new Error('GLTF has no default scene');
     gltf.scene.updateMatrixWorld(true);
-    const model = normalizeCharacterModel(gltf.scene, spec.targetHeight, spec.yawOffset);
-    model.name = `${slotKey}-character-model`;
-    model.traverse((object) => {
+    const group = normalizeCharacterModel(gltf.scene, spec.targetHeight, spec.yawOffset);
+    group.name = `${slotKey}-character-model`;
+    group.traverse((object) => {
       if (object.isMesh) {
         object.castShadow = true;
         object.receiveShadow = true;
-        if (object.material) {
-          const materials = Array.isArray(object.material) ? object.material : [object.material];
-          for (const material of materials) {
-            if ('envMapIntensity' in material) material.envMapIntensity = Math.min(1.5, material.envMapIntensity || 1);
-          }
-        }
       }
     });
-    return model;
+    const animations = Array.isArray(gltf.animations) ? gltf.animations : [];
+    return {
+      group,
+      animations,
+      anim: createCharacterAnimController(group, animations, fallbackAction),
+      source: 'glb',
+    };
   } catch (error) {
     if (!warnedSlots.has(slotKey)) {
       warnedSlots.add(slotKey);
       const detail = error instanceof Error ? error.message : String(error);
       console.warn(`[models] ${slotKey} fallback: ${spec.path} — ${detail}`);
     }
-    const fallback = fallbackFactory();
-    if (!fallback?.isObject3D) {
-      throw new TypeError(`Fallback factory for "${slotKey}" must return a THREE.Object3D`);
-    }
-    return fallback;
+    return makeFallback(slotKey, fallbackFactory, fallbackAction);
   }
 }
 
-/** Test/dev helper: allows an explicit retry to log once again after reset. */
 export function resetModelWarnings() {
   warnedSlots.clear();
 }
-
-export { THREE };
