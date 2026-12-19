@@ -61,14 +61,14 @@ test('staff echo finisher uses one hero rig and completes its impact without clo
  hero.add(staff);scene.add(hero,boss);
  boss.position.set(0,0,-4);hero.position.set(0,0,2);
  const events=[];
- const finisher=createStaffEchoFinisher(scene,{onImpact:()=>events.push('impact'),onComplete:()=>events.push('complete')});
  const initialChildren=scene.children.length;
+ const finisher=createStaffEchoFinisher(scene,{onImpact:()=>events.push('impact'),onComplete:()=>events.push('complete')});
  assert.equal(finisher.trigger({heroRig:hero,bossRig:boss,staff,originPos:hero.position.clone()}),true);
- assert.equal(scene.children.length,initialChildren);
+ assert.equal(scene.children.length,initialChildren+1);
  for(let i=0;i<60;i++)finisher.update(.05);
  assert.deepEqual(events,['impact','complete']);
  assert.equal(finisher.isActive(),false);
- assert.equal(scene.children.length,initialChildren);
+ assert.equal(scene.children.length,initialChildren+1);
  finisher.dispose();
  assert.equal(scene.children.length,initialChildren);
 });
