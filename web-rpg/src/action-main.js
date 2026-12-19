@@ -9,6 +9,7 @@ import { createMythicFlightArena } from './mythic-flight-arena.js';
 import { loadCharacterAsset } from './model-manifest.js';
 import { ANIM_STATES, createCharacterAnimController } from './anim-controller.js';
 import { attachAnimDebugHook } from './anim-debug-hook.js';
+import { attachTouchAnimDebugButton } from './touch-anim-debug-button.js';
 const canvas=document.querySelector('#world'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#100e12');scene.fog=new THREE.FogExp2('#100e12',.023);
@@ -47,6 +48,8 @@ const cleanupAnimDebug=attachAnimDebugHook(()=>({
   hero:{anim:activeHeroAnim,animations:loadedWukong?.animations},
   boss:{anim:activeBossAnim,animations:loadedWarden?.animations||[]},
 }));
+const hudTeardown=[];
+attachTouchAnimDebugButton(document.body,hudTeardown);
 const cameraRaycaster=new THREE.Raycaster();const cameraBlockers=[];
 let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0;
 function spawnEnemy(b=false,x=0,z=-5){const mesh=new THREE.Group();mesh.name=b?'cinder-warden-rig-slot':'ash-sentinel-rig-slot';const fallback=warrior(b);mesh.add(fallback);mesh.scale.setScalar(1);mesh.position.set(x,0,z);scene.add(mesh);const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;loadCharacterAsset('cinderWarden',()=>warrior(true)).then(asset=>{
@@ -123,5 +126,5 @@ watcher.rotation.y=Math.sin(t*.13)*.08;const breath=1+Math.sin(t*.72)*.018;watch
 for(let i=0;i<12;i++){const x=(i*13.7+t*.12)%32-16;const y=1.2+Math.sin(t+i)*.65;const z=-((i*7.1)%22);/* embers are represented by arena glow and light, kept lightweight on mobile */void x;void y;void z;}
 renderer.render(scene,camera);}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&cutsceneFSM.isBlocking()){e.preventDefault();cutsceneFSM.skip();}});
-window.addEventListener('pagehide',()=>{cutsceneFSM.skip();cleanupAnimDebug();activeHeroAnim?.dispose?.();activeBossAnim?.dispose?.();mythicFlight.dispose();staffEchoFinisher.dispose();});
+window.addEventListener('pagehide',()=>{cutsceneFSM.skip();hudTeardown.forEach(fn=>fn());hudTeardown.length=0;cleanupAnimDebug();activeHeroAnim?.dispose?.();activeBossAnim?.dispose?.();mythicFlight.dispose();staffEchoFinisher.dispose();});
 loop();updateHud();
