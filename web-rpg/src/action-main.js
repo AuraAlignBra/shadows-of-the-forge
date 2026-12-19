@@ -49,7 +49,13 @@ const cleanupAnimDebug=attachAnimDebugHook(()=>({
   boss:{anim:activeBossAnim,animations:loadedWarden?.animations||[]},
 }));
 const hudTeardown=[];
-attachTouchAnimDebugButton(document.body,hudTeardown);
+const showAnimDebug =
+  import.meta.env.DEV ||
+  new URLSearchParams(window.location.search).get('animDebug') === '1';
+
+if (showAnimDebug) {
+  attachTouchAnimDebugButton(document.body, hudTeardown);
+}
 const cameraRaycaster=new THREE.Raycaster();const cameraBlockers=[];
 let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0;
 function spawnEnemy(b=false,x=0,z=-5){const mesh=new THREE.Group();mesh.name=b?'cinder-warden-rig-slot':'ash-sentinel-rig-slot';const fallback=warrior(b);mesh.add(fallback);mesh.scale.setScalar(1);mesh.position.set(x,0,z);scene.add(mesh);const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;loadCharacterAsset('cinderWarden',()=>warrior(true)).then(asset=>{
