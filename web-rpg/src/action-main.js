@@ -48,7 +48,7 @@ const cleanupAnimDebug=attachAnimDebugHook(()=>({
   boss:{anim:activeBossAnim,animations:loadedWarden?.animations||[]},
 }));
 const cameraRaycaster=new THREE.Raycaster();const cameraBlockers=[];
-let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false;
+let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0;
 function spawnEnemy(b=false,x=0,z=-5){const mesh=new THREE.Group();mesh.name=b?'cinder-warden-rig-slot':'ash-sentinel-rig-slot';const fallback=warrior(b);mesh.add(fallback);mesh.scale.setScalar(1);mesh.position.set(x,0,z);scene.add(mesh);const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;loadCharacterAsset('cinderWarden',()=>warrior(true)).then(asset=>{
   loadedWarden=asset;
   if(e.dead||!mesh.parent){asset.anim.dispose();return;}
@@ -106,7 +106,7 @@ for(const e of enemies){if(e.dead||phase==='finisher')continue;const v=hero.posi
 if(e.mode==='stagger'){if(e.timer<=0)e.mode='approach';}
 else if(e.mode==='approach'){if(dist>2.5)e.mesh.position.addScaledVector(v.normalize(),dt*(e.boss?1.35:1.65));else{e.mode='windup';e.timer=e.boss?1.15:.82;message(e.boss?'WARDEN · CRUSHING TELL':'SENTINEL · ATTACK TELL');}}
 else if(e.mode==='windup'&&e.timer<=0){e.mode='strike';e.timer=.24;}
-else if(e.mode==='strike'){if(e.timer<=0){if(dist<3.15&&invuln<=0){health=Math.max(0,health-(e.boss?23:12));activeHeroAnim?.play(ANIM_STATES.HIT,0.05);message('YOU ARE STRUCK');}else if(dist<3.15&&invuln>0){focus=Math.min(100,focus+16);message('PERFECT ASH STEP · FOCUS +');}e.mode='recover';e.timer=e.boss?.95:.7;}}
+else if(e.mode==='strike'){if(e.timer<=0){if(dist<3.15&&invuln<=0){health=Math.max(0,health-(e.boss?23:12));heroStagger=.28;activeHeroAnim?.play(ANIM_STATES.HIT,0.05);message('YOU ARE STRUCK');}else if(dist<3.15&&invuln>0){focus=Math.min(100,focus+16);message('PERFECT ASH STEP · FOCUS +');}e.mode='recover';e.timer=e.boss?.95:.7;}}
 else if(e.mode==='recover'&&e.timer<=0)e.mode='approach';
 if(e.boss&&e.hp<e.max*.66&&e.phase===1){e.phase=2;$('phase').textContent='BOSS · PHASE II';message('THE WARDEN IGNITES');e.mesh.scale.setScalar(1.12);}
 if(e.boss&&e.hp<e.max*.33&&e.phase===2){e.phase=3;$('phase').textContent='BOSS · PHASE III';message('THE LAST EMBER AWAKENS');}
