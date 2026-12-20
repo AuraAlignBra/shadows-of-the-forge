@@ -293,12 +293,15 @@ export function createWukongCharacter() {
     motionClock += dt;
     const run = motionState === 'run';
     const attack = motionState === 'attack';
+    const dodge = motionState === 'dodge';
     const slam = motionState === 'slam';
     const hit = motionState === 'hit';
     const wave = Math.sin(motionElapsed * (run ? 10.5 : 2.1));
-    torso.position.y = 1.12 + (run ? Math.abs(wave) * .035 : Math.sin(motionElapsed * 2.1) * .012);
-    torso.rotation.y = attack ? Math.sin(Math.min(1, motionClock / .48) * Math.PI) * .2 : run ? Math.sin(motionElapsed * 5.25) * .075 : Math.sin(motionElapsed * 1.3) * .012;
-    torso.rotation.z = hit ? .1 * Math.max(0, 1 - motionClock * 3.2) : run ? Math.sin(motionElapsed * 5.25) * .035 : 0;
+    const dodgePulse = dodge ? Math.sin(Math.min(1, motionClock / .42) * Math.PI) : 0;
+    const slamPulse = slam ? Math.sin(Math.min(1, motionClock / .9) * Math.PI) : 0;
+    torso.position.y = 1.12 + (run ? Math.abs(wave) * .035 : dodge ? -.11 * dodgePulse : slam ? .045 * slamPulse : Math.sin(motionElapsed * 2.1) * .012);
+    torso.rotation.y = attack ? Math.sin(Math.min(1, motionClock / .48) * Math.PI) * .2 : dodge ? Math.sin(motionClock * Math.PI / .42) * .18 : run ? Math.sin(motionElapsed * 5.25) * .075 : Math.sin(motionElapsed * 1.3) * .012;
+    torso.rotation.z = hit ? .1 * Math.max(0, 1 - motionClock * 3.2) : dodge ? .22 * dodgePulse : run ? Math.sin(motionElapsed * 5.25) * .035 : 0;
     head.rotation.x = attack ? -.08 * Math.sin(Math.min(1, motionClock / .48) * Math.PI) : Math.sin(motionElapsed * 1.6) * .012;
     head.rotation.z = hit ? -.12 * Math.max(0, 1 - motionClock * 3.2) : Math.sin(motionElapsed * 1.1) * .018;
     tail.rotation.x = Math.sin(motionElapsed * (run ? 8 : 2.3)) * (run ? .28 : .12);
@@ -318,13 +321,16 @@ export function createWukongCharacter() {
       } else if (slam) {
         const p = Math.min(1, motionClock / .9);
         arm.rotation.x = p < .55 ? -p * 1.65 : -Math.max(0, 1 - (p - .55) * 2.2) * 1.1;
+      } else if (dodge) {
+        arm.rotation.x = .45 + dodgePulse * .35;
+        arm.rotation.z = index === 0 ? .55 * dodgePulse : -.55 * dodgePulse;
       } else if (hit) {
         arm.rotation.x = -.35 * Math.max(0, 1 - motionClock * 3.2);
       } else {
         arm.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .42 : Math.sin(motionElapsed * 2.1 + index) * .025;
       }
       if (!attack && !slam && !hit) { arm.rotation.z = index === 0 ? .035 : -.035; arm.rotation.y = 0; }
-      else if (motionClock > (slam ? 1.05 : attack ? .62 : .42)) {
+      else if (motionClock > (slam ? 1.05 : attack ? .62 : dodge ? .48 : .42)) {
         motionState = 'idle';
         motionClock = 0;
       }
