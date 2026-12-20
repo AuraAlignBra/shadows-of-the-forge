@@ -119,7 +119,7 @@ if(phase!=='finisher'&&!attack&&dodge<=0&&fighterState!=='stagger')activeHeroAni
 for(const e of enemies){if(e.dead||phase==='finisher')continue;const v=hero.position.clone().sub(e.mesh.position);v.y=0;const dist=v.length();e.mesh.rotation.y=Math.atan2(v.x,v.z);e.timer-=dt;
 if(e.mode==='stagger'){if(e.timer<=0)e.mode='approach';}
 else if(e.mode==='approach'){if(dist>2.5)e.mesh.position.addScaledVector(v.normalize(),dt*(e.boss?1.35:1.65));else{e.mode='windup';e.timer=e.boss?1.15:.82;if(e.boss)whiteClad?.setCombatState('TELEGRAPH');combatFX.telegraph(e.mesh.position,e.boss);combatFX.audioFX('whoosh');message(e.boss?'WARDEN · CRUSHING TELL':'SENTINEL · ATTACK TELL');}}
-else if(e.mode==='windup'&&e.timer<=0){e.mode='strike';e.timer=.24;if(e.boss)whiteClad?.setCombatState('STRIKE');}
+else if(e.mode==='windup'&&e.timer<=0){e.mode='strike';e.timer=.24;if(e.boss){whiteClad?.setCombatState('STRIKE');if(e.phase>=2)combatFX.bossSlam(e.mesh.position);}}
 else if(e.mode==='strike'){if(e.timer<=0){if(dist<3.15&&invuln<=0){health=Math.max(0,health-(e.boss?23:12));combatFX.damageFlash();heroStagger=.28;activeHeroAnim?.play(ANIM_STATES.HIT,0.05);message('YOU ARE STRUCK');}else if(dist<3.15&&invuln>0){focus=Math.min(100,focus+16);message('PERFECT ASH STEP · FOCUS +');}e.mode='recover';e.timer=e.boss?.95:.7;}}
 else if(e.mode==='recover'&&e.timer<=0){e.mode='approach';if(e.boss)whiteClad?.setCombatState('ADVANCE');}
 if(e.boss&&e.hp<e.max*.66&&e.phase===1){e.phase=2;combatFX.bossPhase(2,e.mesh.position);jinchi?.setWeaponMode('WAND');$('phase').textContent='CELESTIAL GOD · PHASE II';message('THE SOVEREIGN IGNITES');e.mesh.scale.setScalar(1.12);}
