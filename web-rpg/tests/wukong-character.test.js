@@ -22,6 +22,9 @@ test('Wukong fallback builds a detailed articulated hero with the supplied desig
   assert.ok(model.getObjectByName('monkey-toe'));
   assert.ok(model.getObjectByName('opposable-thumb'));
   assert.equal(model.userData.hands.length, 2);
+  assert.equal(model.userData.elbows.length, 2);
+  assert.equal(model.userData.knees.length, 2);
+  assert.equal(model.userData.hands[1].parent, model.userData.elbows[1], 'staff hand must follow the elbow pivot');
   assert.ok(model.getObjectByName('shoulder-fur-plume'));
   assert.ok(model.userData.tail.isGroup, 'tail must have a movable root pivot');
   assert.ok(model.getObjectByName('tail-fur-fringe'));
@@ -37,6 +40,8 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   const bounds = new THREE.Box3().setFromObject(normalized);
   assert.equal(normalized.userData.arms.length, 2, 'normalized rig must expose its articulated hands');
   assert.equal(normalized.userData.hands.length, 2, 'normalized rig must retain the hand grips');
+  assert.equal(normalized.userData.elbows.length, 2, 'normalized rig must retain elbow joints');
+  assert.equal(normalized.userData.knees.length, 2, 'normalized rig must retain knee joints');
   assert.ok(normalized.userData.head);
   assert.ok(normalized.userData.tail);
   assert.ok(Math.abs(bounds.getSize(new THREE.Vector3()).y - 2) < .001);
@@ -44,13 +49,16 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   controller.play(ANIM_STATES.RUN);
   controller.update(.04);
   assert.equal(controller.current, ANIM_STATES.RUN);
-  assert.notEqual(normalized.userData.legs[0].rotation.x, 0, 'running should articulate the legs');
+  assert.notEqual(normalized.userData.legs[0].rotation.x, 0, 'running should articulate the hips');
+  assert.ok(normalized.userData.knees[1].rotation.x > 0, 'running should flex the opposite knee');
+  assert.ok(normalized.userData.elbows[0].rotation.x > 0, 'running should pump the elbows');
   assert.notEqual(normalized.userData.tail.rotation.x, 0, 'running should swing the tail at its root');
   assert.notEqual(normalized.userData.sash.rotation.y, 0, 'running should move the trailing sash');
   controller.play(ANIM_STATES.ATTACK);
   controller.update(.2);
   assert.equal(controller.current, ANIM_STATES.ATTACK);
   assert.ok(normalized.userData.arms[1].rotation.x < 0, 'attack should drive the staff arm through its swing');
+  assert.ok(normalized.userData.elbows[1].rotation.x > 0, 'attack should flex the staff elbow');
   controller.play(ANIM_STATES.DODGE);
   controller.update(.12);
   assert.ok(normalized.userData.torso.rotation.z > 0, 'Ash Step should lean the torso through its dodge');
