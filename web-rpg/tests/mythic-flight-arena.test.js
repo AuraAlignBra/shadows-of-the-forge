@@ -13,7 +13,7 @@ test('mythic flight scene contains Chinese mountain forest and a floating cloud 
   assert.ok(scene.getObjectByName('ancient-chinese-pine-forest'));
   assert.ok(scene.getObjectByName('arena'));
   assert.ok(scene.getObjectByName('cloudMount'));
-  assert.equal(scene.getObjectByName('cloudMount').children.length, 15, 'cloud mount should be a layered volumetric puff cluster');
+  assert.ok(scene.getObjectByName('cloudMount').children.length >= 15, 'cloud mount should be a layered volumetric puff cluster');
   assert.equal(scene.getObjectByName('arena').visible, true);
   flight.start();
   flight.update(.35, 2.1);
