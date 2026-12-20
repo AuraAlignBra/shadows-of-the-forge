@@ -16,9 +16,9 @@ if(!canvas) throw new Error('SHADOWS: #world canvas missing from action.html');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setClearColor(0x182b31,1);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
-const scene=new THREE.Scene();scene.background=new THREE.Color('#182b31');scene.fog=new THREE.FogExp2('#607b7e',.012);
-const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,600);
-scene.add(new THREE.HemisphereLight('#c6d7e8','#38251d',1.8));const rim=new THREE.DirectionalLight('#79b9c9',2.2);rim.position.set(9,8,-12);scene.add(rim);const sun=new THREE.DirectionalLight('#ffd8ad',3.1);sun.position.set(-8,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#182b31');scene.fog=new THREE.FogExp2('#607b7e',.0022);
+const camera=new THREE.PerspectiveCamera(54,Math.max(1,innerWidth)/Math.max(1,innerHeight),.1,1200);
+scene.add(new THREE.HemisphereLight('#c6d7e8','#38251d',1.8));const rim=new THREE.DirectionalLight('#9bc9d8',3.0);rim.position.set(9,8,-12);scene.add(rim);const sun=new THREE.DirectionalLight('#ffe0b8',4.2);sun.position.set(-8,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const fill=new THREE.PointLight('#d35d32',85,58);fill.position.set(0,4,1);scene.add(fill);
 const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const stone=mat('#373238'),dark=mat('#17171c'),gold=mat('#bd8750',.3,.7),skin=mat('#a66d4c'),cloth=mat('#283a40'),ember=new THREE.MeshStandardMaterial({color:'#ff8a43',emissive:'#ff4c1c',emissiveIntensity:2});
@@ -50,9 +50,9 @@ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,3.15,12),mat('#5b
 for(const y of [-1.48,1.48]){const cap=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,8),gold);cap.position.y=y;cap.rotation.x=y<0?Math.PI:0;staff.add(cap);}
 for(const y of [-.92,.92]){const band=new THREE.Mesh(new THREE.TorusGeometry(.15,.045,8,20),ember);band.position.y=y;staff.add(band);}
 staff.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-camera.position.set(0,16,13);camera.lookAt(0,0,0);
+camera.position.set(0,13,25);camera.lookAt(0,2,-10);
 const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight});
-floor.visible=false;arena.visible=false;altar.visible=false;ring.visible=false;
+floor.visible=true;arena.visible=true;altar.visible=true;ring.visible=true;
 let activeHeroAnim=null,activeBossAnim=null,modelsReady={wukong:false,cinderWarden:false};
 const buildNumber=import.meta.env.VITE_BUILD_NUMBER||'LOCAL';
 const buildTimestamp=import.meta.env.VITE_BUILD_TIMESTAMP||new Date().toISOString();
@@ -190,7 +190,23 @@ const entranceUI=mountWukongEntranceUI($('game'),{onStart:()=>{
  const chapter=storyManager.getChapter(),deity=DEITY_REGISTRY.find(d=>d.id===chapter.deityId)||DEITY_REGISTRY[0];
  cutsceneFSM.play({id:chapter.cutsceneId,duration:5.8,introDuration:.55,outroDuration:.5,subtitles:[{at:.15,text:deity.name+' · '+deity.tradition+'\n'+deity.teaching}],onTick(progress,time,dt,state){mythicFlight.update(progress,time);const remaining=5.8-time;const fade=state===CUTSCENE_STATES.TRANSITION?Math.min(1,Math.max(0,remaining/.5)):1;if(subtitle.textContent)setSubtitleOverlay(subtitle,{text:subtitle.textContent},fade);}});
 }});
-function resize(){const w=Math.max(1,Math.round(window.innerWidth||document.documentElement.clientWidth||1));const h=Math.max(1,Math.round(window.innerHeight||document.documentElement.clientHeight||1));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false);canvas.style.position='fixed';canvas.style.left='0';canvas.style.top='0';canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.style.display='block';canvas.style.zIndex='0';}addEventListener('resize',resize,{passive:true});addEventListener('orientationchange',()=>requestAnimationFrame(resize),{passive:true});window.visualViewport?.addEventListener('resize',()=>requestAnimationFrame(resize),{passive:true});window.visualViewport?.addEventListener('scroll',resize,{passive:true});resize();
+function resize(){
+ const vv=window.visualViewport;
+ const w=Math.max(1,Math.round(vv?.width||document.documentElement.clientWidth||window.innerWidth||1));
+ const h=Math.max(1,Math.round(vv?.height||document.documentElement.clientHeight||window.innerHeight||1));
+ camera.aspect=w/h;camera.near=.1;camera.far=1200;camera.updateProjectionMatrix();
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ renderer.setSize(w,h,false);
+ canvas.style.cssText+=';position:fixed!important;left:0!important;top:0!important;width:'+w+'px!important;height:'+h+'px!important;max-width:none!important;max-height:none!important;display:block!important;z-index:0!important';
+}
+addEventListener('resize',()=>requestAnimationFrame(resize),{passive:true});
+addEventListener('orientationchange',()=>requestAnimationFrame(resize),{passive:true});
+window.visualViewport?.addEventListener('resize',()=>requestAnimationFrame(resize),{passive:true});
+window.visualViewport?.addEventListener('scroll',()=>requestAnimationFrame(resize),{passive:true});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();console.error('[SHADOWS] WebGL context lost');message('GRAPHICS CONTEXT LOST · REOPEN THE GAME');});
+window.addEventListener('error',e=>{const detail=document.getElementById('debug-error');if(detail){detail.hidden=false;detail.textContent='RUNTIME ERROR: '+(e.message||'unknown')+' @ '+(e.filename||'')+':'+(e.lineno||'');}console.error('[SHADOWS RUNTIME]',e.error||e.message);});
+window.addEventListener('unhandledrejection',e=>{const detail=document.getElementById('debug-error');if(detail){detail.hidden=false;detail.textContent='ASYNC ERROR: '+(e.reason?.stack||e.reason?.message||String(e.reason));}console.error('[SHADOWS ASYNC]',e.reason);});
+resize();
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const rawDt=Math.min(clock.getDelta(),.04);const dt=hitStop>0?0:rawDt;hitStop=Math.max(0,hitStop-rawDt);elapsed+=rawDt;const t=elapsed;
 activeHeroAnim?.update(dt);activeBossAnim?.update(dt);
 if(started){if(phase==='cinematic'){cutsceneFSM.update(rawDt);}
@@ -217,11 +233,11 @@ if(boss?.dead){combatFX.recordTime(Math.round(elapsed*1000));phase='victory';$('
 updateHud();
 }
 }
-if(!started){const orbit=t*.105;camera.position.set(Math.sin(orbit)*24,12+Math.sin(orbit*.7)*1.8,18+Math.cos(orbit)*24);camera.lookAt(0,20,-34);}
+if(!started){const orbit=t*.035;camera.position.set(Math.sin(orbit)*22,11+Math.sin(orbit*.7)*1.2,23+Math.cos(orbit)*3);camera.lookAt(0,2.5,-10);}
 if(phase!=='cinematic')mythicFlight.update(1,t);watcher.rotation.y=Math.sin(t*.13)*.08;const breath=1+Math.sin(t*.72)*.018;watcher.scale.setScalar(5.2*breath);mythicFlight.updateMood(t);gazeBeams.rotation.y=Math.sin(t*.22)*.22;gazeBeams.position.x=Math.sin(t*.17)*1.2;halo.rotation.z=t*.08;const focusTarget=locked&&!locked.dead?locked.mesh.position:hero.position;if(started&&phase!=='finisher'){if(phase!=='cinematic'){if(arenaIntroCamera>0){arenaIntroCamera=Math.max(0,arenaIntroCamera-dt);camera.position.lerp(new THREE.Vector3(9.5,8.6,14),1-Math.exp(-dt*1.8));camera.lookAt(0,1.4,-3);}else{const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const desired=new THREE.Vector3(hero.position.x-forward.x*8.2,hero.position.y+3.8,hero.position.z-forward.z*8.2);const radial=Math.hypot(desired.x,desired.z);if(radial>27.5){const scale=27.5/radial;desired.x*=scale;desired.z*=scale;}const cameraEnemy=locked&&!locked.dead?locked:(phase==='boss'&&boss&&!boss.dead?boss:acquire());const look=new THREE.Vector3(hero.position.x+forward.x*1.5,1.5,hero.position.z+forward.z*1.5);if(cameraEnemy){const targetLook=new THREE.Vector3(cameraEnemy.mesh.position.x,1.65,cameraEnemy.mesh.position.z);look.lerp(targetLook,.28);}cameraRaycaster.set(look,desired.clone().sub(look).normalize());cameraRaycaster.far=desired.distanceTo(look);const hits=cameraRaycaster.intersectObjects(arena.children,true);if(hits.length){const safe=Math.max(4.8,hits[0].distance-.9);desired.copy(look).add(cameraRaycaster.ray.direction.clone().multiplyScalar(safe));}camera.position.lerp(desired,1-Math.exp(-dt*6));camera.lookAt(look);}}}if(started&&phase!=='finisher'){hero.rotation.x=THREE.MathUtils.clamp(hero.rotation.x*.7,-.18,.18);hero.rotation.z=THREE.MathUtils.clamp(hero.rotation.z*.7,-.18,.18);hero.position.y=0;for(const enemy of enemies){if(!enemy.dead){enemy.mesh.rotation.x=THREE.MathUtils.clamp(enemy.mesh.rotation.x*.7,-.18,.18);enemy.mesh.rotation.z=THREE.MathUtils.clamp(enemy.mesh.rotation.z*.7,-.18,.18);enemy.mesh.position.y=0;}}}else if(started&&phase==='finisher'){for(const enemy of enemies){if(!enemy.dead){enemy.mesh.rotation.x=THREE.MathUtils.clamp(enemy.mesh.rotation.x*.7,-.18,.18);enemy.mesh.rotation.z=THREE.MathUtils.clamp(enemy.mesh.rotation.z*.7,-.18,.18);enemy.mesh.position.y=0;}}}
 updateWaterWaves(rawDt);combatFX.update(rawDt);if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt);}
 for(let i=0;i<12;i++){const x=(i*13.7+t*.12)%32-16;const y=1.2+Math.sin(t+i)*.65;const z=-((i*7.1)%22);/* embers are represented by arena glow and light, kept lightweight on mobile */void x;void y;void z;}
-renderer.render(scene,camera);}
+try{renderer.render(scene,camera);}catch(error){const detail=document.getElementById('debug-error');if(detail){detail.hidden=false;detail.textContent='RENDER ERROR: '+(error?.stack||error?.message||String(error));}console.error('[SHADOWS RENDER]',error);}}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&cutsceneFSM.isBlocking()){e.preventDefault();cutsceneFSM.skip();}});
 window.addEventListener('pagehide',()=>{combatFX.dispose();whiteClad?.dispose();jinchi?.dispose();cutsceneFSM.skip();hudTeardown.forEach(fn=>fn());hudTeardown.length=0;cleanupAnimDebug();activeHeroAnim?.dispose?.();activeBossAnim?.dispose?.();mythicFlight.dispose();staffEchoFinisher.dispose();});
 loop();updateHud();
