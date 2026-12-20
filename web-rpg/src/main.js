@@ -75,7 +75,7 @@ function interact(){
 
 function beginCombat(o){
  const enemy=makeEnemy(o.enemy);
- combat={object:o,enemy,log:enemy.name+' approaches.',attackCooldown:0,heavyCooldown:0,enemyCooldown:1.15,telegraph:0,guardTimer:0,parryTimer:0,staggerTimer:0,dodgeTimer:0,combo:0,comboTimer:0,focus:0,counterWindow:0,bossPhase:1};
+ combat={object:o,enemy,log:enemy.name+' approaches.',attackCooldown:0,heavyCooldown:0,enemyCooldown:1.15,telegraph:0,guardTimer:0,parryTimer:0,enemyStaggerTimer:0,dodgeTimer:0,combo:0,comboTimer:0,focus:0,counterWindow:0,bossPhase:1};
  state=STATES.COMBAT;world.setCombatTarget(o.x+.5,o.y+.5);renderOverlay();
 }
 function endCombat(victory){
@@ -93,7 +93,7 @@ function combatAction(action,id){
   if(dist>2.05){combat.log='Move closer to strike.';updateCombatText();return;}
   facing=Math.atan2(o.x+.5-player.x,o.y+.5-player.y);
   const nextCombo=(combat.combo%4)+1,counter= combat.counterWindow>0;const r=playerAttack(player,e,null,nextCombo,counter?1.55:1);combat.combo=nextCombo;combat.comboTimer=2.1;combat.attackCooldown=.43;combat.focus=Math.min(100,combat.focus+(counter?16:9));combat.counterWindow=0;
-  combat.log=(counter?'EVASION COUNTER · ':r.crit?'CRITICAL! ':'')+'Combo '+combat.combo+' · '+r.dmg+' damage';if(r.staggered){combat.staggerTimer=combat.enemy.id==='boss'?.75:1.35;combat.telegraph=0;combat.enemyCooldown=.8;combat.log='POSTURE BREAK · '+combat.enemy.name+' staggered!';}
+  combat.log=(counter?'EVASION COUNTER · ':r.crit?'CRITICAL! ':'')+'Combo '+combat.combo+' · '+r.dmg+' damage';if(r.staggered){combat.enemyStaggerTimer=combat.enemy.id==='boss'?.75:1.35;combat.telegraph=0;combat.enemyCooldown=.8;combat.log='POSTURE BREAK · '+combat.enemy.name+' staggered!';}
   world.setPlayer(player.x,player.y,false,facing);world.attack(combat.combo-1);world.shake(r.crit?.38:.13);
   world.hitAt(o.x+.5,o.y+.5,r.crit?'#ffe18b':'#ff9a58');world.damageText(o.x+.5,o.y+.5,String(r.dmg),r.crit?'#ffe18b':'#fff0bf');
  }else if(action==='heavy'){
@@ -101,14 +101,14 @@ function combatAction(action,id){
   if(dist>2.25){combat.log='Move into heavy-attack range.';updateCombatText();return;}
   const r=playerHeavyAttack(player,e);combat.heavyCooldown=1.25;combat.combo=0;combat.focus=Math.min(100,combat.focus+17);combat.log='HEAVY FINISHER · '+r.dmg+' damage · +17 FOCUS';
   world.setPlayer(player.x,player.y,false,facing);world.attack(4);world.shake(.42);world.hitAt(o.x+.5,o.y+.5,'#ffd27d');world.damageText(o.x+.5,o.y+.5,String(r.dmg),'#ffd27d');
-  if(r.staggered){combat.staggerTimer=combat.enemy.id==='boss'?.75:1.35;combat.telegraph=0;combat.enemyCooldown=.8;combat.log='POSTURE BREAK · '+combat.enemy.name+' staggered!';}
+  if(r.staggered){combat.enemyStaggerTimer=combat.enemy.id==='boss'?.75:1.35;combat.telegraph=0;combat.enemyCooldown=.8;combat.log='POSTURE BREAK · '+combat.enemy.name+' staggered!';}
  }else if(action==='ultimate'){
   if(combat.attackCooldown>0){combat.log='Recover before unleashing Forge Ascension.';updateCombatText();return;}
   if(combat.focus<100){combat.log='Forge Ascension needs 100 Focus. Keep the pressure on.';updateCombatText();return;}
   if(dist>3.1){combat.log='Close the distance before Forge Ascension.';updateCombatText();return;}
   combat.focus=0;combat.combo=0;const r=playerForgeAscension(player,e);combat.attackCooldown=1.15;
   combat.log='FORGE ASCENSION · '+r.dmg+' DAMAGE · THE FLAME ANSWERS';
-  if(r.staggered){combat.staggerTimer=combat.enemy.id==='boss'?.95:1.6;combat.telegraph=0;combat.enemyCooldown=.9;combat.log='FORGE ASCENSION · POSTURE SHATTERED!';}
+  if(r.staggered){combat.enemyStaggerTimer=combat.enemy.id==='boss'?.95:1.6;combat.telegraph=0;combat.enemyCooldown=.9;combat.log='FORGE ASCENSION · POSTURE SHATTERED!';}
   world.setPlayer(player.x,player.y,false,facing);world.attack(4);world.shake(.58);world.hitAt(o.x+.5,o.y+.5,'#ffe09a');world.damageText(o.x+.5,o.y+.5,'ASCEND','#ffe09a');
  }else if(action==='special'){
   if(combat.attackCooldown>0){combat.log='Recover before using Emberbrand again.';updateCombatText();return;}
@@ -116,7 +116,7 @@ function combatAction(action,id){
   if(player.mp<sk.cost){combat.log='Not enough MP for Emberbrand.';updateCombatText();return;}
   if(dist>2.8){combat.log='Get closer before unleashing Emberbrand.';updateCombatText();return;}
   player.mp-=sk.cost;const r=playerAttack(player,e,sk);combat.attackCooldown=.85;combat.combo=0;
-  combat.log='EMBERBRAND · '+r.dmg+' damage';if(r.staggered){combat.staggerTimer=combat.enemy.id==='boss'?.75:1.35;combat.telegraph=0;combat.enemyCooldown=.8;combat.log='POSTURE BREAK · '+combat.enemy.name+' staggered!';}world.attack(4);world.shake(.32);world.hitAt(o.x+.5,o.y+.5,'#ff713e');world.damageText(o.x+.5,o.y+.5,String(r.dmg),'#ffbd72');
+  combat.log='EMBERBRAND · '+r.dmg+' damage';if(r.staggered){combat.enemyStaggerTimer=combat.enemy.id==='boss'?.75:1.35;combat.telegraph=0;combat.enemyCooldown=.8;combat.log='POSTURE BREAK · '+combat.enemy.name+' staggered!';}world.attack(4);world.shake(.32);world.hitAt(o.x+.5,o.y+.5,'#ff713e');world.damageText(o.x+.5,o.y+.5,String(r.dmg),'#ffbd72');
  }else if(action==='mend'){
   const result=playerMend(player);
   if(result.reason==='mp'){combat.log='Not enough MP for Kindle.';updateCombatText();return;}
@@ -154,7 +154,7 @@ function updateCombatText(){
 }
 function enemyTurn(){
  if(!combat)return;
- if(combat.parryTimer>0){combat.parryTimer=0;combat.guardTimer=0;combat.staggerTimer=resolveParry(combat.enemy);combat.focus=Math.min(100,combat.focus+28);combat.enemyCooldown=.7;combat.log=combat.enemy.id==='boss'?'PERFECT PARRY · The Warden reels. Punish the opening!':'PERFECT PARRY · Enemy staggered. Strike now!';world.shake(.28);world.hitAt(combat.object.x+.5,combat.object.y+.5,'#9fe8ff');world.damageText(combat.object.x+.5,combat.object.y+.5,'PARRY','#a8edff');updateCombatText();return;}
+ if(combat.parryTimer>0){combat.parryTimer=0;combat.guardTimer=0;combat.enemyStaggerTimer=resolveParry(combat.enemy);combat.focus=Math.min(100,combat.focus+28);combat.enemyCooldown=.7;combat.log=combat.enemy.id==='boss'?'PERFECT PARRY · The Warden reels. Punish the opening!':'PERFECT PARRY · Enemy staggered. Strike now!';world.shake(.28);world.hitAt(combat.object.x+.5,combat.object.y+.5,'#9fe8ff');world.damageText(combat.object.x+.5,combat.object.y+.5,'PARRY','#a8edff');updateCombatText();return;}
  const guarded=combat.guardTimer>0;
  const dmg=enemyAttack(player,combat.enemy,guarded);combat.guardTimer=0;
  combat.log=guarded?'Guard breaks the impact — '+dmg+' damage taken.':combat.enemy.lastHeavy?'Crushing strike · '+dmg+' damage!':combat.enemy.lastDrain?'The Wisp siphons '+combat.enemy.lastDrainAmount+' MP · '+dmg+' damage.':combat.enemy.name+' hits for '+dmg+'.';
@@ -224,10 +224,9 @@ function update(dt,time){
   world.setPlayer(player.x,player.y,!!(dx||dy),facing);
  }
  if(state===STATES.COMBAT&&combat){
-  combat.attackCooldown=Math.max(0,combat.attackCooldown-dt);combat.heavyCooldown=Math.max(0,(combat.heavyCooldown||0)-dt);combat.dodgeTimer=Math.max(0,combat.dodgeTimer-dt);combat.parryTimer=Math.max(0,combat.parryTimer-dt);combat.staggerTimer=Math.max(0,combat.staggerTimer-dt);combat.invulnerable=Math.max(0,(combat.invulnerable||0)-dt);combat.guardTimer=Math.max(0,combat.guardTimer-dt);combat.comboTimer=Math.max(0,combat.comboTimer-dt);combat.counterWindow=Math.max(0,(combat.counterWindow||0)-dt);if(!combat.comboTimer)combat.combo=0;
+  combat.attackCooldown=Math.max(0,combat.attackCooldown-dt);combat.heavyCooldown=Math.max(0,(combat.heavyCooldown||0)-dt);combat.dodgeTimer=Math.max(0,combat.dodgeTimer-dt);combat.parryTimer=Math.max(0,combat.parryTimer-dt);combat.enemyStaggerTimer=Math.max(0,combat.enemyStaggerTimer-dt);combat.invulnerable=Math.max(0,(combat.invulnerable||0)-dt);combat.guardTimer=Math.max(0,combat.guardTimer-dt);combat.comboTimer=Math.max(0,combat.comboTimer-dt);combat.counterWindow=Math.max(0,(combat.counterWindow||0)-dt);if(!combat.comboTimer)combat.combo=0;
    if(combat.enemy.id==='boss'){const phase=bossPhase(combat.enemy);if(phase>combat.bossPhase){combat.bossPhase=phase;combat.enemy.phase=phase;combat.enemyCooldown=.9;combat.log=phase===2?'THE WARDEN AWAKENS · PHASE II · CINDERFALL':'THE WARDEN UNBOUND · PHASE III · ASHEN TEMPEST';world.setBossEnraged(true);world.shake(.5);world.hitAt(combat.object.x+.5,combat.object.y+.5,'#ff8b45');world.damageText(combat.object.x+.5,combat.object.y+.5,phase===2?'PHASE II':'PHASE III','#ffbd72');updateCombatText();}}
   if(combat.telegraph>0){combat.telegraph-=dt;if(combat.telegraph<=0){if(combat.invulnerable>0){combat.log='PERFECT DODGE · COUNTER WINDOW OPEN';combat.counterWindow=1.2;combat.enemyCooldown=.75;combat.enemy.turns++;updateCombatText();}else enemyTurn();}}
-  else if(combat.staggerTimer>0)combat.staggerTimer-=dt;
   else if(combat.enemyCooldown>0)combat.enemyCooldown-=dt;
   else if(Math.hypot(combat.object.x+.5-player.x,combat.object.y+.5-player.y)<2.7){combat.telegraph=.72;combat.log=combat.enemy.id==='boss'?'The godlike foe draws back for a devastating strike!':combat.enemy.name+' telegraphs an incoming attack!';world.animateObject(combat.object);updateCombatText();}
   else combat.enemyCooldown=.25;
