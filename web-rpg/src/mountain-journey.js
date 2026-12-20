@@ -56,7 +56,7 @@ export function createMountainJourney({scene}={}){
     positions.push(x,y,z);uv.push(ix/nx*8,iz/nz*12);
     if(ix<nx&&iz<nz){const a=iz*(nx+1)+ix,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c);}
   }
-  terrainGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));terrainGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));terrainGeo.setIndex(indices);terrainGeo.computeVertexNormals();add(terrainGeo,terrainMat).name='procedural-karst-valley-floor';
+  terrainGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));terrainGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));terrainGeo.setIndex(indices);terrainGeo.computeVertexNormals();const terrainMesh=add(terrainGeo,terrainMat);terrainMesh.name='procedural-karst-valley-floor';terrainMesh.castShadow=false;
   const mountainGroup=new THREE.Group();mountainGroup.name='karst-limestone-spires';root.add(mountainGroup);
   const rand=seeded(20261220);
   for(let i=0;i<38;i++){
@@ -76,12 +76,12 @@ export function createMountainJourney({scene}={}){
     dummy.position.set(x+lean*.35,h*.5,z);dummy.scale.set(1,h/5.6,1);dummy.rotation.set(0,rand()*Math.PI*2,lean*.08);dummy.updateMatrix();trunks.setMatrixAt(ti++,dummy.matrix);
     for(let tier=0;tier<3;tier++){dummy.position.set(x+lean*(.3+tier*.2),h*(.62+tier*.13),z);dummy.scale.set(1.1-tier*.15,.82,1.05-tier*.14);dummy.rotation.set(0,rand()*6.28,lean*.04);dummy.updateMatrix();canopyA.setMatrixAt(ci,dummy.matrix);dummy.position.y-=.38;dummy.scale.multiplyScalar(.78);dummy.updateMatrix();canopyB.setMatrixAt(ci,dummy.matrix);ci++;}
   }
-  for(const inst of [trunks,canopyA,canopyB]){inst.castShadow=true;inst.receiveShadow=true;forest.add(inst);}
+  trunks.castShadow=true;trunks.receiveShadow=true;canopyA.castShadow=false;canopyA.receiveShadow=false;canopyB.castShadow=false;canopyB.receiveShadow=false;forest.add(trunks,canopyA,canopyB);
   const trail=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-.15,9),new THREE.Vector3(-3,-.1,-18),new THREE.Vector3(4,-.1,-42),new THREE.Vector3(-2,-.1,-68),new THREE.Vector3(3,-.1,-92),new THREE.Vector3(0,-.1,-119)]);
-  const path=add(new THREE.TubeGeometry(trail,160,.16,7,false),new THREE.MeshBasicMaterial({color:'#c69b61',transparent:true,opacity:.42}),root);path.name='ancient-mountain-way';
+  const path=add(new THREE.TubeGeometry(trail,160,.16,7,false),new THREE.MeshBasicMaterial({color:'#c69b61',transparent:true,opacity:.42}),root);path.name='ancient-mountain-way';path.castShadow=false;path.receiveShadow=false;
   const pathStoneGeo=new THREE.BoxGeometry(1.35,.18,1.7),pathStones=new THREE.InstancedMesh(pathStoneGeo,mats.jade,190);ownedGeometry.push(pathStoneGeo);let si=0;
   for(let i=0;i<190;i++){const p=trail.getPoint(i/189);dummy.position.set(p.x+(rand()-.5)*1.8,-.08,p.z);dummy.scale.set(.7+rand()*.9,.6,.7+rand()*.8);dummy.rotation.set(0,(rand()-.5)*.28,0);dummy.updateMatrix();pathStones.setMatrixAt(si++,dummy.matrix);}
-  pathStones.receiveShadow=true;root.add(pathStones);
+  pathStones.receiveShadow=true;pathStones.castShadow=false;root.add(pathStones);
   const clouds=new THREE.Group();clouds.name='billowing-valley-clouds';root.add(clouds);
   const cloudGeo=new THREE.SphereGeometry(1,14,10);ownedGeometry.push(cloudGeo);
   const cloudMat=new THREE.MeshStandardMaterial({color:'#dce8e9',roughness:1,transparent:true,opacity:.66,depthWrite:false});ownedMaterial.push(cloudMat);
@@ -90,7 +90,7 @@ export function createMountainJourney({scene}={}){
   for(let i=0;i<74;i++){dummy.position.set((rand()-.5)*112,7+rand()*13,-rand()*190+12);dummy.scale.set(2.5+rand()*5,.8+rand()*1.8,2.3+rand()*4);dummy.rotation.set(0,rand()*6.28,0);dummy.updateMatrix();cloudInst.setMatrixAt(i,dummy.matrix);}
   cloudInst.instanceMatrix.needsUpdate=true;cloudInst.castShadow=false;clouds.add(cloudInst);
   const mistMat=new THREE.MeshBasicMaterial({color:'#b5cbd0',transparent:true,opacity:.105,depthWrite:false,side:THREE.DoubleSide});ownedMaterial.push(mistMat);
-  const mists=[];for(let i=0;i<13;i++){const m=add(new THREE.PlaneGeometry(62,9+(i%3)*3),mistMat,root);m.position.set((i%2?1:-1)*(13+(i%4)*3),2+(i%5)*1.4,12-i*14);m.rotation.y=(i%2?.18:-.18);m.rotation.x=-.04;mists.push(m);}
+  const mists=[];for(let i=0;i<13;i++){const m=add(new THREE.PlaneGeometry(62,9+(i%3)*3),mistMat,root);m.position.set((i%2?1:-1)*(13+(i%4)*3),2+(i%5)*1.4,12-i*14);m.rotation.y=(i%2?.18:-.18);m.rotation.x=-.04;m.castShadow=false;m.receiveShadow=false;mists.push(m);}
   const summit=new THREE.Group();summit.name='mountain-cloud-arena';summit.position.set(0,-.35,-122);root.add(summit);
   const disc=add(new THREE.CylinderGeometry(17,13,3.8,48,3),mats.limestone,summit);disc.position.y=-1.9;
   const top=add(new THREE.CylinderGeometry(16.5,16.5,.42,64),mats.jade,summit);top.position.y=.15;
