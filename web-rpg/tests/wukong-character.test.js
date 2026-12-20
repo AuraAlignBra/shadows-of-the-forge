@@ -7,7 +7,7 @@ import { createCharacterAnimController, ANIM_STATES } from '../src/anim-controll
 
 test('Wukong fallback builds a detailed articulated hero with the supplied design language', () => {
   const model = createWukongCharacter();
-  assert.equal(model.name, 'sun-wukong-articulated-blockout');
+  assert.equal(model.name, 'sun-wukong-hero-rig');
   assert.equal(model.userData.character, 'sun-wukong');
   assert.equal(model.userData.arms.length, 2);
   assert.equal(model.userData.legs.length, 2);
@@ -15,6 +15,12 @@ test('Wukong fallback builds a detailed articulated hero with the supplied desig
   assert.ok(model.getObjectByName('crimson-sash'));
   assert.ok(model.getObjectByName('curved-monkey-tail'));
   assert.ok(model.getObjectByName('dragon-buckle'));
+  assert.ok(model.getObjectByName('overlapping-chest-scale'));
+  assert.ok(model.getObjectByName('chest-sun-emblem'));
+  assert.ok(model.getObjectByName('circlet-jade-seal'));
+  assert.ok(model.getObjectByName('wind-swept-crimson-sash'));
+  assert.ok(model.getObjectByName('monkey-toe'));
+  assert.ok(model.getObjectByName('shoulder-fur-plume'));
   let meshes = 0;
   model.traverse((object) => { if (object.isMesh) meshes += 1; });
   assert.ok(meshes >= 65, `expected detailed model, found ${meshes} meshes`);
