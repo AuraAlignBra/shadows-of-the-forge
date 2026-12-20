@@ -67,7 +67,7 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
   const trees = new THREE.Group();
   trees.name = 'ancient-chinese-pine-forest';
   root.add(trees);
-  for (let i = 0; i < 76; i++) {
+  for (let i = 0; i < 22; i++) {
     const side = i % 2 ? -1 : 1;
     const z = -10 - (i % 26) * 3.15;
     const x = side * (10 + (i % 5) * 2.1);
@@ -75,18 +75,21 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
     const trunk = add(new THREE.CylinderGeometry(.12, .34, height, 7), bark, trees);
     trunk.position.set(x, height / 2 - 1, z);
     trunk.rotation.z = side * (.08 + (i % 3) * .035);
-    for (let tier = 0; tier < 4; tier++) {
+    for (let tier = 0; tier < 3; tier++) {
       const y = height * (.38 + tier * .17);
       const spread = (1.9 - tier * .29) * (i % 3 === 0 ? 1.12 : 1);
-      for (let branch = 0; branch < 5; branch++) {
-        const a = branch * Math.PI * 2 / 5 + tier * .48;
+      for (let branch = 0; branch < 4; branch++) {
+        const a = branch * Math.PI * 2 / 4 + tier * .48;
         const limb = add(new THREE.CylinderGeometry(.025, .075, spread * 1.25, 5), bark, trees);
         limb.position.set(x + Math.cos(a) * spread * .36, y - .16, z + Math.sin(a) * spread * .36);
         limb.rotation.z = Math.PI / 2 - a;
         limb.rotation.x = a * .16;
+        limb.castShadow = false;
         const canopy = add(new THREE.SphereGeometry(1, 7, 5), tier % 2 ? pineDark : pineLight, trees);
         canopy.scale.set(spread * .66, .24 + tier * .018, spread * .42);
         canopy.position.set(x + Math.cos(a) * spread * .66, y + .02, z + Math.sin(a) * spread * .66);
+        canopy.castShadow = false;
+        canopy.receiveShadow = false;
       }
     }
   }
@@ -102,6 +105,8 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
     const puff = add(new THREE.SphereGeometry(1, 10, 7), i % 3 ? cloudMat : cloudShade, cloudSea);
     puff.position.set(x, y, z);
     puff.scale.set(5 + (i % 3), 1.1 + (i % 2) * .6, 4 + (i % 4));
+    puff.castShadow = false;
+    puff.receiveShadow = false;
   }
 
   // Cloud arena: floating stone island wrapped in rolling cloud banks and a gold boundary.
@@ -135,6 +140,8 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
     const puff = add(new THREE.SphereGeometry(1, 10, 7), i % 4 ? cloudMat : cloudShade, platform);
     puff.position.set(Math.cos(a) * (17.3 + (i % 3) * .7), -1.1 + Math.sin(i * 1.3) * .5, Math.sin(a) * (17.3 + (i % 3) * .7));
     puff.scale.set(3.2 + (i % 3), 1.1, 2.6 + (i % 4));
+    puff.castShadow = false;
+    puff.receiveShadow = false;
   }
   const altar = add(new THREE.CylinderGeometry(2.8, 3.6, .75, 16), standard('#262b2c', .55, .4), platform);
   altar.position.set(0, .72, -4.4);
