@@ -28,7 +28,7 @@ function resetJourney(){
  map='town';quest='none';sideQuest='none';hasKey=false;wardenDead=false;
  for(const list of Object.values(OBJECTS))for(const o of list){delete o.dead;delete o.opened;}
  near=null;dialog=null;dialogId=null;dialogIndex=0;dialogTyped=0;dialogChoice=false;combat=null;
- message='';messageTime=0;victoryReward='';menuTab='items';saveClock=0;facing=0;move={x:0,y:0};keys={};promptText='';
+ message='';messageTime=0;victoryReward='';menuTab='items';saveClock=0;facing=0;directionalInput.clear();move={x:0,y:0};keys={};promptText='';
  soundMuted=false;reducedMotion=false;setMuted(false);world.setReducedMotion(false);world.setCombatTarget(null);world.setBossEnraged(false);
  tutorialDone=false;tutorialStep=0;tutorialActive=true;tutorialReady=false;tutorialOrigin={x:player.x,y:player.y};loreFound=[];state=STATES.EXPLORE;
  refreshMap();renderHud();persist();tone(440,.18);renderOverlay();
@@ -241,7 +241,7 @@ window.addEventListener('keydown',e=>{keys[e.key]=true;syncKeyboardPressed();if(
 window.addEventListener('keyup',e=>{keys[e.key]=false;syncKeyboardPressed();});
 function setDirectionPressed(dir,pressed){const button=document.querySelector('[data-dir="'+dir+'"]');if(button)button.classList.toggle('is-pressed',pressed);}
 function syncKeyboardPressed(){setDirectionPressed('up',!!(keys.ArrowUp||keys.w));setDirectionPressed('down',!!(keys.ArrowDown||keys.s));setDirectionPressed('left',!!(keys.ArrowLeft||keys.a));setDirectionPressed('right',!!(keys.ArrowRight||keys.d));}
-document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const stop=e=>{directionalInput.release(e.pointerId);move=directionalInput.value();b.classList.toggle('is-pressed',move.x!==0||move.y!==0);};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);directionalInput.press(dir,e.pointerId);move=directionalInput.value();b.classList.add('is-pressed');});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);});
+document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir,held=new Set();const stop=e=>{held.delete(e.pointerId);directionalInput.release(e.pointerId);move=directionalInput.value();b.classList.toggle('is-pressed',held.size>0);};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(e.pointerId);directionalInput.press(dir,e.pointerId);move=directionalInput.value();b.classList.add('is-pressed');});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);});
 window.addEventListener('blur',()=>{keys={};directionalInput.clear();move={x:0,y:0};document.querySelectorAll('.is-pressed').forEach(b=>b.classList.remove('is-pressed'));});
 document.querySelectorAll('[data-act]').forEach(b=>{const stop=()=>b.classList.remove('is-pressed');b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('is-pressed');if(b.dataset.act==='interact')interact();else toggleMenu();});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){world.stop();keys={};directionalInput.clear();move={x:0,y:0};}else{last=performance.now();world.start(frame);}});window.addEventListener('pagehide',()=>world.stop());window.addEventListener('pageshow',()=>{last=performance.now();world.start(frame);});
