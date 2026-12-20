@@ -13,6 +13,9 @@ export function normalizeCharacterModel(root, targetHeight = 2.0, yawOffset = 0)
 
   const wrapper = new THREE.Group();
   wrapper.name = `${root.name || 'character'}-normalized`;
+  if (typeof root.userData?.fallbackAction === 'function') {
+    wrapper.userData.fallbackAction = (...args) => root.userData.fallbackAction(...args);
+  }
   root.scale.multiplyScalar(scale);
   root.rotation.y += yawOffset;
   wrapper.add(root);
