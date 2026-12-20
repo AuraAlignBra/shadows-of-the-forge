@@ -305,7 +305,7 @@ export function createWukongCharacter() {
     if (state !== '__tick') {
       motionState = state;
       motionClock = 0;
-      return;
+      return motionState;
     }
     motionElapsed += dt;
     motionClock += dt;
@@ -382,6 +382,7 @@ export function createWukongCharacter() {
         motionClock = 0;
       }
     });
+    return motionState;
   };
 
   root.traverse((object) => {
