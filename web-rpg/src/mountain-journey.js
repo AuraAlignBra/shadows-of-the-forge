@@ -54,7 +54,7 @@ export function createMountainJourney({scene}={}){
     const edge=Math.pow(Math.abs(x)/(width*.5),2.2),ridge=Math.sin(z*.075+x*.035)*.55+Math.cos(z*.12-x*.08)*.24;
     const y=-.72+ridge*.32+edge*1.15+Math.sin(x*.23+z*.19)*.07;
     positions.push(x,y,z);uv.push(ix/nx*8,iz/nz*12);
-    if(ix<nx&&iz<nz){const a=iz*(nx+1)+ix,b=a+1,c=a+nx+1,d=c+1;indices.push(a,c,b,b,c,d);}
+    if(ix<nx&&iz<nz){const a=iz*(nx+1)+ix,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c);}
   }
   terrainGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));terrainGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));terrainGeo.setIndex(indices);terrainGeo.computeVertexNormals();add(terrainGeo,terrainMat).name='procedural-karst-valley-floor';
   const mountainGroup=new THREE.Group();mountainGroup.name='karst-limestone-spires';root.add(mountainGroup);
