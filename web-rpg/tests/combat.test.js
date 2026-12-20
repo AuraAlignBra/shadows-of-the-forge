@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeEnemy, playerAttack, playerHeavyAttack, playerMend, enemyAttack, resolveParry } from '../src/systems/combat.js';
+import { makeEnemy, playerAttack, playerHeavyAttack, playerMend, enemyAttack, resolveParry, tickEnemyStagger } from '../src/systems/combat.js';
 import { ENEMIES, ITEMS } from '../src/data/content.js';
 
 test('player basic attack applies defence and can critically strike', () => {
@@ -203,4 +203,26 @@ test('Warden phase three accelerates crushing attacks to every second turn',()=>
  const oldRandom=Math.random;Math.random=()=>0;
  try{const boss=makeEnemy('boss');boss.hp=40;const p={hp:200,def:0,mp:0};enemyAttack(p,boss);assert.equal(boss.lastHeavy,false);enemyAttack(p,boss);assert.equal(boss.lastHeavy,true);assert.equal(boss.phase,3);}
  finally{Math.random=oldRandom;}
+});
+
+
+test('enemy stagger recovery ticks once, pauses AI until expiry, and clamps at zero', () => {
+  const combat = { enemyStaggerTimer: 1.35 };
+  assert.equal(tickEnemyStagger(combat, .4), true);
+  assert.ok(Math.abs(combat.enemyStaggerTimer - .95) < 1e-9);
+  assert.equal(tickEnemyStagger(combat, .94), true);
+  assert.ok(Math.abs(combat.enemyStaggerTimer - .01) < 1e-9);
+  assert.equal(tickEnemyStagger(combat, .02), false);
+  assert.equal(combat.enemyStaggerTimer, 0);
+  assert.equal(tickEnemyStagger(combat, .5), false);
+  assert.equal(combat.enemyStaggerTimer, 0);
+});
+
+test('enemy stagger recovery treats invalid or negative frame deltas as zero', () => {
+  const combat = { enemyStaggerTimer: .75 };
+  assert.equal(tickEnemyStagger(combat, -1), true);
+  assert.equal(combat.enemyStaggerTimer, .75);
+  assert.equal(tickEnemyStagger(combat, Number.NaN), true);
+  assert.equal(combat.enemyStaggerTimer, .75);
+  assert.equal(tickEnemyStagger(null, .1), false);
 });
