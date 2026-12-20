@@ -54,8 +54,21 @@ const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLig
 floor.visible=false;arena.visible=false;altar.visible=false;ring.visible=false;
 mythicFlight.setCharacterModel('wukong',heroFallback);
 let activeHeroAnim=createCharacterAnimController(heroFallback,[]),activeBossAnim=null;
-loadCharacterAsset('wukong',createWukongCharacter).then(asset=>{if(!asset||asset.source!=='glb')return;hero.remove(heroFallback);asset.group.add(staff);staff.position.set(.34,.78,.12);mythicFlight.setCharacterModel('wukong',asset.group);activeHeroAnim?.dispose?.();let pose='idle',poseTime=0,poseClock=0;const poseDriver=(state,dt=0)=>{if(state!=='__tick'){pose=state;poseTime=({attack:.42,dodge:.34,slam:.72,hit:.24})[state]||0;return pose;}poseClock+=dt;if(poseTime>0){poseTime=Math.max(0,poseTime-dt);if(!poseTime)pose='idle';}const run=pose==='run';asset.group.position.y=(run?Math.abs(Math.sin(poseClock*12))*.075:Math.sin(poseClock*2.1)*.012);asset.group.rotation.z=pose==='dodge'?-.24:pose==='attack'||pose==='slam'?.16:run?Math.sin(poseClock*12)*.025:0;asset.group.rotation.x=pose==='hit'?.12:0;return poseTime===0?ANIM_STATES.IDLE:pose;};activeHeroAnim=createCharacterAnimController(asset.group,[],poseDriver);}).catch(error=>console.warn('[SHADOWS] Wukong asset load failed',error));
-loadCharacterAsset('cinderWarden',()=>warrior(true)).then(asset=>{if(asset.source!=='glb')return;const previous=waitingGod.children[0];if(previous)waitingGod.remove(previous);waitingGod.add(asset.group);if(boss&&!boss.dead){whiteClad?.dispose();jinchi?.dispose();whiteClad=new WhiteCladBoss(waitingGod);jinchi=new ElderJinchiBoss(waitingGod);}}).catch(error=>console.warn('[SHADOWS] boss asset load failed',error));
+const buildNumber=import.meta.env.VITE_BUILD_NUMBER||'LOCAL';
+const buildTimestamp=import.meta.env.VITE_BUILD_TIMESTAMP||new Date().toISOString();
+const modelDebug=document.createElement('aside');
+modelDebug.id='shadows-build-debug';
+modelDebug.setAttribute('role','status');
+modelDebug.setAttribute('aria-live','polite');
+modelDebug.innerHTML='<b>SHADOWS BUILD #'+buildNumber+'</b><small>'+buildTimestamp+'</small><div id="debug-wukong">WUKONG: WAITING</div><div id="debug-boss">BOSS: WAITING</div><pre id="debug-error" hidden></pre>';
+$('game').appendChild(modelDebug);
+const setModelDebug=({slot,state,path,error})=>{
+ const line=document.getElementById(slot==='wukong'?'debug-wukong':'debug-boss');
+ if(line)line.textContent=(slot==='wukong'?'WUKONG: ':'BOSS: ')+(state==='LOADED'?'LOADED: '+path:state==='ERROR/FALLBACK'?'ERROR/FALLBACK: '+path:'LOADING: '+path);
+ if(error){const detail=document.getElementById('debug-error');detail.hidden=false;detail.textContent=slot+' '+path+'\n'+error;console.error('[SHADOWS MODEL DEBUG]',slot,path,error);}
+};
+loadCharacterAsset('wukong',createWukongCharacter,null,setModelDebug).then(asset=>{if(!asset||asset.source!=='glb')return;hero.remove(heroFallback);asset.group.add(staff);staff.position.set(.34,.78,.12);mythicFlight.setCharacterModel('wukong',asset.group);activeHeroAnim?.dispose?.();let pose='idle',poseTime=0,poseClock=0;const poseDriver=(state,dt=0)=>{if(state!=='__tick'){pose=state;poseTime=({attack:.42,dodge:.34,slam:.72,hit:.24})[state]||0;return pose;}poseClock+=dt;if(poseTime>0){poseTime=Math.max(0,poseTime-dt);if(!poseTime)pose='idle';}const run=pose==='run';asset.group.position.y=(run?Math.abs(Math.sin(poseClock*12))*.075:Math.sin(poseClock*2.1)*.012);asset.group.rotation.z=pose==='dodge'?-.24:pose==='attack'||pose==='slam'?.16:run?Math.sin(poseClock*12)*.025:0;asset.group.rotation.x=pose==='hit'?.12:0;return poseTime===0?ANIM_STATES.IDLE:pose;};activeHeroAnim=createCharacterAnimController(asset.group,[],poseDriver);}).catch(error=>{setModelDebug({slot:'wukong',state:'ERROR/FALLBACK',path:'./models/wukong.gltf',error:error?.message||String(error)});console.error('[SHADOWS] Wukong asset load failed',error);});
+loadCharacterAsset('cinderWarden',()=>warrior(true),null,setModelDebug).then(asset=>{if(asset.source!=='glb')return;const previous=waitingGod.children[0];if(previous)waitingGod.remove(previous);waitingGod.add(asset.group);if(boss&&!boss.dead){whiteClad?.dispose();jinchi?.dispose();whiteClad=new WhiteCladBoss(waitingGod);jinchi=new ElderJinchiBoss(waitingGod);}}).catch(error=>{setModelDebug({slot:'cinderWarden',state:'ERROR/FALLBACK',path:'./models/cinder-warden.gltf',error:error?.message||String(error)});console.error('[SHADOWS] boss asset load failed',error);});
 const cleanupAnimDebug=attachAnimDebugHook(()=>({
   hero:{anim:activeHeroAnim,animations:[]},
   boss:{anim:activeBossAnim,animations:[]},
