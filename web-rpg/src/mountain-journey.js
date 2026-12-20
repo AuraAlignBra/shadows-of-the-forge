@@ -104,7 +104,7 @@ export function createMountainJourney({scene}={}){
   const orbs=[];const encounters=MOUNTAIN_ENCOUNTERS;let nextEncounter=0,disposed=false;
   function dropEssence(position,value=1){for(let i=0;i<value;i++){const group=new THREE.Group();group.name='essence-pickup';const orb=new THREE.Mesh(orbGeo,orbMat);group.add(orb);const halo=new THREE.Mesh(orbRingGeo,orbRingMat);halo.rotation.x=Math.PI/2;group.add(halo);group.position.copy(position);group.position.x+=(i-(value-1)/2)*.7;group.position.y=.95;orbGroup.add(group);orbs.push({group,phase:rand()*6.28,value:1,alive:true});}}
   return{
-    root,encounters,orbGroup,
+    root,encounters,orbGroup,materials:mats,
     checkEncounter(position){if(nextEncounter>=encounters.length)return null;const e=findMountainEncounter(position,nextEncounter);return e?{...e,index:nextEncounter}:null;},
     completeEncounter(){if(nextEncounter<encounters.length)nextEncounter++;return nextEncounter>=encounters.length;},
     getEncounterIndex(){return nextEncounter;},hasMoreEncounters(){return nextEncounter<encounters.length;},
