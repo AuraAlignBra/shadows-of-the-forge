@@ -107,7 +107,7 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
   // Cloud arena: floating stone island wrapped in rolling cloud banks and a gold boundary.
   const platform = new THREE.Group();
   platform.name = 'floating-cloud-arena';
-  platform.position.set(0, -1.2, -11);
+  platform.position.set(0, -.45, -11);
   root.add(platform);
   const island = add(new THREE.CylinderGeometry(19, 12.5, 5.2, 48, 4), rock, platform);
   island.position.y = -2.5;
@@ -188,7 +188,7 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
     new THREE.Vector3(-5, 13, 9),
     new THREE.Vector3(6, 11, -8),
     new THREE.Vector3(-4, 7, -18),
-    new THREE.Vector3(0, 1.1, -8)
+    new THREE.Vector3(0, 2.4, 5)
   ]);
   const point = new THREE.Vector3(), tangent = new THREE.Vector3(), lookTarget = new THREE.Vector3();
   let started = false, landed = false, disposed = false, flightElapsed = 0, heroVisual = null;
@@ -223,7 +223,7 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
       curve.getTangentAt(p, tangent).normalize();
       hero.position.copy(point);
       hero.lookAt(point.clone().add(tangent));
-      rideCloud.position.copy(point).add(new THREE.Vector3(0, -1.15 + Math.sin(elapsed * 4) * .09, 0));
+      rideCloud.position.copy(point).add(new THREE.Vector3(0, -.35 + Math.sin(elapsed * 4) * .07, 0));
       rideCloud.rotation.y = Math.atan2(tangent.x, tangent.z);
       rideCloud.rotation.z = Math.sin(elapsed * 2.1) * .035;
       lookTarget.copy(point).addScaledVector(tangent, 12);
