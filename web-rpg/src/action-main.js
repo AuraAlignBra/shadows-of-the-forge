@@ -28,7 +28,7 @@ const watcher=new THREE.Group();scene.add(watcher);watcher.position.set(0,42,-72
 for(let i=0;i<6;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.22,.8,8),ember);flame.position.set(Math.cos(i*Math.PI/3)*1.7,1.35,-11+Math.sin(i*Math.PI/3)*1.7);flame.visible=false;scene.add(flame);}
 function celestialGod(){
  const root=new THREE.Group();root.name='boss';
- const obsidian=mat('#171d27',.34,.62),bronze=mat('#b98a48',.28,.86),robe=mat('#492b2c',.84,.05),fire=new THREE.MeshStandardMaterial({color:'#ff8a35',emissive:'#e34b16',emissiveIntensity:1.5,roughness:.28});
+ const obsidian=mat('#171d27',.34,.62),bronze=mountainJourney.materials.bronze,robe=mat('#492b2c',.84,.05),fire=new THREE.MeshStandardMaterial({color:'#ff8a35',emissive:'#e34b16',emissiveIntensity:1.5,roughness:.28});
  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.72,1.35,8,16),obsidian);body.position.y=1.95;root.add(body);
  const chest=new THREE.Mesh(new THREE.BoxGeometry(1.18,.82,.42),bronze);chest.position.set(0,2.35,.53);root.add(chest);
  const robeMesh=new THREE.Mesh(new THREE.ConeGeometry(1.02,1.55,12),robe);robeMesh.position.y=.9;root.add(robeMesh);
