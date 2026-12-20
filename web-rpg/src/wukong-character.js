@@ -317,10 +317,12 @@ export function createWukongCharacter() {
     const wave = Math.sin(motionElapsed * (run ? 10.5 : 2.1));
     const dodgePulse = dodge ? Math.sin(Math.min(1, motionClock / .42) * Math.PI) : 0;
     const slamPulse = slam ? Math.sin(Math.min(1, motionClock / .9) * Math.PI) : 0;
+    const hitPulse = hit ? Math.max(0, 1 - motionClock * 3.2) : 0;
     torso.position.y = 1.12 + (run ? Math.abs(wave) * .035 : dodge ? -.11 * dodgePulse : slam ? .045 * slamPulse : Math.sin(motionElapsed * 2.1) * .012);
+    torso.rotation.x = hit ? -.14 * hitPulse : slam ? -.08 * slamPulse : 0;
     torso.rotation.y = attack ? Math.sin(Math.min(1, motionClock / .48) * Math.PI) * .2 : dodge ? Math.sin(motionClock * Math.PI / .42) * .18 : run ? Math.sin(motionElapsed * 5.25) * .075 : Math.sin(motionElapsed * 1.3) * .012;
     torso.rotation.z = hit ? .1 * Math.max(0, 1 - motionClock * 3.2) : dodge ? .22 * dodgePulse : run ? Math.sin(motionElapsed * 5.25) * .035 : 0;
-    head.rotation.x = attack ? -.08 * Math.sin(Math.min(1, motionClock / .48) * Math.PI) : Math.sin(motionElapsed * 1.6) * .012;
+    head.rotation.x = hit ? .2 * hitPulse : attack ? -.08 * Math.sin(Math.min(1, motionClock / .48) * Math.PI) : Math.sin(motionElapsed * 1.6) * .012;
     head.rotation.z = hit ? -.12 * Math.max(0, 1 - motionClock * 3.2) : Math.sin(motionElapsed * 1.1) * .018;
     const blinkPhase = (motionElapsed + 0.5) % 4.1;
     const blink = Math.max(0, 1 - Math.abs(blinkPhase - .08) / .08);
@@ -334,7 +336,7 @@ export function createWukongCharacter() {
     legs.forEach((leg, index) => {
       const gait = motionElapsed * 10.5 + index * Math.PI;
       leg.rotation.x = run ? Math.sin(gait) * .48 : dodge ? -.35 * dodgePulse : 0;
-      knees[index].rotation.x = run ? Math.max(0, -Math.sin(gait)) * .72 : dodge ? .62 * dodgePulse : slam ? .16 * slamPulse : 0;
+      knees[index].rotation.x = hit ? .28 * hitPulse : run ? Math.max(0, -Math.sin(gait)) * .72 : dodge ? .62 * dodgePulse : slam ? .16 * slamPulse : 0;
     });
     hands.forEach((hand, index) => {
       if (attack && index === 1) {
@@ -374,7 +376,7 @@ export function createWukongCharacter() {
       }
       if (!attack && !slam && !hit && !dodge) { arm.rotation.z = index === 0 ? .035 : -.035; arm.rotation.y = 0; }
       const elbow = elbows[index];
-      elbow.rotation.x = attack && index === 1 ? .58 : slam ? -.35 * slamPulse : dodge ? .52 * dodgePulse : run ? .28 + Math.max(0, Math.sin(motionElapsed * 10.5 + index * Math.PI)) * .35 : .12;
+      elbow.rotation.x = hit ? -.24 * hitPulse : attack && index === 1 ? .58 : slam ? -.35 * slamPulse : dodge ? .52 * dodgePulse : run ? .28 + Math.max(0, Math.sin(motionElapsed * 10.5 + index * Math.PI)) * .35 : .12;
       if (motionClock > (slam ? 1.05 : attack ? .62 : dodge ? .48 : hit ? .42 : .42)) {
         motionState = 'idle';
         motionClock = 0;
