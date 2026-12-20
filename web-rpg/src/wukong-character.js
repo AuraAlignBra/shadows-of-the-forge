@@ -47,7 +47,7 @@ export function createWukongCharacter() {
   pelvis.name = 'wukong-pelvis';
   pelvis.position.y = .91;
   root.add(pelvis);
-  part(pelvis, new THREE.CylinderGeometry(.205, .22, .25, 20), M.armor, [0, 0, 0], [0, 0, 0], [1, 1, .9], 'waist-armor');
+  part(pelvis, new THREE.SphereGeometry(1, 24, 18), M.armor, [0, 0, 0], [0, 0, 0], [.225, .16, .205], 'waist-armor');
   part(pelvis, new THREE.TorusGeometry(.218, .035, 10, 28), M.gold, [0, .08, 0], [Math.PI / 2, 0, 0], [1, 1, .9], 'belt-gold-rim');
   part(pelvis, new THREE.BoxGeometry(.17, .13, .075), M.gold, [0, -.01, .205], [0, 0, 0], [1, 1, .6], 'dragon-buckle');
   sphere(pelvis, M.crimson, [0, -.015, .248], [.035, .035, .018], 'buckle-gem');
@@ -70,8 +70,8 @@ export function createWukongCharacter() {
     leg.name = side < 0 ? 'left-leg' : 'right-leg';
     leg.position.set(side * .125, .82, 0);
     root.add(leg);
-    part(leg, new THREE.CylinderGeometry(.085, .072, .29, 16), M.fur, [0, -.15, 0], [0, 0, 0], [1, 1, .95], 'fur-thigh');
-    part(leg, new THREE.CylinderGeometry(.09, .073, .25, 16), M.armor, [0, -.405, .015], [0, 0, 0], [1, 1, .95], 'greave');
+    part(leg, new THREE.CapsuleGeometry(.079, .17, 5, 12), M.fur, [0, -.15, 0], [0, 0, 0], [1, 1, .95], 'fur-thigh');
+    part(leg, new THREE.CapsuleGeometry(.081, .16, 5, 12), M.armor, [0, -.405, .015], [0, 0, 0], [1, 1, .95], 'greave');
     part(leg, new THREE.CylinderGeometry(.094, .09, .045, 16), M.gold, [0, -.29, .015], [0, 0, 0], [1, 1, .95], 'greave-upper-rim');
     part(leg, new THREE.CylinderGeometry(.078, .085, .04, 16), M.gold, [0, -.52, .015], [0, 0, 0], [1, 1, .95], 'greave-lower-rim');
     sphere(leg, M.skin, [0, -.585, .065], [.095, .055, .145], 'bare-monkey-foot');
@@ -90,8 +90,8 @@ export function createWukongCharacter() {
   torso.name = 'wukong-torso';
   torso.position.y = 1.12;
   root.add(torso);
-  part(torso, new THREE.CylinderGeometry(.19, .235, .48, 20), M.fur, [0, .015, 0], [0, 0, 0], [1, 1, .92], 'torso-fur');
-  part(torso, new THREE.CylinderGeometry(.225, .205, .43, 20), M.armor, [0, .025, .025], [0, 0, 0], [1, 1, .94], 'black-bronze-cuirass');
+  part(torso, new THREE.SphereGeometry(1, 24, 18), M.fur, [0, .015, 0], [0, 0, 0], [.225, .275, .205], 'torso-fur');
+  part(torso, new THREE.SphereGeometry(1, 24, 18), M.armor, [0, .025, .025], [0, 0, 0], [.232, .245, .207], 'black-bronze-cuirass');
   part(torso, new THREE.TorusGeometry(.218, .035, 10, 28), M.gold, [0, .225, .025], [Math.PI / 2, 0, 0], [1, 1, .9], 'neck-gorget');
   part(torso, new THREE.BoxGeometry(.12, .36, .035), M.crimson, [0, -.19, .205], [.08, 0, -.08], [1, 1, 1], 'crimson-sash');
   for (const side of [-1, 1]) {
@@ -173,8 +173,8 @@ export function createWukongCharacter() {
       part(pauldron, new THREE.BoxGeometry(.19 - tier * .025, .045, .16 - tier * .02), tier === 1 ? M.goldDark : M.armorEdge,
         [side * .015, -.045 - tier * .035, .025], [0, 0, -side * .12], [1, 1, 1], 'pauldron-scale');
     }
-    part(arm, new THREE.CylinderGeometry(.07, .06, .27, 14), M.fur, [side * .025, -.205, .015], [.12, 0, -side * .08], [1, 1, 1], 'upper-arm');
-    part(arm, new THREE.CylinderGeometry(.075, .062, .205, 14), M.armor, [side * .035, -.435, .055], [.22, 0, -side * .05], [1, 1, 1], 'forearm-bracer');
+    part(arm, new THREE.CapsuleGeometry(.065, .16, 5, 12), M.fur, [side * .025, -.205, .015], [.12, 0, -side * .08], [1, 1, 1], 'upper-arm');
+    part(arm, new THREE.CapsuleGeometry(.069, .115, 5, 12), M.armor, [side * .035, -.435, .055], [.22, 0, -side * .05], [1, 1, 1], 'forearm-bracer');
     part(arm, new THREE.CylinderGeometry(.079, .074, .045, 16), M.gold, [side * .035, -.34, .055], [.22, 0, -side * .05], [1, 1, 1], 'bracer-rim');
     sphere(arm, M.skin, [side * .04, -.56, .095], [.065, .07, .065], 'hand');
     for (let finger = 0; finger < 4; finger++) {
