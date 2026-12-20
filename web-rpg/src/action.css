@@ -25,3 +25,9 @@
 #journey-hud span:last-child{color:#c9a46c;font-size:8px}
 #actions [data-action=upgrade]{border-color:#dfc17e;color:#ffe4a7;background:linear-gradient(145deg,#544128,#211b17)}
 @media(max-width:900px){#journey-hud{top:80px;right:12px;min-width:112px;padding:7px 9px;font-size:8px}#journey-hud b{font-size:12px}}
+
+#journey-end{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(111,66,36,.86),rgba(5,8,11,.96) 72%);color:#f4e5c8}
+#journey-end small{font:9px ui-monospace,monospace;letter-spacing:.28em;color:#d7a963}
+#journey-end h2{font:clamp(30px,6vw,62px) Georgia,serif;letter-spacing:.14em;margin:0;text-shadow:0 5px 28px #000}
+#journey-end p{max-width:440px;color:#d7c3a4;font:12px/1.7 ui-monospace,monospace}
+#journey-end button{border-radius:2px;padding:14px 24px;background:#4b3220;border-color:#e2b96f;letter-spacing:.18em}
