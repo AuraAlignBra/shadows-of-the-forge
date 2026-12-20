@@ -80,9 +80,9 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   assert.ok(normalized.userData.elbows[1].rotation.x < 0, 'hit reaction should pull the elbows inward');
   for (let frame = 0; frame < 12; frame++) controller.update(.04);
   assert.equal(controller.current, ANIM_STATES.IDLE, 'completed fallback hit reaction should return controller to idle');
-  model.userData.fallbackAction('guard');
-  for (let frame = 0; frame < 18; frame++) model.userData.fallbackAction('__tick', .04);
-  assert.equal(model.userData.fallbackAction('__tick', .04), 'guard', 'held guard pose must not auto-expire');
+  normalized.userData.fallbackAction('guard');
+  for (let frame = 0; frame < 18; frame++) normalized.userData.fallbackAction('__tick', .04);
+  assert.equal(normalized.userData.fallbackAction('__tick', .04), 'guard', 'held guard pose must not auto-expire');
   assert.ok(normalized.userData.arms[0].rotation.x < 0, 'guard should hold the left arm in a defensive pose');
   controller.dispose();
 });
