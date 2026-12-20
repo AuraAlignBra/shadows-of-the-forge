@@ -11,7 +11,10 @@ import { createMythicFlightArena } from './mythic-flight-arena.js';
 import { ANIM_STATES, createCharacterAnimController } from './anim-controller.js';
 import { attachAnimDebugHook } from './anim-debug-hook.js';
 import { attachTouchAnimDebugButton } from './touch-anim-debug-button.js';
-const canvas=document.querySelector('#world'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const canvas=document.querySelector('#world');
+if(!canvas) throw new Error('SHADOWS: #world canvas missing from action.html');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setClearColor(0x182b31,1);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#182b31');scene.fog=new THREE.FogExp2('#607b7e',.012);
 const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,600);
@@ -187,7 +190,7 @@ const entranceUI=mountWukongEntranceUI($('game'),{onStart:()=>{
  const chapter=storyManager.getChapter(),deity=DEITY_REGISTRY.find(d=>d.id===chapter.deityId)||DEITY_REGISTRY[0];
  cutsceneFSM.play({id:chapter.cutsceneId,duration:5.8,introDuration:.55,outroDuration:.5,subtitles:[{at:.15,text:deity.name+' · '+deity.tradition+'\n'+deity.teaching}],onTick(progress,time,dt,state){mythicFlight.update(progress,time);const remaining=5.8-time;const fade=state===CUTSCENE_STATES.TRANSITION?Math.min(1,Math.max(0,remaining/.5)):1;if(subtitle.textContent)setSubtitleOverlay(subtitle,{text:subtitle.textContent},fade);}});
 }});
-function resize(){const viewport=window.visualViewport;const w=Math.max(1,Math.round(viewport?.width||document.documentElement.clientWidth||innerWidth));const h=Math.max(1,Math.round(viewport?.height||document.documentElement.clientHeight||innerHeight));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false);canvas.style.width='100%';canvas.style.height='100%';}addEventListener('resize',resize,{passive:true});addEventListener('orientationchange',resize,{passive:true});window.visualViewport?.addEventListener('resize',resize,{passive:true});window.visualViewport?.addEventListener('scroll',resize,{passive:true});resize();
+function resize(){const w=Math.max(1,Math.round(window.innerWidth||document.documentElement.clientWidth||1));const h=Math.max(1,Math.round(window.innerHeight||document.documentElement.clientHeight||1));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false);canvas.style.position='fixed';canvas.style.left='0';canvas.style.top='0';canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.style.display='block';canvas.style.zIndex='0';}addEventListener('resize',resize,{passive:true});addEventListener('orientationchange',()=>requestAnimationFrame(resize),{passive:true});window.visualViewport?.addEventListener('resize',()=>requestAnimationFrame(resize),{passive:true});window.visualViewport?.addEventListener('scroll',resize,{passive:true});resize();
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const rawDt=Math.min(clock.getDelta(),.04);const dt=hitStop>0?0:rawDt;hitStop=Math.max(0,hitStop-rawDt);elapsed+=rawDt;const t=elapsed;
 activeHeroAnim?.update(dt);activeBossAnim?.update(dt);
 if(started){if(phase==='cinematic'){cutsceneFSM.update(rawDt);}
