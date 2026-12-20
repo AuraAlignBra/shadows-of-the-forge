@@ -33,3 +33,5 @@
 #journey-end button{border-radius:2px;padding:14px 24px;background:#4b3220;border-color:#e2b96f;letter-spacing:.18em}
 
 #vitals div:nth-child(2) em{background:linear-gradient(90deg,#2f716f,#9bd5c2)}
+
+#game:not(.is-playing)>#journey-hud{display:none!important}
