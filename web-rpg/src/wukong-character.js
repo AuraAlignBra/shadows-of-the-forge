@@ -5,6 +5,11 @@ const material = (color, roughness = .7, metalness = 0) =>
 const M = {
   fur: material('#705139', .9, .02),
   furLight: material('#94704b', .86, .02),
+  furDark: material('#38271f', .94, 0),
+  jade: material('#315b54', .3, .72),
+  leather: material('#33231f', .88, .02),
+  ivory: material('#e2c99a', .46, .04),
+  goldBright: material('#f0c56d', .22, .9),
   skin: material('#a87959', .72, .02),
   skinDark: material('#694735', .78, .01),
   armor: material('#24252a', .48, .62),
@@ -70,6 +75,12 @@ export function createWukongCharacter() {
     part(leg, new THREE.CylinderGeometry(.094, .09, .045, 16), M.gold, [0, -.29, .015], [0, 0, 0], [1, 1, .95], 'greave-upper-rim');
     part(leg, new THREE.CylinderGeometry(.078, .085, .04, 16), M.gold, [0, -.52, .015], [0, 0, 0], [1, 1, .95], 'greave-lower-rim');
     sphere(leg, M.skin, [0, -.585, .065], [.095, .055, .145], 'bare-monkey-foot');
+    for (let toe = 0; toe < 3; toe++) {
+      sphere(leg, M.skin, [(toe - 1) * .043, -.598, .176], [.027, .025, .055], 'monkey-toe');
+      sphere(leg, M.skinDark, [(toe - 1) * .043, -.601, .219], [.009, .007, .009], 'toe-nail');
+    }
+    part(leg, new THREE.TorusGeometry(.082, .012, 6, 18), M.goldDark,
+      [0, -.545, .075], [Math.PI / 2, 0, 0], [1, .8, .8], 'ankle-greave-rim');
     legs.push(leg);
   }
   root.userData.legs = legs;
@@ -126,6 +137,26 @@ export function createWukongCharacter() {
       [(i - 1) * .065, .245, -.055], [-.5, 0, (i - 1) * -.18], [1, 1, 1], 'crown-tuft');
   }
 
+  // Sculpted simian expression: muzzle cleft, nostrils, mouth, eye glints and cheek whiskers.
+  part(head, new THREE.TorusGeometry(.034, .006, 6, 16), M.skinDark, [0, -.103, .219], [0, 0, 0], [1.35, .5, 1], 'muzzle-cleft');
+  for (const side of [-1, 1]) {
+    sphere(head, M.furDark, [side * .018, -.065, .228], [.008, .006, .004], 'nostril');
+    sphere(head, M.goldBright, [side * .055, .018, .208], [.0045, .0045, .003], 'eye-catchlight');
+    part(head, new THREE.ConeGeometry(.012, .075, 6), M.furLight,
+      [side * .17, -.055, .075], [0, 0, side * -.8], [1, 1, 1], 'cheek-whisker');
+    for (let i = 0; i < 3; i++) {
+      part(head, new THREE.ConeGeometry(.018, .085, 7), i === 1 ? M.furLight : M.fur,
+        [side * (.13 + i * .012), -.025 + i * .035, -.055], [0, 0, side * (.65 + i * .1)], [1, 1, 1], 'temple-fur-spike');
+    }
+    sphere(head, M.crimson, [side * .155, .005, .044], [.012, .012, .012], 'ear-jade-stud');
+  }
+  const mouthCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-.052, -.105, .224), new THREE.Vector3(0, -.119, .231), new THREE.Vector3(.052, -.105, .224),
+  ]);
+  part(head, new THREE.TubeGeometry(mouthCurve, 10, .0045, 6, false), M.skinDark, [0, 0, 0], [0, 0, 0], [1, 1, 1], 'subtle-mouth-line');
+  part(head, new THREE.TorusGeometry(.16, .012, 8, 32), M.goldDark, [0, .055, .005], [Math.PI / 2.1, 0, 0], [1.02, .92, 1], 'circlet-inner-ridge');
+  part(head, new THREE.OctahedronGeometry(.045, 1), M.jade, [0, .055, .181], [0, 0, 0], [1, 1.25, .55], 'circlet-jade-seal');
+
   // Shoulder armour, upper arms, forearm bracers and grasping hands.
   const arms = [];
   for (const side of [-1, 1]) {
@@ -152,6 +183,69 @@ export function createWukongCharacter() {
     }
     arms.push(arm);
   }
+
+  // Hand-fitted scale details, jade inlays and layered fur silhouette.
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 5; col++) {
+      const x = (col - 2) * .066;
+      const y = .145 - row * .105;
+      const plate = part(torso, new THREE.SphereGeometry(.052, 10, 8), row === 1 ? M.goldDark : M.armorEdge,
+        [x, y, .226], [0, 0, (col - 2) * .09], [.92, .72, .24], 'overlapping-chest-scale');
+      plate.rotation.z = (col - 2) * -.06;
+    }
+  }
+  part(torso, new THREE.TorusGeometry(.105, .014, 8, 28), M.goldBright,
+    [0, -.015, .238], [0, 0, 0], [1, .72, .32], 'chest-sun-emblem-rim');
+  part(torso, new THREE.OctahedronGeometry(.067, 1), M.jade,
+    [0, -.015, .245], [0, 0, 0], [1, 1.12, .38], 'chest-sun-emblem');
+  for (const side of [-1, 1]) {
+    // Fur mantle feathers break the cylindrical shoulder silhouette.
+    for (let i = 0; i < 5; i++) {
+      const plume = part(root, new THREE.ConeGeometry(.052, .22 + (i % 2) * .045, 7), i % 2 ? M.fur : M.furLight,
+        [side * (.22 + i * .028), 1.43 - i * .035, -.015 - i * .012],
+        [0, 0, side * (.42 + i * .13)], [1, 1, 1], 'shoulder-fur-plume');
+    }
+    // Engraved gold bracer rings and leather wrist binding.
+    for (let i = 0; i < 3; i++) {
+      part(arms[side > 0 ? 1 : 0], new THREE.TorusGeometry(.073 + i * .002, .012, 7, 18),
+        i === 1 ? M.goldBright : M.goldDark, [side * .035, -.42 - i * .045, .055],
+        [.22, 0, -side * .05], [1, 1, .92], 'bracer-engraved-ring');
+    }
+    part(arms[side > 0 ? 1 : 0], new THREE.BoxGeometry(.12, .055, .025), M.jade,
+      [side * .04, -.48, .12], [0, 0, side * .18], [1, 1, 1], 'wrist-jade-inlay');
+  }
+  // Layered waist cloth: split crimson panels with a gold hem and wind-swept rear tails.
+  for (let side = -1; side <= 1; side += 2) {
+    const panel = part(pelvis, new THREE.ShapeGeometry((() => {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0); shape.quadraticCurveTo(.11, -.12, .08, -.37);
+      shape.lineTo(-.07, -.34); shape.quadraticCurveTo(-.1, -.12, 0, 0);
+      return shape;
+    })()), M.crimson, [side * .13, -.19, .17], [0, side * -.08, side * -.08], [side, 1, .7], 'crimson-waist-cloth');
+    panel.material.side = THREE.DoubleSide;
+    part(pelvis, new THREE.TorusGeometry(.085, .009, 6, 18), M.goldBright,
+      [side * .13, -.51, .18], [Math.PI / 2, 0, 0], [1, .28, .5], 'waist-cloth-gold-hem');
+  }
+  const sashTailCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-.12, .77, -.1), new THREE.Vector3(-.34, .7, -.28),
+    new THREE.Vector3(-.55, .78, -.48), new THREE.Vector3(-.78, .66, -.56),
+  ]);
+  part(root, new THREE.TubeGeometry(sashTailCurve, 22, .055, 8, false), M.crimson,
+    [0, 0, 0], [0, 0, 0], [1, 1, 1], 'wind-swept-crimson-sash');
+  const sashEdgeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-.12, .76, -.13), new THREE.Vector3(-.35, .69, -.31),
+    new THREE.Vector3(-.56, .77, -.51), new THREE.Vector3(-.78, .65, -.59),
+  ]);
+  part(root, new THREE.TubeGeometry(sashEdgeCurve, 22, .009, 6, false), M.goldBright,
+    [0, 0, 0], [0, 0, 0], [1, 1, 1], 'sash-gold-piping');
+  // Dense tufts around the nape and tail tip give the monkey silhouette a softer edge.
+  for (let i = 0; i < 9; i++) {
+    const a = i * Math.PI * 2 / 9;
+    part(root, new THREE.ConeGeometry(.027, .13, 6), i % 2 ? M.fur : M.furLight,
+      [.25 + Math.cos(a) * .045, .43 + Math.sin(a) * .04, -.37],
+      [Math.sin(a) * .7, 0, Math.cos(a) * .7], [1, 1, 1], 'tail-tip-fur');
+  }
+
   root.userData.arms = arms;
   root.userData.head = head;
   root.userData.torso = torso;
