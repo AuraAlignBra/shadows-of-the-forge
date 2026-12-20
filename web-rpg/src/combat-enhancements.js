@@ -26,3 +26,34 @@ export function createCombatEnhancements({scene,camera,hero,game,onDamage,storag
   game?.addEventListener('pointerdown',unlock,{once:true});
   return {audioFX,telegraph,impact,damageFlash,bossPhase,update,setCheckpoint,recordEssence,upgradeStick,recordTime,getSave:()=>({...save}),dispose(){for(const x of rings){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}for(const x of particles){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}rings.length=0;particles.length=0;try{audio?.close();}catch{}}};
 }
+
+
+export class WhiteCladBoss {
+  constructor(rig){
+    this.rig=rig;this.state='IDLE';this.timer=0;this.phase=1;
+    const gold=new THREE.MeshStandardMaterial({color:0xd8b66f,metalness:.72,roughness:.28});
+    this.halo=new THREE.Mesh(new THREE.TorusGeometry(1.05,.075,10,48),gold);this.halo.position.set(0,3.55,-.3);this.halo.rotation.x=.18;rig.add(this.halo);
+    this.polearm=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,4.1,10),gold);this.polearm.add(shaft);const blade=new THREE.Mesh(new THREE.ConeGeometry(.3,.9,8),gold);blade.position.y=2.35;this.polearm.add(blade);this.polearm.position.set(1.15,1.8,.1);this.polearm.rotation.z=-.24;rig.add(this.polearm);
+    const geo=new THREE.BufferGeometry(),positions=new Float32Array(90*3);this.velocities=[];
+    for(let i=0;i<90;i++){positions[i*3]=(Math.random()-.5)*2.2;positions[i*3+1]=Math.random()*3.5;positions[i*3+2]=(Math.random()-.5)*1.6;this.velocities.push(new THREE.Vector3((Math.random()-.5)*.18,.2+Math.random()*.45,(Math.random()-.5)*.18));}
+    geo.setAttribute('position',new THREE.BufferAttribute(positions,3));this.mist=new THREE.Points(geo,new THREE.PointsMaterial({color:0x9bd9e4,size:.12,transparent:true,opacity:.55,depthWrite:false}));this.mist.position.y=.35;rig.add(this.mist);
+  }
+  update(dt,player){
+    if(!this.rig?.parent)return;this.timer-=dt;this.halo.rotation.z+=dt*.35;this.polearm.rotation.z=-.24+Math.sin(performance.now()*.0012)*.055;
+    const p=this.mist.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+this.velocities[i].y*dt;if(y>3.8)y=0;p.setY(i,y);}p.needsUpdate=true;
+    const dist=player?this.rig.position.distanceTo(player.position):99;
+    if(this.state==='IDLE'&&dist<8)this.state='ADVANCE';
+    else if(this.state==='ADVANCE'&&dist<3.4){this.state='TELEGRAPH';this.timer=1.05;}
+    else if(this.state==='TELEGRAPH'&&this.timer<=0){this.state='STRIKE';this.timer=.28;}
+    else if(this.state==='STRIKE'&&this.timer<=0){this.state='IDLE';this.timer=.7;}
+  }
+  dispose(){this.rig?.remove(this.halo,this.polearm,this.mist);this.mist.geometry.dispose();this.mist.material.dispose();}
+}
+
+export class ElderJinchiBoss {
+  constructor(rig){this.rig=rig;this.weaponMode='POLEARM';this.comboHits=0;this.comboCharge=0;this.elapsed=0;this.wand=new THREE.Group();const gold=new THREE.MeshStandardMaterial({color:0xe2bd76,metalness:.78,roughness:.22});const rod=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,2.8,10),gold);this.wand.add(rod);const orb=new THREE.Mesh(new THREE.SphereGeometry(.23,14,12),new THREE.MeshStandardMaterial({color:0x83e4f1,emissive:0x247f9c,emissiveIntensity:1.5}));orb.position.y=1.5;this.wand.add(orb);this.wand.position.set(-1.2,2.2,.2);this.wand.visible=false;rig.add(this.wand);}
+  recordPlayerComboHit(playerPos,heavy=false){this.comboHits++;this.comboCharge=Math.min(100,this.comboCharge+(heavy?24:12));this.lastPlayerPos=playerPos?.clone?.()||null;}
+  setWeaponMode(mode){this.weaponMode=mode==='WAND'?'WAND':'POLEARM';this.wand.visible=this.weaponMode==='WAND';}
+  update(dt,player){this.elapsed+=dt;if(this.weaponMode==='WAND'){this.wand.rotation.y=Math.sin(this.elapsed*2.1)*.35;this.wand.position.y=2.2+Math.sin(this.elapsed*2.8)*.12;}if(this.lastPlayerPos&&player?.position){const d=this.lastPlayerPos.distanceTo(player.position);if(d>8)this.comboCharge=Math.max(0,this.comboCharge-dt*8);}}
+  dispose(){this.rig?.remove(this.wand);}
+}
