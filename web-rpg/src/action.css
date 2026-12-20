@@ -31,3 +31,5 @@
 #journey-end h2{font:clamp(30px,6vw,62px) Georgia,serif;letter-spacing:.14em;margin:0;text-shadow:0 5px 28px #000}
 #journey-end p{max-width:440px;color:#d7c3a4;font:12px/1.7 ui-monospace,monospace}
 #journey-end button{border-radius:2px;padding:14px 24px;background:#4b3220;border-color:#e2b96f;letter-spacing:.18em}
+
+#vitals div:nth-child(2) em{background:linear-gradient(90deg,#2f716f,#9bd5c2)}
