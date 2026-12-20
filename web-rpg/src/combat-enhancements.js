@@ -18,14 +18,14 @@ export function createCombatEnhancements({scene,camera,hero,game,onDamage,storag
   function upgradeStick(){save.stickTier=Math.min(5,save.stickTier+1);persist();return save.stickTier;}
   function recordTime(ms){if(!save.bestTimeMs||ms<save.bestTimeMs){save.bestTimeMs=ms;persist();}}
   function bossPhase(next,origin){if(next<=phase)return;phase=next;zoneClock=0;shakePulse=.4;audioFX('chime');if(next>=2)bossSlam(origin);}
-  function bossSlam(origin){if(!origin)return;shockOrigin=origin.clone();shockwave=1.8;shockLastRadius=0;shockHit=false;ringAt(shockOrigin,0x79d9ed,.9,1.7);burst(shockOrigin,0x8fe8f2,26);audioFX('hit');}
+  function bossSlam(origin){if(!origin)return;shockOrigin=origin.clone();shockwave=1.8;shockLastRadius=0;shockHit=false;ringAt(shockOrigin,0x79d9ed,.9,1.7);ringAt(shockOrigin,0x9adce8,1.25,8.8);burst(shockOrigin,0x8fe8f2,34);audioFX('hit');}
   function update(dt){for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.life-=dt;const p=1-r.life/r.max;r.mesh.scale.setScalar(1+p*2.7);r.mesh.material.opacity=Math.max(0,r.life/r.max)*.8;if(r.life<=0){scene.remove(r.mesh);r.mesh.geometry.dispose();r.mesh.material.dispose();rings.splice(i,1);}}
     for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.v.y-=5*dt;p.mesh.position.addScaledVector(p.v,dt);p.mesh.material.opacity=Math.max(0,p.life);if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(i,1);}}
     if(shockwave>0){shockwave=Math.max(0,shockwave-dt);zoneClock+=dt;const radius=(1-shockwave/1.8)*10;if(shockOrigin){if(Math.floor(radius/2)>Math.floor(shockLastRadius/2))ringAt(shockOrigin,0x79d9ed,.48,Math.max(1,radius));const d=hero?hero.position.distanceTo(shockOrigin):99;if(!shockHit&&d>=shockLastRadius&&d<=radius+.35){shockHit=true;if(typeof onDamage==='function')onDamage(22);}}shockLastRadius=radius;if(zoneClock>.72){zoneClock=0;if(hero)ringAt(hero.position,0x75d9ec,.6,1.8);}}
     if(shakePulse>0){shakePulse=Math.max(0,shakePulse-dt);}
   }
   game?.addEventListener('pointerdown',unlock,{once:true});
-  return {audioFX,telegraph,impact,damageFlash,bossPhase,update,setCheckpoint,recordEssence,upgradeStick,recordTime,getSave:()=>({...save}),dispose(){for(const x of rings){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}for(const x of particles){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}rings.length=0;particles.length=0;try{audio?.close();}catch{}}};
+  return {audioFX,telegraph,impact,damageFlash,bossPhase,bossSlam,update,setCheckpoint,recordEssence,upgradeStick,recordTime,getSave:()=>({...save}),dispose(){for(const x of rings){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}for(const x of particles){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}rings.length=0;particles.length=0;try{audio?.close();}catch{}}};
 }
 
 
