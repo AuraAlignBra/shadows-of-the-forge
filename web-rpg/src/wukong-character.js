@@ -331,6 +331,26 @@ export function createWukongCharacter() {
       leg.rotation.x = run ? Math.sin(gait) * .48 : dodge ? -.35 * dodgePulse : 0;
       knees[index].rotation.x = run ? Math.max(0, -Math.sin(gait)) * .72 : dodge ? .62 * dodgePulse : slam ? .16 * slamPulse : 0;
     });
+    hands.forEach((hand, index) => {
+      if (attack && index === 1) {
+        const p = Math.min(1, motionClock / .48);
+        hand.rotation.x = .12 + Math.sin(p * Math.PI) * .2;
+        hand.rotation.y = Math.sin(p * Math.PI) * .24;
+        hand.rotation.z = -.16 * Math.sin(p * Math.PI);
+      } else if (slam) {
+        hand.rotation.x = .28 * slamPulse;
+        hand.rotation.y = index === 1 ? .18 * slamPulse : 0;
+        hand.rotation.z = 0;
+      } else if (dodge) {
+        hand.rotation.x = -.18 * dodgePulse;
+        hand.rotation.y = index === 0 ? -.12 * dodgePulse : .12 * dodgePulse;
+        hand.rotation.z = 0;
+      } else {
+        hand.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .07 : 0;
+        hand.rotation.y = 0;
+        hand.rotation.z = 0;
+      }
+    });
     arms.forEach((arm, index) => {
       if (attack && index === 1) {
         const p = Math.min(1, motionClock / .48);
