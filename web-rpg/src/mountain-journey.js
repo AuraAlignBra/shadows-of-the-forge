@@ -52,7 +52,7 @@ export function createMountainJourney({scene}={}){
   for(let iz=0;iz<=nz;iz++)for(let ix=0;ix<=nx;ix++){
     const x=(ix/nx-.5)*width,z=34-iz/nz*depth;
     const edge=Math.pow(Math.abs(x)/(width*.5),2.2),ridge=Math.sin(z*.075+x*.035)*.55+Math.cos(z*.12-x*.08)*.24;
-    const y=-.72+ridge*.32+edge*1.15+Math.sin(x*.23+z*.19)*.07;
+    const y=-.12+ridge*.32+edge*1.15+Math.sin(x*.23+z*.19)*.07;
     positions.push(x,y,z);uv.push(ix/nx*8,iz/nz*12);
     if(ix<nx&&iz<nz){const a=iz*(nx+1)+ix,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c);}
   }
