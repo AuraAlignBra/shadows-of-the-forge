@@ -1,0 +1,168 @@
+import * as THREE from 'three';
+
+const material = (color, roughness = .7, metalness = 0) =>
+  new THREE.MeshStandardMaterial({ color, roughness, metalness });
+const M = {
+  fur: material('#705139', .9, .02),
+  furLight: material('#94704b', .86, .02),
+  skin: material('#a87959', .72, .02),
+  skinDark: material('#694735', .78, .01),
+  armor: material('#24252a', .48, .62),
+  armorEdge: material('#454047', .42, .68),
+  gold: material('#d0a04c', .28, .86),
+  goldDark: material('#86602b', .36, .78),
+  crimson: material('#76251f', .72, .08),
+  cloth: material('#3b2421', .88, .02),
+  eye: new THREE.MeshStandardMaterial({ color: '#f4b34c', emissive: '#a94a16', emissiveIntensity: .75, roughness: .25 }),
+};
+
+function part(parent, geometry, mat, position, rotation = [0, 0, 0], scale = [1, 1, 1], name = '') {
+  const mesh = new THREE.Mesh(geometry, mat);
+  mesh.position.set(...position);
+  mesh.rotation.set(...rotation);
+  mesh.scale.set(...scale);
+  mesh.name = name;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+const sphere = (parent, mat, pos, scale, name) =>
+  part(parent, new THREE.SphereGeometry(1, 20, 14), mat, pos, [0, 0, 0], scale, name);
+
+/** Stylized, articulated Sun Wukong fallback. Root origin is at the soles. */
+export function createWukongCharacter() {
+  const root = new THREE.Group();
+  root.name = 'sun-wukong-articulated-blockout';
+  root.userData.character = 'sun-wukong';
+  root.userData.design = 'bronze scale-mail, crimson sash, circlet, fur, tail, Ruyi staff grip';
+
+  // Lower body and layered scale-mail tassets.
+  const pelvis = new THREE.Group();
+  pelvis.name = 'wukong-pelvis';
+  pelvis.position.y = .91;
+  root.add(pelvis);
+  part(pelvis, new THREE.CylinderGeometry(.205, .22, .25, 20), M.armor, [0, 0, 0], [0, 0, 0], [1, 1, .9], 'waist-armor');
+  part(pelvis, new THREE.TorusGeometry(.218, .035, 10, 28), M.gold, [0, .08, 0], [Math.PI / 2, 0, 0], [1, 1, .9], 'belt-gold-rim');
+  part(pelvis, new THREE.BoxGeometry(.17, .13, .075), M.gold, [0, -.01, .205], [0, 0, 0], [1, 1, .6], 'dragon-buckle');
+  sphere(pelvis, M.crimson, [0, -.015, .248], [.035, .035, .018], 'buckle-gem');
+
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    const tasset = new THREE.Group();
+    tasset.position.set(Math.sin(a) * .19, -.15, Math.cos(a) * .19);
+    tasset.rotation.y = a;
+    pelvis.add(tasset);
+    part(tasset, new THREE.BoxGeometry(.135, .25, .055), M.armor, [0, -.09, 0], [.12, 0, 0], [1, 1, 1], 'scale-mail-skirt');
+    part(tasset, new THREE.BoxGeometry(.14, .035, .065), M.gold, [0, -.205, .005], [0, 0, 0], [1, 1, 1], 'tasset-gold-edge');
+    part(tasset, new THREE.BoxGeometry(.105, .025, .018), M.goldDark, [0, -.06, .033], [0, 0, 0]);
+  }
+
+  // Legs with separate hip pivots, greaves and shaped feet.
+  const legs = [];
+  for (const side of [-1, 1]) {
+    const leg = new THREE.Group();
+    leg.name = side < 0 ? 'left-leg' : 'right-leg';
+    leg.position.set(side * .125, .82, 0);
+    root.add(leg);
+    part(leg, new THREE.CylinderGeometry(.085, .072, .29, 16), M.fur, [0, -.15, 0], [0, 0, 0], [1, 1, .95], 'fur-thigh');
+    part(leg, new THREE.CylinderGeometry(.09, .073, .25, 16), M.armor, [0, -.405, .015], [0, 0, 0], [1, 1, .95], 'greave');
+    part(leg, new THREE.CylinderGeometry(.094, .09, .045, 16), M.gold, [0, -.29, .015], [0, 0, 0], [1, 1, .95], 'greave-upper-rim');
+    part(leg, new THREE.CylinderGeometry(.078, .085, .04, 16), M.gold, [0, -.52, .015], [0, 0, 0], [1, 1, .95], 'greave-lower-rim');
+    sphere(leg, M.skin, [0, -.585, .065], [.095, .055, .145], 'bare-monkey-foot');
+    legs.push(leg);
+  }
+  root.userData.legs = legs;
+
+  // Torso core, breastplate, collar and crossed crimson sash.
+  const torso = new THREE.Group();
+  torso.name = 'wukong-torso';
+  torso.position.y = 1.12;
+  root.add(torso);
+  part(torso, new THREE.CylinderGeometry(.19, .235, .48, 20), M.fur, [0, .015, 0], [0, 0, 0], [1, 1, .92], 'torso-fur');
+  part(torso, new THREE.CylinderGeometry(.225, .205, .43, 20), M.armor, [0, .025, .025], [0, 0, 0], [1, 1, .94], 'black-bronze-cuirass');
+  part(torso, new THREE.TorusGeometry(.218, .035, 10, 28), M.gold, [0, .225, .025], [Math.PI / 2, 0, 0], [1, 1, .9], 'neck-gorget');
+  part(torso, new THREE.BoxGeometry(.12, .36, .035), M.crimson, [0, -.19, .205], [.08, 0, -.08], [1, 1, 1], 'crimson-sash');
+  for (const side of [-1, 1]) {
+    part(torso, new THREE.SphereGeometry(.075, 16, 12), M.gold, [side * .105, .085, .202], [0, 0, 0], [1, .82, .35], 'chest-medallion');
+    part(torso, new THREE.TorusGeometry(.075, .012, 8, 20), M.goldDark, [side * .105, .085, .214], [0, 0, 0], [1, .82, .35], 'medallion-rim');
+  }
+  for (let i = 0; i < 5; i++) {
+    const scale = part(torso, new THREE.BoxGeometry(.075, .055, .025), M.armorEdge,
+      [-.15 + i * .075, -.105, .218], [0, 0, (i - 2) * -.05], [1, 1, 1], 'chest-scale');
+  }
+
+  // Tail: tapered articulated curve behind the waist.
+  const tailCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, .98, -.13),
+    new THREE.Vector3(.04, .82, -.34),
+    new THREE.Vector3(.16, .58, -.48),
+    new THREE.Vector3(.25, .43, -.37),
+  ]);
+  const tail = part(root, new THREE.TubeGeometry(tailCurve, 24, .035, 10, false), M.fur, [0, 0, 0], [0, 0, 0], [1, 1, 1], 'curved-monkey-tail');
+  sphere(root, M.furLight, [.25, .43, -.37], [.055, .05, .06], 'tail-tip');
+
+  // Head with muzzle, cheek fur, expressive eyes, circlet and swept crest.
+  const head = new THREE.Group();
+  head.name = 'wukong-head';
+  head.position.set(0, 1.55, .015);
+  root.add(head);
+  sphere(head, M.fur, [0, 0, 0], [.155, .17, .14], 'head-fur');
+  sphere(head, M.skin, [0, -.025, .105], [.125, .125, .095], 'face');
+  sphere(head, M.skin, [0, -.075, .177], [.085, .06, .055], 'muzzle');
+  for (const side of [-1, 1]) {
+    sphere(head, M.furLight, [side * .135, -.005, .005], [.055, .075, .065], 'cheek-fur');
+    sphere(head, M.skin, [side * .155, .005, .005], [.045, .07, .045], 'ear');
+    sphere(head, M.armor, [side * .055, .015, .19], [.027, .021, .012], 'eye-socket');
+    sphere(head, M.eye, [side * .055, .015, .201], [.014, .012, .008], 'amber-eye');
+    part(head, new THREE.BoxGeometry(.06, .018, .018), M.fur, [side * .055, .052, .195], [0, 0, side * -.18], [1, 1, 1], 'brow');
+  }
+  sphere(head, M.skinDark, [0, -.065, .224], [.009, .008, .006], 'nose');
+  part(head, new THREE.TorusGeometry(.145, .018, 10, 32), M.gold, [0, .055, .005], [Math.PI / 2.1, 0, 0], [1, .9, 1], 'golden-circlet');
+  part(head, new THREE.BoxGeometry(.055, .055, .025), M.gold, [0, .055, .15], [0, 0, 0], [1, 1, 1], 'circlet-front-plate');
+  part(head, new THREE.ConeGeometry(.105, .19, 12), M.furLight, [0, .19, -.035], [-.28, 0, 0], [1, 1.1, 1], 'swept-fur-crest');
+  for (let i = 0; i < 3; i++) {
+    const tuft = part(head, new THREE.ConeGeometry(.045, .13, 8), M.fur,
+      [(i - 1) * .065, .245, -.055], [-.5, 0, (i - 1) * -.18], [1, 1, 1], 'crown-tuft');
+  }
+
+  // Shoulder armour, upper arms, forearm bracers and grasping hands.
+  const arms = [];
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Group();
+    arm.name = side < 0 ? 'left-arm' : 'right-arm';
+    arm.position.set(side * .255, 1.31, .005);
+    root.add(arm);
+    const pauldron = new THREE.Group();
+    pauldron.position.set(side * .025, .025, 0);
+    pauldron.rotation.z = -side * .16;
+    arm.add(pauldron);
+    sphere(pauldron, M.armor, [0, 0, 0], [.145, .105, .14], 'layered-pauldron');
+    for (let tier = 0; tier < 3; tier++) {
+      part(pauldron, new THREE.BoxGeometry(.19 - tier * .025, .045, .16 - tier * .02), tier === 1 ? M.goldDark : M.armorEdge,
+        [side * .015, -.045 - tier * .035, .025], [0, 0, -side * .12], [1, 1, 1], 'pauldron-scale');
+    }
+    part(arm, new THREE.CylinderGeometry(.07, .06, .27, 14), M.fur, [side * .025, -.205, .015], [.12, 0, -side * .08], [1, 1, 1], 'upper-arm');
+    part(arm, new THREE.CylinderGeometry(.075, .062, .205, 14), M.armor, [side * .035, -.435, .055], [.22, 0, -side * .05], [1, 1, 1], 'forearm-bracer');
+    part(arm, new THREE.CylinderGeometry(.079, .074, .045, 16), M.gold, [side * .035, -.34, .055], [.22, 0, -side * .05], [1, 1, 1], 'bracer-rim');
+    sphere(arm, M.skin, [side * .04, -.56, .095], [.065, .07, .065], 'hand');
+    for (let finger = 0; finger < 4; finger++) {
+      part(arm, new THREE.CapsuleGeometry(.012, .045, 3, 6), M.skin,
+        [side * .04 + (finger - 1.5) * .022, -.605, .135], [0, 0, 0], [1, 1, 1], 'finger');
+    }
+    arms.push(arm);
+  }
+  root.userData.arms = arms;
+  root.userData.head = head;
+  root.userData.torso = torso;
+  root.userData.tail = tail;
+
+  root.traverse((object) => {
+    if (object.isMesh) {
+      object.castShadow = true;
+      object.receiveShadow = true;
+      object.frustumCulled = true;
+    }
+  });
+  return root;
+}
