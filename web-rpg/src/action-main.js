@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createCombatEnhancements, WhiteCladBoss, ElderJinchiBoss } from './combat-enhancements.js';
 import './action.css';
 import { normalizeCharacterModel, mountWukongEntranceUI } from './wukong-entry.js';
+import { loadCharacterAsset } from './model-manifest.js';
 import { createWukongCharacter } from './wukong-character.js';
 import { DEITY_REGISTRY, DEITY_MOODS } from './deity-registry.js';
 import { createCutsceneFSM, CUTSCENE_STATES } from './cutscene-fsm.js';
@@ -43,7 +44,7 @@ function warrior(isBoss=false){if(isBoss)return celestialGod();const root=new TH
 const waitingGod=new THREE.Group();waitingGod.name='boss';waitingGod.add(warrior(true));waitingGod.position.set(0,0,-10);waitingGod.rotation.y=0;waitingGod.visible=false;scene.add(waitingGod);
 const hero=new THREE.Group();hero.name='wukong';const heroFallback=normalizeCharacterModel(createWukongCharacter(),2.0,0);hero.add(heroFallback);scene.add(hero);hero.position.set(0,0,5);hero.rotation.y=Math.PI;
 hero.children.forEach(o=>{if(o.isMesh&&o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters?.height===2.35)o.visible=false;});
-const staff=new THREE.Group();const weaponHand=heroFallback.userData.hands?.[1]||heroFallback.userData.arms?.[1]||heroFallback.getObjectByName('right-arm')||hero;weaponHand.add(staff);staff.position.set(0,0,0);staff.rotation.set(.08,0,.08);staff.name='ruyi-golden-staff-grip';
+const staff=new THREE.Group();heroFallback.add(staff);staff.position.set(.34,.78,.12);staff.rotation.set(.08,0,.08);staff.name='ruyi-golden-staff-grip';
 const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,3.15,12),mat('#5b3928',.32,.55));staff.add(shaft);
 for(const y of [-1.48,1.48]){const cap=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,8),gold);cap.position.y=y;cap.rotation.x=y<0?Math.PI:0;staff.add(cap);}
 for(const y of [-.92,.92]){const band=new THREE.Mesh(new THREE.TorusGeometry(.15,.045,8,20),ember);band.position.y=y;staff.add(band);}
@@ -53,6 +54,8 @@ const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLig
 floor.visible=false;arena.visible=false;altar.visible=false;ring.visible=false;
 mythicFlight.setCharacterModel('wukong',heroFallback);
 let activeHeroAnim=createCharacterAnimController(heroFallback,[]),activeBossAnim=null;
+loadCharacterAsset('wukong',createWukongCharacter).then(asset=>{if(!asset||asset.source!=='glb')return;hero.remove(heroFallback);asset.group.add(staff);staff.position.set(.34,.78,.12);mythicFlight.setCharacterModel('wukong',asset.group);activeHeroAnim?.dispose?.();activeHeroAnim=asset.anim;}).catch(error=>console.warn('[SHADOWS] Wukong asset load failed',error));
+loadCharacterAsset('cinderWarden',()=>warrior(true)).then(asset=>{if(asset.source!=='glb')return;const previous=waitingGod.children[0];if(previous)waitingGod.remove(previous);waitingGod.add(asset.group);if(boss&&!boss.dead){whiteClad?.dispose();jinchi?.dispose();whiteClad=new WhiteCladBoss(waitingGod);jinchi=new ElderJinchiBoss(waitingGod);}}).catch(error=>console.warn('[SHADOWS] boss asset load failed',error));
 const cleanupAnimDebug=attachAnimDebugHook(()=>({
   hero:{anim:activeHeroAnim,animations:[]},
   boss:{anim:activeBossAnim,animations:[]},
@@ -71,7 +74,6 @@ const $=id=>document.getElementById(id);function message(t){$('message').textCon
 const combatFX=createCombatEnhancements({scene,camera,hero,game:$('game'),onDamage(amount){if(invuln>0||phase==='finisher')return;health=Math.max(0,health-amount);invuln=.55;heroStagger=.28;combatFX.damageFlash();message('WATER-BLADE SHOCKWAVE · ASH STEP');}});
 function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}mesh.position.set(x,0,z);mesh.visible=true;const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;whiteClad=new WhiteCladBoss(mesh);jinchi=new ElderJinchiBoss(mesh);}return e;}
 spawnEnemy(false,-3,-5);spawnEnemy(false,3,-7);
-const $=id=>document.getElementById(id);function message(t){$('message').textContent=t;}
 function setSubtitleOverlay(el,line,opacity=1){if(!el)return;if(!line||opacity<=.01){el.style.opacity='0';el.style.pointerEvents='none';el.style.display='none';el.classList.remove('is-visible');return;}el.style.display='block';el.style.pointerEvents='none';el.style.opacity=String(THREE.MathUtils.clamp(opacity,0,1));el.textContent=line.text||'';el.classList.add('is-visible');}
 const storyManager=createStoryManager({});
 const subtitle=document.createElement('div');subtitle.id='story-subtitle';subtitle.setAttribute('role','status');subtitle.setAttribute('aria-live','polite');$('game').appendChild(subtitle);
