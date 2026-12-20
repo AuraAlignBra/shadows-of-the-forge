@@ -38,7 +38,7 @@ const sphere = (parent, mat, pos, scale, name) =>
 /** Stylized, articulated Sun Wukong fallback. Root origin is at the soles. */
 export function createWukongCharacter() {
   const root = new THREE.Group();
-  root.name = 'sun-wukong-articulated-blockout';
+  root.name = 'sun-wukong-hero-rig';
   root.userData.character = 'sun-wukong';
   root.userData.design = 'bronze scale-mail, crimson sash, circlet, fur, tail, Ruyi staff grip';
 
@@ -268,7 +268,12 @@ export function createWukongCharacter() {
     const hit = motionState === 'hit';
     const wave = Math.sin(motionElapsed * (run ? 10.5 : 2.1));
     torso.position.y = 1.12 + (run ? Math.abs(wave) * .035 : Math.sin(motionElapsed * 2.1) * .012);
+    torso.rotation.y = attack ? Math.sin(Math.min(1, motionClock / .48) * Math.PI) * .2 : run ? Math.sin(motionElapsed * 5.25) * .075 : Math.sin(motionElapsed * 1.3) * .012;
+    torso.rotation.z = hit ? .1 * Math.max(0, 1 - motionClock * 3.2) : run ? Math.sin(motionElapsed * 5.25) * .035 : 0;
+    head.rotation.x = attack ? -.08 * Math.sin(Math.min(1, motionClock / .48) * Math.PI) : Math.sin(motionElapsed * 1.6) * .012;
     head.rotation.z = hit ? -.12 * Math.max(0, 1 - motionClock * 3.2) : Math.sin(motionElapsed * 1.1) * .018;
+    tail.rotation.x = Math.sin(motionElapsed * (run ? 8 : 2.3)) * (run ? .22 : .09);
+    tail.rotation.z = Math.sin(motionElapsed * (run ? 7 : 1.7)) * (run ? .24 : .12);
     legs.forEach((leg, index) => {
       leg.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .48 : 0;
     });
@@ -276,6 +281,7 @@ export function createWukongCharacter() {
       if (attack && index === 1) {
         const p = Math.min(1, motionClock / .48);
         arm.rotation.x = -Math.sin(p * Math.PI) * 1.18 - (p > .45 ? .45 : 0);
+        arm.rotation.y = Math.sin(p * Math.PI) * .2;
       } else if (slam) {
         const p = Math.min(1, motionClock / .9);
         arm.rotation.x = p < .55 ? -p * 1.65 : -Math.max(0, 1 - (p - .55) * 2.2) * 1.1;
@@ -284,7 +290,7 @@ export function createWukongCharacter() {
       } else {
         arm.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .42 : Math.sin(motionElapsed * 2.1 + index) * .025;
       }
-      if (!attack && !slam && !hit) arm.rotation.z = index === 0 ? .035 : -.035;
+      if (!attack && !slam && !hit) { arm.rotation.z = index === 0 ? .035 : -.035; arm.rotation.y = 0; }
       else if (motionClock > (slam ? 1.05 : attack ? .62 : .42)) {
         motionState = 'idle';
         motionClock = 0;
