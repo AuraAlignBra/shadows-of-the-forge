@@ -195,7 +195,7 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
     new THREE.Vector3(-5, 13, 9),
     new THREE.Vector3(6, 11, -8),
     new THREE.Vector3(-4, 7, -18),
-    new THREE.Vector3(0, 2.4, 5)
+    new THREE.Vector3(0, .65, 5)
   ]);
   const point = new THREE.Vector3(), tangent = new THREE.Vector3(), lookTarget = new THREE.Vector3();
   let started = false, landed = false, disposed = false, flightElapsed = 0, heroVisual = null;
