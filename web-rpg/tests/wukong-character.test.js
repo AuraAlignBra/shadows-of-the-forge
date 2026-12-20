@@ -14,6 +14,11 @@ test('Wukong fallback builds a detailed articulated hero with the supplied desig
   assert.ok(model.getObjectByName('golden-circlet'));
   assert.ok(model.getObjectByName('crimson-sash'));
   assert.ok(model.getObjectByName('curved-monkey-tail'));
+  assert.ok(model.getObjectByName('ruyi-golden-staff'));
+  assert.equal(model.userData.staff.parent, model.userData.hands[1], 'Ruyi staff must follow the articulated grip');
+  assert.ok(model.userData.materials.metal);
+  assert.ok(model.userData.materials.cloak);
+  assert.ok(model.userData.flashMeshes.length, 'live scene hit flash needs an emissive hero mesh');
   assert.ok(model.getObjectByName('dragon-buckle'));
   assert.ok(model.getObjectByName('overlapping-chest-scale'));
   assert.ok(model.getObjectByName('chest-sun-emblem'));
@@ -75,6 +80,10 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   assert.ok(normalized.userData.elbows[1].rotation.x < 0, 'hit reaction should pull the elbows inward');
   for (let frame = 0; frame < 12; frame++) controller.update(.04);
   assert.equal(controller.current, ANIM_STATES.IDLE, 'completed fallback hit reaction should return controller to idle');
+  model.userData.fallbackAction('guard');
+  for (let frame = 0; frame < 18; frame++) model.userData.fallbackAction('__tick', .04);
+  assert.equal(model.userData.fallbackAction('__tick', .04), 'guard', 'held guard pose must not auto-expire');
+  assert.ok(normalized.userData.arms[0].rotation.x < 0, 'guard should hold the left arm in a defensive pose');
   controller.dispose();
 });
 
