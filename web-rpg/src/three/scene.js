@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { createWukongCharacter } from '../wukong-character.js';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const mat=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
@@ -165,8 +166,11 @@ export function createWorld3D(canvas){
  const camera=new THREE.PerspectiveCamera(54,window.innerWidth/window.innerHeight,.1,180);camera.position.set(0,3.1,-6);camera.lookAt(0,1.1,0);
  scene.add(new THREE.HemisphereLight('#d9e4f0','#40352d',2));const sun=new THREE.DirectionalLight('#ffe2bd',2.2);sun.position.set(-7,13,8);scene.add(sun);const fill=new THREE.DirectionalLight('#7997ba',.7);fill.position.set(8,7,-8);scene.add(fill);
  const worldGroup=new THREE.Group(),objectGroup=new THREE.Group(),actorGroup=new THREE.Group(),fxGroup=new THREE.Group();scene.add(worldGroup,objectGroup,actorGroup,fxGroup);
- const player=createVinylFigure({skin:'#b97850',coat:'#263e4b',accent:'#d58a45',hair:'#211d22',boots:'#30282b'});actorGroup.add(player);
- const torchLights=[],objectNodes=new Map(),particles=[],waterWaves=[];let target=V(11.5,0,12.5),walking=false,facing=0,attackClock=0,attackStyle=0,dodgeClock=0,guardClock=0,flashClock=0,combatFocus=null,shakeTime=0,shakePower=0,reducedMotion=false;
+ const player=createWukongCharacter();
+ const heroRig=player.userData;
+ heroRig.body=heroRig.torso;heroRig.headPivot=heroRig.head;heroRig.legL=heroRig.legs[0];heroRig.legR=heroRig.legs[1];heroRig.armL=heroRig.arms[0];heroRig.armR=heroRig.arms[1];heroRig.kind='hero';
+ actorGroup.add(player);
+ const torchLights=[],objectNodes=new Map(),particles=[],waterWaves=[];let target=V(11.5,0,12.5),walking=false,facing=0,attackClock=0,attackStyle=0,dodgeClock=0,guardClock=0,hitClock=0,playerMotionState='idle',flashClock=0,combatFocus=null,shakeTime=0,shakePower=0,reducedMotion=false;
  const sharedGeometries=new Set(Object.values(geo));
  function disposeGroup(group){const materials=new Set();group.traverse(node=>{if(node.geometry&&!sharedGeometries.has(node.geometry))node.geometry.dispose();if(node.material){for(const material of Array.isArray(node.material)?node.material:[node.material])materials.add(material);}});materials.forEach(material=>material.dispose());group.clear();}
  function fit(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));}
@@ -210,12 +214,13 @@ export function createWorld3D(canvas){
  function setReducedMotion(value){reducedMotion=!!value;if(reducedMotion){shakeTime=0;shakePower=0;flashClock=0;player.userData.flashMeshes.forEach(m=>m.material.emissive.set('#000000'));}}
  function hitAt(x,y,color='#ffbd72'){const group=new THREE.Group(),material=new THREE.MeshBasicMaterial({color});group.position.set(x,.75,y);fxGroup.add(group);for(let i=0;i<9;i++){const m=mesh(geo.small,material,group,V(),V(.055,.055,.055));const a=i/9*Math.PI*2;m.userData.vel=V(Math.cos(a)*(.8+Math.random()),.5+Math.random()*1.2,Math.sin(a)*(.8+Math.random()));}particles.push({group,life:.55,kind:'burst',material});}
  function damageText(x,y,text,color='#fff0bf'){const c=document.createElement('canvas');c.width=160;c.height=72;const g=c.getContext('2d');g.font='bold 42px system-ui';g.textAlign='center';g.strokeStyle='#231c1a';g.lineWidth=8;g.strokeText(text,80,50);g.fillStyle=color;g.fillText(text,80,50);const texture=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));sprite.position.set(x,2.2,y);sprite.scale.set(1.35,.6,1);fxGroup.add(sprite);particles.push({group:sprite,life:.9,kind:'text',texture,material:sprite.material});}
- function setFlash(){if(reducedMotion)return;flashClock=.18;player.userData.flashMeshes.forEach(m=>m.material.emissive.set('#7c281b'));}
+ function setFlash(){if(reducedMotion)return;flashClock=.18;hitClock=.42;playerMotionState='hit';player.userData.fallbackAction('hit');player.userData.flashMeshes.forEach(m=>m.material.emissive.set('#7c281b'));}
  function update(dt,time){
   const p=player.userData;player.position.x+=(target.x-player.position.x)*Math.min(1,dt*16);player.position.z+=(target.z-player.position.z)*Math.min(1,dt*16);
-  p.body.position.y=walking?Math.abs(Math.sin(time*12))*.07:Math.sin(time*2.1)*.025;p.headPivot.rotation.z=walking?Math.sin(time*12)*.025:Math.sin(time*1.4)*.018;
-  p.legL.rotation.x=walking?Math.sin(time*12)*.42:0;p.legR.rotation.x=walking?-Math.sin(time*12)*.42:0;p.armL.rotation.x=walking?-Math.sin(time*12)*.18:0;
-  if(guardClock>0){guardClock=Math.max(0,guardClock-dt);p.armL.rotation.x=-.9;p.armR.rotation.x=-.55;p.weapon.rotation.z=-1.15;p.body.rotation.y=0;}else if(dodgeClock>0){dodgeClock=Math.max(0,dodgeClock-dt);const lean=dodgeClock/.3;p.body.rotation.z=Math.sin((1-lean)*Math.PI)*-.28;p.armL.rotation.x=.55;p.armR.rotation.x=-.65;p.weapon.rotation.z=-.1;}else if(attackClock>0){attackClock=Math.max(0,attackClock-dt);const progress=1-attackClock/.46,swing=Math.sin(progress*Math.PI),style=attackStyle%5;p.armR.rotation.x=-swing*(1.35+style*.08);p.weapon.rotation.z=-.45-swing*(.82+style*.13);p.body.rotation.y=Math.sin(progress*Math.PI)*(style===4?.32:.12);p.body.rotation.z=0;}else{p.armL.rotation.x=walking?-Math.sin(time*12)*.18:0;p.armR.rotation.x=walking?Math.sin(time*12)*.18:Math.sin(time*1.3)*.04;p.weapon.rotation.z=-.45;p.body.rotation.y=0;p.body.rotation.z=0;}
+  guardClock=Math.max(0,guardClock-dt);dodgeClock=Math.max(0,dodgeClock-dt);attackClock=Math.max(0,attackClock-dt);hitClock=Math.max(0,hitClock-dt);
+  const nextMotion=hitClock>0?'hit':guardClock>0?'guard':dodgeClock>0?'dodge':attackClock>0?'attack':walking?'run':'idle';
+  if(nextMotion!==playerMotionState){playerMotionState=nextMotion;p.fallbackAction(nextMotion);}
+  p.fallbackAction('__tick',dt);
   if(flashClock>0){flashClock-=dt;if(flashClock<=0)p.flashMeshes.forEach(m=>m.material.emissive.set('#000000'));}
   objectNodes.forEach(n=>{if(n.userData.data?.type==='memory'&&n.userData.glow){const pulse=1+Math.sin(time*2.1+n.position.x)*.09;n.userData.glow.intensity=.55+pulse*.25;if(n.userData.ring)n.userData.ring.scale.set(.22*pulse,.22*pulse,.04);}const fig=n.children[0]?.userData?.figure;if(fig){const u=fig.userData;fig.position.y=Math.sin(time*2.2+n.position.x*1.7)*.025;if(u.kind==='boss')fig.rotation.y=Math.sin(time*.7)*.06;if(u.characterType==='wisp')fig.position.y=.16+Math.sin(time*3.4+n.position.x)*.09;if(u.characterType==='elder')u.headPivot.rotation.x=Math.sin(time*.8)*.025;if(u.characterType==='scout')u.armL.rotation.x=Math.sin(time*1.1)*.035;if(u.characterType==='merchant')u.armR.rotation.x=Math.sin(time*1.7)*.055;if(u.characterType==='knight')fig.rotation.z=Math.sin(time*1.4+n.position.z)*.018;if(u.attackTimer>0){u.attackTimer=Math.max(0,u.attackTimer-dt);const progress=1-u.attackTimer/.72;if(progress<.68){const wind=progress/.68;u.armR.rotation.x=-wind*.82;u.weapon.rotation.z=-.45-wind*.38;}else{const strike=(progress-.68)/.32;u.armR.rotation.x=-.82-strike*.5;u.weapon.rotation.z=-.83-strike*.82;}}else if(u.attackPose){u.attackPose=false;u.armR.rotation.x=0;u.weapon.rotation.z=-.45;}}});
   torchLights.forEach(t=>{const f=1+Math.sin(time*9+t.seed)*.15;t.flame.scale.y=.24*f;t.core.scale.y=.14*f;t.light.intensity=1.15*f;});

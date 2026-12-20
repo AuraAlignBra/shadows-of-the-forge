@@ -289,9 +289,30 @@ export function createWukongCharacter() {
       [Math.sin(a) * .55, 0, Math.cos(a) * .55], [1, 1, 1], 'nape-fur-tuft');
   }
 
+  // Ruyi staff is parented to the right grip so every combat pose carries the weapon.
+  const staff = new THREE.Group();
+  staff.name = 'ruyi-golden-staff';
+  staff.position.set(0, .16, .015);
+  staff.rotation.z = -.34;
+  const staffMetal = material('#4b2e20', .3, .82);
+  const staffGold = material('#efbd59', .22, .9);
+  part(staff, new THREE.CylinderGeometry(.024, .03, 1.18, 14), staffMetal,
+    [0, .12, 0], [0, 0, 0], [1, 1, 1], 'staff-darkwood-core');
+  for (const y of [-.42, -.34, .57, .65]) {
+    part(staff, new THREE.CylinderGeometry(.043, .043, .035, 14), staffGold,
+      [0, y + .12, 0], [0, 0, 0], [1, 1, 1], 'staff-gold-collar');
+  }
+  sphere(staff, staffGold, [0, .78, 0], [.075, .075, .075], 'staff-crown-orb');
+  part(staff, new THREE.ConeGeometry(.045, .14, 10), staffGold,
+    [0, -.54, 0], [Math.PI, 0, 0], [1, 1, 1], 'staff-butt-cap');
+  hands[1].add(staff);
+
   root.userData.arms = arms;
   root.userData.elbows = elbows;
   root.userData.hands = hands;
+  root.userData.staff = staff;
+  root.userData.materials = { metal: M.gold, cloak: M.crimson };
+  root.userData.flashMeshes = [root.getObjectByName('black-bronze-cuirass')].filter(Boolean);
   root.userData.head = head;
   root.userData.eyes = eyes;
   root.userData.torso = torso;
@@ -314,12 +335,13 @@ export function createWukongCharacter() {
     const dodge = motionState === 'dodge';
     const slam = motionState === 'slam';
     const hit = motionState === 'hit';
+    const guard = motionState === 'guard';
     const wave = Math.sin(motionElapsed * (run ? 10.5 : 2.1));
     const dodgePulse = dodge ? Math.sin(Math.min(1, motionClock / .42) * Math.PI) : 0;
     const slamPulse = slam ? Math.sin(Math.min(1, motionClock / .9) * Math.PI) : 0;
     const hitPulse = hit ? Math.max(0, 1 - motionClock * 3.2) : 0;
     torso.position.y = 1.12 + (run ? Math.abs(wave) * .035 : dodge ? -.11 * dodgePulse : slam ? .045 * slamPulse : Math.sin(motionElapsed * 2.1) * .012);
-    torso.rotation.x = hit ? -.14 * hitPulse : slam ? -.08 * slamPulse : 0;
+    torso.rotation.x = hit ? -.14 * hitPulse : slam ? -.08 * slamPulse : guard ? -.035 : 0;
     torso.rotation.y = attack ? Math.sin(Math.min(1, motionClock / .48) * Math.PI) * .2 : dodge ? Math.sin(motionClock * Math.PI / .42) * .18 : run ? Math.sin(motionElapsed * 5.25) * .075 : Math.sin(motionElapsed * 1.3) * .012;
     torso.rotation.z = hit ? .1 * Math.max(0, 1 - motionClock * 3.2) : dodge ? .22 * dodgePulse : run ? Math.sin(motionElapsed * 5.25) * .035 : 0;
     head.rotation.x = hit ? .2 * hitPulse : attack ? -.08 * Math.sin(Math.min(1, motionClock / .48) * Math.PI) : Math.sin(motionElapsed * 1.6) * .012;
@@ -352,6 +374,10 @@ export function createWukongCharacter() {
         hand.rotation.x = -.18 * dodgePulse;
         hand.rotation.y = index === 0 ? -.12 * dodgePulse : .12 * dodgePulse;
         hand.rotation.z = 0;
+      } else if (guard) {
+        hand.rotation.x = .18;
+        hand.rotation.y = index === 0 ? -.12 : .12;
+        hand.rotation.z = 0;
       } else {
         hand.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .07 : 0;
         hand.rotation.y = 0;
@@ -371,13 +397,16 @@ export function createWukongCharacter() {
         arm.rotation.z = index === 0 ? .55 * dodgePulse : -.55 * dodgePulse;
       } else if (hit) {
         arm.rotation.x = -.35 * Math.max(0, 1 - motionClock * 3.2);
+      } else if (guard) {
+        arm.rotation.x = index === 0 ? -.78 : -.56;
+        arm.rotation.z = index === 0 ? .12 : -.08;
       } else {
         arm.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .42 : Math.sin(motionElapsed * 2.1 + index) * .025;
       }
       if (!attack && !slam && !hit && !dodge) { arm.rotation.z = index === 0 ? .035 : -.035; arm.rotation.y = 0; }
       const elbow = elbows[index];
-      elbow.rotation.x = hit ? -.24 * hitPulse : attack && index === 1 ? .58 : slam ? -.35 * slamPulse : dodge ? .52 * dodgePulse : run ? .28 + Math.max(0, Math.sin(motionElapsed * 10.5 + index * Math.PI)) * .35 : .12;
-      if (motionClock > (slam ? 1.05 : attack ? .62 : dodge ? .48 : hit ? .42 : .42)) {
+      elbow.rotation.x = hit ? -.24 * hitPulse : attack && index === 1 ? .58 : slam ? -.35 * slamPulse : dodge ? .52 * dodgePulse : guard ? .42 : run ? .28 + Math.max(0, Math.sin(motionElapsed * 10.5 + index * Math.PI)) * .35 : .12;
+      if (motionState !== 'guard' && motionClock > (slam ? 1.05 : attack ? .46 : dodge ? .3 : hit ? .42 : .42)) {
         motionState = 'idle';
         motionClock = 0;
       }
