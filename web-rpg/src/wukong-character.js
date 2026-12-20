@@ -301,8 +301,12 @@ export function createWukongCharacter() {
     torso.rotation.z = hit ? .1 * Math.max(0, 1 - motionClock * 3.2) : run ? Math.sin(motionElapsed * 5.25) * .035 : 0;
     head.rotation.x = attack ? -.08 * Math.sin(Math.min(1, motionClock / .48) * Math.PI) : Math.sin(motionElapsed * 1.6) * .012;
     head.rotation.z = hit ? -.12 * Math.max(0, 1 - motionClock * 3.2) : Math.sin(motionElapsed * 1.1) * .018;
-    tail.rotation.x = Math.sin(motionElapsed * (run ? 8 : 2.3)) * (run ? .22 : .09);
-    tail.rotation.z = Math.sin(motionElapsed * (run ? 7 : 1.7)) * (run ? .24 : .12);
+    tail.rotation.x = Math.sin(motionElapsed * (run ? 8 : 2.3)) * (run ? .28 : .12);
+    tail.rotation.z = Math.sin(motionElapsed * (run ? 7 : 1.7)) * (run ? .3 : .14);
+    tail.rotation.y = Math.sin(motionElapsed * (run ? 6 : 1.4)) * (run ? .12 : .045);
+    sashTail.rotation.x = Math.sin(motionElapsed * (run ? 9 : 2.8)) * (run ? .12 : .035);
+    sashTail.rotation.y = Math.sin(motionElapsed * (run ? 7 : 1.9)) * (run ? .18 : .055);
+    sashTail.rotation.z = Math.sin(motionElapsed * (run ? 8 : 2.2)) * (run ? .14 : .04);
     legs.forEach((leg, index) => {
       leg.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .48 : 0;
     });
