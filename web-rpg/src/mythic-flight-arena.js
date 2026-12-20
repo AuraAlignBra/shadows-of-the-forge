@@ -43,7 +43,17 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
       const height = (layer === 0 ? 32 : layer === 1 ? 25 : 19) + (Math.sin(i * 2.1) + 1) * 9;
       const radius = height * (layer === 0 ? .34 : .43);
       const mountainMat = layer === 0 ? standard('#263941', 1) : layer === 1 ? jade : rock;
-      const peak = add(new THREE.ConeGeometry(radius, height, 7, 2), mountainMat, mountainGroups);
+      const peakGeometry = new THREE.ConeGeometry(radius, height, 9, 8);
+      const peakPositions = peakGeometry.attributes.position;
+      for (let vertex = 0; vertex < peakPositions.count; vertex++) {
+        const vx = peakPositions.getX(vertex), vy = peakPositions.getY(vertex), vz = peakPositions.getZ(vertex);
+        const taper = Math.max(0, 1 - Math.abs(vy) / (height * .52));
+        const ridge = Math.sin(vx * .31 + i * 1.7) * Math.cos(vz * .27 - layer) * radius * .075;
+        const crag = Math.sin((vx + vz) * .62 + i) * radius * .035;
+        peakPositions.setXYZ(vertex, vx + ridge * taper, vy + crag * taper, vz - ridge * taper * .7);
+      }
+      peakGeometry.computeVertexNormals();
+      const peak = add(peakGeometry, mountainMat, mountainGroups);
       peak.position.set(x, height * .42 - layer * 1.5, z);
       peak.rotation.y = i * .71;
       peak.rotation.z = Math.sin(i * 2.3) * .08;
@@ -90,8 +100,9 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
         limb.rotation.z = Math.PI / 2 - a;
         limb.rotation.x = a * .16;
         limb.castShadow = false;
-        const canopy = add(new THREE.SphereGeometry(1, 7, 5), tier % 2 ? pineDark : pineLight, trees);
-        canopy.scale.set(spread * .66, .24 + tier * .018, spread * .42);
+        const canopy = add(new THREE.CylinderGeometry(spread * .25, spread, .48 + tier * .035, 9, 1), tier % 2 ? pineDark : pineLight, trees);
+        canopy.scale.set(1.12, 1, .88);
+        canopy.rotation.z = side * .045;
         canopy.position.set(x + Math.cos(a) * spread * .66, y + .02, z + Math.sin(a) * spread * .66);
         canopy.castShadow = false;
         canopy.receiveShadow = false;
