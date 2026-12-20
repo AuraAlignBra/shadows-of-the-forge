@@ -103,15 +103,26 @@ export function createWukongCharacter() {
       [-.15 + i * .075, -.105, .218], [0, 0, (i - 2) * -.05], [1, 1, 1], 'chest-scale');
   }
 
-  // Tail: tapered articulated curve behind the waist.
+  // Tail is mounted at its root so locomotion swings it from the pelvis, not the world origin.
+  const tail = new THREE.Group();
+  tail.name = 'curved-monkey-tail';
+  tail.position.set(0, .98, -.13);
+  root.add(tail);
   const tailCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, .98, -.13),
-    new THREE.Vector3(.04, .82, -.34),
-    new THREE.Vector3(.16, .58, -.48),
-    new THREE.Vector3(.25, .43, -.37),
+    new THREE.Vector3(0, 0, 0), new THREE.Vector3(.04, -.16, -.21),
+    new THREE.Vector3(.16, -.40, -.35), new THREE.Vector3(.25, -.55, -.24),
   ]);
-  const tail = part(root, new THREE.TubeGeometry(tailCurve, 24, .035, 10, false), M.fur, [0, 0, 0], [0, 0, 0], [1, 1, 1], 'curved-monkey-tail');
-  sphere(root, M.furLight, [.25, .43, -.37], [.055, .05, .06], 'tail-tip');
+  part(tail, new THREE.TubeGeometry(tailCurve, 28, .038, 10, false), M.fur,
+    [0, 0, 0], [0, 0, 0], [1, 1, 1], 'tail-fur-tube');
+  sphere(tail, M.furLight, [.25, -.55, -.24], [.055, .05, .06], 'tail-tip');
+  for (let i = 0; i < 7; i++) {
+    const t = .58 + i * .055;
+    const p = tailCurve.getPoint(t);
+    const tangent = tailCurve.getTangent(t);
+    part(tail, new THREE.ConeGeometry(.018, .09, 6), i % 2 ? M.fur : M.furLight,
+      [p.x, p.y, p.z], [Math.atan2(tangent.z, tangent.y) + Math.PI, 0, Math.atan2(tangent.x, tangent.y)],
+      [1, 1, 1], 'tail-fur-fringe');
+  }
 
   // Head with muzzle, cheek fur, expressive eyes, circlet and swept crest.
   const head = new THREE.Group();
@@ -226,30 +237,35 @@ export function createWukongCharacter() {
     part(pelvis, new THREE.TorusGeometry(.085, .009, 6, 18), M.goldBright,
       [side * .13, -.51, .18], [Math.PI / 2, 0, 0], [1, .28, .5], 'waist-cloth-gold-hem');
   }
+  const sashTail = new THREE.Group();
+  sashTail.name = 'wind-swept-crimson-sash';
+  sashTail.position.set(-.12, .77, -.1);
+  root.add(sashTail);
   const sashTailCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-.12, .77, -.1), new THREE.Vector3(-.34, .7, -.28),
-    new THREE.Vector3(-.55, .78, -.48), new THREE.Vector3(-.78, .66, -.56),
+    new THREE.Vector3(0, 0, 0), new THREE.Vector3(-.22, -.07, -.18),
+    new THREE.Vector3(-.43, .01, -.38), new THREE.Vector3(-.66, -.11, -.46),
   ]);
-  part(root, new THREE.TubeGeometry(sashTailCurve, 22, .055, 8, false), M.crimson,
-    [0, 0, 0], [0, 0, 0], [1, 1, 1], 'wind-swept-crimson-sash');
+  part(sashTail, new THREE.TubeGeometry(sashTailCurve, 24, .055, 8, false), M.crimson,
+    [0, 0, 0], [0, 0, 0], [1, 1, 1], 'sash-cloth-ribbon');
   const sashEdgeCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-.12, .76, -.13), new THREE.Vector3(-.35, .69, -.31),
-    new THREE.Vector3(-.56, .77, -.51), new THREE.Vector3(-.78, .65, -.59),
+    new THREE.Vector3(0, -.005, -.025), new THREE.Vector3(-.23, -.075, -.205),
+    new THREE.Vector3(-.44, .005, -.405), new THREE.Vector3(-.66, -.115, -.485),
   ]);
-  part(root, new THREE.TubeGeometry(sashEdgeCurve, 22, .009, 6, false), M.goldBright,
+  part(sashTail, new THREE.TubeGeometry(sashEdgeCurve, 24, .009, 6, false), M.goldBright,
     [0, 0, 0], [0, 0, 0], [1, 1, 1], 'sash-gold-piping');
-  // Dense tufts around the nape and tail tip give the monkey silhouette a softer edge.
-  for (let i = 0; i < 9; i++) {
-    const a = i * Math.PI * 2 / 9;
-    part(root, new THREE.ConeGeometry(.027, .13, 6), i % 2 ? M.fur : M.furLight,
-      [.25 + Math.cos(a) * .045, .43 + Math.sin(a) * .04, -.37],
-      [Math.sin(a) * .7, 0, Math.cos(a) * .7], [1, 1, 1], 'tail-tip-fur');
+  // Rear nape fur and cheek tufts give the head a recognizable simian silhouette.
+  for (let i = 0; i < 7; i++) {
+    const a = i * Math.PI * 2 / 7;
+    part(head, new THREE.ConeGeometry(.026, .11, 6), i % 2 ? M.fur : M.furLight,
+      [Math.cos(a) * .12, -.02 + Math.sin(a) * .12, -.08],
+      [Math.sin(a) * .55, 0, Math.cos(a) * .55], [1, 1, 1], 'nape-fur-tuft');
   }
 
   root.userData.arms = arms;
   root.userData.head = head;
   root.userData.torso = torso;
   root.userData.tail = tail;
+  root.userData.sash = sashTail;
 
   let motionState = 'idle';
   let motionClock = 0;
