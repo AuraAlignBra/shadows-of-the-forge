@@ -191,13 +191,12 @@ const entranceUI=mountWukongEntranceUI($('game'),{onStart:()=>{
  cutsceneFSM.play({id:chapter.cutsceneId,duration:5.8,introDuration:.55,outroDuration:.5,subtitles:[{at:.15,text:deity.name+' · '+deity.tradition+'\n'+deity.teaching}],onTick(progress,time,dt,state){mythicFlight.update(progress,time);const remaining=5.8-time;const fade=state===CUTSCENE_STATES.TRANSITION?Math.min(1,Math.max(0,remaining/.5)):1;if(subtitle.textContent)setSubtitleOverlay(subtitle,{text:subtitle.textContent},fade);}});
 }});
 function resize(){
- const vv=window.visualViewport;
- const w=Math.max(1,Math.round(vv?.width||document.documentElement.clientWidth||window.innerWidth||1));
- const h=Math.max(1,Math.round(vv?.height||document.documentElement.clientHeight||window.innerHeight||1));
+ const w=Math.max(1,Math.round(window.innerWidth||document.documentElement.clientWidth||1));
+ const h=Math.max(1,Math.round(window.innerHeight||document.documentElement.clientHeight||1));
  camera.aspect=w/h;camera.near=.1;camera.far=1200;camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
  renderer.setSize(w,h,false);
- canvas.style.cssText+=';position:fixed!important;left:0!important;top:0!important;width:'+w+'px!important;height:'+h+'px!important;max-width:none!important;max-height:none!important;display:block!important;z-index:0!important';
+ canvas.style.position='fixed';canvas.style.inset='0';canvas.style.width='100vw';canvas.style.height='100vh';canvas.style.maxWidth='none';canvas.style.maxHeight='none';canvas.style.display='block';canvas.style.zIndex='0';
 }
 addEventListener('resize',()=>requestAnimationFrame(resize),{passive:true});
 addEventListener('orientationchange',()=>requestAnimationFrame(resize),{passive:true});
@@ -207,7 +206,7 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();console.error(
 window.addEventListener('error',e=>{const detail=document.getElementById('debug-error');if(detail){detail.hidden=false;detail.textContent='RUNTIME ERROR: '+(e.message||'unknown')+' @ '+(e.filename||'')+':'+(e.lineno||'');}console.error('[SHADOWS RUNTIME]',e.error||e.message);});
 window.addEventListener('unhandledrejection',e=>{const detail=document.getElementById('debug-error');if(detail){detail.hidden=false;detail.textContent='ASYNC ERROR: '+(e.reason?.stack||e.reason?.message||String(e.reason));}console.error('[SHADOWS ASYNC]',e.reason);});
 resize();
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const rawDt=Math.min(clock.getDelta(),.04);const dt=hitStop>0?0:rawDt;hitStop=Math.max(0,hitStop-rawDt);elapsed+=rawDt;const t=elapsed;
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);try{renderer.render(scene,camera);}catch(renderError){console.error('[SHADOWS EARLY RENDER]',renderError);}const rawDt=Math.min(clock.getDelta(),.04);const dt=hitStop>0?0:rawDt;hitStop=Math.max(0,hitStop-rawDt);elapsed+=rawDt;const t=elapsed;
 activeHeroAnim?.update(dt);activeBossAnim?.update(dt);
 if(started){if(phase==='cinematic'){cutsceneFSM.update(rawDt);}
 if(phase==='combat'||phase==='boss'||phase==='finisher'){whiteClad?.update(dt,hero);jinchi?.update(dt,hero);
