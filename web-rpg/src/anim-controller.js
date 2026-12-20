@@ -42,7 +42,10 @@ export function createCharacterAnimController(root, clips = [], fallbackAction =
         return false;
       },
       update(dt) {
-        runFallback?.('__tick', clampDelta(dt));
+        const fallbackState = runFallback?.('__tick', clampDelta(dt));
+        if (ONE_SHOT_STATES.has(current) && fallbackState === ANIM_STATES.IDLE) {
+          current = ANIM_STATES.IDLE;
+        }
       },
       dispose() {},
     };
