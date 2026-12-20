@@ -164,14 +164,30 @@ function damage(e,heavy){fighterState='stagger';hitStop=Math.max(hitStop,.055);c
 function beginBoss(){if(boss||enemies.some(e=>!e.dead))return;combatFX.setCheckpoint('arena');storyManager.setFlag('cinder_warden_encounter_started');boss=spawnEnemy(true,0,-10);locked=boss;phase='boss';$('objective').textContent='CHALLENGE THE CELESTIAL GOD';$('phase').textContent='CELESTIAL GOD · PHASE I';message('THE CELESTIAL GOD DESCENDS');}
 function triggerMultiCloneCombo(){if(phase!=='boss'||!boss||boss.dead||focus<100||finisherActive)return;focus=0;attack=null;finisherActive=staffEchoFinisher.trigger({heroRig:hero,bossRig:boss.mesh,staff,originPos:hero.position.clone()});if(finisherActive){activeHeroAnim?.play(ANIM_STATES.SLAM,0.06);phase='finisher';message('RUYI ECHO · STAFF ASCENSION');}}function action(name){if(cutsceneLocked)return;if(name==='special'){startFinisher();return;}if(name==='pillar'){startPillarStance();return;}if(name==='water'){launchWaterBlade();return;}if(name==='light')startAttack(false);if(name==='heavy')startAttack(true);if(name==='dodge'&&started&&dodge<=0){activeHeroAnim?.play(ANIM_STATES.DODGE,0.04);dodge=.42;invuln=.34;const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));hero.position.addScaledVector(forward,2.25);message('ASH STEP');}if(name==='lock'){locked=locked?null:acquire();message(locked?'TARGET LOCKED':'TARGET RELEASED');}}
 function startFinisher(){return triggerMultiCloneCombo();}
-document.querySelectorAll('[data-action]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();action(b.dataset.action);});});
+// Delegate combat input from the stable controls root. Pointer events cover touch, pen and mouse;
+// click remains a keyboard/accessibility fallback without double-firing after a pointer press.
+const actionRoot=document.querySelector('#actions');
+let lastActionPointerAt=0;
+actionRoot?.addEventListener('pointerdown',e=>{
+ const button=e.target.closest('button[data-action]');
+ if(!button||!actionRoot.contains(button))return;
+ e.preventDefault();e.stopPropagation();lastActionPointerAt=performance.now();
+ if(button.setPointerCapture&&e.pointerId!==undefined){try{button.setPointerCapture(e.pointerId);}catch{}}
+ action(button.dataset.action);
+},{passive:false});
+actionRoot?.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-action]');
+ if(!button||!actionRoot.contains(button))return;
+ if(performance.now()-lastActionPointerAt<700){e.preventDefault();return;}
+ e.preventDefault();action(button.dataset.action);
+});
 let introStart=0;let stick={x:0,y:0};const pad=$('stick'),knob=pad.firstElementChild;function stickMove(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),m=Math.min(1,len/43);stick.x=len?dx/len*m:0;stick.y=len?dy/len*m:0;knob.style.transform='translate('+stick.x*38+'px,'+stick.y*38+'px)';}pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);stickMove(e);});pad.addEventListener('pointermove',e=>{if(e.buttons)stickMove(e);});function release(){stick={x:0,y:0};knob.style.transform=''}pad.addEventListener('pointerup',release);pad.addEventListener('pointercancel',release);
 const entranceUI=mountWukongEntranceUI($('game'),{onStart:()=>{
  if(!modelsReady.wukong||!modelsReady.cinderWarden){message('WAITING FOR REQUIRED GLTF MODELS');return;}started=true;phase='cinematic';introStart=elapsed;combatFX.setCheckpoint('ambush');mythicFlight.start();message('THE WATCHING PEAKS AWAKEN');
  const chapter=storyManager.getChapter(),deity=DEITY_REGISTRY.find(d=>d.id===chapter.deityId)||DEITY_REGISTRY[0];
  cutsceneFSM.play({id:chapter.cutsceneId,duration:5.8,introDuration:.55,outroDuration:.5,subtitles:[{at:.15,text:deity.name+' · '+deity.tradition+'\n'+deity.teaching}],onTick(progress,time,dt,state){mythicFlight.update(progress,time);const remaining=5.8-time;const fade=state===CUTSCENE_STATES.TRANSITION?Math.min(1,Math.max(0,remaining/.5)):1;if(subtitle.textContent)setSubtitleOverlay(subtitle,{text:subtitle.textContent},fade);}});
 }});
-function resize(){const w=Math.max(1,Math.round(window.visualViewport?.width||document.documentElement.clientWidth||innerWidth));const h=Math.max(1,Math.round(window.visualViewport?.height||document.documentElement.clientHeight||innerHeight));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false);canvas.style.width='100%';canvas.style.height='100%';}addEventListener('resize',resize,{passive:true});addEventListener('orientationchange',resize,{passive:true});window.visualViewport?.addEventListener('resize',resize,{passive:true});resize();
+function resize(){const viewport=window.visualViewport;const w=Math.max(1,Math.round(viewport?.width||document.documentElement.clientWidth||innerWidth));const h=Math.max(1,Math.round(viewport?.height||document.documentElement.clientHeight||innerHeight));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false);canvas.style.width='100%';canvas.style.height='100%';}addEventListener('resize',resize,{passive:true});addEventListener('orientationchange',resize,{passive:true});window.visualViewport?.addEventListener('resize',resize,{passive:true});window.visualViewport?.addEventListener('scroll',resize,{passive:true});resize();
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const rawDt=Math.min(clock.getDelta(),.04);const dt=hitStop>0?0:rawDt;hitStop=Math.max(0,hitStop-rawDt);elapsed+=rawDt;const t=elapsed;
 activeHeroAnim?.update(dt);activeBossAnim?.update(dt);
 if(started){if(phase==='cinematic'){cutsceneFSM.update(rawDt);}
