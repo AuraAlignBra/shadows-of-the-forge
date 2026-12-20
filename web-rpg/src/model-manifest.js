@@ -6,7 +6,7 @@ export const CHARACTER_MODEL_MANIFEST = Object.freeze({
   wukong: Object.freeze({
     path: './models/wukong.gltf',
     targetHeight: 2.0,
-    yawOffset: Math.PI,
+    yawOffset: 0,
   }),
   cinderWarden: Object.freeze({
     path: './models/cinder-warden.gltf',
