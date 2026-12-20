@@ -29,3 +29,12 @@ export function playerMend(p){
  p.mp-=skill.cost;const healed=Math.min(skill.heal,p.maxHp-p.hp);p.hp+=healed;
  return {healed,mpSpent:skill.cost,reason:null};
 }
+
+
+export function tickEnemyStagger(combat, dt) {
+  if (!combat) return false;
+  const elapsed = Number.isFinite(dt) ? Math.max(0, dt) : 0;
+  const remaining = Number.isFinite(combat.enemyStaggerTimer) ? combat.enemyStaggerTimer : 0;
+  combat.enemyStaggerTimer = Math.max(0, remaining - elapsed);
+  return combat.enemyStaggerTimer > 0;
+}
