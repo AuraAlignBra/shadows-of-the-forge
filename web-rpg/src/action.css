@@ -51,3 +51,10 @@ html,body{position:fixed!important;inset:0!important;width:100%!important;height
 header{top:calc(12px + env(safe-area-inset-top,0px))!important}
 #vitals{top:calc(52px + env(safe-area-inset-top,0px))!important}
 #enemybar{top:calc(12px + env(safe-area-inset-top,0px))!important}
+
+
+/* Earned essence and upgrade feedback remain legible over the 3D scene. */
+#vitals .essence-readout{color:#f0d29b;font:9px ui-monospace,monospace;letter-spacing:1.1px;text-shadow:0 2px 8px #000}
+#vitals .essence-readout b{color:#ffe5a8;font-weight:700}
+#actions [data-action=upgrade]{border-color:#e4bc76;background:linear-gradient(145deg,#70502b,#2b2119);color:#fff0c9}
+#actions [data-action=upgrade]:disabled{opacity:.48;filter:saturate(.35)}
