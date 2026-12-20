@@ -42,3 +42,12 @@ header{top:calc(14px + env(safe-area-inset-top, 0px))!important;left:calc(14px +
 #enemybar{top:calc(14px + env(safe-area-inset-top, 0px))!important}
 #shadows-build-debug{top:calc(22px + env(safe-area-inset-top, 0px))!important;right:calc(8px + env(safe-area-inset-right, 0px))!important}
 #shadows-wukong-title{padding-top:calc(22px + env(safe-area-inset-top, 0px))!important;padding-bottom:calc(22px + env(safe-area-inset-bottom, 0px))!important}
+
+/* Final WebView root/canvas contract: no padded or shrink-to-fit parent. */
+html,body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#game{position:fixed!important;inset:0!important;width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#world{position:fixed!important;inset:0!important;width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;margin:0!important;padding:0!important;display:block!important}
+#shadows-build-debug{top:calc(12px + env(safe-area-inset-top,0px))!important;right:calc(12px + env(safe-area-inset-right,0px))!important}
+header{top:calc(12px + env(safe-area-inset-top,0px))!important}
+#vitals{top:calc(52px + env(safe-area-inset-top,0px))!important}
+#enemybar{top:calc(12px + env(safe-area-inset-top,0px))!important}
