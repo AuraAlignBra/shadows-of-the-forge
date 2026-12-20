@@ -14,15 +14,21 @@ import { attachTouchAnimDebugButton } from './touch-anim-debug-button.js';
 const canvas=document.querySelector('#world');
 if(!canvas) throw new Error('SHADOWS: #world canvas missing from action.html');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setClearColor(0x182b31,1);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
-const scene=new THREE.Scene();scene.background=new THREE.Color('#182b31');scene.fog=new THREE.FogExp2('#607b7e',.0022);
+renderer.setClearColor(0x101820,1);renderer.autoClear=true;renderer.sortObjects=true;renderer.debug.checkShaderErrors=true;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#101820');scene.fog=null;
 const camera=new THREE.PerspectiveCamera(54,Math.max(1,innerWidth)/Math.max(1,innerHeight),.1,1200);
 scene.add(new THREE.HemisphereLight('#c6d7e8','#38251d',1.8));const rim=new THREE.DirectionalLight('#9bc9d8',3.0);rim.position.set(9,8,-12);scene.add(rim);const sun=new THREE.DirectionalLight('#ffe0b8',4.2);sun.position.set(-8,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const fill=new THREE.PointLight('#d35d32',85,58);fill.position.set(0,4,1);scene.add(fill);
 const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const stone=mat('#373238'),dark=mat('#17171c'),gold=mat('#bd8750',.3,.7),skin=mat('#a66d4c'),cloth=mat('#283a40'),ember=new THREE.MeshStandardMaterial({color:'#ff8a43',emissive:'#ff4c1c',emissiveIntensity:2});
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(90,90),mat('#242126'));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshBasicMaterial({color:0x34363a,side:THREE.DoubleSide}));floor.name='visible-arena-ground';floor.rotation.x=-Math.PI/2;floor.position.y=-.035;floor.receiveShadow=true;scene.add(floor);
+// Readable mountain skyline and arena approach: MeshBasicMaterial keeps the world visible
+// even if Android WebView drops a light/shadow shader during context startup.
+const skyline=new THREE.Group();skyline.name='render-safe-mountain-silhouette';scene.add(skyline);
+for(let i=0;i<11;i++){const h=17+(i%4)*5,w=7+(i%3)*2;const peak=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),new THREE.MeshBasicMaterial({color:i%2?0x39494d:0x293b42}));peak.position.set((i-5)*12,h*.48,-47-(i%3)*5);peak.rotation.y=i*.31;skyline.add(peak);}
+const arenaDisc=new THREE.Mesh(new THREE.CylinderGeometry(10.5,11.5,.32,48),new THREE.MeshBasicMaterial({color:0x77736a}));arenaDisc.name='visible-jade-arena-disc';arenaDisc.position.set(0,.12,-11);arenaDisc.receiveShadow=true;scene.add(arenaDisc);
+const arenaTrim=new THREE.Mesh(new THREE.TorusGeometry(10.1,.13,8,72),new THREE.MeshBasicMaterial({color:0xd1a45f}));arenaTrim.rotation.x=Math.PI/2;arenaTrim.position.set(0,.31,-11);scene.add(arenaTrim);
 const arena=new THREE.Group();scene.add(arena);
 for(let i=0;i<16;i++){const a=i*Math.PI/8,r=15;const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.72,7,8),stone);pillar.position.set(Math.cos(a)*r,3.5,Math.sin(a)*r);pillar.castShadow=true;arena.add(pillar);const cap=new THREE.Mesh(new THREE.BoxGeometry(1.7,.35,1.7),gold);cap.position.set(pillar.position.x,7,pillar.position.z);arena.add(cap);}
 for(let i=0;i<36;i++){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.55,0),i%3?stone:dark);const a=Math.random()*Math.PI*2,r=7+Math.random()*12;rock.position.set(Math.cos(a)*r,.15,Math.sin(a)*r);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;arena.add(rock);}
@@ -196,6 +202,8 @@ function resize(){
  camera.aspect=w/h;camera.near=.1;camera.far=1200;camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
  renderer.setSize(w,h,false);
+ camera.updateMatrixWorld(true);
+ canvas.width=Math.max(1,Math.round(w*renderer.getPixelRatio()));canvas.height=Math.max(1,Math.round(h*renderer.getPixelRatio()));
  canvas.style.position='fixed';canvas.style.inset='0';canvas.style.width='100vw';canvas.style.height='100vh';canvas.style.maxWidth='none';canvas.style.maxHeight='none';canvas.style.display='block';canvas.style.zIndex='0';
 }
 addEventListener('resize',()=>requestAnimationFrame(resize),{passive:true});
@@ -239,4 +247,6 @@ for(let i=0;i<12;i++){const x=(i*13.7+t*.12)%32-16;const y=1.2+Math.sin(t+i)*.65
 try{renderer.render(scene,camera);}catch(error){const detail=document.getElementById('debug-error');if(detail){detail.hidden=false;detail.textContent='RENDER ERROR: '+(error?.stack||error?.message||String(error));}console.error('[SHADOWS RENDER]',error);}}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&cutsceneFSM.isBlocking()){e.preventDefault();cutsceneFSM.skip();}});
 window.addEventListener('pagehide',()=>{combatFX.dispose();whiteClad?.dispose();jinchi?.dispose();cutsceneFSM.skip();hudTeardown.forEach(fn=>fn());hudTeardown.length=0;cleanupAnimDebug();activeHeroAnim?.dispose?.();activeBossAnim?.dispose?.();mythicFlight.dispose();staffEchoFinisher.dispose();});
+// One synchronous first frame prevents a blank WebView while the RAF loop wakes up.
+try{renderer.render(scene,camera);}catch(firstFrameError){console.error('[SHADOWS FIRST FRAME]',firstFrameError);}
 loop();updateHud();
