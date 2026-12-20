@@ -59,9 +59,11 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   assert.equal(controller.current, ANIM_STATES.ATTACK);
   assert.ok(normalized.userData.arms[1].rotation.x < 0, 'attack should drive the staff arm through its swing');
   assert.ok(normalized.userData.elbows[1].rotation.x > 0, 'attack should flex the staff elbow');
+  assert.notEqual(normalized.userData.hands[1].rotation.y, 0, 'attack should roll the wrist and staff grip');
   controller.play(ANIM_STATES.DODGE);
   controller.update(.12);
   assert.ok(normalized.userData.torso.rotation.z > 0, 'Ash Step should lean the torso through its dodge');
   assert.ok(normalized.userData.arms[0].rotation.z > 0, 'Ash Step should open the guard arms');
+  assert.notEqual(normalized.userData.hands[0].rotation.y, 0, 'Ash Step should counter-rotate the guard wrist');
   controller.dispose();
 });
