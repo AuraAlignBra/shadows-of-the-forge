@@ -21,6 +21,9 @@ test('Wukong fallback builds a detailed articulated hero with the supplied desig
   assert.ok(model.getObjectByName('wind-swept-crimson-sash'));
   assert.ok(model.getObjectByName('monkey-toe'));
   assert.ok(model.getObjectByName('shoulder-fur-plume'));
+  assert.ok(model.userData.tail.isGroup, 'tail must have a movable root pivot');
+  assert.ok(model.getObjectByName('tail-fur-fringe'));
+  assert.ok(model.userData.sash.isGroup, 'sash must animate from its cloth root');
   let meshes = 0;
   model.traverse((object) => { if (object.isMesh) meshes += 1; });
   assert.ok(meshes >= 65, `expected detailed model, found ${meshes} meshes`);
