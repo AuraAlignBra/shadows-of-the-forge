@@ -8,9 +8,11 @@ import {createWorld3D} from './three/scene.js';
 import {createInteractionSystem} from './systems/interaction.js';
 import {createDialogueController} from './systems/dialogue.js';
 import {createInventoryController} from './systems/inventory.js';
+import {createDirectionalInput} from './systems/directional-input.js';
 
 const canvas=document.querySelector('#game'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay'),interaction=document.querySelector('#interaction'),minimap=document.querySelector('#minimap'),interactButton=document.querySelector('[data-act="interact"]');
 const world=createWorld3D(canvas);
+const directionalInput=createDirectionalInput();
 const STATES={TITLE:'TITLE',EXPLORE:'EXPLORE',DIALOGUE:'DIALOGUE',COMBAT:'COMBAT',MENU:'MENU',VICTORY:'VICTORY'};
 let state=STATES.TITLE,map='town',player={x:11.5,y:12.5,hp:100,maxHp:100,mp:28,maxMp:28,atk:12,def:4,spd:3.2,xp:0,level:1,gold:356,weapon:null,armor:null,items:{potion:3,ether:1}},quest='none',sideQuest='none',hasKey=false,wardenDead=false,near=null,dialog=null,dialogId=null,dialogIndex=0,dialogTyped=0,dialogChoice=false,combat=null,menuTab='items',message='',messageTime=0,last=0,saveClock=0,move={x:0,y:0},keys={},facing=0,lastHud=0;
 let victoryReward='',soundMuted=false,reducedMotion=false,tutorialActive=false,tutorialDone=false,tutorialStep=0,tutorialReady=false,tutorialOrigin={x:11.5,y:12.5},loreFound=[];
@@ -239,8 +241,8 @@ window.addEventListener('keydown',e=>{keys[e.key]=true;syncKeyboardPressed();if(
 window.addEventListener('keyup',e=>{keys[e.key]=false;syncKeyboardPressed();});
 function setDirectionPressed(dir,pressed){const button=document.querySelector('[data-dir="'+dir+'"]');if(button)button.classList.toggle('is-pressed',pressed);}
 function syncKeyboardPressed(){setDirectionPressed('up',!!(keys.ArrowUp||keys.w));setDirectionPressed('down',!!(keys.ArrowDown||keys.s));setDirectionPressed('left',!!(keys.ArrowLeft||keys.a));setDirectionPressed('right',!!(keys.ArrowRight||keys.d));}
-document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const stop=()=>{move={x:0,y:0};b.classList.remove('is-pressed');};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);move={x:dir==='left'?-1:dir==='right'?1:0,y:dir==='up'?-1:dir==='down'?1:0};b.classList.add('is-pressed');});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);});
-window.addEventListener('blur',()=>{keys={};move={x:0,y:0};document.querySelectorAll('.is-pressed').forEach(b=>b.classList.remove('is-pressed'));});
+document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const stop=e=>{directionalInput.release(e.pointerId);move=directionalInput.value();b.classList.toggle('is-pressed',move.x!==0||move.y!==0);};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);directionalInput.press(dir,e.pointerId);move=directionalInput.value();b.classList.add('is-pressed');});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);});
+window.addEventListener('blur',()=>{keys={};directionalInput.clear();move={x:0,y:0};document.querySelectorAll('.is-pressed').forEach(b=>b.classList.remove('is-pressed'));});
 document.querySelectorAll('[data-act]').forEach(b=>{const stop=()=>b.classList.remove('is-pressed');b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('is-pressed');if(b.dataset.act==='interact')interact();else toggleMenu();});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){world.stop();keys={};move={x:0,y:0};}else{last=performance.now();world.start(frame);}});window.addEventListener('pagehide',()=>world.stop());window.addEventListener('pageshow',()=>{last=performance.now();world.start(frame);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){world.stop();keys={};directionalInput.clear();move={x:0,y:0};}else{last=performance.now();world.start(frame);}});window.addEventListener('pagehide',()=>world.stop());window.addEventListener('pageshow',()=>{last=performance.now();world.start(frame);});
 refreshMap();renderHud();renderOverlay();world.start(frame);
