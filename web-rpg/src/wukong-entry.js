@@ -40,6 +40,21 @@ export function normalizeCharacterModel(root, targetHeight = 2.0, yawOffset = 0)
   return wrapper;
 }
 
+/** Keep the entrance available when required game assets are still loading. */
+export function bindEntranceStart(button, overlay, onStart) {
+  let started = false;
+  const handleClick = () => {
+    if (started || button.disabled) return;
+    const accepted = onStart?.();
+    if (accepted === false) return;
+    started = true;
+    button.disabled = true;
+    overlay.classList.add('is-hidden');
+  };
+  button.addEventListener('click', handleClick);
+  return () => button.removeEventListener('click', handleClick);
+}
+
 /** Full-bleed title treatment over the already-running 3D scene. */
 export function mountWukongEntranceUI(container, {
   onStart,
@@ -63,13 +78,10 @@ export function mountWukongEntranceUI(container, {
   overlay.querySelector('.sw-title').textContent = title;
   (container || document.body).appendChild(overlay);
   const button = overlay.querySelector('.sw-btn');
-  button.addEventListener('click', () => {
-    overlay.classList.add('is-hidden');
-    onStart?.();
-  }, { once: true });
+  const unbindStart = bindEntranceStart(button, overlay, onStart);
   return {
     hide() { overlay.classList.add('is-hidden'); },
     show() { overlay.classList.remove('is-hidden'); },
-    destroy() { overlay.remove(); },
+    destroy() { unbindStart(); overlay.remove(); },
   };
 }
