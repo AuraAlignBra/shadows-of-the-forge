@@ -91,8 +91,8 @@ test('staff echo finisher uses one hero rig and completes its impact without clo
 });
 
 test('character manifest declares independently normalized hero and boss slots',()=>{
- assert.equal(CHARACTER_MODEL_MANIFEST.wukong.path,'./models/wukong.glb');
- assert.equal(CHARACTER_MODEL_MANIFEST.cinderWarden.path,'./models/cinder-warden.glb');
+ assert.equal(CHARACTER_MODEL_MANIFEST.wukong.path,'./models/wukong.gltf');
+ assert.equal(CHARACTER_MODEL_MANIFEST.cinderWarden.path,'./models/cinder-warden.gltf');
  assert.ok(CHARACTER_MODEL_MANIFEST.wukong.targetHeight>0);
  assert.ok(CHARACTER_MODEL_MANIFEST.cinderWarden.targetHeight>CHARACTER_MODEL_MANIFEST.wukong.targetHeight);
 });
