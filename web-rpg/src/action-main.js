@@ -60,18 +60,22 @@ camera.position.set(0,13,25);camera.lookAt(0,2,-10);
 const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight});
 floor.visible=true;arena.visible=true;altar.visible=true;ring.visible=true;
 let activeHeroAnim=null,activeBossAnim=null,modelsReady={wukong:false,cinderWarden:false};
-const buildNumber=import.meta.env.VITE_BUILD_NUMBER||'LOCAL';
-const buildTimestamp=import.meta.env.VITE_BUILD_TIMESTAMP||new Date().toISOString();
-const modelDebug=document.createElement('aside');
-modelDebug.id='shadows-build-debug';
-modelDebug.setAttribute('role','status');
-modelDebug.setAttribute('aria-live','polite');
-modelDebug.innerHTML='<b>SHADOWS BUILD #'+buildNumber+'</b><small>'+buildTimestamp+'</small><div id="debug-wukong">WUKONG: WAITING</div><div id="debug-boss">BOSS: WAITING</div><pre id="debug-error" hidden></pre>';
-document.querySelector('#game').appendChild(modelDebug);
+// Keep build/model diagnostics out of the normal player HUD. Enable them explicitly with ?debug=1.
+const debugUI=new URLSearchParams(window.location.search).has('debug');
+if(debugUI){
+ const buildNumber=import.meta.env.VITE_BUILD_NUMBER||'LOCAL';
+ const buildTimestamp=import.meta.env.VITE_BUILD_TIMESTAMP||new Date().toISOString();
+ const modelDebug=document.createElement('aside');
+ modelDebug.id='shadows-build-debug';
+ modelDebug.setAttribute('role','status');
+ modelDebug.setAttribute('aria-live','polite');
+ modelDebug.innerHTML='<b>SHADOWS BUILD #'+buildNumber+'</b><small>'+buildTimestamp+'</small><div id="debug-wukong">WUKONG: WAITING</div><div id="debug-boss">BOSS: WAITING</div><pre id="debug-error" hidden></pre>';
+ document.querySelector('#game').appendChild(modelDebug);
+}
 const setModelDebug=({slot,state,path,error})=>{
  const line=document.getElementById(slot==='wukong'?'debug-wukong':'debug-boss');
  if(line)line.textContent=(slot==='wukong'?'WUKONG: ':'BOSS: ')+(state==='LOADED'?'LOADED: '+path:state==='ERROR/FALLBACK'?'ERROR/FALLBACK: '+path:'LOADING: '+path);
- if(error){const detail=document.getElementById('debug-error');detail.hidden=false;detail.textContent=slot+' '+path+'\n'+error;console.error('[SHADOWS MODEL DEBUG]',slot,path,error);}
+ if(error){const detail=document.getElementById('debug-error');if(detail){detail.hidden=false;detail.textContent=slot+' '+path+'\\n'+error;}console.error('[SHADOWS MODEL DEBUG]',slot,path,error);}
 };
 const modelLoadTasks = [
   loadCharacterAsset('wukong', setModelDebug).then(asset => {
