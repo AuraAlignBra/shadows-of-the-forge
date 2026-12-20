@@ -41,8 +41,12 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   controller.play(ANIM_STATES.RUN);
   controller.update(.04);
   assert.equal(controller.current, ANIM_STATES.RUN);
+  assert.notEqual(normalized.userData.legs[0].rotation.x, 0, 'running should articulate the legs');
+  assert.notEqual(normalized.userData.tail.rotation.x, 0, 'running should swing the tail at its root');
+  assert.notEqual(normalized.userData.sash.rotation.y, 0, 'running should move the trailing sash');
   controller.play(ANIM_STATES.ATTACK);
-  controller.update(.04);
+  controller.update(.2);
   assert.equal(controller.current, ANIM_STATES.ATTACK);
+  assert.ok(normalized.userData.arms[1].rotation.x < 0, 'attack should drive the staff arm through its swing');
   controller.dispose();
 });
