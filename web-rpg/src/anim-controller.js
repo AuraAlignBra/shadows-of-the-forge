@@ -4,12 +4,14 @@ export const ANIM_STATES = Object.freeze({
   IDLE: 'idle',
   RUN: 'run',
   ATTACK: 'attack',
+  DODGE: 'dodge',
   SLAM: 'slam',
   HIT: 'hit',
 });
 
 const ONE_SHOT_STATES = new Set([
   ANIM_STATES.ATTACK,
+  ANIM_STATES.DODGE,
   ANIM_STATES.SLAM,
   ANIM_STATES.HIT,
 ]);
