@@ -35,3 +35,5 @@
 #vitals div:nth-child(2) em{background:linear-gradient(90deg,#2f716f,#9bd5c2)}
 
 #game:not(.is-playing)>#journey-hud{display:none!important}
+
+#actions [data-action=guard]{background:linear-gradient(145deg,#315b58,#172421);border-color:#8dc3b2;color:#d7f0e2}
