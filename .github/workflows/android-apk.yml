@@ -45,9 +45,24 @@ jobs:
       - name: Run gameplay and world integrity tests
         working-directory: web-rpg
         run: npm test
+      - name: Remove stale web and Capacitor assets
+        working-directory: web-rpg
+        run: |
+          rm -rf dist android/app/src/main/assets/public
+          echo "VITE_BUILD_NUMBER=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "VITE_BUILD_TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - name: Build web game
         working-directory: web-rpg
         run: npm run build
+      - name: Verify model files in fresh web bundle
+        working-directory: web-rpg
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/models/wukong.gltf
+          test -s dist/models/cinder-warden.gltf
+          echo "DIST MODEL FILES:"
+          find dist/models -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
       - name: Select original SHADOWS action game for Android
         working-directory: web-rpg
         run: cp dist/action.html dist/index.html
@@ -56,7 +71,31 @@ jobs:
         run: npx cap add android
       - name: Sync game into Android
         working-directory: web-rpg
-        run: npx cap sync android
+        run: |
+          rm -rf android/app/src/main/assets/public
+          npx cap sync android
+          test -s android/app/src/main/assets/public/models/wukong.gltf
+          test -s android/app/src/main/assets/public/models/cinder-warden.gltf
+          echo "SYNCED MODEL FILES:"
+          find android/app/src/main/assets/public/models -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
+      - name: Bump Android version for cache and install replacement
+        working-directory: web-rpg
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          code = int(os.environ['BUILD_NUMBER'])
+          s, n1 = re.subn(r'versionCode\\s+\\d+', f'versionCode {code}', s, count=1)
+          s, n2 = re.subn(r'versionName\\s+"[^"]+"', f'versionName "2.0.{code}"', s, count=1)
+          if n1 != 1 or n2 != 1:
+              raise SystemExit(f'Could not uniquely bump Android version: versionCode={n1}, versionName={n2}')
+          p.write_text(s)
+          print(f'ANDROID VERSION: versionCode={code}, versionName=2.0.{code}')
+          PY
       - name: Set landscape orientation
         working-directory: web-rpg
         run: |
@@ -102,11 +141,59 @@ jobs:
       - name: Build installable debug APK
         working-directory: web-rpg/android
         run: ./gradlew --no-daemon assembleDebug
-      - name: Stage APK
+      - name: Stage and inspect APK payload
         if: github.event_name != 'pull_request'
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p release
-          cp web-rpg/android/app/build/outputs/apk/debug/app-debug.apk release/Shadows-of-the-Forge-debug.apk
+          APK=web-rpg/android/app/build/outputs/apk/debug/app-debug.apk
+          cp "$APK" release/Shadows-of-the-Forge-debug.apk
+          echo "APK BYTE SIZE:"
+          stat -c '%s' "$APK"
+          echo "APK MODEL CONTENTS (uncompressed and compressed sizes):"
+          unzip -lv "$APK" | grep -iE '\\.glb|\\.gltf|assets/public' || true
+          echo "APK MODEL ENTRY ASSERTIONS:"
+          unzip -Z1 "$APK" | grep -E 'assets/public/models/(wukong|cinder-warden)\\.gltf
+      - name: Upload APK artifact
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadows-of-the-forge-apk
+          path: release/Shadows-of-the-Forge-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish installable APK release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: shadows-android-${{ github.run_number }}
+          name: SHADOWS Android ${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: false
+          files: release/Shadows-of-the-Forge-debug.apk
+
+          test "$(unzip -Z1 "$APK" | grep -Ec 'assets/public/models/(wukong|cinder-warden)\\.gltf
+      - name: Upload APK artifact
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadows-of-the-forge-apk
+          path: release/Shadows-of-the-Forge-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish installable APK release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: shadows-android-${{ github.run_number }}
+          name: SHADOWS Android ${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: false
+          files: release/Shadows-of-the-Forge-debug.apk
+)" -eq 2
       - name: Upload APK artifact
         if: github.event_name != 'pull_request'
         continue-on-error: true
