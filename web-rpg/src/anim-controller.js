@@ -29,17 +29,18 @@ function clampDelta(dt) {
 export function createCharacterAnimController(root, clips = [], fallbackAction = null) {
   const hasClips = Boolean(root?.isObject3D && Array.isArray(clips) && clips.length);
   if (!hasClips) {
+    const runFallback = fallbackAction || root?.userData?.fallbackAction;
     let current = ANIM_STATES.IDLE;
     return {
       hasClips: false,
       get current() { return current; },
       play(stateName) {
         current = stateName;
-        fallbackAction?.(stateName);
+        runFallback?.(stateName);
         return false;
       },
       update(dt) {
-        fallbackAction?.('__tick', clampDelta(dt));
+        runFallback?.('__tick', clampDelta(dt));
       },
       dispose() {},
     };
