@@ -15,7 +15,7 @@ export function createCombatEnhancements({scene,camera,hero,game,onDamage,storag
   function damageFlash(){if(!game)return;game.classList.remove('damage-flash');void game.offsetWidth;game.classList.add('damage-flash');setTimeout(()=>game.classList.remove('damage-flash'),180);}
   function setCheckpoint(name){save.checkpoint=name;persist();}
   function recordEssence(n=1){save.essence=Math.max(0,save.essence+n);persist();}
-  function upgradeStick(){save.stickTier=Math.min(5,save.stickTier+1);persist();return save.stickTier;}
+  function upgradeStick(cost=3){const price=Math.max(1,Math.floor(Number(cost)||3));if(save.stickTier>=5||save.essence<price)return false;save.essence-=price;save.stickTier=Math.min(5,save.stickTier+1);persist();return save.stickTier;}
   function recordTime(ms){if(!save.bestTimeMs||ms<save.bestTimeMs){save.bestTimeMs=ms;persist();}}
   function bossPhase(next,origin){if(next<=phase)return;phase=next;zoneClock=0;shakePulse=.4;audioFX('chime');if(next>=2)bossSlam(origin);}
   function bossSlam(origin){if(!origin)return;shockOrigin=origin.clone();shockwave=1.8;shockLastRadius=0;shockHit=false;ringAt(shockOrigin,0x79d9ed,.9,1.7);ringAt(shockOrigin,0x9adce8,1.25,8.8);burst(shockOrigin,0x8fe8f2,34);audioFX('hit');}
