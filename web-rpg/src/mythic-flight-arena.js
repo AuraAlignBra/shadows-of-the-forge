@@ -211,7 +211,7 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
   ]);
   const point = new THREE.Vector3(), tangent = new THREE.Vector3(), lookTarget = new THREE.Vector3();
   let started = false, landed = false, disposed = false, flightElapsed = 0, heroVisual = null;
-  const mountPuffs = rideCloud.children.filter(o => o.isMesh);
+  const mountPuffs = rideCloud.children.filter(o => o.isMesh).map(mesh => ({ mesh, base: mesh.scale.clone() }));
   const mistLayers = [];
   for (let i = 0; i < 9; i++) {
     const mist = add(new THREE.PlaneGeometry(34 + i * 2, 8 + (i % 3) * 2), mistMat, root);
@@ -228,7 +228,8 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
   impactRing.position.y = .13;
   const impactPuffs = [];
   for (let i = 0; i < 16; i++) {
-    const puff = add(new THREE.SphereGeometry(1, 9, 7), i % 3 ? cloudMat : cloudShade, impactGroup);
+    const puffMat = new THREE.MeshStandardMaterial({ color: i % 3 ? '#e6edf0' : '#aabec9', roughness: 1, transparent: true, opacity: 1 });
+    const puff = add(new THREE.SphereGeometry(1, 9, 7), puffMat, impactGroup);
     puff.position.set(Math.cos(i * Math.PI / 8) * 1.2, .18 + (i % 4) * .08, Math.sin(i * Math.PI / 8) * 1.2);
     puff.scale.set(.5, .22, .42);
     impactPuffs.push(puff);
@@ -291,9 +292,10 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
       rideCloud.position.copy(point).add(new THREE.Vector3(0, -.35 + Math.sin(elapsed * 4) * .07, 0));
       rideCloud.rotation.y = Math.atan2(tangent.x, tangent.z);
       rideCloud.rotation.z = Math.sin(elapsed * 2.1) * .035;
-      mountPuffs.forEach((puff, i) => {
+      mountPuffs.forEach(({ mesh, base }, i) => {
         const pulse = 1 + Math.sin(elapsed * 3.8 + i * .8) * .045;
-        puff.scale.x *= 1; puff.scale.y = Math.max(.2, puff.scale.y * pulse);
+        mesh.scale.set(base.x * pulse, base.y * pulse, base.z * pulse);
+        mesh.rotation.z = Math.sin(elapsed * 2.4 + i) * .035;
       });
       lookTarget.copy(point).addScaledVector(tangent, 12);
       camera.position.copy(point).addScaledVector(tangent, -8.5).add(new THREE.Vector3(0, 3.1, 0));
