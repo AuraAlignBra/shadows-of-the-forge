@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createCombatEnhancements } from './combat-enhancements.js';
+import { createCombatEnhancements, WhiteCladBoss, ElderJinchiBoss } from './combat-enhancements.js';
 import './action.css';
 import { normalizeCharacterModel, mountWukongEntranceUI } from './wukong-entry.js';
 import { createWukongCharacter } from './wukong-character.js';
@@ -66,9 +66,9 @@ if (showAnimDebug) {
   attachTouchAnimDebugButton(document.body, hudTeardown);
 }
 const cameraRaycaster=new THREE.Raycaster();const cameraBlockers=[];
-let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0,arenaIntroCamera=0;
+let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0,arenaIntroCamera=0,whiteClad=null,jinchi=null;
 const combatFX=createCombatEnhancements({scene,camera,hero,game:$('game')});
-function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}mesh.position.set(x,0,z);mesh.visible=true;const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;}return e;}
+function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}mesh.position.set(x,0,z);mesh.visible=true;const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;whiteClad=new WhiteCladBoss(mesh);jinchi=new ElderJinchiBoss(mesh);}return e;}
 spawnEnemy(false,-3,-5);spawnEnemy(false,3,-7);
 const $=id=>document.getElementById(id);function message(t){$('message').textContent=t;}
 function setSubtitleOverlay(el,line,opacity=1){if(!el)return;if(!line||opacity<=.01){el.style.opacity='0';el.style.pointerEvents='none';el.style.display='none';el.classList.remove('is-visible');return;}el.style.display='block';el.style.pointerEvents='none';el.style.opacity=String(THREE.MathUtils.clamp(opacity,0,1));el.textContent=line.text||'';el.classList.add('is-visible');}
@@ -91,14 +91,14 @@ const staffEchoFinisher=createStaffEchoFinisher(scene,{
 function updateHud(){ $('health').style.width=health+'%';$('focus').style.width=focus+'%';const e=locked&&!locked.dead?locked:enemies.find(x=>!x.dead);$('enemybar').style.display=e?'block':'none';if(e){$('enemyname').textContent=e.boss?'CELESTIAL GOD · EMBER SOVEREIGN':'ASHEN SENTINEL';$('enemyhealth').style.width=(e.hp/e.max*100)+'%';}}
 function acquire(){const live=enemies.filter(e=>!e.dead);if(!live.length)return null;return live.sort((a,b)=>hero.position.distanceTo(a.mesh.position)-hero.position.distanceTo(b.mesh.position))[0];}
 function startAttack(heavy=false){if(!started||!['combat','boss'].includes(phase)||attack||dodge>0)return;fighterState='strike';activeHeroAnim?.play(ANIM_STATES.ATTACK,0.08);attack={t:0,duration:heavy?.78:.52,heavy,hit:false};combo=comboClock>0?Math.min(4,combo+1):1;comboClock=.9;message(heavy?'CHARGED CUT':'EMBER STRIKE');}
-function damage(e,heavy){fighterState='stagger';hitStop=Math.max(hitStop,.055);const reach=heavy?4.2:3.45;const d=hero.position.distanceTo(e.mesh.position);const dir=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const to=e.mesh.position.clone().sub(hero.position).setY(0).normalize();if(d>reach||dir.dot(to)<-.15)return false;const dmg=(heavy?58:28)*(1+(combo-1)*.12);e.hp=Math.max(0,e.hp-dmg);combatFX.impact(e.mesh.position,heavy);if(e.boss)activeBossAnim?.play(ANIM_STATES.HIT,0.05);e.mode='stagger';e.timer=heavy?.85:.5;e.mesh.position.add(to.multiplyScalar(heavy?.9:.42));focus=Math.min(100,focus+(heavy?19:11));shake=.13;if(e.hp<=0){e.dead=true;if(e.boss){activeBossAnim?.dispose?.();activeBossAnim=null;}scene.remove(e.mesh);if(e.boss&&!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}message(e.boss?'THE WARDEN FALLS':'SENTINEL BROKEN');}else message(heavy?'HEAVY IMPACT':'HIT CONFIRMED');return true;}
-function beginBoss(){if(boss||enemies.some(e=>!e.dead))return;storyManager.setFlag('cinder_warden_encounter_started');boss=spawnEnemy(true,0,-10);locked=boss;phase='boss';$('objective').textContent='CHALLENGE THE CELESTIAL GOD';$('phase').textContent='CELESTIAL GOD · PHASE I';message('THE CELESTIAL GOD DESCENDS');}
+function damage(e,heavy){fighterState='stagger';hitStop=Math.max(hitStop,.055);const reach=heavy?4.2:3.45;const d=hero.position.distanceTo(e.mesh.position);const dir=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const to=e.mesh.position.clone().sub(hero.position).setY(0).normalize();if(d>reach||dir.dot(to)<-.15)return false;const dmg=(heavy?58:28)*(1+(combo-1)*.12);e.hp=Math.max(0,e.hp-dmg);combatFX.impact(e.mesh.position,heavy);jinchi?.recordPlayerComboHit(hero.position,heavy);if(e.boss)activeBossAnim?.play(ANIM_STATES.HIT,0.05);e.mode='stagger';e.timer=heavy?.85:.5;e.mesh.position.add(to.multiplyScalar(heavy?.9:.42));focus=Math.min(100,focus+(heavy?19:11));shake=.13;if(e.hp<=0){e.dead=true;combatFX.recordEssence(e.boss?5:1);if(e.boss){activeBossAnim?.dispose?.();activeBossAnim=null;}scene.remove(e.mesh);if(e.boss&&!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}message(e.boss?'THE WARDEN FALLS':'SENTINEL BROKEN');}else message(heavy?'HEAVY IMPACT':'HIT CONFIRMED');return true;}
+function beginBoss(){if(boss||enemies.some(e=>!e.dead))return;combatFX.setCheckpoint('arena');storyManager.setFlag('cinder_warden_encounter_started');boss=spawnEnemy(true,0,-10);locked=boss;phase='boss';$('objective').textContent='CHALLENGE THE CELESTIAL GOD';$('phase').textContent='CELESTIAL GOD · PHASE I';message('THE CELESTIAL GOD DESCENDS');}
 function triggerMultiCloneCombo(){if(phase!=='boss'||!boss||boss.dead||focus<100||finisherActive)return;focus=0;attack=null;finisherActive=staffEchoFinisher.trigger({heroRig:hero,bossRig:boss.mesh,staff,originPos:hero.position.clone()});if(finisherActive){activeHeroAnim?.play(ANIM_STATES.SLAM,0.06);phase='finisher';message('RUYI ECHO · STAFF ASCENSION');}}function action(name){if(cutsceneLocked)return;if(name==='special'){startFinisher();return;}if(name==='light')startAttack(false);if(name==='heavy')startAttack(true);if(name==='dodge'&&started&&dodge<=0){activeHeroAnim?.play(ANIM_STATES.DODGE,0.04);dodge=.42;invuln=.34;const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));hero.position.addScaledVector(forward,2.25);message('ASH STEP');}if(name==='lock'){locked=locked?null:acquire();message(locked?'TARGET LOCKED':'TARGET RELEASED');}}
 function startFinisher(){return triggerMultiCloneCombo();}
 document.querySelectorAll('[data-action]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();action(b.dataset.action);});});
 let introStart=0;let stick={x:0,y:0};const pad=$('stick'),knob=pad.firstElementChild;function stickMove(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),m=Math.min(1,len/43);stick.x=len?dx/len*m:0;stick.y=len?dy/len*m:0;knob.style.transform='translate('+stick.x*38+'px,'+stick.y*38+'px)';}pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);stickMove(e);});pad.addEventListener('pointermove',e=>{if(e.buttons)stickMove(e);});function release(){stick={x:0,y:0};knob.style.transform=''}pad.addEventListener('pointerup',release);pad.addEventListener('pointercancel',release);
 const entranceUI=mountWukongEntranceUI($('game'),{onStart:()=>{
- started=true;phase='cinematic';introStart=elapsed;mythicFlight.start();message('THE WATCHING PEAKS AWAKEN');
+ started=true;phase='cinematic';introStart=elapsed;combatFX.setCheckpoint('ambush');mythicFlight.start();message('THE WATCHING PEAKS AWAKEN');
  const chapter=storyManager.getChapter(),deity=DEITY_REGISTRY.find(d=>d.id===chapter.deityId)||DEITY_REGISTRY[0];
  cutsceneFSM.play({id:chapter.cutsceneId,duration:5.8,introDuration:.55,outroDuration:.5,subtitles:[{at:.15,text:deity.name+' · '+deity.tradition+'\n'+deity.teaching}],onTick(progress,time,dt,state){mythicFlight.update(progress,time);const remaining=5.8-time;const fade=state===CUTSCENE_STATES.TRANSITION?Math.min(1,Math.max(0,remaining/.5)):1;if(subtitle.textContent)setSubtitleOverlay(subtitle,{text:subtitle.textContent},fade);}});
 }});
@@ -106,7 +106,7 @@ function resize(){const w=Math.max(1,Math.round(window.visualViewport?.width||do
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const rawDt=Math.min(clock.getDelta(),.04);const dt=hitStop>0?0:rawDt;hitStop=Math.max(0,hitStop-rawDt);elapsed+=rawDt;const t=elapsed;
 activeHeroAnim?.update(dt);activeBossAnim?.update(dt);
 if(started){if(phase==='cinematic'){cutsceneFSM.update(rawDt);}
-if(phase==='combat'||phase==='boss'||phase==='finisher'){
+if(phase==='combat'||phase==='boss'||phase==='finisher'){whiteClad?.update(dt,hero);jinchi?.update(dt,hero);
 const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const right=new THREE.Vector3(forward.z,0,-forward.x);const input=cutsceneLocked||phase==='finisher'?new THREE.Vector3():right.clone().multiplyScalar(stick.x).add(forward.clone().multiplyScalar(-stick.y));if(input.lengthSq()>.01){input.normalize();hero.rotation.y=Math.atan2(input.x,input.z);hero.position.addScaledVector(input,dt*4.6);}
 if(!cutsceneLocked&&locked&&!locked.dead&&Math.hypot(stick.x,stick.y)<.12&&phase!=='finisher'){const dx=locked.mesh.position.x-hero.position.x,dz=locked.mesh.position.z-hero.position.z;const wanted=Math.atan2(dx,dz);hero.rotation.y+=Math.atan2(Math.sin(wanted-hero.rotation.y),Math.cos(wanted-hero.rotation.y))*Math.min(1,dt*2.8);}
 if(finisherActive){staffEchoFinisher.update(dt);}
@@ -119,13 +119,13 @@ else if(e.mode==='approach'){if(dist>2.5)e.mesh.position.addScaledVector(v.norma
 else if(e.mode==='windup'&&e.timer<=0){e.mode='strike';e.timer=.24;}
 else if(e.mode==='strike'){if(e.timer<=0){if(dist<3.15&&invuln<=0){health=Math.max(0,health-(e.boss?23:12));combatFX.damageFlash();heroStagger=.28;activeHeroAnim?.play(ANIM_STATES.HIT,0.05);message('YOU ARE STRUCK');}else if(dist<3.15&&invuln>0){focus=Math.min(100,focus+16);message('PERFECT ASH STEP · FOCUS +');}e.mode='recover';e.timer=e.boss?.95:.7;}}
 else if(e.mode==='recover'&&e.timer<=0)e.mode='approach';
-if(e.boss&&e.hp<e.max*.66&&e.phase===1){e.phase=2;combatFX.bossPhase(2);$('phase').textContent='CELESTIAL GOD · PHASE II';message('THE SOVEREIGN IGNITES');e.mesh.scale.setScalar(1.12);}
+if(e.boss&&e.hp<e.max*.66&&e.phase===1){e.phase=2;combatFX.bossPhase(2);jinchi?.setWeaponMode('WAND');$('phase').textContent='CELESTIAL GOD · PHASE II';message('THE SOVEREIGN IGNITES');e.mesh.scale.setScalar(1.12);}
 if(e.boss&&e.hp<e.max*.33&&e.phase===2){e.phase=3;combatFX.bossPhase(3);$('phase').textContent='CELESTIAL GOD · PHASE III';message('THE HEAVENS BREAK OPEN');}
 }
 if(health<=0){phase='down';message('FALLEN · TAP ENTER THE FORGE TO RETURN');}
 if(enemies.filter(e=>!e.boss).every(e=>e.dead)&&!boss)beginBoss();
 if(phase==='boss'&&boss&&!boss.dead&&boss.hp<boss.max*.66)mythicFlight.setMood(DEITY_MOODS.JUDGMENT,.8);if(phase==='boss'&&boss&&!boss.dead&&boss.hp<boss.max*.33)mythicFlight.setMood(DEITY_MOODS.WRATH,1);
-if(boss?.dead){phase='victory';$('objective').textContent='THE FIRST EMBER IS YOURS';message('VICTORY · THE FORGE REMEMBERS');}
+if(boss?.dead){combatFX.recordTime(Math.round(elapsed*1000));phase='victory';$('objective').textContent='THE FIRST EMBER IS YOURS';message('VICTORY · THE FORGE REMEMBERS');}
 updateHud();
 }
 }
@@ -135,5 +135,5 @@ combatFX.update(rawDt);if(shake>0){camera.position.x+=(Math.random()-.5)*shake;c
 for(let i=0;i<12;i++){const x=(i*13.7+t*.12)%32-16;const y=1.2+Math.sin(t+i)*.65;const z=-((i*7.1)%22);/* embers are represented by arena glow and light, kept lightweight on mobile */void x;void y;void z;}
 renderer.render(scene,camera);}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&cutsceneFSM.isBlocking()){e.preventDefault();cutsceneFSM.skip();}});
-window.addEventListener('pagehide',()=>{combatFX.dispose();cutsceneFSM.skip();hudTeardown.forEach(fn=>fn());hudTeardown.length=0;cleanupAnimDebug();activeHeroAnim?.dispose?.();activeBossAnim?.dispose?.();mythicFlight.dispose();staffEchoFinisher.dispose();});
+window.addEventListener('pagehide',()=>{combatFX.dispose();whiteClad?.dispose();jinchi?.dispose();cutsceneFSM.skip();hudTeardown.forEach(fn=>fn());hudTeardown.length=0;cleanupAnimDebug();activeHeroAnim?.dispose?.();activeBossAnim?.dispose?.();mythicFlight.dispose();staffEchoFinisher.dispose();});
 loop();updateHud();
