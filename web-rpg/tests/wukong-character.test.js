@@ -18,6 +18,7 @@ test('Wukong fallback builds a detailed articulated hero with the supplied desig
   assert.ok(model.getObjectByName('overlapping-chest-scale'));
   assert.ok(model.getObjectByName('chest-sun-emblem'));
   assert.ok(model.getObjectByName('circlet-jade-seal'));
+  assert.equal(model.userData.eyes.length, 2);
   assert.ok(model.getObjectByName('wind-swept-crimson-sash'));
   assert.ok(model.getObjectByName('monkey-toe'));
   assert.ok(model.getObjectByName('opposable-thumb'));
@@ -43,6 +44,7 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   assert.equal(normalized.userData.elbows.length, 2, 'normalized rig must retain elbow joints');
   assert.equal(normalized.userData.knees.length, 2, 'normalized rig must retain knee joints');
   assert.ok(normalized.userData.head);
+  assert.equal(normalized.userData.eyes.length, 2, 'normalized rig must retain expressive eyes');
   assert.ok(normalized.userData.tail);
   assert.ok(Math.abs(bounds.getSize(new THREE.Vector3()).y - 2) < .001);
   const controller = createCharacterAnimController(normalized, []);
@@ -66,4 +68,13 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   assert.ok(normalized.userData.arms[0].rotation.z > 0, 'Ash Step should open the guard arms');
   assert.notEqual(normalized.userData.hands[0].rotation.y, 0, 'Ash Step should counter-rotate the guard wrist');
   controller.dispose();
+});
+
+test('Wukong blinks naturally during idle animation', () => {
+  const model = createWukongCharacter();
+  const eye = model.userData.eyes[0];
+  const openHeight = eye.scale.y;
+  model.userData.fallbackAction('idle');
+  for (let i = 0; i < 92; i++) model.userData.fallbackAction('__tick', .04);
+  assert.ok(eye.scale.y < openHeight * .2, 'idle blink should briefly close the eye');
 });
