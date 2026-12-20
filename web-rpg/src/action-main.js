@@ -67,7 +67,8 @@ if (showAnimDebug) {
 }
 const cameraRaycaster=new THREE.Raycaster();const cameraBlockers=[];
 let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0,arenaIntroCamera=0,whiteClad=null,jinchi=null;
-const combatFX=createCombatEnhancements({scene,camera,hero,game:$('game')});
+const $=id=>document.getElementById(id);function message(t){$('message').textContent=t;}
+const combatFX=createCombatEnhancements({scene,camera,hero,game:$('game'),onDamage(amount){if(invuln>0||phase==='finisher')return;health=Math.max(0,health-amount);invuln=.55;heroStagger=.28;combatFX.damageFlash();message('WATER-BLADE SHOCKWAVE · ASH STEP');}});
 function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}mesh.position.set(x,0,z);mesh.visible=true;const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;whiteClad=new WhiteCladBoss(mesh);jinchi=new ElderJinchiBoss(mesh);}return e;}
 spawnEnemy(false,-3,-5);spawnEnemy(false,3,-7);
 const $=id=>document.getElementById(id);function message(t){$('message').textContent=t;}
@@ -115,12 +116,12 @@ if(dodge>0){dodge=Math.max(0,dodge-dt);fighterState='dodge';}else if(!attack&&fi
 if(phase!=='finisher'&&!attack&&dodge<=0&&fighterState!=='stagger')activeHeroAnim?.play(input.lengthSq()>.01?ANIM_STATES.RUN:ANIM_STATES.IDLE,0.14);if(invuln>0)invuln-=dt;if(comboClock>0)comboClock-=dt;else combo=0;
 for(const e of enemies){if(e.dead||phase==='finisher')continue;const v=hero.position.clone().sub(e.mesh.position);v.y=0;const dist=v.length();e.mesh.rotation.y=Math.atan2(v.x,v.z);e.timer-=dt;
 if(e.mode==='stagger'){if(e.timer<=0)e.mode='approach';}
-else if(e.mode==='approach'){if(dist>2.5)e.mesh.position.addScaledVector(v.normalize(),dt*(e.boss?1.35:1.65));else{e.mode='windup';e.timer=e.boss?1.15:.82;combatFX.telegraph(e.mesh.position,e.boss);combatFX.audioFX('whoosh');message(e.boss?'WARDEN · CRUSHING TELL':'SENTINEL · ATTACK TELL');}}
-else if(e.mode==='windup'&&e.timer<=0){e.mode='strike';e.timer=.24;}
+else if(e.mode==='approach'){if(dist>2.5)e.mesh.position.addScaledVector(v.normalize(),dt*(e.boss?1.35:1.65));else{e.mode='windup';e.timer=e.boss?1.15:.82;if(e.boss)whiteClad?.setCombatState('TELEGRAPH');combatFX.telegraph(e.mesh.position,e.boss);combatFX.audioFX('whoosh');message(e.boss?'WARDEN · CRUSHING TELL':'SENTINEL · ATTACK TELL');}}
+else if(e.mode==='windup'&&e.timer<=0){e.mode='strike';e.timer=.24;if(e.boss)whiteClad?.setCombatState('STRIKE');}
 else if(e.mode==='strike'){if(e.timer<=0){if(dist<3.15&&invuln<=0){health=Math.max(0,health-(e.boss?23:12));combatFX.damageFlash();heroStagger=.28;activeHeroAnim?.play(ANIM_STATES.HIT,0.05);message('YOU ARE STRUCK');}else if(dist<3.15&&invuln>0){focus=Math.min(100,focus+16);message('PERFECT ASH STEP · FOCUS +');}e.mode='recover';e.timer=e.boss?.95:.7;}}
-else if(e.mode==='recover'&&e.timer<=0)e.mode='approach';
-if(e.boss&&e.hp<e.max*.66&&e.phase===1){e.phase=2;combatFX.bossPhase(2);jinchi?.setWeaponMode('WAND');$('phase').textContent='CELESTIAL GOD · PHASE II';message('THE SOVEREIGN IGNITES');e.mesh.scale.setScalar(1.12);}
-if(e.boss&&e.hp<e.max*.33&&e.phase===2){e.phase=3;combatFX.bossPhase(3);$('phase').textContent='CELESTIAL GOD · PHASE III';message('THE HEAVENS BREAK OPEN');}
+else if(e.mode==='recover'&&e.timer<=0){e.mode='approach';if(e.boss)whiteClad?.setCombatState('ADVANCE');}
+if(e.boss&&e.hp<e.max*.66&&e.phase===1){e.phase=2;combatFX.bossPhase(2,e.mesh.position);jinchi?.setWeaponMode('WAND');$('phase').textContent='CELESTIAL GOD · PHASE II';message('THE SOVEREIGN IGNITES');e.mesh.scale.setScalar(1.12);}
+if(e.boss&&e.hp<e.max*.33&&e.phase===2){e.phase=3;combatFX.bossPhase(3,e.mesh.position);$('phase').textContent='CELESTIAL GOD · PHASE III';message('THE HEAVENS BREAK OPEN');}
 }
 if(health<=0){phase='down';message('FALLEN · TAP ENTER THE FORGE TO RETURN');}
 if(enemies.filter(e=>!e.boss).every(e=>e.dead)&&!boss)beginBoss();
