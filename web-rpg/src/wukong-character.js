@@ -63,27 +63,35 @@ export function createWukongCharacter() {
     part(tasset, new THREE.BoxGeometry(.105, .025, .018), M.goldDark, [0, -.06, .033], [0, 0, 0]);
   }
 
-  // Legs with separate hip pivots, greaves and shaped feet.
+  // Separate hip and knee pivots make the greaves and feet articulate independently.
   const legs = [];
+  const knees = [];
   for (const side of [-1, 1]) {
     const leg = new THREE.Group();
     leg.name = side < 0 ? 'left-leg' : 'right-leg';
     leg.position.set(side * .125, .82, 0);
     root.add(leg);
     part(leg, new THREE.CapsuleGeometry(.079, .17, 5, 12), M.fur, [0, -.15, 0], [0, 0, 0], [1, 1, .95], 'fur-thigh');
-    part(leg, new THREE.CapsuleGeometry(.081, .16, 5, 12), M.armor, [0, -.405, .015], [0, 0, 0], [1, 1, .95], 'greave');
-    part(leg, new THREE.CylinderGeometry(.094, .09, .045, 16), M.gold, [0, -.29, .015], [0, 0, 0], [1, 1, .95], 'greave-upper-rim');
-    part(leg, new THREE.CylinderGeometry(.078, .085, .04, 16), M.gold, [0, -.52, .015], [0, 0, 0], [1, 1, .95], 'greave-lower-rim');
-    sphere(leg, M.skin, [0, -.585, .065], [.095, .055, .145], 'bare-monkey-foot');
+    const knee = new THREE.Group();
+    knee.name = side < 0 ? 'left-knee-pivot' : 'right-knee-pivot';
+    knee.position.set(0, -.29, .015);
+    leg.add(knee);
+    part(knee, new THREE.SphereGeometry(.083, 14, 10), M.armorEdge, [0, 0, 0], [0, 0, 0], [1, .9, .72], 'knee-joint');
+    part(knee, new THREE.CapsuleGeometry(.081, .16, 5, 12), M.armor, [0, -.115, 0], [0, 0, 0], [1, 1, .95], 'greave');
+    part(knee, new THREE.CylinderGeometry(.094, .09, .045, 16), M.gold, [0, 0, 0], [0, 0, 0], [1, 1, .95], 'greave-upper-rim');
+    part(knee, new THREE.CylinderGeometry(.078, .085, .04, 16), M.gold, [0, -.23, 0], [0, 0, 0], [1, 1, .95], 'greave-lower-rim');
+    sphere(knee, M.skin, [0, -.295, .05], [.095, .055, .145], 'bare-monkey-foot');
     for (let toe = 0; toe < 3; toe++) {
-      sphere(leg, M.skin, [(toe - 1) * .043, -.598, .176], [.027, .025, .055], 'monkey-toe');
-      sphere(leg, M.skinDark, [(toe - 1) * .043, -.601, .219], [.009, .007, .009], 'toe-nail');
+      sphere(knee, M.skin, [(toe - 1) * .043, -.308, .161], [.027, .025, .055], 'monkey-toe');
+      sphere(knee, M.skinDark, [(toe - 1) * .043, -.311, .204], [.009, .007, .009], 'toe-nail');
     }
-    part(leg, new THREE.TorusGeometry(.082, .012, 6, 18), M.goldDark,
-      [0, -.545, .075], [Math.PI / 2, 0, 0], [1, .8, .8], 'ankle-greave-rim');
+    part(knee, new THREE.TorusGeometry(.082, .012, 6, 18), M.goldDark,
+      [0, -.255, .06], [Math.PI / 2, 0, 0], [1, .8, .8], 'ankle-greave-rim');
     legs.push(leg);
+    knees.push(knee);
   }
   root.userData.legs = legs;
+  root.userData.knees = knees;
 
   // Torso core, breastplate, collar and crossed crimson sash.
   const torso = new THREE.Group();
@@ -170,6 +178,7 @@ export function createWukongCharacter() {
 
   // Shoulder armour, upper arms, forearm bracers and grasping hands.
   const arms = [];
+  const elbows = [];
   const hands = [];
   for (const side of [-1, 1]) {
     const arm = new THREE.Group();
@@ -186,12 +195,17 @@ export function createWukongCharacter() {
         [side * .015, -.045 - tier * .035, .025], [0, 0, -side * .12], [1, 1, 1], 'pauldron-scale');
     }
     part(arm, new THREE.CapsuleGeometry(.065, .16, 5, 12), M.fur, [side * .025, -.205, .015], [.12, 0, -side * .08], [1, 1, 1], 'upper-arm');
-    part(arm, new THREE.CapsuleGeometry(.069, .115, 5, 12), M.armor, [side * .035, -.435, .055], [.22, 0, -side * .05], [1, 1, 1], 'forearm-bracer');
-    part(arm, new THREE.CylinderGeometry(.079, .074, .045, 16), M.gold, [side * .035, -.34, .055], [.22, 0, -side * .05], [1, 1, 1], 'bracer-rim');
+    const elbow = new THREE.Group();
+    elbow.name = side < 0 ? 'left-elbow-pivot' : 'right-elbow-pivot';
+    elbow.position.set(side * .035, -.31, .055);
+    arm.add(elbow);
+    sphere(elbow, M.fur, [0, 0, 0], [.067, .07, .067], 'elbow-joint');
+    part(elbow, new THREE.CapsuleGeometry(.069, .115, 5, 12), M.armor, [0, -.125, 0], [.22, 0, -side * .05], [1, 1, 1], 'forearm-bracer');
+    part(elbow, new THREE.CylinderGeometry(.079, .074, .045, 16), M.gold, [0, -.03, 0], [.22, 0, -side * .05], [1, 1, 1], 'bracer-rim');
     const hand = new THREE.Group();
     hand.name = side < 0 ? 'left-hand-grip' : 'right-hand-grip';
-    hand.position.set(side * .04, -.56, .095);
-    arm.add(hand);
+    hand.position.set(side * .005, -.25, .04);
+    elbow.add(hand);
     sphere(hand, M.skin, [0, 0, 0], [.065, .07, .065], 'palm');
     for (let finger = 0; finger < 4; finger++) {
       const x = (finger - 1.5) * .022;
@@ -204,6 +218,7 @@ export function createWukongCharacter() {
       [side * -.068, -.005, .035], [0, 0, side * -.82], [1, 1, 1], 'opposable-thumb');
     sphere(hand, M.skin, [side * -.095, -.03, .062], [.016, .018, .018], 'thumb-knuckle');
     hands.push(hand);
+    elbows.push(elbow);
     arms.push(arm);
   }
 
@@ -274,6 +289,7 @@ export function createWukongCharacter() {
   }
 
   root.userData.arms = arms;
+  root.userData.elbows = elbows;
   root.userData.hands = hands;
   root.userData.head = head;
   root.userData.torso = torso;
@@ -311,7 +327,9 @@ export function createWukongCharacter() {
     sashTail.rotation.y = Math.sin(motionElapsed * (run ? 7 : 1.9)) * (run ? .18 : .055);
     sashTail.rotation.z = Math.sin(motionElapsed * (run ? 8 : 2.2)) * (run ? .14 : .04);
     legs.forEach((leg, index) => {
-      leg.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .48 : 0;
+      const gait = motionElapsed * 10.5 + index * Math.PI;
+      leg.rotation.x = run ? Math.sin(gait) * .48 : dodge ? -.35 * dodgePulse : 0;
+      knees[index].rotation.x = run ? Math.max(0, -Math.sin(gait)) * .72 : dodge ? .62 * dodgePulse : slam ? .16 * slamPulse : 0;
     });
     arms.forEach((arm, index) => {
       if (attack && index === 1) {
@@ -329,8 +347,10 @@ export function createWukongCharacter() {
       } else {
         arm.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .42 : Math.sin(motionElapsed * 2.1 + index) * .025;
       }
-      if (!attack && !slam && !hit) { arm.rotation.z = index === 0 ? .035 : -.035; arm.rotation.y = 0; }
-      else if (motionClock > (slam ? 1.05 : attack ? .62 : dodge ? .48 : .42)) {
+      if (!attack && !slam && !hit && !dodge) { arm.rotation.z = index === 0 ? .035 : -.035; arm.rotation.y = 0; }
+      const elbow = elbows[index];
+      elbow.rotation.x = attack && index === 1 ? .58 : slam ? -.35 * slamPulse : dodge ? .52 * dodgePulse : run ? .28 + Math.max(0, Math.sin(motionElapsed * 10.5 + index * Math.PI)) * .35 : .12;
+      if (motionClock > (slam ? 1.05 : attack ? .62 : dodge ? .48 : hit ? .42 : .42)) {
         motionState = 'idle';
         motionClock = 0;
       }
