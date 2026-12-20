@@ -39,6 +39,7 @@ function celestialGod(){
  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return normalizeCharacterModel(root,4.0,0);
 }
 function warrior(isBoss=false){if(isBoss)return celestialGod();const root=new THREE.Group(),torso=new THREE.Mesh(new THREE.CapsuleGeometry(isBoss?.62:.38,isBoss?1.1:.65,5,10),isBoss?dark:cloth);torso.position.y=isBoss?1.65:1.15;root.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(isBoss?.42:.27,16,12),skin);head.position.y=isBoss?2.55:2;root.add(head);const helm=new THREE.Mesh(new THREE.ConeGeometry(isBoss?.48:.31,.75,8),gold);helm.position.y=isBoss?2.95:2.25;root.add(helm);for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(isBoss?.19:.12,.7,4,8),dark);arm.position.set(side*(isBoss?.72:.48),1.6,.05);arm.rotation.z=side*.25;root.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.72,4,8),dark);leg.position.set(side*.22,.48,0);root.add(leg);}const blade=new THREE.Mesh(new THREE.CylinderGeometry(.075,.095,isBoss?3.1:2.35,10),gold);blade.position.set(.72,1.25,.25);blade.rotation.z=-.24;root.add(blade);const aura=new THREE.PointLight(isBoss?'#d94b27':'#d58b4e',isBoss?18:5,5);aura.position.y=1.7;root.add(aura);root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return normalizeCharacterModel(root,isBoss?3.5:2.0,0);}
+const waitingGod=new THREE.Group();waitingGod.name='boss';waitingGod.add(warrior(true));waitingGod.position.set(0,0,-10);waitingGod.rotation.y=0;waitingGod.visible=false;scene.add(waitingGod);
 const hero=new THREE.Group();hero.name='wukong';const heroFallback=normalizeCharacterModel(createWukongCharacter(),2.0,0);hero.add(heroFallback);scene.add(hero);hero.position.set(0,0,5);hero.rotation.y=Math.PI;
 hero.children.forEach(o=>{if(o.isMesh&&o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters?.height===2.35)o.visible=false;});
 const staff=new THREE.Group();hero.add(staff);staff.position.set(.66,1.25,.18);staff.rotation.z=Math.PI/2;
@@ -65,7 +66,7 @@ if (showAnimDebug) {
 }
 const cameraRaycaster=new THREE.Raycaster();const cameraBlockers=[];
 let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0;
-function spawnEnemy(b=false,x=0,z=-5){const mesh=new THREE.Group();mesh.name=b?'celestial-god-rig-slot':'ash-sentinel-rig-slot';const fallback=warrior(b);mesh.add(fallback);mesh.scale.setScalar(1);mesh.position.set(x,0,z);scene.add(mesh);const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;}return e;}
+function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}mesh.position.set(x,0,z);mesh.visible=true;const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;}return e;}
 spawnEnemy(false,-3,-5);spawnEnemy(false,3,-7);
 const $=id=>document.getElementById(id);function message(t){$('message').textContent=t;}
 function setSubtitleOverlay(el,line,opacity=1){if(!el)return;if(!line||opacity<=.01){el.style.opacity='0';el.style.pointerEvents='none';el.style.display='none';el.classList.remove('is-visible');return;}el.style.display='block';el.style.pointerEvents='none';el.style.opacity=String(THREE.MathUtils.clamp(opacity,0,1));el.textContent=line.text||'';el.classList.add('is-visible');}
@@ -76,7 +77,7 @@ const cutsceneFSM=createCutsceneFSM({
  onLockInput(){cutsceneLocked=true;$('game').classList.add('cutscene-lock');},
  onUnlockInput(){cutsceneLocked=false;$('game').classList.remove('cutscene-lock');release();},
  onSubtitle(line){setSubtitleOverlay(subtitle,line,line?1:0);},
- onComplete(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;},
+ onComplete(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();waitingGod.visible=true;camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;},
  onSkip(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;}
 });
 const staffEchoFinisher=createStaffEchoFinisher(scene,{
