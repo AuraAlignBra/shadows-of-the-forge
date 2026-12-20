@@ -23,3 +23,12 @@
 #game.damage-flash::after{content:'';position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(255,50,28,.62) 100%);animation:shadows-damage-flash .18s ease-out both}@keyframes shadows-damage-flash{from{opacity:1}to{opacity:0}}
 
 #shadows-build-debug{position:fixed;z-index:1000;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));max-width:min(48vw,340px);padding:7px 9px;border:1px solid #d8a85e;background:rgba(5,8,11,.88);color:#f3dfb7;font:9px/1.45 ui-monospace,monospace;letter-spacing:.02em;pointer-events:none;text-shadow:0 1px 3px #000;overflow-wrap:anywhere}#shadows-build-debug b{display:block;color:#ffd18a;font-size:10px}#shadows-build-debug small{display:block;color:#b9a58b;font-size:8px;margin-bottom:3px}#shadows-build-debug pre{max-height:20vh;overflow:hidden;white-space:pre-wrap;color:#ff9d82;font-size:8px;margin:4px 0 0}@media(max-width:600px){#shadows-build-debug{max-width:58vw;font-size:8px;padding:5px 6px}}
+
+
+/* Android WebView render-surface hardening: keep the WebGL drawing buffer full-screen. */
+html,body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+#game{position:fixed!important;inset:0!important;width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;min-height:0!important;padding:0!important;overflow:hidden!important;isolation:isolate;background:#182b31!important}
+#world{position:fixed!important;inset:0!important;display:block!important;width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;z-index:0!important}
+#game>header,#game>#vitals,#game>#enemybar,#game>#message,#game>#controls,#game>#hint,#game>#story-subtitle{z-index:3}
+#game>#shadows-build-debug{z-index:30}
+@media(orientation:portrait){#game:after{display:none!important;content:none!important}}
