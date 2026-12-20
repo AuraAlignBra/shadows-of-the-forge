@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 export function createCombatEnhancements({scene,camera,hero,game,onDamage,storageKey='shadows-save-v1'}={}) {
-  const rings=[],particles=[]; let audio=null,unlocked=false,phase=1,shockwave=0,zoneClock=0,shakePulse=0;
+  const rings=[],particles=[]; let audio=null,unlocked=false,phase=1,shockwave=0,zoneClock=0,shakePulse=0,shockOrigin=null,shockLastRadius=0,shockHit=false;
   const save={essence:0,stickTier:1,bestTimeMs:0,checkpoint:'flight'};
   try{Object.assign(save,JSON.parse(localStorage.getItem(storageKey)||'{}'));}catch{}
   function persist(){try{localStorage.setItem(storageKey,JSON.stringify(save));}catch{}}
@@ -17,10 +17,11 @@ export function createCombatEnhancements({scene,camera,hero,game,onDamage,storag
   function recordEssence(n=1){save.essence=Math.max(0,save.essence+n);persist();}
   function upgradeStick(){save.stickTier=Math.min(5,save.stickTier+1);persist();return save.stickTier;}
   function recordTime(ms){if(!save.bestTimeMs||ms<save.bestTimeMs){save.bestTimeMs=ms;persist();}}
-  function bossPhase(next){if(next<=phase)return;phase=next;shockwave=next>=2?1.8:0;zoneClock=0;shakePulse=.4;audioFX('chime');}
+  function bossPhase(next,origin){if(next<=phase)return;phase=next;zoneClock=0;shakePulse=.4;audioFX('chime');if(next>=2)bossSlam(origin);}
+  function bossSlam(origin){if(!origin)return;shockOrigin=origin.clone();shockwave=1.8;shockLastRadius=0;shockHit=false;ringAt(shockOrigin,0x79d9ed,.9,1.7);burst(shockOrigin,0x8fe8f2,26);audioFX('hit');}
   function update(dt){for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.life-=dt;const p=1-r.life/r.max;r.mesh.scale.setScalar(1+p*2.7);r.mesh.material.opacity=Math.max(0,r.life/r.max)*.8;if(r.life<=0){scene.remove(r.mesh);r.mesh.geometry.dispose();r.mesh.material.dispose();rings.splice(i,1);}}
     for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.v.y-=5*dt;p.mesh.position.addScaledVector(p.v,dt);p.mesh.material.opacity=Math.max(0,p.life);if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(i,1);}}
-    if(shockwave>0){shockwave=Math.max(0,shockwave-dt);zoneClock+=dt;if(zoneClock>.72){zoneClock=0;if(hero){const d=Math.hypot(hero.position.x,hero.position.z);if(d<4.5)ringAt(hero.position,0x75d9ec,.6,1.8);}}}
+    if(shockwave>0){shockwave=Math.max(0,shockwave-dt);zoneClock+=dt;const radius=(1-shockwave/1.8)*10;if(shockOrigin){if(Math.floor(radius/2)>Math.floor(shockLastRadius/2))ringAt(shockOrigin,0x79d9ed,.48,Math.max(1,radius));const d=hero?hero.position.distanceTo(shockOrigin):99;if(!shockHit&&d>=shockLastRadius&&d<=radius+.35){shockHit=true;if(typeof onDamage==='function')onDamage(22);}}shockLastRadius=radius;if(zoneClock>.72){zoneClock=0;if(hero)ringAt(hero.position,0x75d9ec,.6,1.8);}}
     if(shakePulse>0){shakePulse=Math.max(0,shakePulse-dt);}
   }
   game?.addEventListener('pointerdown',unlock,{once:true});
@@ -30,24 +31,21 @@ export function createCombatEnhancements({scene,camera,hero,game,onDamage,storag
 
 export class WhiteCladBoss {
   constructor(rig){
-    this.rig=rig;this.state='IDLE';this.timer=0;this.phase=1;
-    const gold=new THREE.MeshStandardMaterial({color:0xd8b66f,metalness:.72,roughness:.28});
-    this.halo=new THREE.Mesh(new THREE.TorusGeometry(1.05,.075,10,48),gold);this.halo.position.set(0,3.55,-.3);this.halo.rotation.x=.18;rig.add(this.halo);
-    this.polearm=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,4.1,10),gold);this.polearm.add(shaft);const blade=new THREE.Mesh(new THREE.ConeGeometry(.3,.9,8),gold);blade.position.y=2.35;this.polearm.add(blade);this.polearm.position.set(1.15,1.8,.1);this.polearm.rotation.z=-.24;rig.add(this.polearm);
+    this.rig=rig;this.state='ADVANCE';this.timer=0;this.phase=1;this.elapsed=0;
+    const gold=new THREE.MeshStandardMaterial({color:0xd8b66f,metalness:.72,roughness:.28});const porcelain=new THREE.MeshStandardMaterial({color:0xe7e2d5,metalness:.12,roughness:.78});const jade=new THREE.MeshStandardMaterial({color:0x8db9b3,metalness:.42,roughness:.34});
+    this.robe=new THREE.Mesh(new THREE.ConeGeometry(1.18,2.15,16,3),porcelain);this.robe.position.y=1.05;this.robe.scale.set(1,.94,.82);rig.add(this.robe);this.mantle=new THREE.Mesh(new THREE.TorusGeometry(.83,.19,10,32),jade);this.mantle.position.set(0,2.55,0);this.mantle.rotation.x=Math.PI/2;rig.add(this.mantle);this.halo=new THREE.Mesh(new THREE.TorusGeometry(1.05,.075,10,48),gold);this.halo.position.set(0,3.55,-.3);this.halo.rotation.x=.18;rig.add(this.halo);
+    this.sigils=new THREE.Group();rig.add(this.sigils);for(let i=0;i<8;i++){const a=i*Math.PI/4;const seal=new THREE.Mesh(new THREE.OctahedronGeometry(.12,1),jade);seal.position.set(Math.cos(a)*1.28,2.2+Math.sin(i*1.7)*.28,Math.sin(a)*.82);this.sigils.add(seal);}this.polearm=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,4.1,10),gold);this.polearm.add(shaft);const blade=new THREE.Mesh(new THREE.ConeGeometry(.3,.9,8),gold);blade.position.y=2.35;this.polearm.add(blade);this.polearm.position.set(1.15,1.8,.1);this.polearm.rotation.z=-.24;rig.add(this.polearm);
     const geo=new THREE.BufferGeometry(),positions=new Float32Array(90*3);this.velocities=[];
     for(let i=0;i<90;i++){positions[i*3]=(Math.random()-.5)*2.2;positions[i*3+1]=Math.random()*3.5;positions[i*3+2]=(Math.random()-.5)*1.6;this.velocities.push(new THREE.Vector3((Math.random()-.5)*.18,.2+Math.random()*.45,(Math.random()-.5)*.18));}
     geo.setAttribute('position',new THREE.BufferAttribute(positions,3));this.mist=new THREE.Points(geo,new THREE.PointsMaterial({color:0x9bd9e4,size:.12,transparent:true,opacity:.55,depthWrite:false}));this.mist.position.y=.35;rig.add(this.mist);
   }
   update(dt,player){
-    if(!this.rig?.parent)return;this.timer-=dt;this.halo.rotation.z+=dt*.35;this.polearm.rotation.z=-.24+Math.sin(performance.now()*.0012)*.055;
+    if(!this.rig?.parent)return;this.elapsed+=dt;this.halo.rotation.z+=dt*.35;this.polearm.rotation.z=(this.state==='TELEGRAPH'?.85:this.state==='STRIKE'?-1.15:-.24)+Math.sin(this.elapsed*2.2)*.055;this.robe.rotation.y=Math.sin(this.elapsed*.7)*.035;this.mantle.rotation.z=Math.sin(this.elapsed*1.4)*.08;this.sigils.rotation.y=this.elapsed*.32;
     const p=this.mist.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+this.velocities[i].y*dt;if(y>3.8)y=0;p.setY(i,y);}p.needsUpdate=true;
-    const dist=player?this.rig.position.distanceTo(player.position):99;
-    if(this.state==='IDLE'&&dist<8)this.state='ADVANCE';
-    else if(this.state==='ADVANCE'&&dist<3.4){this.state='TELEGRAPH';this.timer=1.05;}
-    else if(this.state==='TELEGRAPH'&&this.timer<=0){this.state='STRIKE';this.timer=.28;}
-    else if(this.state==='STRIKE'&&this.timer<=0){this.state='IDLE';this.timer=.7;}
+    this.timer=Math.max(0,this.timer-dt);
   }
-  dispose(){this.rig?.remove(this.halo,this.polearm,this.mist);this.mist.geometry.dispose();this.mist.material.dispose();}
+  setCombatState(state){this.state=state;this.timer=state==='TELEGRAPH'?1.05:state==='STRIKE'?.28:0;}
+  dispose(){this.rig?.remove(this.halo,this.polearm,this.mist,this.robe,this.mantle,this.sigils);this.mist.geometry.dispose();this.mist.material.dispose();}
 }
 
 export class ElderJinchiBoss {
