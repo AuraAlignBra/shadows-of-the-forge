@@ -245,12 +245,12 @@ export function createWukongCharacter() {
     }
     // Engraved gold bracer rings and leather wrist binding.
     for (let i = 0; i < 3; i++) {
-      part(arms[side > 0 ? 1 : 0], new THREE.TorusGeometry(.073 + i * .002, .012, 7, 18),
-        i === 1 ? M.goldBright : M.goldDark, [side * .035, -.42 - i * .045, .055],
+      part(elbows[side > 0 ? 1 : 0], new THREE.TorusGeometry(.073 + i * .002, .012, 7, 18),
+        i === 1 ? M.goldBright : M.goldDark, [0, -.11 - i * .045, 0],
         [.22, 0, -side * .05], [1, 1, .92], 'bracer-engraved-ring');
     }
-    part(arms[side > 0 ? 1 : 0], new THREE.BoxGeometry(.12, .055, .025), M.jade,
-      [side * .04, -.48, .12], [0, 0, side * .18], [1, 1, 1], 'wrist-jade-inlay');
+    part(elbows[side > 0 ? 1 : 0], new THREE.BoxGeometry(.12, .055, .025), M.jade,
+      [side * .005, -.17, .065], [0, 0, side * .18], [1, 1, 1], 'wrist-jade-inlay');
   }
   // Layered waist cloth: split crimson panels with a gold hem and wind-swept rear tails.
   for (let side = -1; side <= 1; side += 2) {
