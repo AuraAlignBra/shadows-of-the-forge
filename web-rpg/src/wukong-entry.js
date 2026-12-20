@@ -16,6 +16,9 @@ export function normalizeCharacterModel(root, targetHeight = 2.0, yawOffset = 0)
   if (typeof root.userData?.fallbackAction === 'function') {
     wrapper.userData.fallbackAction = (...args) => root.userData.fallbackAction(...args);
   }
+  for (const key of ['character', 'design', 'arms', 'legs', 'head', 'torso', 'tail']) {
+    if (root.userData?.[key] !== undefined) wrapper.userData[key] = root.userData[key];
+  }
   root.scale.multiplyScalar(scale);
   root.rotation.y += yawOffset;
   wrapper.add(root);
