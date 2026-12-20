@@ -30,6 +30,9 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   const normalized = normalizeCharacterModel(createWukongCharacter(), 2, 0);
   normalized.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(normalized);
+  assert.equal(normalized.userData.arms.length, 2, 'normalized rig must expose its articulated hands');
+  assert.ok(normalized.userData.head);
+  assert.ok(normalized.userData.tail);
   assert.ok(Math.abs(bounds.getSize(new THREE.Vector3()).y - 2) < .001);
   const controller = createCharacterAnimController(normalized, []);
   controller.play(ANIM_STATES.RUN);
