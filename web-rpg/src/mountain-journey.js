@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export const MOUNTAIN_ENCOUNTERS=Object.freeze([{id:'pine_ambush',title:'ACT II · PINE AMBUSH',objective:'Break the Pine Ambush',x:0,z:-25,radius:12,count:3},{id:'spirit_ravine',title:'ACT III · SPIRIT RAVINE',objective:'Silence the Ravine Spirits',x:0,z:-61,radius:12,count:3},{id:'skyward_gate',title:'ACT IV · SKYWARD GATE',objective:'Defeat the Gate Wardens',x:0,z:-94,radius:13,count:4}]);
+export function findMountainEncounter(position,index=0){const e=MOUNTAIN_ENCOUNTERS[index];if(!e||!position||position.z>e.z+e.radius)return null;return e;}
 function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 
 function canvasMap(kind,base,seed=1,size=256){
@@ -99,11 +101,11 @@ export function createMountainJourney({scene}={}){
   const orbGeo=new THREE.IcosahedronGeometry(.42,2),orbMat=new THREE.MeshStandardMaterial({color:'#e6bd72',emissive:'#c86c27',emissiveIntensity:2.4,metalness:.25,roughness:.22});ownedGeometry.push(orbGeo);ownedMaterial.push(orbMat);
   const orbRingGeo=new THREE.TorusGeometry(.62,.035,8,24);ownedGeometry.push(orbRingGeo);
   const orbRingMat=new THREE.MeshBasicMaterial({color:'#f4d79a',transparent:true,opacity:.8});ownedMaterial.push(orbRingMat);
-  const orbs=[];const encounters=[{id:'pine_ambush',title:'ACT II · PINE AMBUSH',objective:'Break the Pine Ambush',x:0,z:-25,radius:12,count:3},{id:'spirit_ravine',title:'ACT III · SPIRIT RAVINE',objective:'Silence the Ravine Spirits',x:0,z:-61,radius:12,count:3},{id:'skyward_gate',title:'ACT IV · SKYWARD GATE',objective:'Defeat the Gate Wardens',x:0,z:-94,radius:13,count:4}];let nextEncounter=0,disposed=false;
+  const orbs=[];const encounters=MOUNTAIN_ENCOUNTERS;let nextEncounter=0,disposed=false;
   function dropEssence(position,value=1){for(let i=0;i<value;i++){const group=new THREE.Group();group.name='essence-pickup';const orb=new THREE.Mesh(orbGeo,orbMat);group.add(orb);const halo=new THREE.Mesh(orbRingGeo,orbRingMat);halo.rotation.x=Math.PI/2;group.add(halo);group.position.copy(position);group.position.x+=(i-(value-1)/2)*.7;group.position.y=.95;orbGroup.add(group);orbs.push({group,phase:rand()*6.28,value:1,alive:true});}}
   return{
     root,encounters,orbGroup,
-    checkEncounter(position){if(nextEncounter>=encounters.length)return null;const e=encounters[nextEncounter];if(Math.hypot(position.x-e.x,position.z-e.z)>e.radius)return null;return{...e,index:nextEncounter};},
+    checkEncounter(position){if(nextEncounter>=encounters.length)return null;const e=findMountainEncounter(position,nextEncounter);return e?{...e,index:nextEncounter}:null;},
     completeEncounter(){if(nextEncounter<encounters.length)nextEncounter++;return nextEncounter>=encounters.length;},
     getEncounterIndex(){return nextEncounter;},hasMoreEncounters(){return nextEncounter<encounters.length;},
     dropEssence,
