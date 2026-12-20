@@ -203,7 +203,7 @@ function resize(){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
  renderer.setSize(w,h,false);
  camera.updateMatrixWorld(true);
- canvas.width=Math.max(1,Math.round(w*renderer.getPixelRatio()));canvas.height=Math.max(1,Math.round(h*renderer.getPixelRatio()));
+ // Do not assign canvas.width/height here: doing so resets the WebGL drawing context after Three.js configures its viewport. renderer.setSize() owns the drawing-buffer dimensions.
  canvas.style.position='fixed';canvas.style.inset='0';canvas.style.width='100vw';canvas.style.height='100vh';canvas.style.maxWidth='none';canvas.style.maxHeight='none';canvas.style.display='block';canvas.style.zIndex='0';
 }
 addEventListener('resize',()=>requestAnimationFrame(resize),{passive:true});
