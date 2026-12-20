@@ -119,6 +119,9 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
   platform.name = 'arena';
   platform.position.set(0, -.45, -11);
   root.add(platform);
+  const arenaVisual = new THREE.Group();
+  arenaVisual.name = 'floating-cloud-arena';
+  platform.add(arenaVisual);
   const island = add(new THREE.CylinderGeometry(19, 12.5, 5.2, 48, 4), rock, platform);
   island.position.y = -2.5;
   const underside = add(new THREE.ConeGeometry(12.5, 10, 32, 2), jade, platform);
@@ -158,6 +161,9 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
   const rideCloud = new THREE.Group();
   rideCloud.name = 'cloudMount';
   root.add(rideCloud);
+  const cloudMountVisual = new THREE.Group();
+  cloudMountVisual.name = 'wukong-flying-cloud-mount';
+  rideCloud.add(cloudMountVisual);
   for (let i = 0; i < 13; i++) {
     const a = i * Math.PI * 2 / 13;
     const puffGeometry = new THREE.IcosahedronGeometry(1, 2);
