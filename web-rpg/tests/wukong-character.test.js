@@ -20,6 +20,8 @@ test('Wukong fallback builds a detailed articulated hero with the supplied desig
   assert.ok(model.getObjectByName('circlet-jade-seal'));
   assert.ok(model.getObjectByName('wind-swept-crimson-sash'));
   assert.ok(model.getObjectByName('monkey-toe'));
+  assert.ok(model.getObjectByName('opposable-thumb'));
+  assert.equal(model.userData.hands.length, 2);
   assert.ok(model.getObjectByName('shoulder-fur-plume'));
   assert.ok(model.userData.tail.isGroup, 'tail must have a movable root pivot');
   assert.ok(model.getObjectByName('tail-fur-fringe'));
@@ -34,6 +36,7 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   normalized.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(normalized);
   assert.equal(normalized.userData.arms.length, 2, 'normalized rig must expose its articulated hands');
+  assert.equal(normalized.userData.hands.length, 2, 'normalized rig must retain the hand grips');
   assert.ok(normalized.userData.head);
   assert.ok(normalized.userData.tail);
   assert.ok(Math.abs(bounds.getSize(new THREE.Vector3()).y - 2) < .001);
