@@ -87,13 +87,14 @@ function makeFallback(slotKey, fallbackFactory, fallbackAction) {
  * Load and normalize one named character slot. A failed asset affects only
  * that slot; its result always carries a group, clips, controller and source.
  */
-export async function loadCharacterAsset(slotKey, fallbackFactory, fallbackAction = null) {
+export async function loadCharacterAsset(slotKey, fallbackFactory, fallbackAction = null, onStatus = () => {}) {
   const spec = CHARACTER_MODEL_MANIFEST[slotKey];
   if (!spec) throw new RangeError(`Unknown character model slot: ${slotKey}`);
   if (typeof fallbackFactory !== 'function') {
     throw new TypeError(`A fallbackFactory is required for model slot "${slotKey}"`);
   }
 
+  onStatus({ slot: slotKey, state: 'LOADING', path: spec.path });
   try {
     const loader = new GLTFLoader();
     const gltf = await loader.loadAsync(spec.path);
@@ -109,19 +110,26 @@ export async function loadCharacterAsset(slotKey, fallbackFactory, fallbackActio
     });
     applyProceduralSurfaceDetail(group);
     const animations = Array.isArray(gltf.animations) ? gltf.animations : [];
-    return {
+    const result = {
       group,
       animations,
       anim: createCharacterAnimController(group, animations, fallbackAction),
       source: 'glb',
+      path: spec.path,
     };
+    onStatus({ slot: slotKey, state: 'LOADED', path: spec.path });
+    return result;
   } catch (error) {
     if (!warnedSlots.has(slotKey)) {
       warnedSlots.add(slotKey);
       const detail = error instanceof Error ? error.message : String(error);
-      console.warn(`[models] ${slotKey} fallback: ${spec.path} — ${detail}`);
+      console.error(`[models] ${slotKey} fallback: ${spec.path} — ${detail}`, error);
+      onStatus({ slot: slotKey, state: 'ERROR/FALLBACK', path: spec.path, error: detail });
     }
-    return makeFallback(slotKey, fallbackFactory, fallbackAction);
+    const fallback = makeFallback(slotKey, fallbackFactory, fallbackAction);
+    fallback.path = spec.path;
+    fallback.error = error instanceof Error ? error.message : String(error);
+    return fallback;
   }
 }
 
