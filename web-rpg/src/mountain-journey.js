@@ -76,12 +76,12 @@ export function createMountainJourney({scene}={}){
     dummy.position.set(x+lean*.35,h*.5,z);dummy.scale.set(1,h/5.6,1);dummy.rotation.set(0,rand()*Math.PI*2,lean*.08);dummy.updateMatrix();trunks.setMatrixAt(ti++,dummy.matrix);
     for(let tier=0;tier<3;tier++){dummy.position.set(x+lean*(.3+tier*.2),h*(.62+tier*.13),z);dummy.scale.set(1.1-tier*.15,.82,1.05-tier*.14);dummy.rotation.set(0,rand()*6.28,lean*.04);dummy.updateMatrix();canopyA.setMatrixAt(ci,dummy.matrix);dummy.position.y-=.38;dummy.scale.multiplyScalar(.78);dummy.updateMatrix();canopyB.setMatrixAt(ci,dummy.matrix);ci++;}
   }
-  trunks.castShadow=true;trunks.receiveShadow=true;canopyA.castShadow=false;canopyA.receiveShadow=false;canopyB.castShadow=false;canopyB.receiveShadow=false;forest.add(trunks,canopyA,canopyB);
+  trunks.instanceMatrix.needsUpdate=true;canopyA.instanceMatrix.needsUpdate=true;canopyB.instanceMatrix.needsUpdate=true;trunks.castShadow=true;trunks.receiveShadow=true;canopyA.castShadow=false;canopyA.receiveShadow=false;canopyB.castShadow=false;canopyB.receiveShadow=false;forest.add(trunks,canopyA,canopyB);
   const trail=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-.15,9),new THREE.Vector3(-3,-.1,-18),new THREE.Vector3(4,-.1,-42),new THREE.Vector3(-2,-.1,-68),new THREE.Vector3(3,-.1,-92),new THREE.Vector3(0,-.1,-119)]);
   const path=add(new THREE.TubeGeometry(trail,160,.16,7,false),new THREE.MeshBasicMaterial({color:'#c69b61',transparent:true,opacity:.42}),root);path.name='ancient-mountain-way';path.castShadow=false;path.receiveShadow=false;
   const pathStoneGeo=new THREE.BoxGeometry(1.35,.18,1.7),pathStones=new THREE.InstancedMesh(pathStoneGeo,mats.jade,190);ownedGeometry.push(pathStoneGeo);let si=0;
   for(let i=0;i<190;i++){const p=trail.getPoint(i/189);dummy.position.set(p.x+(rand()-.5)*1.8,-.08,p.z);dummy.scale.set(.7+rand()*.9,.6,.7+rand()*.8);dummy.rotation.set(0,(rand()-.5)*.28,0);dummy.updateMatrix();pathStones.setMatrixAt(si++,dummy.matrix);}
-  pathStones.receiveShadow=true;pathStones.castShadow=false;root.add(pathStones);
+  pathStones.instanceMatrix.needsUpdate=true;pathStones.receiveShadow=true;pathStones.castShadow=false;root.add(pathStones);
   const clouds=new THREE.Group();clouds.name='billowing-valley-clouds';root.add(clouds);
   const cloudGeo=new THREE.SphereGeometry(1,14,10);ownedGeometry.push(cloudGeo);
   const cloudMat=new THREE.MeshStandardMaterial({color:'#dce8e9',roughness:1,transparent:true,opacity:.66,depthWrite:false});ownedMaterial.push(cloudMat);
