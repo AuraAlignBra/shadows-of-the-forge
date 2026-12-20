@@ -19,3 +19,21 @@
 
 #story-subtitle{position:absolute;z-index:8;left:50%;bottom:clamp(150px,24vh,220px);transform:translate(-50%,12px);width:min(88vw,760px);padding:14px 18px;border:1px solid #d5a65b66;background:linear-gradient(110deg,#0b0b0de8,#20170fe8);color:#f4dfb4;text-align:center;white-space:pre-line;font:clamp(10px,1.5vw,14px)/1.7 Georgia,serif;letter-spacing:.04em;text-shadow:0 2px 12px #000;opacity:0;visibility:hidden;transition:opacity .3s,transform .3s,visibility .3s;pointer-events:none}#story-subtitle.is-visible{opacity:1;visibility:visible;transform:translate(-50%,0)}.cutscene-lock #controls{pointer-events:none!important;opacity:.35}.cutscene-lock #message{opacity:.4}
 @media(max-width:700px){#story-subtitle{bottom:clamp(132px,25vh,190px);padding:10px 12px;font-size:11px;line-height:1.5}}
+
+#journey-hud{position:absolute;top:54px;right:18px;z-index:3;display:grid;gap:6px;min-width:142px;padding:10px 12px;border:1px solid rgba(217,180,125,.42);background:linear-gradient(145deg,rgba(14,20,22,.84),rgba(32,25,20,.72));box-shadow:0 8px 28px #0007;backdrop-filter:blur(7px);font:9px ui-monospace,monospace;letter-spacing:1.2px;color:#e7d4b5;text-align:right;pointer-events:none}
+#journey-hud b{color:#ffd27e;font-size:14px;margin-left:8px}
+#journey-hud span:last-child{color:#c9a46c;font-size:8px}
+#actions [data-action=upgrade]{border-color:#dfc17e;color:#ffe4a7;background:linear-gradient(145deg,#544128,#211b17)}
+@media(max-width:900px){#journey-hud{top:80px;right:12px;min-width:112px;padding:7px 9px;font-size:8px}#journey-hud b{font-size:12px}}
+
+#journey-end{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(111,66,36,.86),rgba(5,8,11,.96) 72%);color:#f4e5c8}
+#journey-end small{font:9px ui-monospace,monospace;letter-spacing:.28em;color:#d7a963}
+#journey-end h2{font:clamp(30px,6vw,62px) Georgia,serif;letter-spacing:.14em;margin:0;text-shadow:0 5px 28px #000}
+#journey-end p{max-width:440px;color:#d7c3a4;font:12px/1.7 ui-monospace,monospace}
+#journey-end button{border-radius:2px;padding:14px 24px;background:#4b3220;border-color:#e2b96f;letter-spacing:.18em}
+
+#vitals div:nth-child(2) em{background:linear-gradient(90deg,#2f716f,#9bd5c2)}
+
+#game:not(.is-playing)>#journey-hud{display:none!important}
+
+#actions [data-action=guard]{background:linear-gradient(145deg,#315b58,#172421);border-color:#8dc3b2;color:#d7f0e2}

@@ -27,6 +27,7 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
   const snow = standard('#d6e2e2', .9);
   const gold = standard('#bd9659', .34, .76);
   const cloudMat = new THREE.MeshStandardMaterial({ color: '#e6edf0', roughness: 1, transparent: true, opacity: .88 });
+  cloudMat.onBeforeCompile = shader => { shader.uniforms.uCloudTime = { value: 0 }; cloudMat.userData.shader = shader; shader.vertexShader = 'uniform float uCloudTime;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * (sin(position.x * 3.7 + uCloudTime * 1.8) + cos(position.z * 4.3 - uCloudTime * 1.2)) * 0.026;'); };
   const cloudShade = new THREE.MeshStandardMaterial({ color: '#aabec9', roughness: 1, transparent: true, opacity: .5 });
   const mistMat = new THREE.MeshBasicMaterial({ color: '#b9d0d7', transparent: true, opacity: .11, depthWrite: false });
   const glowMat = new THREE.MeshBasicMaterial({ color: '#e7d5a9', transparent: true, opacity: .12, side: THREE.DoubleSide, depthWrite: false });
@@ -277,6 +278,8 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
     start() { started = true; landed = false; flightElapsed = 0; root.visible = true; platform.visible = false; rideCloud.visible = true; },
     update(progress, elapsed = 0) {
       if (disposed) return;
+      const cloudShader = cloudMat.userData.shader;
+      if (cloudShader) cloudShader.uniforms.uCloudTime.value = elapsed;
       for (let i = 0; i < mistLayers.length; i++) {
         mistLayers[i].position.x += Math.sin(elapsed * .12 + i) * .002;
         mistLayers[i].material.opacity = .075 + (Math.sin(elapsed * .32 + i * .7) + 1) * .025;
