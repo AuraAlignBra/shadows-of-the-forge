@@ -140,11 +140,12 @@ export function createWukongCharacter() {
   sphere(head, M.fur, [0, 0, 0], [.155, .17, .14], 'head-fur');
   sphere(head, M.skin, [0, -.025, .105], [.125, .125, .095], 'face');
   sphere(head, M.skin, [0, -.075, .177], [.085, .06, .055], 'muzzle');
+  const eyes = [];
   for (const side of [-1, 1]) {
     sphere(head, M.furLight, [side * .135, -.005, .005], [.055, .075, .065], 'cheek-fur');
     sphere(head, M.skin, [side * .155, .005, .005], [.045, .07, .045], 'ear');
     sphere(head, M.armor, [side * .055, .015, .19], [.027, .021, .012], 'eye-socket');
-    sphere(head, M.eye, [side * .055, .015, .201], [.014, .012, .008], 'amber-eye');
+    eyes.push(sphere(head, M.eye, [side * .055, .015, .201], [.014, .012, .008], 'amber-eye'));
     part(head, new THREE.BoxGeometry(.06, .018, .018), M.fur, [side * .055, .052, .195], [0, 0, side * -.18], [1, 1, 1], 'brow');
   }
   sphere(head, M.skinDark, [0, -.065, .224], [.009, .008, .006], 'nose');
@@ -292,6 +293,7 @@ export function createWukongCharacter() {
   root.userData.elbows = elbows;
   root.userData.hands = hands;
   root.userData.head = head;
+  root.userData.eyes = eyes;
   root.userData.torso = torso;
   root.userData.tail = tail;
   root.userData.sash = sashTail;
@@ -320,6 +322,9 @@ export function createWukongCharacter() {
     torso.rotation.z = hit ? .1 * Math.max(0, 1 - motionClock * 3.2) : dodge ? .22 * dodgePulse : run ? Math.sin(motionElapsed * 5.25) * .035 : 0;
     head.rotation.x = attack ? -.08 * Math.sin(Math.min(1, motionClock / .48) * Math.PI) : Math.sin(motionElapsed * 1.6) * .012;
     head.rotation.z = hit ? -.12 * Math.max(0, 1 - motionClock * 3.2) : Math.sin(motionElapsed * 1.1) * .018;
+    const blinkPhase = (motionElapsed + 0.5) % 4.1;
+    const blink = Math.max(0, 1 - Math.abs(blinkPhase - .08) / .08);
+    eyes.forEach((eye) => { eye.scale.y = .012 * (1 - blink * .92); });
     tail.rotation.x = Math.sin(motionElapsed * (run ? 8 : 2.3)) * (run ? .28 : .12);
     tail.rotation.z = Math.sin(motionElapsed * (run ? 7 : 1.7)) * (run ? .3 : .14);
     tail.rotation.y = Math.sin(motionElapsed * (run ? 6 : 1.4)) * (run ? .12 : .045);
