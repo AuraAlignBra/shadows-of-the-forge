@@ -61,7 +61,7 @@ modelDebug.id='shadows-build-debug';
 modelDebug.setAttribute('role','status');
 modelDebug.setAttribute('aria-live','polite');
 modelDebug.innerHTML='<b>SHADOWS BUILD #'+buildNumber+'</b><small>'+buildTimestamp+'</small><div id="debug-wukong">WUKONG: WAITING</div><div id="debug-boss">BOSS: WAITING</div><pre id="debug-error" hidden></pre>';
-$('game').appendChild(modelDebug);
+document.querySelector('#game').appendChild(modelDebug);
 const setModelDebug=({slot,state,path,error})=>{
  const line=document.getElementById(slot==='wukong'?'debug-wukong':'debug-boss');
  if(line)line.textContent=(slot==='wukong'?'WUKONG: ':'BOSS: ')+(state==='LOADED'?'LOADED: '+path:state==='ERROR/FALLBACK'?'ERROR/FALLBACK: '+path:'LOADING: '+path);
