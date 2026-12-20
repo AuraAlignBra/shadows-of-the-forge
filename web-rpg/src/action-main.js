@@ -7,7 +7,6 @@ import { createCutsceneFSM, CUTSCENE_STATES } from './cutscene-fsm.js';
 import { createStoryManager } from './story-manager.js';
 import { createStaffEchoFinisher } from './staff-echo-finisher.js';
 import { createMythicFlightArena } from './mythic-flight-arena.js';
-import { loadCharacterAsset } from './model-manifest.js';
 import { ANIM_STATES, createCharacterAnimController } from './anim-controller.js';
 import { attachAnimDebugHook } from './anim-debug-hook.js';
 import { attachTouchAnimDebugButton } from './touch-anim-debug-button.js';
@@ -51,18 +50,10 @@ camera.position.set(0,16,13);camera.lookAt(0,0,0);
 const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight});
 floor.visible=false;arena.visible=false;altar.visible=false;ring.visible=false;
 mythicFlight.setCharacterModel('wukong',heroFallback);
-let loadedWukong=null,loadedWarden=null;
 let activeHeroAnim=createCharacterAnimController(heroFallback,[]),activeBossAnim=null;
-loadCharacterAsset('wukong',()=>normalizeCharacterModel(createWukongCharacter(),2.0,0)).then(asset=>{
-  loadedWukong=asset;
-  if(!hero.parent){asset.anim.dispose();return;}
-  activeHeroAnim?.dispose?.();
-  activeHeroAnim=asset.anim;
-  mythicFlight.setCharacterModel('wukong',asset.group);
-});
 const cleanupAnimDebug=attachAnimDebugHook(()=>({
-  hero:{anim:activeHeroAnim,animations:loadedWukong?.animations},
-  boss:{anim:activeBossAnim,animations:loadedWarden?.animations||[]},
+  hero:{anim:activeHeroAnim,animations:[]},
+  boss:{anim:activeBossAnim,animations:[]},
 }));
 const hudTeardown=[];
 const showAnimDebug =
@@ -74,7 +65,7 @@ if (showAnimDebug) {
 }
 const cameraRaycaster=new THREE.Raycaster();const cameraBlockers=[];
 let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0;
-function spawnEnemy(b=false,x=0,z=-5){const mesh=new THREE.Group();mesh.name=b?'cinder-warden-rig-slot':'ash-sentinel-rig-slot';const fallback=warrior(b);mesh.add(fallback);mesh.scale.setScalar(1);mesh.position.set(x,0,z);scene.add(mesh);const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;}return e;}
+function spawnEnemy(b=false,x=0,z=-5){const mesh=new THREE.Group();mesh.name=b?'celestial-god-rig-slot':'ash-sentinel-rig-slot';const fallback=warrior(b);mesh.add(fallback);mesh.scale.setScalar(1);mesh.position.set(x,0,z);scene.add(mesh);const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;}return e;}
 spawnEnemy(false,-3,-5);spawnEnemy(false,3,-7);
 const $=id=>document.getElementById(id);function message(t){$('message').textContent=t;}
 function setSubtitleOverlay(el,line,opacity=1){if(!el)return;if(!line||opacity<=.01){el.style.opacity='0';el.style.pointerEvents='none';el.style.display='none';el.classList.remove('is-visible');return;}el.style.display='block';el.style.pointerEvents='none';el.style.opacity=String(THREE.MathUtils.clamp(opacity,0,1));el.textContent=line.text||'';el.classList.add('is-visible');}
