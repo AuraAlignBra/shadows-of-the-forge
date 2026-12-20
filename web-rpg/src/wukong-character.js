@@ -157,6 +157,47 @@ export function createWukongCharacter() {
   root.userData.torso = torso;
   root.userData.tail = tail;
 
+  let motionState = 'idle';
+  let motionClock = 0;
+  let motionElapsed = 0;
+  root.userData.fallbackAction = (state, dt = 0) => {
+    if (state !== '__tick') {
+      motionState = state;
+      motionClock = 0;
+      return;
+    }
+    motionElapsed += dt;
+    motionClock += dt;
+    const run = motionState === 'run';
+    const attack = motionState === 'attack';
+    const slam = motionState === 'slam';
+    const hit = motionState === 'hit';
+    const wave = Math.sin(motionElapsed * (run ? 10.5 : 2.1));
+    torso.position.y = 1.12 + (run ? Math.abs(wave) * .035 : Math.sin(motionElapsed * 2.1) * .012);
+    head.rotation.z = hit ? -.12 * Math.max(0, 1 - motionClock * 3.2) : Math.sin(motionElapsed * 1.1) * .018;
+    legs.forEach((leg, index) => {
+      leg.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .48 : 0;
+    });
+    arms.forEach((arm, index) => {
+      if (attack && index === 1) {
+        const p = Math.min(1, motionClock / .48);
+        arm.rotation.x = -Math.sin(p * Math.PI) * 1.18 - (p > .45 ? .45 : 0);
+      } else if (slam) {
+        const p = Math.min(1, motionClock / .9);
+        arm.rotation.x = p < .55 ? -p * 1.65 : -Math.max(0, 1 - (p - .55) * 2.2) * 1.1;
+      } else if (hit) {
+        arm.rotation.x = -.35 * Math.max(0, 1 - motionClock * 3.2);
+      } else {
+        arm.rotation.x = run ? Math.sin(motionElapsed * 10.5 + index * Math.PI) * .42 : Math.sin(motionElapsed * 2.1 + index) * .025;
+      }
+      if (!attack && !slam && !hit) arm.rotation.z = index === 0 ? .035 : -.035;
+      else if (motionClock > (slam ? 1.05 : attack ? .62 : .42)) {
+        motionState = 'idle';
+        motionClock = 0;
+      }
+    });
+  };
+
   root.traverse((object) => {
     if (object.isMesh) {
       object.castShadow = true;
