@@ -19,3 +19,5 @@
 
 #story-subtitle{position:absolute;z-index:8;left:50%;bottom:clamp(150px,24vh,220px);transform:translate(-50%,12px);width:min(88vw,760px);padding:14px 18px;border:1px solid #d5a65b66;background:linear-gradient(110deg,#0b0b0de8,#20170fe8);color:#f4dfb4;text-align:center;white-space:pre-line;font:clamp(10px,1.5vw,14px)/1.7 Georgia,serif;letter-spacing:.04em;text-shadow:0 2px 12px #000;opacity:0;visibility:hidden;transition:opacity .3s,transform .3s,visibility .3s;pointer-events:none}#story-subtitle.is-visible{opacity:1;visibility:visible;transform:translate(-50%,0)}.cutscene-lock #controls{pointer-events:none!important;opacity:.35}.cutscene-lock #message{opacity:.4}
 @media(max-width:700px){#story-subtitle{bottom:clamp(132px,25vh,190px);padding:10px 12px;font-size:11px;line-height:1.5}}
+
+#game.damage-flash::after{content:'';position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(255,50,28,.62) 100%);animation:shadows-damage-flash .18s ease-out both}@keyframes shadows-damage-flash{from{opacity:1}to{opacity:0}}
