@@ -42,7 +42,7 @@ function warrior(isBoss=false){if(isBoss)return celestialGod();const root=new TH
 const waitingGod=new THREE.Group();waitingGod.name='boss';waitingGod.add(warrior(true));waitingGod.position.set(0,0,-10);waitingGod.rotation.y=0;waitingGod.visible=false;scene.add(waitingGod);
 const hero=new THREE.Group();hero.name='wukong';const heroFallback=normalizeCharacterModel(createWukongCharacter(),2.0,0);hero.add(heroFallback);scene.add(hero);hero.position.set(0,0,5);hero.rotation.y=Math.PI;
 hero.children.forEach(o=>{if(o.isMesh&&o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters?.height===2.35)o.visible=false;});
-const staff=new THREE.Group();const weaponHand=heroFallback.userData.arms?.[1]||hero;weaponHand.add(staff);staff.position.set(.04,-.56,.095);staff.rotation.set(.08,0,.08);staff.name='ruyi-golden-staff-grip';
+const staff=new THREE.Group();const weaponHand=heroFallback.getObjectByName('right-arm')||hero;weaponHand.add(staff);staff.position.set(.04,-.56,.095);staff.rotation.set(.08,0,.08);staff.name='ruyi-golden-staff-grip';
 const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,3.15,12),mat('#5b3928',.32,.55));staff.add(shaft);
 for(const y of [-1.48,1.48]){const cap=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,8),gold);cap.position.y=y;cap.rotation.x=y<0?Math.PI:0;staff.add(cap);}
 for(const y of [-.92,.92]){const band=new THREE.Mesh(new THREE.TorusGeometry(.15,.045,8,20),ember);band.position.y=y;staff.add(band);}
