@@ -73,6 +73,8 @@ test('normalized Wukong fallback retains its procedural combat animation hook', 
   assert.ok(normalized.userData.head.rotation.x > 0, 'hit reaction should snap the head back');
   assert.ok(normalized.userData.knees[0].rotation.x > 0, 'hit reaction should buckle the knees');
   assert.ok(normalized.userData.elbows[1].rotation.x < 0, 'hit reaction should pull the elbows inward');
+  for (let frame = 0; frame < 12; frame++) controller.update(.04);
+  assert.equal(controller.current, ANIM_STATES.IDLE, 'completed fallback hit reaction should return controller to idle');
   controller.dispose();
 });
 
