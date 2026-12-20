@@ -170,6 +170,7 @@ export function createWukongCharacter() {
 
   // Shoulder armour, upper arms, forearm bracers and grasping hands.
   const arms = [];
+  const hands = [];
   for (const side of [-1, 1]) {
     const arm = new THREE.Group();
     arm.name = side < 0 ? 'left-arm' : 'right-arm';
@@ -187,11 +188,22 @@ export function createWukongCharacter() {
     part(arm, new THREE.CapsuleGeometry(.065, .16, 5, 12), M.fur, [side * .025, -.205, .015], [.12, 0, -side * .08], [1, 1, 1], 'upper-arm');
     part(arm, new THREE.CapsuleGeometry(.069, .115, 5, 12), M.armor, [side * .035, -.435, .055], [.22, 0, -side * .05], [1, 1, 1], 'forearm-bracer');
     part(arm, new THREE.CylinderGeometry(.079, .074, .045, 16), M.gold, [side * .035, -.34, .055], [.22, 0, -side * .05], [1, 1, 1], 'bracer-rim');
-    sphere(arm, M.skin, [side * .04, -.56, .095], [.065, .07, .065], 'hand');
+    const hand = new THREE.Group();
+    hand.name = side < 0 ? 'left-hand-grip' : 'right-hand-grip';
+    hand.position.set(side * .04, -.56, .095);
+    arm.add(hand);
+    sphere(hand, M.skin, [0, 0, 0], [.065, .07, .065], 'palm');
     for (let finger = 0; finger < 4; finger++) {
-      part(arm, new THREE.CapsuleGeometry(.012, .045, 3, 6), M.skin,
-        [side * .04 + (finger - 1.5) * .022, -.605, .135], [0, 0, 0], [1, 1, 1], 'finger');
+      const x = (finger - 1.5) * .022;
+      part(hand, new THREE.CapsuleGeometry(.012, .045, 3, 6), M.skin,
+        [x, -.045, .04], [0, 0, 0], [1, 1, 1], 'finger');
+      sphere(hand, M.skin, [x, -.025, .065], [.014, .013, .012], 'finger-knuckle');
     }
+    // Opposing thumb curls across the grip instead of leaving a flat mitten hand.
+    part(hand, new THREE.CapsuleGeometry(.014, .055, 4, 7), M.skin,
+      [side * -.068, -.005, .035], [0, 0, side * -.82], [1, 1, 1], 'opposable-thumb');
+    sphere(hand, M.skin, [side * -.095, -.03, .062], [.016, .018, .018], 'thumb-knuckle');
+    hands.push(hand);
     arms.push(arm);
   }
 
@@ -262,6 +274,7 @@ export function createWukongCharacter() {
   }
 
   root.userData.arms = arms;
+  root.userData.hands = hands;
   root.userData.head = head;
   root.userData.torso = torso;
   root.userData.tail = tail;
