@@ -38,7 +38,7 @@ const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLig
 mythicFlight.setCharacterModel('wukong',heroFallback);
 let loadedWukong=null,loadedWarden=null;
 let activeHeroAnim=createCharacterAnimController(heroFallback,[]),activeBossAnim=null;
-loadCharacterAsset('wukong',createWukongCharacter).then(asset=>{
+loadCharacterAsset('wukong',()=>normalizeCharacterModel(createWukongCharacter(),2.0,0)).then(asset=>{
   loadedWukong=asset;
   if(!hero.parent){asset.anim.dispose();return;}
   activeHeroAnim?.dispose?.();
