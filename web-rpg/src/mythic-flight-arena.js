@@ -72,9 +72,14 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
     const z = -10 - (i % 26) * 3.15;
     const x = side * (10 + (i % 5) * 2.1);
     const height = 5.8 + (i % 4) * 1.1;
-    const trunk = add(new THREE.CylinderGeometry(.12, .34, height, 7), bark, trees);
-    trunk.position.set(x, height / 2 - 1, z);
-    trunk.rotation.z = side * (.08 + (i % 3) * .035);
+    const lean = side * (.5 + (i % 3) * .18);
+    const trunkCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x, -1, z),
+      new THREE.Vector3(x + lean * .18, height * .24 - 1, z + .12),
+      new THREE.Vector3(x + lean * .62, height * .58 - 1, z - .08),
+      new THREE.Vector3(x + lean, height - 1, z)
+    ]);
+    const trunk = add(new THREE.TubeGeometry(trunkCurve, 9, .22 + (i % 3) * .035, 6, false), bark, trees);
     for (let tier = 0; tier < 3; tier++) {
       const y = height * (.38 + tier * .17);
       const spread = (1.9 - tier * .29) * (i % 3 === 0 ? 1.12 : 1);
@@ -111,7 +116,7 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
 
   // Cloud arena: floating stone island wrapped in rolling cloud banks and a gold boundary.
   const platform = new THREE.Group();
-  platform.name = 'floating-cloud-arena';
+  platform.name = 'arena';
   platform.position.set(0, -.45, -11);
   root.add(platform);
   const island = add(new THREE.CylinderGeometry(19, 12.5, 5.2, 48, 4), rock, platform);
@@ -151,16 +156,23 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
 
   // Small drifting cloud mount under Wukong: the hero is visibly riding it, never suspended unsupported.
   const rideCloud = new THREE.Group();
-  rideCloud.name = 'wukong-flying-cloud-mount';
+  rideCloud.name = 'cloudMount';
   root.add(rideCloud);
   for (let i = 0; i < 13; i++) {
     const a = i * Math.PI * 2 / 13;
-    const puff = add(new THREE.SphereGeometry(1, 12, 8), i % 4 ? cloudMat : cloudShade, rideCloud);
+    const puffGeometry = new THREE.IcosahedronGeometry(1, 2);
+    const vertices = puffGeometry.attributes.position;
+    for (let v = 0; v < vertices.count; v++) {
+      const n = 1 + .055 * Math.sin(vertices.getX(v) * 8 + i) * Math.cos(vertices.getZ(v) * 7 - i);
+      vertices.setXYZ(v, vertices.getX(v) * n, vertices.getY(v) * n, vertices.getZ(v) * n);
+    }
+    puffGeometry.computeVertexNormals();
+    const puff = add(puffGeometry, i % 4 ? cloudMat : cloudShade, rideCloud);
     puff.position.set(Math.cos(a) * .7, Math.sin(i * 1.7) * .1, Math.sin(a) * .42);
-    puff.scale.set(.55 + (i % 3) * .12, .28 + (i % 2) * .08, .43);
+    puff.scale.set(.58 + (i % 3) * .13, .34 + (i % 2) * .08, .47);
   }
-  const cloudCore = add(new THREE.SphereGeometry(1, 16, 10), cloudMat, rideCloud);
-  cloudCore.scale.set(1.15, .27, .72);
+  const cloudCore = add(new THREE.IcosahedronGeometry(1, 3), cloudMat, rideCloud);
+  cloudCore.scale.set(1.12, .38, .76);
   const cloudGlow = add(new THREE.TorusGeometry(.9, .035, 8, 40), glowMat, rideCloud);
   cloudGlow.rotation.x = Math.PI / 2;
   cloudGlow.position.y = -.1;
@@ -199,6 +211,29 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
   ]);
   const point = new THREE.Vector3(), tangent = new THREE.Vector3(), lookTarget = new THREE.Vector3();
   let started = false, landed = false, disposed = false, flightElapsed = 0, heroVisual = null;
+  const mountPuffs = rideCloud.children.filter(o => o.isMesh);
+  const mistLayers = [];
+  for (let i = 0; i < 9; i++) {
+    const mist = add(new THREE.PlaneGeometry(34 + i * 2, 8 + (i % 3) * 2), mistMat, root);
+    mist.position.set((i % 2 ? -1 : 1) * (12 + (i % 3) * 5), 1 + (i % 4) * 2.2, -42 + i * 8);
+    mist.rotation.y = (i % 2 ? -.18 : .18);
+    mistLayers.push(mist);
+  }
+  const impactGroup = new THREE.Group();
+  impactGroup.name = 'landing-cloud-burst';
+  impactGroup.visible = false;
+  root.add(impactGroup);
+  const impactRing = add(new THREE.TorusGeometry(1, .11, 10, 72), gold, impactGroup);
+  impactRing.rotation.x = Math.PI / 2;
+  impactRing.position.y = .13;
+  const impactPuffs = [];
+  for (let i = 0; i < 16; i++) {
+    const puff = add(new THREE.SphereGeometry(1, 9, 7), i % 3 ? cloudMat : cloudShade, impactGroup);
+    puff.position.set(Math.cos(i * Math.PI / 8) * 1.2, .18 + (i % 4) * .08, Math.sin(i * Math.PI / 8) * 1.2);
+    puff.scale.set(.5, .22, .42);
+    impactPuffs.push(puff);
+  }
+  let impactElapsed = 0;
 
   const disposeVisual = object => object?.traverse?.(node => {
     if (node.isMesh) {
@@ -223,7 +258,30 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
     getCharacterModel(slotKey) { return registeredModels.get(slotKey) || null; },
     start() { started = true; landed = false; flightElapsed = 0; root.visible = true; platform.visible = false; rideCloud.visible = true; },
     update(progress, elapsed = 0) {
-      if (!started || disposed || landed) return;
+      if (disposed) return;
+      for (let i = 0; i < mistLayers.length; i++) {
+        mistLayers[i].position.x += Math.sin(elapsed * .12 + i) * .002;
+        mistLayers[i].material.opacity = .075 + (Math.sin(elapsed * .32 + i * .7) + 1) * .025;
+      }
+      if (landed) {
+        impactElapsed += .016;
+        const k = Math.min(1, impactElapsed / 1.25);
+        impactRing.scale.setScalar(.4 + k * 7.5);
+        impactRing.material.opacity = 1 - k;
+        impactRing.material.transparent = true;
+        impactPuffs.forEach((puff, i) => {
+          const a = i * Math.PI / 8;
+          puff.position.x = Math.cos(a) * (1.2 + k * 4.8);
+          puff.position.z = Math.sin(a) * (1.2 + k * 4.8);
+          puff.position.y = .18 + Math.sin(k * Math.PI) * (1.3 + (i % 3) * .25);
+          puff.scale.setScalar(.45 + Math.sin(k * Math.PI) * .7);
+          puff.material.opacity = 1 - k;
+          puff.material.transparent = true;
+        });
+        impactGroup.visible = k < 1;
+        return;
+      }
+      if (!started) return;
       const p = THREE.MathUtils.clamp(progress, 0, 1);
       flightElapsed = elapsed;
       curve.getPointAt(p, point);
@@ -233,6 +291,10 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
       rideCloud.position.copy(point).add(new THREE.Vector3(0, -.35 + Math.sin(elapsed * 4) * .07, 0));
       rideCloud.rotation.y = Math.atan2(tangent.x, tangent.z);
       rideCloud.rotation.z = Math.sin(elapsed * 2.1) * .035;
+      mountPuffs.forEach((puff, i) => {
+        const pulse = 1 + Math.sin(elapsed * 3.8 + i * .8) * .045;
+        puff.scale.x *= 1; puff.scale.y = Math.max(.2, puff.scale.y * pulse);
+      });
       lookTarget.copy(point).addScaledVector(tangent, 12);
       camera.position.copy(point).addScaledVector(tangent, -8.5).add(new THREE.Vector3(0, 3.1, 0));
       camera.lookAt(lookTarget);
@@ -246,11 +308,17 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
       if (disposed || landed) return;
       landed = true;
       started = false;
+      impactElapsed = 0;
+      impactGroup.position.set(0, 0, 5);
+      impactGroup.visible = true;
+      impactRing.scale.setScalar(.4);
+      impactRing.material.opacity = 1;
+      impactPuffs.forEach(p => { p.material.opacity = 1; p.scale.set(.5, .22, .42); });
       platform.visible = true;
       rideCloud.visible = false;
       hero.position.set(0, 0, 5);
       hero.rotation.set(0, Math.PI, 0);
-      camera.position.set(0, 7.8, 16);
+      camera.position.set(0, 8.6, 17.5);
       camera.lookAt(0, 1, -3);
       camera.fov = 54;
       camera.updateProjectionMatrix();
