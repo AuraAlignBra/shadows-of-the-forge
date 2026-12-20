@@ -173,3 +173,5 @@ jobs:
           prerelease: true
           generate_release_notes: false
           files: release/Shadows-of-the-Forge-debug.apk
+
+# CI retrigger: rebuild the verified Android APK payload without changing game features.
