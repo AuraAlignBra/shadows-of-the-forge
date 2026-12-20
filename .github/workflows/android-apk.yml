@@ -163,7 +163,7 @@ jobs:
           name: shadows-of-the-forge-apk
           path: release/Shadows-of-the-Forge-debug.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
       - name: Publish installable APK release
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
