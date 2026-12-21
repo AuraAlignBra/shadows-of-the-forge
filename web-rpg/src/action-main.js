@@ -128,6 +128,7 @@ for(const y of [-.92,.92]){const band=new THREE.Mesh(new THREE.TorusGeometry(.15
 staff.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 camera.position.set(0,13,25);camera.lookAt(0,2,-10);
 const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight});
+if(isMobile||LITE_MODE)trimMobileOverdrawLayers(scene);
 floor.visible=true;arena.visible=true;altar.visible=true;ring.visible=true;
 let activeHeroAnim=null,activeBossAnim=null,modelsReady={wukong:false,cinderWarden:false};
 let heroAssetGroup=null,bossAssetGroup=null;
@@ -204,6 +205,12 @@ function auditSnapshot(reason='PERIODIC'){
  console.warn('[SHADOWS AUDIT SNAPSHOT]',snapshot);
  return snapshot;
 }
+function trimMobileOverdrawLayers(root){
+ if(!root)return;
+ root.traverse(object=>{
+  if(/cloud|mist|gaze.?beam/i.test(object.name||''))object.visible=false;
+ });
+}
 function enforceMobileRendererBudget(){
  if(!isMobile||liteBudgetApplied)return;
  const info=renderer.info;
@@ -217,12 +224,12 @@ function enforceMobileRendererBudget(){
  if(fill.parent)scene.remove(fill);
  if(watcherLight.parent)watcher.remove(watcherLight);
  disposeObjectTree(gazeBeams);
- watcher.add(gazeBeams);
  gazeBeams.visible=false;
  disposeObjectTree(arena);
  arena.visible=false;
  disposeObjectTree(skyline);
  skyline.visible=false;
+ trimMobileOverdrawLayers(scene);
  auditState.lastEvent='MOBILE GPU BUDGET EXCEEDED · LITE MODE';
  auditNote('FORCED LITE MODE');
  auditSnapshot('MOBILE GPU BUDGET EXCEEDED');
