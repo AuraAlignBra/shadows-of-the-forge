@@ -12,6 +12,7 @@ export function createMobileMythicFlightArena({ scene, camera, hero, watcher, wa
   scene.add(root);
   const geometries = new Set();
   const materials = new Set();
+  const textures = new Set();
   const registeredModels = new Map();
   const ownMaterial = material => (materials.add(material), material);
   const addMesh = (geometry, material, parent = root, name = '') => {
@@ -105,6 +106,64 @@ export function createMobileMythicFlightArena({ scene, camera, hero, watcher, wa
   addInstances(trunkGeo, bark, trunks, root, 'instanced-pine-trunks');
   addInstances(canopyGeo, pine, boughs, root, 'instanced-pine-canopies');
 
+  // Textured stone trail across the valley floor. One mesh and one small
+  // tile texture replace hundreds of individual terrain props on Android.
+  const pathCanvas = document.createElement('canvas');
+  pathCanvas.width = pathCanvas.height = 128;
+  const pathContext = pathCanvas.getContext('2d', { alpha: false });
+  pathContext.fillStyle = '#77796f';
+  pathContext.fillRect(0, 0, 128, 128);
+  let noiseSeed = 81273;
+  for (let i = 0; i < 1500; i++) {
+    noiseSeed = (noiseSeed * 1664525 + 1013904223) >>> 0;
+    const x = noiseSeed % 128;
+    noiseSeed = (noiseSeed * 1664525 + 1013904223) >>> 0;
+    const y = noiseSeed % 128;
+    const shade = 72 + (noiseSeed % 68);
+    pathContext.fillStyle = 'rgba(' + shade + ',' + (shade + 2) + ',' + (shade - 5) + ',.18)';
+    pathContext.fillRect(x, y, 1 + (noiseSeed % 3), 1 + ((noiseSeed >>> 4) % 2));
+  }
+  const pathTexture = new THREE.CanvasTexture(pathCanvas);
+  pathTexture.colorSpace = THREE.SRGBColorSpace;
+  pathTexture.wrapS = pathTexture.wrapT = THREE.RepeatWrapping;
+  pathTexture.repeat.set(2, 12);
+  textures.add(pathTexture);
+  const pathMaterial = ownMaterial(new THREE.MeshStandardMaterial({ map: pathTexture, color: '#a2a18d', roughness: .98 }));
+  const pathGeometry = new THREE.BufferGeometry();
+  const pathPositions = [], pathUvs = [], pathIndices = [];
+  const pathX = 18, pathZ = 120, pathWidth = 15, pathDepth = 140;
+  for (let iz = 0; iz <= pathZ; iz++) {
+    const z = 10 - (iz / pathZ) * pathDepth;
+    const center = Math.sin((z + 9) * .045) * 1.8;
+    for (let ix = 0; ix <= pathX; ix++) {
+      const u = ix / pathX - .5;
+      const x = center + u * pathWidth;
+      const edge = Math.abs(u);
+      const y = -.015 + Math.sin(z * .16 + x * .7) * .035 + edge * .075;
+      pathPositions.push(x, y, z);
+      pathUvs.push(ix / pathX * 2, iz / pathZ * 12);
+      if (ix < pathX && iz < pathZ) {
+        const a = iz * (pathX + 1) + ix, b = a + 1, d = a + pathX + 1, e = d + 1;
+        pathIndices.push(a, b, d, b, e, d);
+      }
+    }
+  }
+  pathGeometry.setAttribute('position', new THREE.Float32BufferAttribute(pathPositions, 3));
+  pathGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(pathUvs, 2));
+  pathGeometry.setIndex(pathIndices);
+  pathGeometry.computeVertexNormals();
+  const stoneTrail = addMesh(pathGeometry, pathMaterial, root, 'textured-mountain-trail');
+  stoneTrail.frustumCulled = false;
+  const pathStoneGeometry = new THREE.BoxGeometry(.8, .14, 1.2);
+  const pathStoneTransforms = [];
+  for (let i = 0; i < 96; i++) {
+    const z = 7 - i * 1.38;
+    const center = Math.sin((z + 9) * .045) * 1.8;
+    const side = ((i * 17) % 11) / 10 - .5;
+    pathStoneTransforms.push({ x: center + side * 7.5, y: .045, z, ry: (i % 5 - 2) * .08, sx: .72 + (i % 3) * .12, sy: 1, sz: .78 + (i % 4) * .08 });
+  }
+  addInstances(pathStoneGeometry, rock, pathStoneTransforms, root, 'instanced-trail-stones');
+
   // Cloud sea sits below the flight corridor and outside the central sight line.
   const cloudGeo = new THREE.SphereGeometry(1, 8, 6);
   const cloudTransforms = [];
@@ -122,7 +181,7 @@ export function createMobileMythicFlightArena({ scene, camera, hero, watcher, wa
   // Cloud arena at the entrance: jade disc, golden ring and instanced pillars.
   const platform = new THREE.Group();
   platform.name = 'mobile-cloud-arena';
-  platform.position.set(0, -.45, -11);
+  platform.position.set(0, -.45, -122);
   root.add(platform);
   addMesh(new THREE.CylinderGeometry(18, 13, 4.4, 32, 1), rock, platform, 'floating-stone-island').position.y = -2.1;
   addMesh(new THREE.ConeGeometry(13, 8, 24, 1), jade, platform, 'island-underside').position.y = -7.8;
@@ -318,6 +377,7 @@ export function createMobileMythicFlightArena({ scene, camera, hero, watcher, wa
       scene.remove(root);
       for (const geometry of geometries) geometry.dispose();
       for (const material of materials) material.dispose();
+      for (const texture of textures) texture.dispose();
       root.clear();
     }
   };
