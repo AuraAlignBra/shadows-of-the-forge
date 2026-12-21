@@ -330,7 +330,7 @@ const $=id=>document.getElementById(id);function message(t){$('message').textCon
 const combatFX=createCombatEnhancements({scene,camera,hero,game:$('game'),onDamage(amount){if(invuln>0||phase==='finisher')return;let taken=amount;if(guarding&&stamina>0){stamina=Math.max(0,stamina-18);taken*=.32;if(stamina<=0)guarding=false;}health=Math.max(0,health-taken);invuln=.55;heroStagger=.28;fighterState='stagger';activeHeroAnim?.play(ANIM_STATES.HIT,0.05);combatFX.damageFlash();message(guarding?'GUARD ABSORBED THE STRIKE':'WATER-BLADE SHOCKWAVE · ASH STEP');}});
 const mountainProgression=createMountainProgression();
 const essencePickups=createEssencePickups(scene);
-for(const z of [-38,-78,-112])essencePickups.drop({x:0,y:0,z},1);
+essencePickups.drop({x:0,y:0,z:-38},2);essencePickups.drop({x:0,y:0,z:-78},1);essencePickups.drop({x:0,y:0,z:-112},1);
 function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}mesh.position.set(x,0,z);mesh.visible=true;const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;whiteClad=new WhiteCladBoss(mesh);jinchi=new ElderJinchiBoss(mesh);}return e;}
 spawnEnemy(false,-3,-5);spawnEnemy(false,3,-7);
 function spawnMountainWave(encounter){
