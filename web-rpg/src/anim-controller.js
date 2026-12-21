@@ -128,18 +128,39 @@ function createProceduralPoseController(root, fallbackAction = null) {
 export function createCharacterAnimController(root, clips = [], fallbackAction = null) {
   const hasClips = Boolean(root?.isObject3D && Array.isArray(clips) && clips.length);
   if (!hasClips) {
+    const runFallback = fallbackAction || root?.userData?.fallbackAction;
+    if (typeof runFallback === 'function') {
+      let current = ANIM_STATES.IDLE;
+      return {
+        hasClips: false,
+        procedural: true,
+        get current() { return current; },
+        play(stateName) {
+          current = stateName;
+          runFallback(stateName);
+          return true;
+        },
+        update(dt) {
+          const fallbackState = runFallback('__tick', clampDelta(dt));
+          if (ONE_SHOT_STATES.has(current) && fallbackState === ANIM_STATES.IDLE) {
+            current = ANIM_STATES.IDLE;
+          }
+        },
+        dispose() {},
+      };
+    }
     if (!root?.isObject3D) {
       let current = ANIM_STATES.IDLE;
       return {
         hasClips: false,
         procedural: false,
         get current() { return current; },
-        play(stateName) { current = stateName; fallbackAction?.(stateName); return false; },
-        update(dt) { fallbackAction?.('__tick', clampDelta(dt)); },
+        play(stateName) { current = stateName; return false; },
+        update() {},
         dispose() {},
       };
     }
-    return createProceduralPoseController(root, fallbackAction || root.userData?.fallbackAction);
+    return createProceduralPoseController(root);
   }
 
   const mixer = new THREE.AnimationMixer(root);
