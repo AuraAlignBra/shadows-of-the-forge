@@ -57,6 +57,7 @@ try {
   await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().phase === 'combat', null, { timeout: 10000 });
   const headerBox = await page.locator('header').boundingBox();
   const enemyBarBox = await page.locator('#enemybar').boundingBox();
+  console.log('[HUD BOXES]', JSON.stringify({ headerBox, enemyBarBox }));
   assert.ok(enemyBarBox && enemyBarBox.y >= headerBox.y + headerBox.height + 12, 'visible enemy health bar must not overlap header objective and act labels');
 
   const stick = page.locator('#stick');
