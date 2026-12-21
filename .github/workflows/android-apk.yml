@@ -90,8 +90,8 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text()
           code = int(os.environ["BUILD_NUMBER"])
-          s, code_count = re.subn(r"versionCode\s+\d+", f"versionCode {code}", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', f'versionName "2.0.{code}"', s, count=1)
+          s, code_count = re.subn(r"versionCode\\s+\\d+", f"versionCode {code}", s, count=1)
+          s, name_count = re.subn(r'versionName\\s+"[^"]+"', f'versionName "2.0.{code}"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"version bump failed: code={code_count}, name={name_count}")
           p.write_text(s)
@@ -161,9 +161,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            set -euo pipefail
-            APK=web-rpg/android/app/build/outputs/apk/debug/app-debug.apk
-            adb install -r "$APK"
+            adb install -r web-rpg/android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop com.auraalignbra.shadowsoftheforge
             adb shell monkey -p com.auraalignbra.shadowsoftheforge 1
             sleep 20
@@ -218,5 +216,3 @@ jobs:
           prerelease: true
           generate_release_notes: false
           files: release/Shadows-of-the-Forge-debug.apk
-
-# CI retrigger: rebuild the verified Android APK payload without changing game features.
