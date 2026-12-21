@@ -98,12 +98,49 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(isMobile||LITE_MODE?120:180,i
 // Readable mountain skyline and arena approach: MeshBasicMaterial keeps the world visible
 // even if Android WebView drops a light/shadow shader during context startup.
 const skyline=new THREE.Group();skyline.name='render-safe-mountain-silhouette';scene.add(skyline);
-for(let i=0;i<11;i++){const h=17+(i%4)*5,w=7+(i%3)*2;const peak=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),new THREE.MeshBasicMaterial({color:i%2?0x39494d:0x293b42}));peak.position.set((i-5)*12,h*.48,-47-(i%3)*5);peak.rotation.y=i*.31;skyline.add(peak);}
+const peakGeometry=new THREE.ConeGeometry(1,1,7);
+const peakMaterial=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true});
+const peaks=new THREE.InstancedMesh(peakGeometry,peakMaterial,11);
+const peakPose=new THREE.Object3D();
+for(let i=0;i<11;i++){
+ const h=17+(i%4)*5,w=7+(i%3)*2;
+ peakPose.position.set((i-5)*12,h*.48,-47-(i%3)*5);
+ peakPose.rotation.set(0,i*.31,0);peakPose.scale.set(w,h,w);peakPose.updateMatrix();
+ peaks.setMatrixAt(i,peakPose.matrix);
+ peaks.setColorAt(i,new THREE.Color(i%2?0x53666b:0x344b54));
+}
+peaks.instanceMatrix.needsUpdate=true;peaks.computeBoundingSphere();skyline.add(peaks);
 const arenaDisc=new THREE.Mesh(new THREE.CylinderGeometry(10.5,11.5,.32,48),new THREE.MeshBasicMaterial({color:0x77736a}));arenaDisc.name='visible-jade-arena-disc';arenaDisc.position.set(0,.12,-11);arenaDisc.receiveShadow=true;scene.add(arenaDisc);
 const arenaTrim=new THREE.Mesh(new THREE.TorusGeometry(10.1,.13,8,72),new THREE.MeshBasicMaterial({color:0xd1a45f}));arenaTrim.rotation.x=Math.PI/2;arenaTrim.position.set(0,.31,-11);scene.add(arenaTrim);
-const arena=new THREE.Group();scene.add(arena);
-for(let i=0;i<16;i++){const a=i*Math.PI/8,r=15;const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.72,7,8),stone);pillar.position.set(Math.cos(a)*r,3.5,Math.sin(a)*r);pillar.castShadow=true;arena.add(pillar);const cap=new THREE.Mesh(new THREE.BoxGeometry(1.7,.35,1.7),gold);cap.position.set(pillar.position.x,7,pillar.position.z);arena.add(cap);}
-for(let i=0;i<36;i++){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.55,0),i%3?stone:dark);const a=Math.random()*Math.PI*2,r=7+Math.random()*12;rock.position.set(Math.cos(a)*r,.15,Math.sin(a)*r);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;arena.add(rock);}
+const arena=new THREE.Group();arena.name='instanced-cloud-arena';arena.position.z=-11;scene.add(arena);
+const pillarGeometry=new THREE.CylinderGeometry(.48,.72,7,8);
+const capGeometry=new THREE.BoxGeometry(1.7,.35,1.7);
+const pillars=new THREE.InstancedMesh(pillarGeometry,stone,16);
+const pillarCaps=new THREE.InstancedMesh(capGeometry,gold,16);
+const arenaPose=new THREE.Object3D();
+for(let i=0;i<16;i++){
+ const a=i*Math.PI/8,r=15,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ arenaPose.position.set(x,3.5,z);arenaPose.rotation.set(0,0,0);arenaPose.scale.set(1,1,1);arenaPose.updateMatrix();pillars.setMatrixAt(i,arenaPose.matrix);
+ arenaPose.position.set(x,7,z);arenaPose.updateMatrix();pillarCaps.setMatrixAt(i,arenaPose.matrix);
+}
+pillars.instanceMatrix.needsUpdate=true;pillarCaps.instanceMatrix.needsUpdate=true;
+pillars.computeBoundingSphere();pillarCaps.computeBoundingSphere();pillars.castShadow=true;pillarCaps.castShadow=true;
+arena.add(pillars,pillarCaps);
+const rockGeometry=new THREE.DodecahedronGeometry(1,0);
+const stoneRocks=new THREE.InstancedMesh(rockGeometry,stone,24);
+const darkRocks=new THREE.InstancedMesh(rockGeometry,dark,12);
+let stoneIndex=0,darkIndex=0;
+for(let i=0;i<36;i++){
+ const a=Math.random()*Math.PI*2,r=7+Math.random()*12,s=.35+Math.random()*.55;
+ arenaPose.position.set(Math.cos(a)*r,.15,Math.sin(a)*r);
+ arenaPose.rotation.set(Math.random(),Math.random(),Math.random());
+ arenaPose.scale.setScalar(s);arenaPose.updateMatrix();
+ if(i%3){stoneRocks.setMatrixAt(stoneIndex++,arenaPose.matrix);}
+ else{darkRocks.setMatrixAt(darkIndex++,arenaPose.matrix);}
+}
+stoneRocks.instanceMatrix.needsUpdate=true;darkRocks.instanceMatrix.needsUpdate=true;
+stoneRocks.computeBoundingSphere();darkRocks.computeBoundingSphere();
+stoneRocks.castShadow=true;darkRocks.castShadow=true;arena.add(stoneRocks,darkRocks);
 const watcher=new THREE.Group();scene.add(watcher);watcher.position.set(0,36,-150);watcher.scale.setScalar(3.1);const wb=new THREE.Mesh(new THREE.SphereGeometry(5,24,18),mat('#17131b',.4,.25));wb.scale.set(1.25,1.5,.55);watcher.add(wb);const wc=new THREE.Mesh(new THREE.ConeGeometry(6,5,8),mat('#29202a',.38,.45));wc.position.y=5;watcher.add(wc);for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),new THREE.MeshStandardMaterial({color:'#ff713b',emissive:'#ff3b1f',emissiveIntensity:.45,roughness:.25}));eye.position.set(s*2,1,2.2);watcher.add(eye);const horn=new THREE.Mesh(new THREE.ConeGeometry(.75,5,7),gold);horn.position.set(s*4,4,0);horn.rotation.z=s*.42;watcher.add(horn);}const halo=new THREE.Mesh(new THREE.TorusGeometry(6.3,.14,8,64),gold);halo.position.y=1.5;watcher.add(halo);const watcherLight=new THREE.PointLight('#e14d29',isMobile||LITE_MODE?0:75,32);watcherLight.position.set(0,1,4);if(!isMobile&&!LITE_MODE)watcher.add(watcherLight);const gazeBeams=new THREE.Group();gazeBeams.name='colossus-gaze-beams';watcher.add(gazeBeams);if(!isMobile&&!LITE_MODE){for(let i=0;i<2;i++){const beam=new THREE.Mesh(new THREE.ConeGeometry(2.6,20,18,1,true),new THREE.MeshBasicMaterial({color:'#e56a42',transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide}));beam.position.set(i?2:-2,-8,7);beam.rotation.x=-.28;gazeBeams.add(beam);}}else{gazeBeams.visible=false;}const altar=new THREE.Mesh(new THREE.CylinderGeometry(2.5,3.2,.8,12),dark);altar.position.set(0,.4,-11);scene.add(altar);const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.07,10,80),gold);ring.rotation.x=Math.PI/2;ring.position.set(0,.9,-11);scene.add(ring);
 for(let i=0;i<6;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.22,.8,8),ember);flame.position.set(Math.cos(i*Math.PI/3)*1.7,1.35,-11+Math.sin(i*Math.PI/3)*1.7);flame.visible=false;scene.add(flame);}
 function celestialGod(){
@@ -131,7 +168,7 @@ staff.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 camera.position.set(0,13,25);camera.lookAt(0,2,-10);
 const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight,isMobile:isMobile||LITE_MODE});
 if(isMobile||LITE_MODE)trimMobileOverdrawLayers(scene);
-floor.visible=true;arena.visible=!(isMobile||LITE_MODE);skyline.visible=!(isMobile||LITE_MODE);arenaDisc.visible=true;arenaTrim.visible=true;altar.visible=!(isMobile||LITE_MODE);ring.visible=!(isMobile||LITE_MODE);
+floor.visible=true;arena.visible=true;skyline.visible=true;arenaDisc.visible=true;arenaTrim.visible=true;altar.visible=true;ring.visible=true;
 let activeHeroAnim=null,activeBossAnim=null,modelsReady={wukong:false,cinderWarden:false};
 let heroAssetGroup=null,bossAssetGroup=null;
 let animationFrame=0,contextLost=false;
