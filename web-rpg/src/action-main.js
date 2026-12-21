@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createCombatEnhancements, WhiteCladBoss, ElderJinchiBoss } from './combat-enhancements.js';
 import './action.css';
-import { mountWukongEntranceUI } from './wukong-entry.js';
+import { mountWukongEntranceUI, normalizeCharacterModel } from './wukong-entry.js';
 import { loadCharacterAsset } from './model-manifest.js';
 import { DEITY_REGISTRY, DEITY_MOODS } from './deity-registry.js';
 import { createCutsceneFSM, CUTSCENE_STATES } from './cutscene-fsm.js';
