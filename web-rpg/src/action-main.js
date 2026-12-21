@@ -385,7 +385,7 @@ const cutsceneFSM=createCutsceneFSM({
  onLockInput(){cutsceneLocked=true;$('game').classList.add('cutscene-lock');},
  onUnlockInput(){cutsceneLocked=false;$('game').classList.remove('cutscene-lock');releaseStick();},
  onSubtitle(line){setSubtitleOverlay(subtitle,line,line?1:0);},
- onComplete(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();waitingGod.visible=true;arenaIntroCamera=2.4;camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;},
+ onComplete(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();arenaIntroCamera=2.4;camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;},
  onSkip(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;}
 });
 const staffEchoFinisher=createStaffEchoFinisher(scene,{
@@ -423,10 +423,33 @@ function updateWaterWaves(dt){
  }
 }
 
-function startAttack(heavy=false){if(!started||!['combat','boss'].includes(phase)||attack||dodge>0)return;const target=locked&&!locked.dead?locked:acquire();if(target){const to=target.mesh.position.clone().sub(hero.position).setY(0);const distance=to.length();const reach=heavy?5.3:4.55;const engage=heavy?8.2:7.2;if(distance>0.001&&distance<=engage){to.normalize();hero.rotation.y=Math.atan2(to.x,to.z);const lunge=Math.min(2.4,Math.max(0,distance-(reach-.12)));if(lunge>0){hero.position.addScaledVector(to,lunge);clampToMountainPath(hero.position);}locked=target;}}fighterState='strike';activeHeroAnim?.play(ANIM_STATES.ATTACK,0.08);attack={t:0,duration:heavy?.78:.62,heavy,hit:false};combo=comboClock>0?Math.min(4,combo+1):1;comboClock=.9;message(heavy?'CHARGED CUT':'EMBER STRIKE');}
-function damage(e,heavy){const reach=heavy?5.3:4.55;const d=hero.position.distanceTo(e.mesh.position);const dir=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const to=e.mesh.position.clone().sub(hero.position).setY(0).normalize();if(d>reach||dir.dot(to)<-.15)return false;fighterState='strike';hitStop=Math.max(hitStop,.055);const dmg=(heavy?58:28)*(1+(combo-1)*.12)*(1+(combatFX.getSave().stickTier-1)*.18)*(pillarStance>0?1.3:1);e.hp=Math.max(0,e.hp-dmg);combatFX.impact(e.mesh.position,heavy);jinchi?.recordPlayerComboHit(hero.position,heavy);if(e.boss)activeBossAnim?.play(ANIM_STATES.HIT,0.05);e.mode='stagger';e.timer=heavy?.85:.5;e.mesh.position.add(to.multiplyScalar(heavy?.9:.42));focus=Math.min(100,focus+(heavy?19:11));shake=.13;if(e.hp<=0){e.dead=true;combatFX.recordEssence(e.boss?5:2);if(e.boss){activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(e.mesh);whiteClad=null;jinchi=null;}else removeAndDispose(e.mesh);if(e.boss&&!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}message(e.boss?'THE WARDEN FALLS':'SENTINEL BROKEN');}else message(heavy?'HEAVY IMPACT':'HIT CONFIRMED');return true;}
-function beginBoss(){if(boss||enemies.some(e=>!e.dead))return;combatFX.setCheckpoint('arena');storyManager.setFlag('cinder_warden_encounter_started');boss=spawnEnemy(true,0,-10);locked=boss;phase='boss';$('objective').textContent='CHALLENGE THE CELESTIAL GOD';$('phase').textContent='CELESTIAL GOD · PHASE I';message('THE CELESTIAL GOD DESCENDS');}
-function triggerMultiCloneCombo(){if(phase!=='boss'||!boss||boss.dead||focus<100||finisherActive)return;focus=0;attack=null;finisherActive=staffEchoFinisher.trigger({heroRig:hero,bossRig:boss.mesh,staff,originPos:hero.position.clone()});if(finisherActive){activeHeroAnim?.play(ANIM_STATES.SLAM,0.06);phase='finisher';message('RUYI ECHO · STAFF ASCENSION');}}function action(name){auditNote('PLAYER ACTION: '+name);if(cutsceneLocked)return;if(name==='upgrade'){const tier=combatFX.upgradeStick(3);if(!tier){message('NEED 3 ESSENCE · MAX STAFF TIER IS V');}else{message('RUYI STAFF ASCENDED · TIER '+tier);updateHud();}return;}if(name==='special'){startFinisher();return;}if(name==='pillar'){startPillarStance();return;}if(name==='water'){launchWaterBlade();return;}if(name==='light')startAttack(false);if(name==='heavy')startAttack(true);if(name==='dodge'&&started&&dodge<=0){activeHeroAnim?.play(ANIM_STATES.DODGE,0.04);dodge=.42;invuln=.34;const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));hero.position.addScaledVector(forward,2.25);clampToMountainPath(hero.position);message('ASH STEP');}if(name==='lock'){locked=locked?null:acquire();message(locked?'TARGET LOCKED':'TARGET RELEASED');}}
+function startAttack(heavy=false){if(!started||!['combat','boss'].includes(phase)||attack||dodge>0)return;const staminaCost=heavy?20:8;if(stamina<staminaCost){message('LOW STAMINA · RECOVER');return;}stamina-=staminaCost;const target=locked&&!locked.dead?locked:acquire();if(target){const to=target.mesh.position.clone().sub(hero.position).setY(0);const distance=to.length();const reach=(heavy?5.3:4.55)+staffReachBonus;const engage=heavy?8.2:7.2;if(distance>0.001&&distance<=engage){to.normalize();hero.rotation.y=Math.atan2(to.x,to.z);const lunge=Math.min(2.4,Math.max(0,distance-(reach-.12)));if(lunge>0){hero.position.addScaledVector(to,lunge);clampToMountainPath(hero.position);}locked=target;}}fighterState='strike';activeHeroAnim?.play(ANIM_STATES.ATTACK,0.08);attack={t:0,duration:heavy?.78:.62,heavy,hit:false};combo=comboClock>0?Math.min(4,combo+1):1;comboClock=.9;message(heavy?'CHARGED CUT':'EMBER STRIKE');}
+function damage(e,heavy){const reach=(heavy?5.3:4.55)+staffReachBonus;const d=hero.position.distanceTo(e.mesh.position);const dir=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const to=e.mesh.position.clone().sub(hero.position).setY(0).normalize();if(d>reach||dir.dot(to)<-.15)return false;fighterState='strike';hitStop=Math.max(hitStop,.055);const dmg=(heavy?58:28)*(1+(combo-1)*.12)*(1+(combatFX.getSave().stickTier-1)*.18)*(pillarStance>0?1.3:1);e.hp=Math.max(0,e.hp-dmg);combatFX.impact(e.mesh.position,heavy);jinchi?.recordPlayerComboHit(hero.position,heavy);if(e.boss)activeBossAnim?.play(ANIM_STATES.HIT,0.05);e.mode='stagger';e.timer=heavy?.85:.5;e.mesh.position.add(to.multiplyScalar(heavy?.9:.42));focus=Math.min(100,focus+(heavy?19:11));shake=.13;if(e.hp<=0){e.dead=true;combatFX.recordEssence(e.boss?5:2);if(e.boss){activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(e.mesh);whiteClad=null;jinchi=null;}else removeAndDispose(e.mesh);if(e.boss&&!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}message(e.boss?'THE WARDEN FALLS':'SENTINEL BROKEN');}else message(heavy?'HEAVY IMPACT':'HIT CONFIRMED');return true;}
+function beginBoss(){if(boss||enemies.some(e=>!e.dead))return;combatFX.setCheckpoint('summit');storyManager.setFlag('cinder_warden_encounter_started');boss=spawnEnemy(true,0,-122);locked=boss;phase='boss';$('objective').textContent='CHALLENGE THE CINDER WARDEN';$('phase').textContent='CINDER WARDEN · PHASE I';message('THE CINDER WARDEN DESCENDS');}
+function triggerMultiCloneCombo(){if(phase!=='boss'||!boss||boss.dead||focus<100||finisherActive)return;focus=0;attack=null;finisherActive=staffEchoFinisher.trigger({heroRig:hero,bossRig:boss.mesh,staff,originPos:hero.position.clone()});if(finisherActive){activeHeroAnim?.play(ANIM_STATES.SLAM,0.06);phase='finisher';message('RUYI ECHO · STAFF ASCENSION');}}
+function action(name){
+ auditNote('PLAYER ACTION: '+name);
+ if(cutsceneLocked)return;
+ if(name==='upgrade'){
+  const tier=combatFX.upgradeStick(3);
+  if(!tier){message('NEED 3 ESSENCE · MAX STAFF TIER IS V');}
+  else{staffReachBonus=Math.min(1.1,staffReachBonus+.25);maxStamina=Math.min(150,maxStamina+10);stamina=maxStamina;message('RUYI STAFF ASCENDED · TIER '+tier+' · REACH + STAMINA');updateHud();}
+  return;
+ }
+ if(name==='guard'){guarding=!guarding;message(guarding?'GUARD RAISED':'GUARD LOWERED');return;}
+ if(name==='special'){startFinisher();return;}
+ if(name==='pillar'){startPillarStance();return;}
+ if(name==='water'){launchWaterBlade();return;}
+ if(name==='light')startAttack(false);
+ if(name==='heavy')startAttack(true);
+ if(name==='dodge'&&started&&dodge<=0){
+  if(stamina<24){message('LOW STAMINA · CANNOT DODGE');return;}
+  stamina-=24;activeHeroAnim?.play(ANIM_STATES.DODGE,0.04);dodge=.42;invuln=.34;
+  const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));
+  hero.position.addScaledVector(forward,2.25);clampToMountainPath(hero.position);message('ASH STEP');
+ }
+ if(name==='lock'){locked=locked?null:acquire();message(locked?'TARGET LOCKED':'TARGET RELEASED');}
+}
 if(urlParams.get('test')==='1'){
  window.__SHADOWS_TEST__=Object.freeze({
   snapshot(){
