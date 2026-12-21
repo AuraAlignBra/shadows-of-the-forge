@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createCombatEnhancements, WhiteCladBoss, ElderJinchiBoss } from './combat-enhancements.js';
 import './action.css';
-import { mountWukongEntranceUI } from './wukong-entry.js';
+import { mountWukongEntranceUI, normalizeCharacterModel } from './wukong-entry.js';
 import { loadCharacterAsset } from './model-manifest.js';
 import { DEITY_REGISTRY, DEITY_MOODS } from './deity-registry.js';
 import { createCutsceneFSM, CUTSCENE_STATES } from './cutscene-fsm.js';
@@ -127,9 +127,9 @@ for(const y of [-1.48,1.48]){const cap=new THREE.Mesh(new THREE.ConeGeometry(.22
 for(const y of [-.92,.92]){const band=new THREE.Mesh(new THREE.TorusGeometry(.15,.045,8,20),ember);band.position.y=y;staff.add(band);}
 staff.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 camera.position.set(0,13,25);camera.lookAt(0,2,-10);
-const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight});
+const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight,isMobile:isMobile||LITE_MODE});
 if(isMobile||LITE_MODE)trimMobileOverdrawLayers(scene);
-floor.visible=true;arena.visible=true;altar.visible=true;ring.visible=true;
+floor.visible=true;arena.visible=!(isMobile||LITE_MODE);skyline.visible=!(isMobile||LITE_MODE);arenaDisc.visible=!(isMobile||LITE_MODE);arenaTrim.visible=!(isMobile||LITE_MODE);altar.visible=!(isMobile||LITE_MODE);ring.visible=!(isMobile||LITE_MODE);
 let activeHeroAnim=null,activeBossAnim=null,modelsReady={wukong:false,cinderWarden:false};
 let heroAssetGroup=null,bossAssetGroup=null;
 let animationFrame=0,contextLost=false;
@@ -144,7 +144,7 @@ Object.assign(auditOverlay.style,{
  background:'rgba(0,0,0,.88)',color:'#aaffaa',
  border:'1px solid #77aa77',font:'9px/1.4 monospace',
  whiteSpace:'pre-wrap',pointerEvents:'none',
- display:(isMobile||DEBUG)?'block':'none'
+ display:DEBUG?'block':'none'
 });
 document.body.appendChild(auditOverlay);
 
@@ -208,13 +208,13 @@ function auditSnapshot(reason='PERIODIC'){
 function trimMobileOverdrawLayers(root){
  if(!root)return;
  root.traverse(object=>{
-  if(/cloud|mist|gaze.?beam/i.test(object.name||''))object.visible=false;
+  if(/gaze.?beam/i.test(object.name||''))object.visible=false;
  });
 }
 function enforceMobileRendererBudget(){
  if(!isMobile||liteBudgetApplied)return;
  const info=renderer.info;
- if(info.render.triangles<=120000&&info.memory.textures<=16&&info.memory.geometries<=80)return;
+ if(info.render.triangles<=180000&&info.memory.textures<=16&&info.memory.geometries<=140)return;
  liteBudgetApplied=true;
  LITE_MODE=true;
  renderer.shadowMap.enabled=false;
@@ -334,7 +334,7 @@ const subtitle=document.createElement('div');subtitle.id='story-subtitle';subtit
 const chapterAtBoot=storyManager.getChapter();
 const cutsceneFSM=createCutsceneFSM({
  onLockInput(){cutsceneLocked=true;$('game').classList.add('cutscene-lock');},
- onUnlockInput(){cutsceneLocked=false;$('game').classList.remove('cutscene-lock');release();},
+ onUnlockInput(){cutsceneLocked=false;$('game').classList.remove('cutscene-lock');releaseStick();},
  onSubtitle(line){setSubtitleOverlay(subtitle,line,line?1:0);},
  onComplete(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();waitingGod.visible=true;arenaIntroCamera=2.4;camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;},
  onSkip(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;}
@@ -374,10 +374,28 @@ function updateWaterWaves(dt){
  }
 }
 
-function startAttack(heavy=false){if(!started||!['combat','boss'].includes(phase)||attack||dodge>0)return;fighterState='strike';activeHeroAnim?.play(ANIM_STATES.ATTACK,0.08);attack={t:0,duration:heavy?.78:.52,heavy,hit:false};combo=comboClock>0?Math.min(4,combo+1):1;comboClock=.9;message(heavy?'CHARGED CUT':'EMBER STRIKE');}
-function damage(e,heavy){const reach=heavy?4.2:3.45;const d=hero.position.distanceTo(e.mesh.position);const dir=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const to=e.mesh.position.clone().sub(hero.position).setY(0).normalize();if(d>reach||dir.dot(to)<-.15)return false;fighterState='strike';hitStop=Math.max(hitStop,.055);const dmg=(heavy?58:28)*(1+(combo-1)*.12)*(1+(combatFX.getSave().stickTier-1)*.18)*(pillarStance>0?1.3:1);e.hp=Math.max(0,e.hp-dmg);combatFX.impact(e.mesh.position,heavy);jinchi?.recordPlayerComboHit(hero.position,heavy);if(e.boss)activeBossAnim?.play(ANIM_STATES.HIT,0.05);e.mode='stagger';e.timer=heavy?.85:.5;e.mesh.position.add(to.multiplyScalar(heavy?.9:.42));focus=Math.min(100,focus+(heavy?19:11));shake=.13;if(e.hp<=0){e.dead=true;combatFX.recordEssence(e.boss?5:2);if(e.boss){activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(e.mesh);whiteClad=null;jinchi=null;}else removeAndDispose(e.mesh);if(e.boss&&!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}message(e.boss?'THE WARDEN FALLS':'SENTINEL BROKEN');}else message(heavy?'HEAVY IMPACT':'HIT CONFIRMED');return true;}
+function startAttack(heavy=false){if(!started||!['combat','boss'].includes(phase)||attack||dodge>0)return;const target=locked&&!locked.dead?locked:acquire();if(target){const to=target.mesh.position.clone().sub(hero.position).setY(0);const distance=to.length();const reach=heavy?5.3:4.55;const engage=heavy?8.2:7.2;if(distance>0.001&&distance<=engage){to.normalize();hero.rotation.y=Math.atan2(to.x,to.z);const lunge=Math.min(2.4,Math.max(0,distance-(reach-.12)));if(lunge>0){hero.position.addScaledVector(to,lunge);clampToArena(hero.position);}locked=target;}}fighterState='strike';activeHeroAnim?.play(ANIM_STATES.ATTACK,0.08);attack={t:0,duration:heavy?.78:.62,heavy,hit:false};combo=comboClock>0?Math.min(4,combo+1):1;comboClock=.9;message(heavy?'CHARGED CUT':'EMBER STRIKE');}
+function damage(e,heavy){const reach=heavy?5.3:4.55;const d=hero.position.distanceTo(e.mesh.position);const dir=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const to=e.mesh.position.clone().sub(hero.position).setY(0).normalize();if(d>reach||dir.dot(to)<-.15)return false;fighterState='strike';hitStop=Math.max(hitStop,.055);const dmg=(heavy?58:28)*(1+(combo-1)*.12)*(1+(combatFX.getSave().stickTier-1)*.18)*(pillarStance>0?1.3:1);e.hp=Math.max(0,e.hp-dmg);combatFX.impact(e.mesh.position,heavy);jinchi?.recordPlayerComboHit(hero.position,heavy);if(e.boss)activeBossAnim?.play(ANIM_STATES.HIT,0.05);e.mode='stagger';e.timer=heavy?.85:.5;e.mesh.position.add(to.multiplyScalar(heavy?.9:.42));focus=Math.min(100,focus+(heavy?19:11));shake=.13;if(e.hp<=0){e.dead=true;combatFX.recordEssence(e.boss?5:2);if(e.boss){activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(e.mesh);whiteClad=null;jinchi=null;}else removeAndDispose(e.mesh);if(e.boss&&!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}message(e.boss?'THE WARDEN FALLS':'SENTINEL BROKEN');}else message(heavy?'HEAVY IMPACT':'HIT CONFIRMED');return true;}
 function beginBoss(){if(boss||enemies.some(e=>!e.dead))return;combatFX.setCheckpoint('arena');storyManager.setFlag('cinder_warden_encounter_started');boss=spawnEnemy(true,0,-10);locked=boss;phase='boss';$('objective').textContent='CHALLENGE THE CELESTIAL GOD';$('phase').textContent='CELESTIAL GOD · PHASE I';message('THE CELESTIAL GOD DESCENDS');}
 function triggerMultiCloneCombo(){if(phase!=='boss'||!boss||boss.dead||focus<100||finisherActive)return;focus=0;attack=null;finisherActive=staffEchoFinisher.trigger({heroRig:hero,bossRig:boss.mesh,staff,originPos:hero.position.clone()});if(finisherActive){activeHeroAnim?.play(ANIM_STATES.SLAM,0.06);phase='finisher';message('RUYI ECHO · STAFF ASCENSION');}}function action(name){auditNote('PLAYER ACTION: '+name);if(cutsceneLocked)return;if(name==='upgrade'){const tier=combatFX.upgradeStick(3);if(!tier){message('NEED 3 ESSENCE · MAX STAFF TIER IS V');}else{message('RUYI STAFF ASCENDED · TIER '+tier);updateHud();}return;}if(name==='special'){startFinisher();return;}if(name==='pillar'){startPillarStance();return;}if(name==='water'){launchWaterBlade();return;}if(name==='light')startAttack(false);if(name==='heavy')startAttack(true);if(name==='dodge'&&started&&dodge<=0){activeHeroAnim?.play(ANIM_STATES.DODGE,0.04);dodge=.42;invuln=.34;const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));hero.position.addScaledVector(forward,2.25);clampToArena(hero.position);message('ASH STEP');}if(name==='lock'){locked=locked?null:acquire();message(locked?'TARGET LOCKED':'TARGET RELEASED');}}
+if(urlParams.get('test')==='1'){
+ window.__SHADOWS_TEST__=Object.freeze({
+  snapshot(){
+   const save=combatFX.getSave();
+   return {
+    started,phase,health,focus,fighterState,
+    hero:{x:hero.position.x,y:hero.position.y,z:hero.position.z,rotationY:hero.rotation.y},
+    models:{...modelsReady},
+    enemies:enemies.map(e=>({boss:e.boss,hp:e.hp,max:e.max,dead:e.dead,mode:e.mode,position:{x:e.mesh.position.x,z:e.mesh.position.z}})),
+    attack:attack?{t:attack.t,duration:attack.duration,heavy:attack.heavy,hit:attack.hit}:null,
+    locked:locked&&!locked.dead?{boss:locked.boss,hp:locked.hp,distance:hero.position.distanceTo(locked.mesh.position),rotationY:hero.rotation.y}:null,
+    message:$('message')?.textContent||'',
+    save,
+    renderer:{pixelRatio:renderer.getPixelRatio(),fps:auditState.fps,triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,contextLost}
+   };
+  }
+ });
+}
 function startFinisher(){return triggerMultiCloneCombo();}
 // Delegate combat input from the stable controls root. Pointer events cover touch, pen and mouse;
 // click remains a keyboard/accessibility fallback without double-firing after a pointer press.
