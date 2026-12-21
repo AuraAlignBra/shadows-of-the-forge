@@ -85,7 +85,7 @@ try {
   await page.screenshot({ path: 'artifacts/shadows-combat.png', fullPage: true });
 
   // Hold-to-guard must consume stamina and release cleanly on pointer-up.
-  await page.waitForFunction(() => !window.__SHADOWS_TEST__.snapshot().attack, null, { timeout: 5000 });
+  await page.waitForFunction(() => !window.__SHADOWS_TEST__.snapshot().attack && window.__SHADOWS_TEST__.snapshot().dodge <= 0, null, { timeout: 5000 });
   const guard = page.locator('[data-action="guard"]');
   const guardBox = await guard.boundingBox();
   assert.ok(guardBox, 'guard control must be visible');
@@ -104,10 +104,8 @@ try {
     const state = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
     if (!state.enemies.some(enemy => !enemy.boss && !enemy.dead)) break;
     await page.locator('[data-action="light"]').click();
-    await page.waitForFunction(() => {
-      const s = window.__SHADOWS_TEST__.snapshot();
-      return Boolean(s.attack?.hit) || !s.attack;
-    }, null, { timeout: 5000 });
+    await page.waitForFunction(() => Boolean(window.__SHADOWS_TEST__.snapshot().attack), null, { timeout: 2000 });
+    await page.waitForFunction(() => Boolean(window.__SHADOWS_TEST__.snapshot().attack?.hit), null, { timeout: 5000 });
     await page.waitForFunction(() => !window.__SHADOWS_TEST__.snapshot().attack, null, { timeout: 5000 });
   }
   await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().journey.unlocked, null, { timeout: 5000 });
