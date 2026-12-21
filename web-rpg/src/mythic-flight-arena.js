@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { DEITY_REGISTRY, createDeityMoodController } from './deity-registry.js';
 import { CHARACTER_MODEL_MANIFEST } from './model-manifest.js';
+import { createMobileMythicFlightArena } from './mythic-flight-mobile.js';
 
-export function createMythicFlightArena({ scene, camera, hero, watcher, watcherLight } = {}) {
+export function createMythicFlightArena({ scene, camera, hero, watcher, watcherLight, isMobile = false } = {}) {
+  if (isMobile) return createMobileMythicFlightArena({ scene, camera, hero, watcher, watcherLight });
   if (!scene || !camera || !hero) throw new TypeError('Mythic flight requires scene, camera and hero rig');
   const root = new THREE.Group();
   root.name = 'celestial-mountains-cloud-realm';
