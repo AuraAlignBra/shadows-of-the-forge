@@ -94,6 +94,7 @@ export function disposeCharacterAssets() {
     });
   }
 
+  for (const { group } of loaded.values()) group.parent?.remove(group);
   for (const texture of textures) texture.dispose();
   for (const material of materials) material.dispose();
   for (const geometry of geometries) geometry.dispose();
