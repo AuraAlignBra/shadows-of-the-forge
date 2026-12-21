@@ -17,14 +17,14 @@ try {
     userAgent: 'Mozilla/5.0 (Linux; Android 12; SM-A5360) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36'
   });
   const page = await context.newPage();
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => { errors.push(error.message); console.error('[BROWSER PAGE ERROR]', error.stack || error.message); });
   page.on('console', message => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'error') { errors.push(message.text()); console.error('[BROWSER CONSOLE ERROR]', message.text()); }
   });
-  page.on('requestfailed', request => errors.push('REQUEST FAILED: ' + request.url() + ' ' + request.failure()?.errorText));
+  page.on('requestfailed', request => { const detail = 'REQUEST FAILED: ' + request.url() + ' ' + request.failure()?.errorText; errors.push(detail); console.error('[BROWSER REQUEST FAILED]', detail); });
 
   await page.goto(baseURL + '/action.html?debug=1&test=1', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => Boolean(window.__SHADOWS_TEST__), null, { timeout: 10000 });
+  try {\n    await page.waitForFunction(() => Boolean(window.__SHADOWS_TEST__), null, { timeout: 10000 });\n  } catch (error) {\n    await mkdir('artifacts', { recursive: true });\n    await page.screenshot({ path: 'artifacts/shadows-startup-failure.png', fullPage: true }).catch(() => {});\n    console.error('[STARTUP DIAGNOSTICS]', JSON.stringify({ url: page.url(), title: await page.title(), body: await page.locator('body').innerText().catch(() => ''), scripts: await page.locator('script').evaluateAll(nodes => nodes.map(node => node.src)), errors }, null, 2));\n    throw error;\n  }
   await page.waitForFunction(() => {
     const s = window.__SHADOWS_TEST__.snapshot();
     return s.models.wukong && s.models.cinderWarden;
