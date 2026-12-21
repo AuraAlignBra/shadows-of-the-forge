@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 const errors = [];
 try {
   const context = await browser.newContext({
-    viewport: { width: 915, height: 412 },
+    viewport: { width: 690, height: 423 },
     deviceScaleFactor: 1,
     isMobile: true,
     hasTouch: true,
