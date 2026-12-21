@@ -41,6 +41,8 @@ try {
   assert.equal(initial.renderer.contextLost, false, 'WebGL context must remain available');
   assert.ok(initial.renderer.triangles > 0, 'the 3D scene must submit triangles');
   assert.ok(initial.renderer.drawCalls > 0, 'the 3D scene must issue draw calls');
+  assert.ok(initial.renderer.drawCalls < 180, 'mobile scene must stay below the draw-call budget');
+  assert.ok(initial.renderer.geometries < 140, 'mobile scene must stay below the geometry budget');
   assert.equal(await page.locator('#world').isVisible(), true);
   assert.equal(await page.locator('#shadows-wukong-title').isVisible(), true);
   await mkdir('artifacts', { recursive: true });
@@ -61,17 +63,20 @@ try {
   await page.mouse.up();
   const moved = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
   assert.ok(moved.hero.z < initial.hero.z - 1, 'virtual stick must move Wukong forward');
+  assert.ok(moved.renderer.drawCalls < 180, 'mobile draw calls must remain bounded during combat');
+  assert.ok(moved.renderer.geometries < 140, 'mobile geometries must remain bounded during combat');
 
   const beforeHP = moved.enemies.filter(e => !e.dead).reduce((sum, e) => sum + e.hp, 0);
   await page.locator('[data-action="lock"]').click();
   await page.waitForTimeout(350);
   await page.locator('[data-action="light"]').click();
-  await page.waitForTimeout(850);
+  await page.waitForFunction(() => { const s = window.__SHADOWS_TEST__.snapshot(); return !s.attack || s.attack.hit; }, null, { timeout: 5000 });
   const afterAttack = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
   await page.screenshot({ path: 'artifacts/shadows-after-attack.png', fullPage: true });
   const afterHP = afterAttack.enemies.filter(e => !e.dead).reduce((sum, e) => sum + e.hp, 0);
   console.log('[GAMEPLAY TRACE]', JSON.stringify({ before: moved, beforeHP, afterAttack, afterHP }, null, 2));
   assert.ok(afterHP < beforeHP, 'staff attack must connect and reduce enemy health');
+  assert.ok(afterAttack.renderer.fps >= 20, 'mobile gameplay should sustain at least 20 FPS in the WebGL test renderer');
 
   await page.locator('[data-action="dodge"]').click();
   await page.waitForFunction(() => document.querySelector('#message')?.textContent === 'ASH STEP', null, { timeout: 3000 });
