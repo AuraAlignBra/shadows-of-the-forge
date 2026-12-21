@@ -333,6 +333,50 @@ const essencePickups=createEssencePickups(scene);
 for(const z of [-38,-78,-112])essencePickups.drop({x:0,y:0,z},1);
 function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}mesh.position.set(x,0,z);mesh.visible=true;const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;whiteClad=new WhiteCladBoss(mesh);jinchi=new ElderJinchiBoss(mesh);}return e;}
 spawnEnemy(false,-3,-5);spawnEnemy(false,3,-7);
+function spawnMountainWave(encounter){
+ locked=null;
+ for(let i=0;i<encounter.count;i++){
+  const offset=(i-(encounter.count-1)/2)*2.8;
+  const zOffset=i%2? -1.8:1.8;
+  spawnEnemy(false,encounter.x+offset,encounter.z+zOffset);
+ }
+ combatFX.setCheckpoint('mountain_'+encounter.id);
+ $('objective').textContent=encounter.objective;
+ $('phase').textContent=encounter.title;
+ message(encounter.title+' · THE PATH IS BLOCKED');
+}
+function updateMountainProgression(){
+ let living=enemies.some(e=>!e.boss&&!e.dead);
+ const initialState=mountainProgression.getState();
+ if(!initialState.unlocked&&!living&&enemies.length>0&&!boss){
+  mountainProgression.unlockInitialRoute();
+  combatFX.setCheckpoint('mountain_path');
+  $('objective').textContent='FOLLOW THE MOUNTAIN WAY';
+  $('phase').textContent='ACT II · PINE AMBUSH';
+  message('THE MOUNTAIN WAY OPENS');
+ }
+ let state=mountainProgression.getState();
+ if(state.unlocked&&!state.active&&!state.journeyComplete){
+  const encounter=mountainProgression.check(hero.position);
+  if(encounter)spawnMountainWave(encounter);
+ }
+ state=mountainProgression.getState();
+ living=enemies.some(e=>!e.boss&&!e.dead);
+ if(state.active&&!living){
+  const result=mountainProgression.completeEncounter();
+  if(result.journeyComplete){
+   $('objective').textContent='REACH THE CLOUD ARENA';
+   $('phase').textContent='ACT V · CINDER WARDEN';
+   message('THE SKYWARD GATE OPENS · THE WARDEN WAITS ABOVE');
+  }else{
+   const next=MOUNTAIN_ENCOUNTERS[result.nextIndex];
+   $('objective').textContent='FOLLOW THE MOUNTAIN WAY';
+   $('phase').textContent=next?.title||'MOUNTAIN WAY';
+   message('ACT CLEARED · COLLECT THE ESSENCE · CONTINUE UPWARD');
+  }
+ }
+ if(mountainProgression.getState().journeyComplete&&!boss&&!enemies.some(e=>!e.boss&&!e.dead))beginBoss();
+}
 function setSubtitleOverlay(el,line,opacity=1){if(!el)return;if(!line||opacity<=.01){el.style.opacity='0';el.style.pointerEvents='none';el.style.display='none';el.classList.remove('is-visible');return;}el.style.display='block';el.style.pointerEvents='none';el.style.opacity=String(THREE.MathUtils.clamp(opacity,0,1));el.textContent=line.text||'';el.classList.add('is-visible');}
 const storyManager=createStoryManager({});
 const subtitle=document.createElement('div');subtitle.id='story-subtitle';subtitle.setAttribute('role','status');subtitle.setAttribute('aria-live','polite');$('game').appendChild(subtitle);
