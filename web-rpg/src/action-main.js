@@ -478,13 +478,16 @@ actionRoot?.addEventListener('pointerdown',e=>{
  if(!button||!actionRoot.contains(button))return;
  e.preventDefault();e.stopPropagation();lastActionPointerAt=performance.now();
  if(button.setPointerCapture&&e.pointerId!==undefined){try{button.setPointerCapture(e.pointerId);}catch{}}
+ if(button.dataset.action==='guard'){guardPointerHeld=true;guarding=true;message('GUARD RAISED');return;}
  action(button.dataset.action);
 },{passive:false});
+actionRoot?.addEventListener('pointerup',e=>{if(guardPointerHeld){guardPointerHeld=false;guarding=false;message('GUARD LOWERED');}});
+actionRoot?.addEventListener('pointercancel',e=>{if(guardPointerHeld){guardPointerHeld=false;guarding=false;message('GUARD LOWERED');}});
 actionRoot?.addEventListener('click',e=>{
  const button=e.target.closest('button[data-action]');
  if(!button||!actionRoot.contains(button))return;
  if(performance.now()-lastActionPointerAt<700){e.preventDefault();return;}
- e.preventDefault();action(button.dataset.action);
+ e.preventDefault();if(button.dataset.action==='guard'){guarding=!guarding;message(guarding?'GUARD RAISED':'GUARD LOWERED');return;}action(button.dataset.action);
 });
 let introStart=0;let stick={x:0,y:0};let stickPointerId=null;const pad=$('stick'),knob=pad.firstElementChild;function stickMove(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),m=Math.min(1,len/43);stick.x=len?dx/len*m:0;stick.y=len?dy/len*m:0;knob.style.transform='translate('+stick.x*38+'px,'+stick.y*38+'px)';}function releaseStick(e){if(e&&stickPointerId!==null&&e.pointerId!==stickPointerId)return;stickPointerId=null;stick={x:0,y:0};knob.style.transform='';}pad.addEventListener('pointerdown',e=>{e.preventDefault();if(stickPointerId!==null)return;stickPointerId=e.pointerId;try{pad.setPointerCapture(e.pointerId);}catch{}stickMove(e);},{passive:false});pad.addEventListener('pointermove',e=>{if(e.pointerId===stickPointerId)stickMove(e);},{passive:true});pad.addEventListener('pointerup',releaseStick);pad.addEventListener('pointercancel',releaseStick);pad.addEventListener('lostpointercapture',releaseStick);
 const entranceUI=mountWukongEntranceUI($('game'),{onStart:()=>{
