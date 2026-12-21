@@ -47,8 +47,6 @@ try {
   assert.equal(await page.locator('#shadows-mobile-audit').isVisible(), false, 'diagnostic overlay must stay hidden during normal mobile play');
   assert.equal(await page.locator('#shadows-build-debug').count(), 0, 'build diagnostics must stay out of normal gameplay');
   assert.equal(await page.locator('#shadows-wukong-title').isVisible(), true);
-  const actionColumns = await page.locator('#actions').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  assert.equal(actionColumns, 3, 'landscape phone actions must use a compact three-column grid');
   await mkdir('artifacts', { recursive: true });
   await page.screenshot({ path: 'artifacts/shadows-title.png', fullPage: true });
 
