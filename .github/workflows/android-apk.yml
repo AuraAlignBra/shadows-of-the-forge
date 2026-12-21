@@ -1,7 +1,7 @@
 name: Build Android APK
 on:
   push:
-    branches: [main, threejs-android-edition, qa/gameplay-e2e]
+    branches: [main, threejs-android-edition, qa/gameplay-e2e, feature/mountain-progression]
     paths: ['web-rpg/**', '.github/workflows/android-apk.yml']
   pull_request:
     branches: [main]
@@ -151,29 +151,26 @@ jobs:
       - name: Install and launch APK in Android emulator
         if: github.event_name != 'pull_request'
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
-          api-level: 35
+          api-level: 31
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            set -euo pipefail
-            APK=web-rpg/android/app/build/outputs/apk/debug/app-debug.apk
-            adb install -r "$APK"
+            adb install -r web-rpg/android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop com.auraalignbra.shadowsoftheforge
             adb shell monkey -p com.auraalignbra.shadowsoftheforge 1
             sleep 20
             adb shell pidof com.auraalignbra.shadowsoftheforge
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -q 'com.auraalignbra.shadowsoftheforge'
             mkdir -p release/emulator-evidence
-            adb shell screencap -p /sdcard/shadows-emulator.png
-            adb pull /sdcard/shadows-emulator.png release/emulator-evidence/shadows-emulator.png
+            adb exec-out screencap -p > release/emulator-evidence/shadows-emulator.png
             test "$(stat -c '%s' release/emulator-evidence/shadows-emulator.png)" -gt 10000
-            if adb logcat -d -t 4000 | grep -E 'FATAL EXCEPTION|Fatal signal [0-9]+|chromium.*(Aw, Cr|ERROR)' ; then
-              echo 'Android emulator reported a fatal app/WebView error.'
-              exit 1
-            fi
+            if adb logcat -d -t 4000 | grep -Eq 'FATAL EXCEPTION|Fatal signal [0-9]+|chromium.*(Aw, Cr|ERROR)'; then echo 'Android emulator reported a fatal app/WebView error.'; exit 1; else echo 'No fatal Android app/WebView errors detected.'; fi
       - name: Upload Android emulator screenshot
         if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
@@ -215,5 +212,3 @@ jobs:
           prerelease: true
           generate_release_notes: false
           files: release/Shadows-of-the-Forge-debug.apk
-
-# CI retrigger: rebuild the verified Android APK payload without changing game features.

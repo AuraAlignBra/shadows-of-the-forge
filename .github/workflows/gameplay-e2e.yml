@@ -1,7 +1,7 @@
 name: SHADOWS gameplay browser tests
 on:
   push:
-    branches: [qa/gameplay-e2e]
+    branches: [qa/gameplay-e2e, feature/mountain-progression]
     paths:
       - 'web-rpg/**'
       - '.github/workflows/gameplay-e2e.yml'
@@ -30,7 +30,7 @@ jobs:
         working-directory: web-rpg
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Build production game
         working-directory: web-rpg
         run: npm run build

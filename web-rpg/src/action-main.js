@@ -8,7 +8,9 @@ import { createCutsceneFSM, CUTSCENE_STATES } from './cutscene-fsm.js';
 import { createStoryManager } from './story-manager.js';
 import { createStaffEchoFinisher } from './staff-echo-finisher.js';
 import { createMythicFlightArena } from './mythic-flight-arena.js';
-import { clampToArena } from './arena-bounds.js';
+import { clampToMountainPath } from './arena-bounds.js';
+import { createMountainProgression, MOUNTAIN_ENCOUNTERS } from './mountain-progression.js';
+import { createEssencePickups } from './essence-pickups.js';
 import { ANIM_STATES, createCharacterAnimController } from './anim-controller.js';
 import { attachAnimDebugHook } from './anim-debug-hook.js';
 import { attachTouchAnimDebugButton } from './touch-anim-debug-button.js';
@@ -92,17 +94,54 @@ const sun=new THREE.DirectionalLight('#ffe0b8',4.2);sun.position.set(-8,14,5);su
 const fill=new THREE.PointLight('#d35d32',isMobile||LITE_MODE?0:85,58);fill.position.set(0,4,1);if(!isMobile&&!LITE_MODE)scene.add(fill);
 const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const stone=mat('#373238'),dark=mat('#17171c'),gold=mat('#bd8750',.3,.7),skin=mat('#a66d4c'),cloth=mat('#283a40'),ember=new THREE.MeshStandardMaterial({color:'#ff8a43',emissive:'#ff4c1c',emissiveIntensity:2});
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshBasicMaterial({color:0x34363a,side:THREE.DoubleSide}));floor.name='visible-arena-ground';floor.rotation.x=-Math.PI/2;floor.position.y=-.035;floor.receiveShadow=!isMobile&&!LITE_MODE;scene.add(floor);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(isMobile||LITE_MODE?120:180,isMobile||LITE_MODE?320:180),new THREE.MeshBasicMaterial({color:0x34363a,side:THREE.DoubleSide}));floor.name='visible-arena-ground';floor.rotation.x=-Math.PI/2;floor.position.y=-.035;floor.position.z=isMobile||LITE_MODE?-55:0;floor.receiveShadow=!isMobile&&!LITE_MODE;scene.add(floor);
 // Readable mountain skyline and arena approach: MeshBasicMaterial keeps the world visible
 // even if Android WebView drops a light/shadow shader during context startup.
 const skyline=new THREE.Group();skyline.name='render-safe-mountain-silhouette';scene.add(skyline);
-for(let i=0;i<11;i++){const h=17+(i%4)*5,w=7+(i%3)*2;const peak=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),new THREE.MeshBasicMaterial({color:i%2?0x39494d:0x293b42}));peak.position.set((i-5)*12,h*.48,-47-(i%3)*5);peak.rotation.y=i*.31;skyline.add(peak);}
+const peakGeometry=new THREE.ConeGeometry(1,1,7);
+const peakMaterial=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true});
+const peaks=new THREE.InstancedMesh(peakGeometry,peakMaterial,11);
+const peakPose=new THREE.Object3D();
+for(let i=0;i<11;i++){
+ const h=17+(i%4)*5,w=7+(i%3)*2;
+ peakPose.position.set((i-5)*12,h*.48,-47-(i%3)*5);
+ peakPose.rotation.set(0,i*.31,0);peakPose.scale.set(w,h,w);peakPose.updateMatrix();
+ peaks.setMatrixAt(i,peakPose.matrix);
+ peaks.setColorAt(i,new THREE.Color(i%2?0x53666b:0x344b54));
+}
+peaks.instanceMatrix.needsUpdate=true;peaks.computeBoundingSphere();skyline.add(peaks);
 const arenaDisc=new THREE.Mesh(new THREE.CylinderGeometry(10.5,11.5,.32,48),new THREE.MeshBasicMaterial({color:0x77736a}));arenaDisc.name='visible-jade-arena-disc';arenaDisc.position.set(0,.12,-11);arenaDisc.receiveShadow=true;scene.add(arenaDisc);
 const arenaTrim=new THREE.Mesh(new THREE.TorusGeometry(10.1,.13,8,72),new THREE.MeshBasicMaterial({color:0xd1a45f}));arenaTrim.rotation.x=Math.PI/2;arenaTrim.position.set(0,.31,-11);scene.add(arenaTrim);
-const arena=new THREE.Group();scene.add(arena);
-for(let i=0;i<16;i++){const a=i*Math.PI/8,r=15;const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.72,7,8),stone);pillar.position.set(Math.cos(a)*r,3.5,Math.sin(a)*r);pillar.castShadow=true;arena.add(pillar);const cap=new THREE.Mesh(new THREE.BoxGeometry(1.7,.35,1.7),gold);cap.position.set(pillar.position.x,7,pillar.position.z);arena.add(cap);}
-for(let i=0;i<36;i++){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.55,0),i%3?stone:dark);const a=Math.random()*Math.PI*2,r=7+Math.random()*12;rock.position.set(Math.cos(a)*r,.15,Math.sin(a)*r);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;arena.add(rock);}
-const watcher=new THREE.Group();scene.add(watcher);watcher.position.set(0,42,-72);watcher.scale.setScalar(5.2);const wb=new THREE.Mesh(new THREE.SphereGeometry(5,24,18),mat('#17131b',.4,.25));wb.scale.set(1.25,1.5,.55);watcher.add(wb);const wc=new THREE.Mesh(new THREE.ConeGeometry(6,5,8),mat('#29202a',.38,.45));wc.position.y=5;watcher.add(wc);for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),new THREE.MeshStandardMaterial({color:'#ff713b',emissive:'#ff3b1f',emissiveIntensity:.45,roughness:.25}));eye.position.set(s*2,1,2.2);watcher.add(eye);const horn=new THREE.Mesh(new THREE.ConeGeometry(.75,5,7),gold);horn.position.set(s*4,4,0);horn.rotation.z=s*.42;watcher.add(horn);}const halo=new THREE.Mesh(new THREE.TorusGeometry(6.3,.14,8,64),gold);halo.position.y=1.5;watcher.add(halo);const watcherLight=new THREE.PointLight('#e14d29',isMobile||LITE_MODE?0:75,32);watcherLight.position.set(0,1,4);if(!isMobile&&!LITE_MODE)watcher.add(watcherLight);const gazeBeams=new THREE.Group();gazeBeams.name='colossus-gaze-beams';watcher.add(gazeBeams);if(!isMobile&&!LITE_MODE){for(let i=0;i<2;i++){const beam=new THREE.Mesh(new THREE.ConeGeometry(2.6,20,18,1,true),new THREE.MeshBasicMaterial({color:'#e56a42',transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide}));beam.position.set(i?2:-2,-8,7);beam.rotation.x=-.28;gazeBeams.add(beam);}}else{gazeBeams.visible=false;}const altar=new THREE.Mesh(new THREE.CylinderGeometry(2.5,3.2,.8,12),dark);altar.position.set(0,.4,-11);scene.add(altar);const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.07,10,80),gold);ring.rotation.x=Math.PI/2;ring.position.set(0,.9,-11);scene.add(ring);
+const arena=new THREE.Group();arena.name='instanced-cloud-arena';arena.position.z=-11;scene.add(arena);
+const pillarGeometry=new THREE.CylinderGeometry(.48,.72,7,8);
+const capGeometry=new THREE.BoxGeometry(1.7,.35,1.7);
+const pillars=new THREE.InstancedMesh(pillarGeometry,stone,16);
+const pillarCaps=new THREE.InstancedMesh(capGeometry,gold,16);
+const arenaPose=new THREE.Object3D();
+for(let i=0;i<16;i++){
+ const a=i*Math.PI/8,r=15,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ arenaPose.position.set(x,3.5,z);arenaPose.rotation.set(0,0,0);arenaPose.scale.set(1,1,1);arenaPose.updateMatrix();pillars.setMatrixAt(i,arenaPose.matrix);
+ arenaPose.position.set(x,7,z);arenaPose.updateMatrix();pillarCaps.setMatrixAt(i,arenaPose.matrix);
+}
+pillars.instanceMatrix.needsUpdate=true;pillarCaps.instanceMatrix.needsUpdate=true;
+pillars.computeBoundingSphere();pillarCaps.computeBoundingSphere();pillars.castShadow=true;pillarCaps.castShadow=true;
+arena.add(pillars,pillarCaps);
+const rockGeometry=new THREE.DodecahedronGeometry(1,0);
+const stoneRocks=new THREE.InstancedMesh(rockGeometry,stone,24);
+const darkRocks=new THREE.InstancedMesh(rockGeometry,dark,12);
+let stoneIndex=0,darkIndex=0;
+for(let i=0;i<36;i++){
+ const a=Math.random()*Math.PI*2,r=7+Math.random()*12,s=.35+Math.random()*.55;
+ arenaPose.position.set(Math.cos(a)*r,.15,Math.sin(a)*r);
+ arenaPose.rotation.set(Math.random(),Math.random(),Math.random());
+ arenaPose.scale.setScalar(s);arenaPose.updateMatrix();
+ if(i%3){stoneRocks.setMatrixAt(stoneIndex++,arenaPose.matrix);}
+ else{darkRocks.setMatrixAt(darkIndex++,arenaPose.matrix);}
+}
+stoneRocks.instanceMatrix.needsUpdate=true;darkRocks.instanceMatrix.needsUpdate=true;
+stoneRocks.computeBoundingSphere();darkRocks.computeBoundingSphere();
+stoneRocks.castShadow=true;darkRocks.castShadow=true;arena.add(stoneRocks,darkRocks);
+const watcher=new THREE.Group();scene.add(watcher);watcher.position.set(0,36,-150);watcher.scale.setScalar(3.1);const wb=new THREE.Mesh(new THREE.SphereGeometry(5,24,18),mat('#17131b',.4,.25));wb.scale.set(1.25,1.5,.55);watcher.add(wb);const wc=new THREE.Mesh(new THREE.ConeGeometry(6,5,8),mat('#29202a',.38,.45));wc.position.y=5;watcher.add(wc);for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),new THREE.MeshStandardMaterial({color:'#ff713b',emissive:'#ff3b1f',emissiveIntensity:.45,roughness:.25}));eye.position.set(s*2,1,2.2);watcher.add(eye);const horn=new THREE.Mesh(new THREE.ConeGeometry(.75,5,7),gold);horn.position.set(s*4,4,0);horn.rotation.z=s*.42;watcher.add(horn);}const halo=new THREE.Mesh(new THREE.TorusGeometry(6.3,.14,8,64),gold);halo.position.y=1.5;watcher.add(halo);const watcherLight=new THREE.PointLight('#e14d29',isMobile||LITE_MODE?0:75,32);watcherLight.position.set(0,1,4);if(!isMobile&&!LITE_MODE)watcher.add(watcherLight);const gazeBeams=new THREE.Group();gazeBeams.name='colossus-gaze-beams';watcher.add(gazeBeams);if(!isMobile&&!LITE_MODE){for(let i=0;i<2;i++){const beam=new THREE.Mesh(new THREE.ConeGeometry(2.6,20,18,1,true),new THREE.MeshBasicMaterial({color:'#e56a42',transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide}));beam.position.set(i?2:-2,-8,7);beam.rotation.x=-.28;gazeBeams.add(beam);}}else{gazeBeams.visible=false;}const altar=new THREE.Mesh(new THREE.CylinderGeometry(2.5,3.2,.8,12),dark);altar.position.set(0,.4,-11);scene.add(altar);const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.07,10,80),gold);ring.rotation.x=Math.PI/2;ring.position.set(0,.9,-11);scene.add(ring);
 for(let i=0;i<6;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.22,.8,8),ember);flame.position.set(Math.cos(i*Math.PI/3)*1.7,1.35,-11+Math.sin(i*Math.PI/3)*1.7);flame.visible=false;scene.add(flame);}
 function celestialGod(){
  const root=new THREE.Group();root.name='boss';
@@ -129,7 +168,7 @@ staff.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 camera.position.set(0,13,25);camera.lookAt(0,2,-10);
 const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight,isMobile:isMobile||LITE_MODE});
 if(isMobile||LITE_MODE)trimMobileOverdrawLayers(scene);
-floor.visible=true;arena.visible=!(isMobile||LITE_MODE);skyline.visible=!(isMobile||LITE_MODE);arenaDisc.visible=!(isMobile||LITE_MODE);arenaTrim.visible=!(isMobile||LITE_MODE);altar.visible=!(isMobile||LITE_MODE);ring.visible=!(isMobile||LITE_MODE);
+floor.visible=true;arena.visible=true;skyline.visible=true;arenaDisc.visible=true;arenaTrim.visible=true;altar.visible=true;ring.visible=true;
 let activeHeroAnim=null,activeBossAnim=null,modelsReady={wukong:false,cinderWarden:false};
 let heroAssetGroup=null,bossAssetGroup=null;
 let animationFrame=0,contextLost=false;
@@ -284,6 +323,7 @@ const modelLoadTasks = [
     mythicFlight.setCharacterModel('wukong', asset.group);
     activeHeroAnim?.dispose?.();
     activeHeroAnim = asset.anim;
+    activeHeroAnim?.attachWeapon?.(staff);
     modelsReady.wukong = true;
   }).catch(error => {
     setModelDebug({ slot: 'wukong', state: 'ERROR', path: './models/wukong.gltf', error: error?.message || String(error) });
@@ -322,12 +362,60 @@ if (showAnimDebug) {
 }
 const cameraRaycaster=new THREE.Raycaster();const cameraBlockers=[];
 const frameForward=new THREE.Vector3(),frameRight=new THREE.Vector3(),frameInput=new THREE.Vector3(),frameEnemyVector=new THREE.Vector3(),frameDesired=new THREE.Vector3(),frameLook=new THREE.Vector3(),frameTargetLook=new THREE.Vector3(),frameRayDirection=new THREE.Vector3(),frameCameraOffset=new THREE.Vector3(),frameCameraPreset=new THREE.Vector3(9.5,8.6,14),cameraHits=[];
-let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0,arenaIntroCamera=0,whiteClad=null,jinchi=null,pillarStance=0,shockwaveCooldown=0;
+let enemies=[],boss=null,locked=null,started=false,phase='intro',health=100,focus=0,attack=null,dodge=0,invuln=0,combo=0,comboClock=0,elapsed=0,camYaw=0,camPitch=0,shake=0,finisherActive=false,fighterState='idle',hitStop=0,cutsceneLocked=false,heroStagger=0,arenaIntroCamera=0,whiteClad=null,jinchi=null,pillarStance=0,shockwaveCooldown=0,stamina=100,maxStamina=100,guarding=false,guardPointerHeld=false,staffReachBonus=0;
 const waterWaves=[];
 const $=id=>document.getElementById(id);function message(t){$('message').textContent=t;}
-const combatFX=createCombatEnhancements({scene,camera,hero,game:$('game'),onDamage(amount){if(invuln>0||phase==='finisher')return;health=Math.max(0,health-amount);invuln=.55;heroStagger=.28;fighterState='stagger';activeHeroAnim?.play(ANIM_STATES.HIT,0.05);combatFX.damageFlash();message('WATER-BLADE SHOCKWAVE · ASH STEP');}});
+const combatFX=createCombatEnhancements({scene,camera,hero,game:$('game'),onDamage(amount){if(invuln>0||phase==='finisher')return;let taken=amount;if(guarding&&stamina>0){stamina=Math.max(0,stamina-18);taken*=.32;if(stamina<=0)guarding=false;}health=Math.max(0,health-taken);invuln=.55;heroStagger=.28;fighterState='stagger';activeHeroAnim?.play(ANIM_STATES.HIT,0.05);combatFX.damageFlash();message(guarding?'GUARD ABSORBED THE STRIKE':'WATER-BLADE SHOCKWAVE · ASH STEP');}});
+const mountainProgression=createMountainProgression();
+const essencePickups=createEssencePickups(scene);
+essencePickups.drop({x:0,y:0,z:-38},2);essencePickups.drop({x:0,y:0,z:-78},1);essencePickups.drop({x:0,y:0,z:-112},1);
 function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}mesh.position.set(x,0,z);mesh.visible=true;const e={mesh,boss:b,hp:b?520:115,max:b?520:115,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1};enemies.push(e);if(b){boss=e;whiteClad=new WhiteCladBoss(mesh);jinchi=new ElderJinchiBoss(mesh);}return e;}
 spawnEnemy(false,-3,-5);spawnEnemy(false,3,-7);
+function spawnMountainWave(encounter){
+ locked=null;
+ for(let i=0;i<encounter.count;i++){
+  const offset=(i-(encounter.count-1)/2)*2.8;
+  const zOffset=i%2? -1.8:1.8;
+  spawnEnemy(false,encounter.x+offset,encounter.z+zOffset);
+ }
+ combatFX.setCheckpoint('mountain_'+encounter.id);
+ $('objective').textContent=encounter.objective;
+ $('phase').textContent=encounter.title;
+ message(encounter.title+' · THE PATH IS BLOCKED');
+}
+function updateMountainProgression(){
+ let living=enemies.some(e=>!e.boss&&!e.dead);
+ const initialState=mountainProgression.getState();
+ if(!initialState.unlocked&&!living&&enemies.length>0&&!boss){
+  mountainProgression.unlockInitialRoute();
+  combatFX.setCheckpoint('mountain_path');
+  $('objective').textContent='FOLLOW THE MOUNTAIN WAY';
+  $('phase').textContent='ACT II · PINE AMBUSH';
+  message('THE MOUNTAIN WAY OPENS');
+ }
+ let state=mountainProgression.getState();
+ if(state.active){const activeEncounter=MOUNTAIN_ENCOUNTERS[state.index];if(activeEncounter)hero.position.z=Math.max(hero.position.z,activeEncounter.z-activeEncounter.radius);}
+ if(state.unlocked&&!state.active&&!state.journeyComplete){
+  const encounter=mountainProgression.check(hero.position);
+  if(encounter)spawnMountainWave(encounter);
+ }
+ state=mountainProgression.getState();
+ living=enemies.some(e=>!e.boss&&!e.dead);
+ if(state.active&&!living){
+  const result=mountainProgression.completeEncounter();
+  if(result.journeyComplete){
+   $('objective').textContent='REACH THE CLOUD ARENA';
+   $('phase').textContent='ACT V · CINDER WARDEN';
+   message('THE SKYWARD GATE OPENS · THE WARDEN WAITS ABOVE');
+  }else{
+   const next=MOUNTAIN_ENCOUNTERS[result.nextIndex];
+   $('objective').textContent='FOLLOW THE MOUNTAIN WAY';
+   $('phase').textContent=next?.title||'MOUNTAIN WAY';
+   message('ACT CLEARED · COLLECT THE ESSENCE · CONTINUE UPWARD');
+  }
+ }
+ if(mountainProgression.getState().journeyComplete&&!boss&&!enemies.some(e=>!e.boss&&!e.dead))beginBoss();
+}
 function setSubtitleOverlay(el,line,opacity=1){if(!el)return;if(!line||opacity<=.01){el.style.opacity='0';el.style.pointerEvents='none';el.style.display='none';el.classList.remove('is-visible');return;}el.style.display='block';el.style.pointerEvents='none';el.style.opacity=String(THREE.MathUtils.clamp(opacity,0,1));el.textContent=line.text||'';el.classList.add('is-visible');}
 const storyManager=createStoryManager({});
 const subtitle=document.createElement('div');subtitle.id='story-subtitle';subtitle.setAttribute('role','status');subtitle.setAttribute('aria-live','polite');$('game').appendChild(subtitle);
@@ -336,16 +424,16 @@ const cutsceneFSM=createCutsceneFSM({
  onLockInput(){cutsceneLocked=true;$('game').classList.add('cutscene-lock');},
  onUnlockInput(){cutsceneLocked=false;$('game').classList.remove('cutscene-lock');releaseStick();},
  onSubtitle(line){setSubtitleOverlay(subtitle,line,line?1:0);},
- onComplete(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();waitingGod.visible=true;arenaIntroCamera=2.4;camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;},
- onSkip(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;}
+ onComplete(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camYaw=hero.rotation.y;arenaIntroCamera=2.4;camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;},
+ onSkip(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camYaw=hero.rotation.y;camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;}
 });
 const staffEchoFinisher=createStaffEchoFinisher(scene,{
  onBanner:message,
  onShake(value){shake=Math.max(shake,value);hitStop=.12;},
- onImpact(){if(boss&&!boss.dead){boss.hp=0;boss.dead=true;boss.mode='defeated';activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(boss.mesh);whiteClad=null;jinchi=null;if(!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}mythicFlight.setMood(DEITY_MOODS.FAVOR,1);}},
+ onImpact(){if(boss&&!boss.dead){essencePickups.drop(boss.mesh.position,5);boss.hp=0;boss.dead=true;boss.mode='defeated';activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(boss.mesh);whiteClad=null;jinchi=null;if(!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}mythicFlight.setMood(DEITY_MOODS.FAVOR,1);}},
  onComplete(){finisherActive=false;phase='victory';$('objective').textContent='THE FIRST EMBER IS YOURS';$('phase').textContent='WARDEN · DEFEATED';message('THE FORGE REMEMBERS');storyManager.setFlag('cinder_warden_finisher_complete');}
 });
-function updateHud(){ $('health').style.width=health+'%';$('focus').style.width=focus+'%';const save=combatFX.getSave();$('essence').textContent=save.essence;$('staff-tier').textContent=['I','II','III','IV','V'][Math.max(0,Math.min(4,save.stickTier-1))];const upgrade=$('actions').querySelector('[data-action=upgrade]');if(upgrade)upgrade.disabled=save.essence<3||save.stickTier>=5;const e=locked&&!locked.dead?locked:enemies.find(x=>!x.dead);$('enemybar').style.display=e?'block':'none';if(e){$('enemyname').textContent=e.boss?'CELESTIAL GOD · EMBER SOVEREIGN':'ASHEN SENTINEL';$('enemyhealth').style.width=(e.hp/e.max*100)+'%';}}
+function updateHud(){ $('health').style.width=health+'%';$('focus').style.width=focus+'%';$('stamina').style.width=(stamina/maxStamina*100)+'%';const save=combatFX.getSave();$('essence').textContent=save.essence;$('staff-tier').textContent=['I','II','III','IV','V'][Math.max(0,Math.min(4,save.stickTier-1))];const upgrade=$('actions').querySelector('[data-action=upgrade]');if(upgrade)upgrade.disabled=save.essence<3||save.stickTier>=5;const e=locked&&!locked.dead?locked:enemies.find(x=>!x.dead);$('enemybar').style.display=e?'block':'none';if(e){$('enemyname').textContent=e.boss?'CINDER WARDEN · EMBER SOVEREIGN':'ASHEN SENTINEL';$('enemyhealth').style.width=(e.hp/e.max*100)+'%';}}
 function acquire(){let nearest=null,bestDistance=Infinity;for(const enemy of enemies){if(enemy.dead)continue;const distance=hero.position.distanceToSquared(enemy.mesh.position);if(distance<bestDistance){bestDistance=distance;nearest=enemy;}}return nearest;}
 function startPillarStance(){
  if(!started||!['combat','boss'].includes(phase)||pillarStance>0||focus<35)return;
@@ -366,31 +454,55 @@ function updateWaterWaves(dt){
   for(const enemy of enemies){
    if(enemy.dead||wave.mesh.userData.hit.has(enemy))continue;
    const d=Math.hypot(enemy.mesh.position.x-wave.mesh.position.x,enemy.mesh.position.z-wave.mesh.position.z);
-   if(Math.abs(d-wave.radius)<1.15){wave.mesh.userData.hit.add(enemy);enemy.hp=Math.max(0,enemy.hp-44);enemy.mode='stagger';enemy.timer=.72;combatFX.impact(enemy.mesh.position,true);combatFX.recordEssence(enemy.hp<=0?(enemy.boss?5:1):0);focus=Math.min(100,focus+5);
-    if(enemy.hp<=0){enemy.dead=true;if(enemy.boss){activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(enemy.mesh);whiteClad=null;jinchi=null;storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}else removeAndDispose(enemy.mesh);}
+   if(Math.abs(d-wave.radius)<1.15){wave.mesh.userData.hit.add(enemy);enemy.hp=Math.max(0,enemy.hp-44);enemy.mode='stagger';enemy.timer=.72;combatFX.impact(enemy.mesh.position,true);focus=Math.min(100,focus+5);
+    if(enemy.hp<=0){enemy.dead=true;essencePickups.drop(enemy.mesh.position,enemy.boss?5:1);if(enemy.boss){activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(enemy.mesh);whiteClad=null;jinchi=null;storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}else removeAndDispose(enemy.mesh);}
    }
   }
   if(wave.life>=.72){removeAndDispose(wave.mesh);waterWaves.splice(i,1);}
  }
 }
 
-function startAttack(heavy=false){if(!started||!['combat','boss'].includes(phase)||attack||dodge>0)return;const target=locked&&!locked.dead?locked:acquire();if(target){const to=target.mesh.position.clone().sub(hero.position).setY(0);const distance=to.length();const reach=heavy?5.3:4.55;const engage=heavy?8.2:7.2;if(distance>0.001&&distance<=engage){to.normalize();hero.rotation.y=Math.atan2(to.x,to.z);const lunge=Math.min(2.4,Math.max(0,distance-(reach-.12)));if(lunge>0){hero.position.addScaledVector(to,lunge);clampToArena(hero.position);}locked=target;}}fighterState='strike';activeHeroAnim?.play(ANIM_STATES.ATTACK,0.08);attack={t:0,duration:heavy?.78:.62,heavy,hit:false};combo=comboClock>0?Math.min(4,combo+1):1;comboClock=.9;message(heavy?'CHARGED CUT':'EMBER STRIKE');}
-function damage(e,heavy){const reach=heavy?5.3:4.55;const d=hero.position.distanceTo(e.mesh.position);const dir=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const to=e.mesh.position.clone().sub(hero.position).setY(0).normalize();if(d>reach||dir.dot(to)<-.15)return false;fighterState='strike';hitStop=Math.max(hitStop,.055);const dmg=(heavy?58:28)*(1+(combo-1)*.12)*(1+(combatFX.getSave().stickTier-1)*.18)*(pillarStance>0?1.3:1);e.hp=Math.max(0,e.hp-dmg);combatFX.impact(e.mesh.position,heavy);jinchi?.recordPlayerComboHit(hero.position,heavy);if(e.boss)activeBossAnim?.play(ANIM_STATES.HIT,0.05);e.mode='stagger';e.timer=heavy?.85:.5;e.mesh.position.add(to.multiplyScalar(heavy?.9:.42));focus=Math.min(100,focus+(heavy?19:11));shake=.13;if(e.hp<=0){e.dead=true;combatFX.recordEssence(e.boss?5:2);if(e.boss){activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(e.mesh);whiteClad=null;jinchi=null;}else removeAndDispose(e.mesh);if(e.boss&&!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}message(e.boss?'THE WARDEN FALLS':'SENTINEL BROKEN');}else message(heavy?'HEAVY IMPACT':'HIT CONFIRMED');return true;}
-function beginBoss(){if(boss||enemies.some(e=>!e.dead))return;combatFX.setCheckpoint('arena');storyManager.setFlag('cinder_warden_encounter_started');boss=spawnEnemy(true,0,-10);locked=boss;phase='boss';$('objective').textContent='CHALLENGE THE CELESTIAL GOD';$('phase').textContent='CELESTIAL GOD · PHASE I';message('THE CELESTIAL GOD DESCENDS');}
-function triggerMultiCloneCombo(){if(phase!=='boss'||!boss||boss.dead||focus<100||finisherActive)return;focus=0;attack=null;finisherActive=staffEchoFinisher.trigger({heroRig:hero,bossRig:boss.mesh,staff,originPos:hero.position.clone()});if(finisherActive){activeHeroAnim?.play(ANIM_STATES.SLAM,0.06);phase='finisher';message('RUYI ECHO · STAFF ASCENSION');}}function action(name){auditNote('PLAYER ACTION: '+name);if(cutsceneLocked)return;if(name==='upgrade'){const tier=combatFX.upgradeStick(3);if(!tier){message('NEED 3 ESSENCE · MAX STAFF TIER IS V');}else{message('RUYI STAFF ASCENDED · TIER '+tier);updateHud();}return;}if(name==='special'){startFinisher();return;}if(name==='pillar'){startPillarStance();return;}if(name==='water'){launchWaterBlade();return;}if(name==='light')startAttack(false);if(name==='heavy')startAttack(true);if(name==='dodge'&&started&&dodge<=0){activeHeroAnim?.play(ANIM_STATES.DODGE,0.04);dodge=.42;invuln=.34;const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));hero.position.addScaledVector(forward,2.25);clampToArena(hero.position);message('ASH STEP');}if(name==='lock'){locked=locked?null:acquire();message(locked?'TARGET LOCKED':'TARGET RELEASED');}}
+function startAttack(heavy=false){if(!started||!['combat','boss'].includes(phase)||attack||dodge>0)return;const staminaCost=heavy?20:8;if(stamina<staminaCost){message('LOW STAMINA · RECOVER');return;}stamina-=staminaCost;const target=locked&&!locked.dead?locked:acquire();if(target){const to=target.mesh.position.clone().sub(hero.position).setY(0);const distance=to.length();const reach=(heavy?5.3:4.55)+staffReachBonus;const engage=heavy?8.2:7.2;if(distance>0.001&&distance<=engage){to.normalize();hero.rotation.y=Math.atan2(to.x,to.z);const lunge=Math.min(2.4,Math.max(0,distance-(reach-.12)));if(lunge>0){hero.position.addScaledVector(to,lunge);clampToMountainPath(hero.position);}locked=target;}}fighterState='strike';activeHeroAnim?.play(ANIM_STATES.ATTACK,0.08);attack={t:0,duration:heavy?.78:.62,heavy,hit:false};combo=comboClock>0?Math.min(4,combo+1):1;comboClock=.9;message(heavy?'CHARGED CUT':'EMBER STRIKE');}
+function damage(e,heavy){const reach=(heavy?5.3:4.55)+staffReachBonus;const d=hero.position.distanceTo(e.mesh.position);const dir=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const to=e.mesh.position.clone().sub(hero.position).setY(0).normalize();if(d>reach||dir.dot(to)<-.15)return false;fighterState='strike';hitStop=Math.max(hitStop,.055);const dmg=(heavy?58:28)*(1+(combo-1)*.12)*(1+(combatFX.getSave().stickTier-1)*.18)*(pillarStance>0?1.3:1);e.hp=Math.max(0,e.hp-dmg);combatFX.impact(e.mesh.position,heavy);jinchi?.recordPlayerComboHit(hero.position,heavy);if(e.boss)activeBossAnim?.play(ANIM_STATES.HIT,0.05);e.mode='stagger';e.timer=heavy?.85:.5;e.mesh.position.add(to.multiplyScalar(heavy?.9:.42));focus=Math.min(100,focus+(heavy?19:11));shake=.13;if(e.hp<=0){e.dead=true;essencePickups.drop(e.mesh.position,e.boss?5:1);if(e.boss){activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(e.mesh);whiteClad=null;jinchi=null;}else removeAndDispose(e.mesh);if(e.boss&&!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}message(e.boss?'THE WARDEN FALLS':'SENTINEL BROKEN');}else message(heavy?'HEAVY IMPACT':'HIT CONFIRMED');return true;}
+function beginBoss(){if(boss||enemies.some(e=>!e.dead))return;combatFX.setCheckpoint('summit');storyManager.setFlag('cinder_warden_encounter_started');boss=spawnEnemy(true,0,-122);locked=boss;phase='boss';$('objective').textContent='CHALLENGE THE CINDER WARDEN';$('phase').textContent='CINDER WARDEN · PHASE I';message('THE CINDER WARDEN DESCENDS');}
+function triggerMultiCloneCombo(){if(phase!=='boss'||!boss||boss.dead||focus<100||finisherActive)return;focus=0;attack=null;finisherActive=staffEchoFinisher.trigger({heroRig:hero,bossRig:boss.mesh,staff,originPos:hero.position.clone()});if(finisherActive){activeHeroAnim?.play(ANIM_STATES.SLAM,0.06);phase='finisher';message('RUYI ECHO · STAFF ASCENSION');}}
+function action(name){
+ auditNote('PLAYER ACTION: '+name);
+ if(cutsceneLocked)return;
+ if(name==='upgrade'){
+  const tier=combatFX.upgradeStick(3);
+  if(!tier){message('NEED 3 ESSENCE · MAX STAFF TIER IS V');}
+  else{staffReachBonus=Math.min(1.1,staffReachBonus+.25);maxStamina=Math.min(150,maxStamina+10);stamina=maxStamina;message('RUYI STAFF ASCENDED · TIER '+tier+' · REACH + STAMINA');updateHud();}
+  return;
+ }
+ if(name==='guard'){guarding=!guarding;message(guarding?'GUARD RAISED':'GUARD LOWERED');return;}
+ if(name==='special'){startFinisher();return;}
+ if(name==='pillar'){startPillarStance();return;}
+ if(name==='water'){launchWaterBlade();return;}
+ if(name==='light')startAttack(false);
+ if(name==='heavy')startAttack(true);
+ if(name==='dodge'&&started&&dodge<=0){
+  if(stamina<24){message('LOW STAMINA · CANNOT DODGE');return;}
+  stamina-=24;activeHeroAnim?.play(ANIM_STATES.DODGE,0.04);dodge=.42;invuln=.34;
+  const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));
+  hero.position.addScaledVector(forward,2.25);clampToMountainPath(hero.position);message('ASH STEP');
+ }
+ if(name==='lock'){locked=locked?null:acquire();message(locked?'TARGET LOCKED':'TARGET RELEASED');}
+}
 if(urlParams.get('test')==='1'){
  window.__SHADOWS_TEST__=Object.freeze({
   snapshot(){
    const save=combatFX.getSave();
    return {
-    started,phase,health,focus,fighterState,
+    started,phase,health,focus,stamina,maxStamina,guarding,staffReachBonus,dodge,invuln,journey:mountainProgression.getState(),fighterState,
     hero:{x:hero.position.x,y:hero.position.y,z:hero.position.z,rotationY:hero.rotation.y},
     models:{...modelsReady},
+    world:{arenaVisible:arena.visible,skylineVisible:skyline.visible,arenaCenterZ:arena.position.z,pillarInstances:pillars.count,peakInstances:peaks.count},
     enemies:enemies.map(e=>({boss:e.boss,hp:e.hp,max:e.max,dead:e.dead,mode:e.mode,position:{x:e.mesh.position.x,z:e.mesh.position.z}})),
     attack:attack?{t:attack.t,duration:attack.duration,heavy:attack.heavy,hit:attack.hit}:null,
     locked:locked&&!locked.dead?{boss:locked.boss,hp:locked.hp,distance:hero.position.distanceTo(locked.mesh.position),rotationY:hero.rotation.y}:null,
     message:$('message')?.textContent||'',
-    save,
+    save,pickups:essencePickups.getState(),
     renderer:{pixelRatio:renderer.getPixelRatio(),fps:auditState.fps,triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,contextLost}
    };
   }
@@ -406,13 +518,16 @@ actionRoot?.addEventListener('pointerdown',e=>{
  if(!button||!actionRoot.contains(button))return;
  e.preventDefault();e.stopPropagation();lastActionPointerAt=performance.now();
  if(button.setPointerCapture&&e.pointerId!==undefined){try{button.setPointerCapture(e.pointerId);}catch{}}
+ if(button.dataset.action==='guard'){guardPointerHeld=true;guarding=true;message('GUARD RAISED');return;}
  action(button.dataset.action);
 },{passive:false});
+actionRoot?.addEventListener('pointerup',e=>{if(guardPointerHeld){guardPointerHeld=false;guarding=false;message('GUARD LOWERED');}});
+actionRoot?.addEventListener('pointercancel',e=>{if(guardPointerHeld){guardPointerHeld=false;guarding=false;message('GUARD LOWERED');}});
 actionRoot?.addEventListener('click',e=>{
  const button=e.target.closest('button[data-action]');
  if(!button||!actionRoot.contains(button))return;
  if(performance.now()-lastActionPointerAt<700){e.preventDefault();return;}
- e.preventDefault();action(button.dataset.action);
+ e.preventDefault();if(button.dataset.action==='guard'){guarding=!guarding;message(guarding?'GUARD RAISED':'GUARD LOWERED');return;}action(button.dataset.action);
 });
 let introStart=0;let stick={x:0,y:0};let stickPointerId=null;const pad=$('stick'),knob=pad.firstElementChild;function stickMove(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),m=Math.min(1,len/43);stick.x=len?dx/len*m:0;stick.y=len?dy/len*m:0;knob.style.transform='translate('+stick.x*38+'px,'+stick.y*38+'px)';}function releaseStick(e){if(e&&stickPointerId!==null&&e.pointerId!==stickPointerId)return;stickPointerId=null;stick={x:0,y:0};knob.style.transform='';}pad.addEventListener('pointerdown',e=>{e.preventDefault();if(stickPointerId!==null)return;stickPointerId=e.pointerId;try{pad.setPointerCapture(e.pointerId);}catch{}stickMove(e);},{passive:false});pad.addEventListener('pointermove',e=>{if(e.pointerId===stickPointerId)stickMove(e);},{passive:true});pad.addEventListener('pointerup',releaseStick);pad.addEventListener('pointercancel',releaseStick);pad.addEventListener('lostpointercapture',releaseStick);
 const entranceUI=mountWukongEntranceUI($('game'),{onStart:()=>{
@@ -492,30 +607,30 @@ function loop(time=performance.now()){
  try{activeBossAnim?.update(dt);}catch(error){console.error('[SHADOWS] BOSS ANIMATION UPDATE',error);auditNote('BOSS ANIMATION UPDATE ERROR');}
 if(started){if(phase==='cinematic'){cutsceneFSM.update(rawDt);}
 if(phase==='combat'||phase==='boss'||phase==='finisher'){whiteClad?.update(dt,hero);jinchi?.update(dt,hero);
-const forward=frameForward.set(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const right=frameRight.set(forward.z,0,-forward.x);const input=frameInput.set(0,0,0);if(!cutsceneLocked&&phase!=='finisher'&&heroStagger<=0)input.copy(right).multiplyScalar(stick.x).addScaledVector(forward,-stick.y);if(input.lengthSq()>.01){input.normalize();hero.rotation.y=Math.atan2(input.x,input.z);hero.position.addScaledVector(input,dt*4.6);clampToArena(hero.position);}
+const forward=frameForward.set(Math.sin(camYaw),0,Math.cos(camYaw));const right=frameRight.set(forward.z,0,-forward.x);const input=frameInput.set(0,0,0);if(!cutsceneLocked&&phase!=='finisher'&&heroStagger<=0)input.copy(right).multiplyScalar(stick.x).addScaledVector(forward,-stick.y);if(input.lengthSq()>.01){input.normalize();hero.rotation.y=Math.atan2(input.x,input.z);hero.position.addScaledVector(input,dt*4.6);clampToMountainPath(hero.position);}
 if(!cutsceneLocked&&locked&&!locked.dead&&Math.hypot(stick.x,stick.y)<.12&&phase!=='finisher'){const dx=locked.mesh.position.x-hero.position.x,dz=locked.mesh.position.z-hero.position.z;const wanted=Math.atan2(dx,dz);hero.rotation.y+=Math.atan2(Math.sin(wanted-hero.rotation.y),Math.cos(wanted-hero.rotation.y))*Math.min(1,dt*2.8);}
 if(finisherActive){staffEchoFinisher.update(dt);}
 if(attack){attack.t+=dt;if(attack.t>.18&&attack.t<attack.duration*.72&&!attack.hit){attack.hit=true;const target=locked&&!locked.dead?locked:acquire();if(target)damage(target,attack.heavy);}if(attack.t>=attack.duration)attack=null;}
 if(heroStagger>0){heroStagger=Math.max(0,heroStagger-dt);if(heroStagger===0&&fighterState==='stagger')fighterState='idle';}if(dodge>0){dodge=Math.max(0,dodge-dt);fighterState='dodge';}else if(!attack&&fighterState!=='stagger')fighterState=input.lengthSq()>.01?'move':'idle';
-if(phase!=='finisher'&&!attack&&dodge<=0&&fighterState!=='stagger')activeHeroAnim?.play(input.lengthSq()>.01?ANIM_STATES.RUN:ANIM_STATES.IDLE,0.14);if(invuln>0)invuln-=dt;if(pillarStance>0)pillarStance=Math.max(0,pillarStance-dt);if(shockwaveCooldown>0)shockwaveCooldown=Math.max(0,shockwaveCooldown-dt);if(comboClock>0)comboClock-=dt;else combo=0;
+if(phase!=='finisher'&&!attack&&dodge<=0&&fighterState!=='stagger')activeHeroAnim?.play(input.lengthSq()>.01?ANIM_STATES.RUN:ANIM_STATES.IDLE,0.14);if(invuln>0)invuln-=dt;if(pillarStance>0)pillarStance=Math.max(0,pillarStance-dt);if(shockwaveCooldown>0)shockwaveCooldown=Math.max(0,shockwaveCooldown-dt);if(comboClock>0)comboClock-=dt;else combo=0;if(guarding){stamina=Math.max(0,stamina-dt*16);if(stamina<=0){guarding=false;message('GUARD BROKEN · STAMINA EMPTY');}}else if(!attack&&dodge<=0)stamina=Math.min(maxStamina,stamina+dt*18);
 for(const e of enemies){if(e.dead||phase==='finisher')continue;const v=frameEnemyVector.copy(hero.position).sub(e.mesh.position);v.y=0;const dist=v.length();e.mesh.rotation.y=Math.atan2(v.x,v.z);e.timer-=dt;
 if(e.mode==='stagger'){if(e.timer<=0)e.mode='approach';}
 else if(e.mode==='approach'){if(dist>2.5)e.mesh.position.addScaledVector(v.normalize(),dt*(e.boss?1.35:1.65));else{e.mode='windup';e.timer=e.boss?1.15:.82;if(e.boss)whiteClad?.setCombatState('TELEGRAPH');combatFX.telegraph(e.mesh.position,e.boss);combatFX.audioFX('whoosh');message(e.boss?'WARDEN · CRUSHING TELL':'SENTINEL · ATTACK TELL');}}
 else if(e.mode==='windup'&&e.timer<=0){e.mode='strike';e.timer=.24;if(e.boss){whiteClad?.setCombatState('STRIKE');if(e.phase>=2)combatFX.bossSlam(e.mesh.position);}}
-else if(e.mode==='strike'){if(e.timer<=0){if(dist<3.15&&invuln<=0){health=Math.max(0,health-(e.boss?23:12)*(pillarStance>0?.55:1));combatFX.damageFlash();heroStagger=.28;fighterState='stagger';activeHeroAnim?.play(ANIM_STATES.HIT,0.05);message('YOU ARE STRUCK');}else if(dist<3.15&&invuln>0){focus=Math.min(100,focus+16);message('PERFECT ASH STEP · FOCUS +');}e.mode='recover';e.timer=e.boss?.95:.7;}}
+else if(e.mode==='strike'){if(e.timer<=0){if(dist<3.15&&invuln<=0){let incoming=(e.boss?23:12)*(pillarStance>0?.55:1);if(guarding&&stamina>0){stamina=Math.max(0,stamina-22);incoming*=.32;message('GUARD ABSORBS THE IMPACT');}health=Math.max(0,health-incoming);combatFX.damageFlash();heroStagger=.28;fighterState='stagger';activeHeroAnim?.play(ANIM_STATES.HIT,0.05);if(!guarding)message('YOU ARE STRUCK');}else if(dist<3.15&&invuln>0){focus=Math.min(100,focus+16);message('PERFECT ASH STEP · FOCUS +');}e.mode='recover';e.timer=e.boss?.95:.7;}}
 else if(e.mode==='recover'&&e.timer<=0){e.mode='approach';if(e.boss)whiteClad?.setCombatState('ADVANCE');}
-if(e.boss&&e.hp<e.max*.66&&e.phase===1){e.phase=2;combatFX.bossPhase(2,e.mesh.position);jinchi?.setWeaponMode('WAND');$('phase').textContent='CELESTIAL GOD · PHASE II';message('THE SOVEREIGN IGNITES');e.mesh.scale.setScalar(1.12);}
-if(e.boss&&e.hp<e.max*.33&&e.phase===2){e.phase=3;combatFX.bossPhase(3,e.mesh.position);$('phase').textContent='CELESTIAL GOD · PHASE III';message('THE HEAVENS BREAK OPEN');}
+if(e.boss&&e.hp<e.max*.66&&e.phase===1){e.phase=2;combatFX.bossPhase(2,e.mesh.position);jinchi?.setWeaponMode('WAND');$('phase').textContent='CINDER WARDEN · PHASE II';message('THE WARDEN IGNITES');e.mesh.scale.setScalar(1.12);}
+if(e.boss&&e.hp<e.max*.33&&e.phase===2){e.phase=3;combatFX.bossPhase(3,e.mesh.position);$('phase').textContent='CINDER WARDEN · PHASE III';message('THE HEAVENS BREAK OPEN');}
 }
 if(health<=0){phase='down';message('FALLEN · TAP ENTER THE FORGE TO RETURN');}
-if(!boss&&!enemies.some(e=>!e.boss&&!e.dead))beginBoss();
+updateMountainProgression();const collectedEssence=essencePickups.update(rawDt,hero.position,t);if(collectedEssence){combatFX.recordEssence(collectedEssence);message('ESSENCE ABSORBED · +'+collectedEssence);}
 if(phase==='boss'&&boss&&!boss.dead&&boss.hp<boss.max*.66)mythicFlight.setMood(DEITY_MOODS.JUDGMENT,.8);if(phase==='boss'&&boss&&!boss.dead&&boss.hp<boss.max*.33)mythicFlight.setMood(DEITY_MOODS.WRATH,1);
 if(boss?.dead){combatFX.recordTime(Math.round(elapsed*1000));phase='victory';$('objective').textContent='THE FIRST EMBER IS YOURS';message('VICTORY · THE FORGE REMEMBERS');}
 updateHud();
 }
 }
 if(!started){const orbit=t*.035;camera.position.set(Math.sin(orbit)*22,11+Math.sin(orbit*.7)*1.2,23+Math.cos(orbit)*3);camera.lookAt(0,2.5,-10);}
-if(phase!=='cinematic')mythicFlight.update(1,t);watcher.rotation.y=Math.sin(t*.13)*.08;const breath=1+Math.sin(t*.72)*.018;watcher.scale.setScalar(5.2*breath);mythicFlight.updateMood(t);if(gazeBeams.visible){gazeBeams.rotation.y=Math.sin(t*.22)*.22;gazeBeams.position.x=Math.sin(t*.17)*1.2;}halo.rotation.z=t*.08;const focusTarget=locked&&!locked.dead?locked.mesh.position:hero.position;if(started&&phase!=='finisher'){if(phase!=='cinematic'){if(arenaIntroCamera>0){arenaIntroCamera=Math.max(0,arenaIntroCamera-dt);camera.position.lerp(frameCameraPreset,1-Math.exp(-dt*1.8));camera.lookAt(0,1.4,-3);}else{const forward=frameForward.set(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const desired=frameDesired.set(hero.position.x-forward.x*8.2,hero.position.y+3.8,hero.position.z-forward.z*8.2);const radial=Math.hypot(desired.x,desired.z);if(radial>27.5){const scale=27.5/radial;desired.x*=scale;desired.z*=scale;}const cameraEnemy=locked&&!locked.dead?locked:(phase==='boss'&&boss&&!boss.dead?boss:acquire());const look=frameLook.set(hero.position.x+forward.x*1.5,1.5,hero.position.z+forward.z*1.5);if(cameraEnemy){const targetLook=frameTargetLook.set(cameraEnemy.mesh.position.x,1.65,cameraEnemy.mesh.position.z);look.lerp(targetLook,.28);}frameRayDirection.copy(desired).sub(look).normalize();cameraRaycaster.set(look,frameRayDirection);cameraRaycaster.far=desired.distanceTo(look);cameraHits.length=0;cameraRaycaster.intersectObjects(arena.children,true,cameraHits);if(cameraHits.length){const safe=Math.max(4.8,cameraHits[0].distance-.9);frameCameraOffset.copy(cameraRaycaster.ray.direction).multiplyScalar(safe);desired.copy(look).add(frameCameraOffset);}camera.position.lerp(desired,1-Math.exp(-dt*6));camera.lookAt(look);}}}if(started&&phase!=='finisher'){hero.rotation.x=THREE.MathUtils.clamp(hero.rotation.x*.7,-.18,.18);hero.rotation.z=THREE.MathUtils.clamp(hero.rotation.z*.7,-.18,.18);hero.position.y=0;for(const enemy of enemies){if(!enemy.dead){enemy.mesh.rotation.x=THREE.MathUtils.clamp(enemy.mesh.rotation.x*.7,-.18,.18);enemy.mesh.rotation.z=THREE.MathUtils.clamp(enemy.mesh.rotation.z*.7,-.18,.18);enemy.mesh.position.y=0;}}}else if(started&&phase==='finisher'){for(const enemy of enemies){if(!enemy.dead){enemy.mesh.rotation.x=THREE.MathUtils.clamp(enemy.mesh.rotation.x*.7,-.18,.18);enemy.mesh.rotation.z=THREE.MathUtils.clamp(enemy.mesh.rotation.z*.7,-.18,.18);enemy.mesh.position.y=0;}}}
+if(phase!=='cinematic')mythicFlight.update(1,t);watcher.rotation.y=Math.sin(t*.13)*.08;const breath=1+Math.sin(t*.72)*.018;watcher.scale.setScalar(3.1*breath);mythicFlight.updateMood(t);if(gazeBeams.visible){gazeBeams.rotation.y=Math.sin(t*.22)*.22;gazeBeams.position.x=Math.sin(t*.17)*1.2;}halo.rotation.z=t*.08;const focusTarget=locked&&!locked.dead?locked.mesh.position:hero.position;if(started&&phase!=='finisher'){if(phase!=='cinematic'){if(arenaIntroCamera>0){arenaIntroCamera=Math.max(0,arenaIntroCamera-dt);camera.position.lerp(frameCameraPreset,1-Math.exp(-dt*1.8));camera.lookAt(0,1.4,-3);}else{const forward=frameForward.set(Math.sin(camYaw),0,Math.cos(camYaw));const desired=frameDesired.set(hero.position.x-forward.x*8.2,hero.position.y+3.8,hero.position.z-forward.z*8.2);desired.x=THREE.MathUtils.clamp(desired.x,-28,28);desired.z=THREE.MathUtils.clamp(desired.z,-148,18);const cameraEnemy=locked&&!locked.dead?locked:(phase==='boss'&&boss&&!boss.dead?boss:acquire());const look=frameLook.set(hero.position.x+forward.x*1.5,1.5,hero.position.z+forward.z*1.5);if(cameraEnemy){const targetLook=frameTargetLook.set(cameraEnemy.mesh.position.x,1.65,cameraEnemy.mesh.position.z);look.lerp(targetLook,.28);}frameRayDirection.copy(desired).sub(look).normalize();cameraRaycaster.set(look,frameRayDirection);cameraRaycaster.far=desired.distanceTo(look);cameraHits.length=0;if(!(isMobile||LITE_MODE))cameraRaycaster.intersectObjects(arena.children,true,cameraHits);if(cameraHits.length){const safe=Math.max(4.8,cameraHits[0].distance-.9);frameCameraOffset.copy(cameraRaycaster.ray.direction).multiplyScalar(safe);desired.copy(look).add(frameCameraOffset);}desired.x=THREE.MathUtils.clamp(desired.x,-28,28);desired.z=THREE.MathUtils.clamp(desired.z,-148,18);camera.position.lerp(desired,1-Math.exp(-dt*6));camera.lookAt(look);}}}if(started&&phase!=='finisher'){hero.rotation.x=THREE.MathUtils.clamp(hero.rotation.x*.7,-.18,.18);hero.rotation.z=THREE.MathUtils.clamp(hero.rotation.z*.7,-.18,.18);hero.position.y=0;for(const enemy of enemies){if(!enemy.dead){enemy.mesh.rotation.x=THREE.MathUtils.clamp(enemy.mesh.rotation.x*.7,-.18,.18);enemy.mesh.rotation.z=THREE.MathUtils.clamp(enemy.mesh.rotation.z*.7,-.18,.18);enemy.mesh.position.y=0;}}}else if(started&&phase==='finisher'){for(const enemy of enemies){if(!enemy.dead){enemy.mesh.rotation.x=THREE.MathUtils.clamp(enemy.mesh.rotation.x*.7,-.18,.18);enemy.mesh.rotation.z=THREE.MathUtils.clamp(enemy.mesh.rotation.z*.7,-.18,.18);enemy.mesh.position.y=0;}}}
 updateWaterWaves(rawDt);combatFX.update(rawDt);if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt);}
 for(let i=0;i<12;i++){const x=(i*13.7+t*.12)%32-16;const y=1.2+Math.sin(t+i)*.65;const z=-((i*7.1)%22);/* embers are represented by arena glow and light, kept lightweight on mobile */void x;void y;void z;}
 try{
@@ -551,6 +666,7 @@ window.addEventListener('pagehide',()=>{
  whiteClad=null;
  jinchi=null;
  mythicFlight.dispose();
+ essencePickups.dispose();
  staffEchoFinisher.dispose();
 });
 // One synchronous first frame prevents a blank WebView while the RAF loop wakes up.

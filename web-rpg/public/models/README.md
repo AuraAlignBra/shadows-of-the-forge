@@ -1,78 +1,61 @@
-# Character model assets
+# SHADOWS character model assets
 
-Place the production character files in this directory with these exact names:
+The runtime currently packages these exact self-contained glTF 2.0 files:
 
-- `wukong.glb` — player / Destined One character.
-- `cinder-warden.glb` — Cinder Warden boss.
+- `wukong.gltf` — imported Sun Wukong character.
+- `cinder-warden.gltf` — imported Cinder Warden character.
 
-The runtime manifest requests these files using app-relative public URLs
-(`./models/wukong.glb` and `./models/cinder-warden.glb`), so they work under both
-Vite's relative base and the Capacitor app shell. Keep the filenames and paths exact.
-The GLB files are intentionally not placeholders: add approved, optimized exports
-here when available. Until then, each character slot falls back independently to
-the in-game procedural warrior rig.
+The runtime manifest loads `./models/wukong.gltf` and
+`./models/cinder-warden.gltf`. Keep those paths stable for Vite's relative
+build and the Capacitor Android asset bundle.
 
-## Required Blender pre-export checklist
+## Current asset facts
 
-- Select the mesh and armature and apply **All Transforms**. Exported object scale
-  should be 1, rotation should be zero, and the feet should rest on Blender Z = 0.
-- Use one clean character root/armature. Remove cameras, lights, unused helper
-  empties, hidden geometry, unused modifiers, and unused shape keys.
-- Keep a consistent forward convention: character faces Blender **-Y** before
-  export. With glTF's **+Y Up** export conversion this should produce glTF local
-  **+Z forward**. The manifest's `Math.PI` yaw offset then turns that to the
-  game's **-Z forward**. Do not add another 180-degree rotation in the asset.
-- Keep complete visible geometry within the mobile triangle budgets below.
-- Prefer 1–2 materials per character; avoid UDIM sets and unnecessary draw calls.
+The current Wukong and Warden files contain visible, multi-material static mesh
+geometry. They currently have no skins, skeletons, or animation clips. They are
+not skeletal character exports, and must not be described as having authored
+idle/run/attack animations.
 
-## Animation and skinning checklist
+The runtime therefore applies deterministic procedural pose motion to each
+imported model pivot for idle, run, attack, dodge, slam, and hit states. This
+preserves the imported geometry and makes combat actions visibly change the
+character's pose, but it is not a substitute for proper authored skeletal
+animation. The Warden also receives a runtime celestial halo and polearm.
 
-- Limit each vertex to at most **4 bone influences**; clean and normalize weights.
-- Bake IK/constraint-driven motion before export. Export named clips such as
-  `idle`, `run`, `attack`, `slam`, and `hit` with deterministic names.
-- If using NLA, push actions to NLA tracks and export NLA strips grouped by track.
-- Keep locomotion clips in-place unless the gameplay controller explicitly
-  consumes root motion. Check that the bind pose and every clip avoid T-pose,
-  exploding limbs, and unintended root drift.
+## Production animation upgrade
 
-## Mobile optimization targets
+When fully rigged character exports are available:
 
-- Wukong: **15,000–35,000 triangles** for the complete visible character.
-- Cinder Warden: **25,000–50,000 triangles**.
-- Bake PBR textures to **1024×1024** by default; use 2048 only when justified.
-- Prefer one skinned mesh where practical, shared materials, and limited
-  transparency. Remove hidden geometry and avoid excessive draw calls.
+- Use one clean armature per character and apply object transforms before export.
+- Limit each vertex to at most four normalized bone influences.
+- Export named clips: `idle`, `run`, `attack`, `dodge`, `slam`, and `hit`.
+- Keep locomotion clips in-place unless gameplay explicitly consumes root motion.
+- Bake IK and constraints; inspect every clip for T-pose, limb deformation, and
+  unintended root drift.
+- Keep textures embedded and avoid external runtime dependencies.
 
-## glTF Binary export settings
+The runtime animation controller automatically uses matching GLTF animation
+clips when present. For static files without clips, it uses the procedural pose
+controller. A release must state which animation path is active.
 
-- Format: **glTF Binary (.glb)**.
-- Include only selected character objects (or visible character objects).
-- Enable **+Y Up**, **Animations**, and embedded/automatic images.
-- Export NLA strips and group by NLA track when NLA is used.
-- Keep textures embedded. Do not enable Draco compression or require external
-  KTX2/transcoder assets until the Capacitor offline decoder path is verified.
-- Keep the GLB self-contained; do not rely on external texture or buffer URLs.
+## Mobile art and performance targets
 
-## Drop-in verification gate
+- Wukong: 15,000–35,000 triangles for the complete visible character.
+- Cinder Warden: 25,000–50,000 triangles.
+- Prefer 1024×1024 baked PBR textures unless a larger map is justified.
+- Prefer shared materials, limited transparency, and low draw-call counts.
+- Keep all model resources self-contained for offline Capacitor startup.
 
-Before accepting either file into a release build:
+## Release verification
 
-1. Confirm the exact filename and that the GLB parses in Three.js `GLTFLoader`.
-2. Confirm the model loads without console warnings and its named animation clips
-   are present and playable through an `AnimationMixer`.
-3. Confirm normalization produces the intended target height, centers X/Z, and
-   grounds the model (`Box3.min.y` should be approximately 0, allowing a small
-   floating-point tolerance rather than requiring exact bitwise equality).
-4. Confirm the character faces the lock-on/gameplay direction; do not compensate
-   by changing both the asset and manifest yaw.
-5. Confirm feet contact the arena floor, shadows look correct, and there is no
-   visible T-pose, root drift, clipping, or scale pop.
-6. Run the production Vite build and the Android WebView build. Check load time,
-   memory use, and frame pacing on a real target Android device.
-
-The current loader normalizes position/scale and enables mesh shadows, but it does
-not yet drive GLB animation clips with an `AnimationMixer`. Do not treat the
-animation part of this gate as passed until mixer/controller integration is
-implemented and verified.
+1. Parse both files through Three.js `GLTFLoader`.
+2. Verify the model names, material count, visible bounds, orientation, and floor
+   contact after normalization.
+3. If skins and clips exist, verify them with `AnimationMixer`; otherwise verify
+   procedural state transitions and visible root motion.
+4. Confirm Wukong's staff and Warden's halo/polearm remain attached during combat.
+5. Run browser gameplay tests and the Android WebView build.
+6. Check actual load time, memory, frame pacing, camera framing, and touch input
+   on a physical Android device before claiming device-level verification.
 
 Do not commit editor caches, source scenes, or unoptimized texture folders.
