@@ -463,7 +463,7 @@ if(urlParams.get('test')==='1'){
     attack:attack?{t:attack.t,duration:attack.duration,heavy:attack.heavy,hit:attack.hit}:null,
     locked:locked&&!locked.dead?{boss:locked.boss,hp:locked.hp,distance:hero.position.distanceTo(locked.mesh.position),rotationY:hero.rotation.y}:null,
     message:$('message')?.textContent||'',
-    save,
+    save,pickups:essencePickups.getState(),
     renderer:{pixelRatio:renderer.getPixelRatio(),fps:auditState.fps,triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,contextLost}
    };
   }
