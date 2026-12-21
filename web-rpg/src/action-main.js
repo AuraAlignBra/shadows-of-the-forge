@@ -456,7 +456,7 @@ if(urlParams.get('test')==='1'){
   snapshot(){
    const save=combatFX.getSave();
    return {
-    started,phase,health,focus,stamina,maxStamina,guarding,journey:mountainProgression.getState(),fighterState,
+    started,phase,health,focus,stamina,maxStamina,guarding,staffReachBonus,journey:mountainProgression.getState(),fighterState,
     hero:{x:hero.position.x,y:hero.position.y,z:hero.position.z,rotationY:hero.rotation.y},
     models:{...modelsReady},
     enemies:enemies.map(e=>({boss:e.boss,hp:e.hp,max:e.max,dead:e.dead,mode:e.mode,position:{x:e.mesh.position.x,z:e.mesh.position.z}})),
