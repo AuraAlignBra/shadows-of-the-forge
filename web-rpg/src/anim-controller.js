@@ -51,6 +51,18 @@ function createProceduralPoseController(root, fallbackAction = null) {
   let elapsed = 0;
   let oneShotDuration = 0;
   let clock = 0;
+  let weapon = root.getObjectByName?.('warden-celestial-polearm') || null;
+  let weaponBaseX = weapon?.rotation.x || 0;
+  let weaponBaseY = weapon?.rotation.y || 0;
+  let weaponBaseZ = weapon?.rotation.z || 0;
+  const halo = root.getObjectByName?.('warden-celestial-halo') || null;
+
+  function attachWeapon(nextWeapon) {
+    weapon = nextWeapon || null;
+    weaponBaseX = weapon?.rotation.x || 0;
+    weaponBaseY = weapon?.rotation.y || 0;
+    weaponBaseZ = weapon?.rotation.z || 0;
+  }
 
   function play(stateName) {
     if (!Object.values(ANIM_STATES).includes(stateName)) return false;
@@ -117,7 +129,19 @@ function createProceduralPoseController(root, fallbackAction = null) {
       root.rotation.x = baseRotX + pitch;
       root.rotation.y = yaw;
       root.rotation.z = baseRotZ + roll;
+
+      if (weapon) {
+        const p = ONE_SHOT_STATES.has(current)
+          ? Math.min(1, elapsed / Math.max(0.001, oneShotDuration))
+          : 0;
+        const swing = Math.sin(Math.PI * p);
+        weapon.rotation.x = weaponBaseX + (current === ANIM_STATES.ATTACK ? -0.42 * swing : current === ANIM_STATES.SLAM ? -0.88 * swing : current === ANIM_STATES.HIT ? 0.18 * swing : 0);
+        weapon.rotation.y = weaponBaseY + (current === ANIM_STATES.ATTACK ? 0.24 * swing : current === ANIM_STATES.DODGE ? 0.12 * swing : 0);
+        weapon.rotation.z = weaponBaseZ + (current === ANIM_STATES.ATTACK ? -0.56 * swing : current === ANIM_STATES.SLAM ? -0.72 * swing : current === ANIM_STATES.DODGE ? 0.2 * swing : 0);
+      }
+      if (halo) halo.rotation.z += step * 0.42;
     },
+    attachWeapon,
     dispose() {
       root.position.set(baseX, baseY, baseZ);
       root.rotation.set(baseRotX, baseRotY, baseRotZ);
