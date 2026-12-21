@@ -64,10 +64,13 @@ try {
 
   const beforeHP = moved.enemies.filter(e => !e.dead).reduce((sum, e) => sum + e.hp, 0);
   await page.locator('[data-action="lock"]').click();
+  await page.waitForTimeout(350);
   await page.locator('[data-action="light"]').click();
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(850);
   const afterAttack = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+  await page.screenshot({ path: 'artifacts/shadows-after-attack.png', fullPage: true });
   const afterHP = afterAttack.enemies.filter(e => !e.dead).reduce((sum, e) => sum + e.hp, 0);
+  console.log('[GAMEPLAY TRACE]', JSON.stringify({ before: moved, beforeHP, afterAttack, afterHP }, null, 2));
   assert.ok(afterHP < beforeHP, 'staff attack must connect and reduce enemy health');
 
   await page.locator('[data-action="dodge"]').click();
