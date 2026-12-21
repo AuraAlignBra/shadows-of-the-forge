@@ -57,14 +57,47 @@ export async function loadCharacterAsset(
 }
 
 export function disposeCharacterAssets() {
+  const geometries = new Set();
+  const materials = new Set();
+  const textures = new Set();
+
   for (const { group, anim } of loaded.values()) {
     anim?.dispose?.();
     group.traverse((object) => {
-      if (!object.isMesh) return;
-      object.geometry?.dispose?.();
-      for (const material of (Array.isArray(object.material) ? object.material : [object.material])) material?.dispose?.();
+      if (!object.isMesh && !object.isSkinnedMesh) return;
+      if (object.geometry) geometries.add(object.geometry);
+
+      const objectMaterials = Array.isArray(object.material)
+        ? object.material
+        : [object.material];
+
+      for (const material of objectMaterials) {
+        if (!material) continue;
+        materials.add(material);
+
+        for (const value of Object.values(material)) {
+          if (value?.isTexture) textures.add(value);
+        }
+
+        if (material.uniforms) {
+          for (const uniform of Object.values(material.uniforms)) {
+            const value = uniform?.value;
+            if (value?.isTexture) textures.add(value);
+            else if (Array.isArray(value)) {
+              for (const item of value) {
+                if (item?.isTexture) textures.add(item);
+              }
+            }
+          }
+        }
+      }
     });
   }
+
+  for (const texture of textures) texture.dispose();
+  for (const material of materials) material.dispose();
+  for (const geometry of geometries) geometry.dispose();
+
   loaded.clear();
   pending.clear();
 }
