@@ -144,7 +144,7 @@ Object.assign(auditOverlay.style,{
  background:'rgba(0,0,0,.88)',color:'#aaffaa',
  border:'1px solid #77aa77',font:'9px/1.4 monospace',
  whiteSpace:'pre-wrap',pointerEvents:'none',
- display:(isMobile||DEBUG)?'block':'none'
+ display:DEBUG?'block':'none'
 });
 document.body.appendChild(auditOverlay);
 
