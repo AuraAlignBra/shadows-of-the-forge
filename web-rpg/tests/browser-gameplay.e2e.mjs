@@ -41,6 +41,11 @@ try {
   assert.equal(initial.renderer.contextLost, false, 'WebGL context must remain available');
   assert.ok(initial.renderer.triangles > 0, 'the 3D scene must submit triangles');
   assert.ok(initial.renderer.drawCalls > 0, 'the 3D scene must issue draw calls');
+  assert.equal(initial.world.arenaVisible, true, 'mobile must render the jade arena');
+  assert.equal(initial.world.skylineVisible, true, 'mobile must render the mountain skyline');
+  assert.equal(initial.world.arenaCenterZ, -11, 'arena pillars must align with the jade disc');
+  assert.equal(initial.world.pillarInstances, 16, 'the arena must retain its full pillar ring');
+  assert.equal(initial.world.peakInstances, 11, 'the mountain skyline must retain all peaks');
   assert.ok(initial.renderer.drawCalls < 180, 'mobile scene must stay below the draw-call budget');
   assert.ok(initial.renderer.geometries < 140, 'mobile scene must stay below the geometry budget');
   assert.equal(await page.locator('#world').isVisible(), true);
