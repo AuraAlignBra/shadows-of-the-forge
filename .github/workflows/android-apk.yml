@@ -1,7 +1,7 @@
 name: Build Android APK
 on:
   push:
-    branches: [main, threejs-android-edition]
+    branches: [main, threejs-android-edition, qa/gameplay-e2e]
     paths: ['web-rpg/**', '.github/workflows/android-apk.yml']
   pull_request:
     branches: [main]
