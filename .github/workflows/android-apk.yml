@@ -168,8 +168,7 @@ jobs:
             adb shell pidof com.auraalignbra.shadowsoftheforge
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -q 'com.auraalignbra.shadowsoftheforge'
             mkdir -p release/emulator-evidence
-            adb shell screencap -p /sdcard/shadows-emulator.png
-            adb pull /sdcard/shadows-emulator.png release/emulator-evidence/shadows-emulator.png
+            adb exec-out screencap -p > release/emulator-evidence/shadows-emulator.png
             test "$(stat -c '%s' release/emulator-evidence/shadows-emulator.png)" -gt 10000
             if adb logcat -d -t 4000 | grep -E 'FATAL EXCEPTION|Fatal signal [0-9]+|chromium.*(Aw, Cr|ERROR)' ; then
               echo 'Android emulator reported a fatal app/WebView error.'
