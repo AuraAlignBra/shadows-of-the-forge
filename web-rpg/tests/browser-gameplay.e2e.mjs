@@ -84,6 +84,51 @@ try {
   await page.waitForFunction(() => document.querySelector('#message')?.textContent === 'ASH STEP', null, { timeout: 3000 });
   await page.screenshot({ path: 'artifacts/shadows-combat.png', fullPage: true });
 
+  // Hold-to-guard must consume stamina and release cleanly on pointer-up.
+  await page.waitForFunction(() => !window.__SHADOWS_TEST__.snapshot().attack, null, { timeout: 5000 });
+  const guard = page.locator('[data-action="guard"]');
+  const guardBox = await guard.boundingBox();
+  assert.ok(guardBox, 'guard control must be visible');
+  await page.mouse.move(guardBox.x + guardBox.width / 2, guardBox.y + guardBox.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(450);
+  const guarded = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+  assert.equal(guarded.guarding, true, 'guard remains active while the control is held');
+  assert.ok(guarded.stamina < moved.stamina, 'guarding drains stamina');
+  await page.mouse.up();
+  await page.waitForFunction(() => !window.__SHADOWS_TEST__.snapshot().guarding, null, { timeout: 2000 });
+
+  // Clear the two opening sentinels using actual staff input, then verify the
+  // route unlocks instead of incorrectly spawning the final boss immediately.
+  for (let hit = 0; hit < 14; hit++) {
+    const state = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+    if (!state.enemies.some(enemy => !enemy.boss && !enemy.dead)) break;
+    await page.locator('[data-action="light"]').click();
+    await page.waitForFunction(() => {
+      const s = window.__SHADOWS_TEST__.snapshot();
+      return Boolean(s.attack?.hit) || !s.attack;
+    }, null, { timeout: 5000 });
+    await page.waitForFunction(() => !window.__SHADOWS_TEST__.snapshot().attack, null, { timeout: 5000 });
+  }
+  await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().journey.unlocked, null, { timeout: 5000 });
+  const routeUnlocked = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+  assert.equal(routeUnlocked.journey.index, 0, 'first mountain act must be next');
+  assert.equal(routeUnlocked.phase, 'combat');
+
+  // Walk the actual touch stick to the first mountain marker.
+  const routeStickBox = await stick.boundingBox();
+  const routeStart = { x: routeStickBox.x + routeStickBox.width / 2, y: routeStickBox.y + routeStickBox.height / 2 };
+  await page.mouse.move(routeStart.x, routeStart.y);
+  await page.mouse.down();
+  await page.mouse.move(routeStart.x, routeStart.y - 44, { steps: 5 });
+  await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().hero.z <= -14, null, { timeout: 12000 });
+  await page.mouse.up();
+  await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().journey.active, null, { timeout: 5000 });
+  const firstAct = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+  assert.equal(firstAct.journey.index, 0, 'pine ambush must trigger before later acts');
+  assert.equal(firstAct.enemies.filter(enemy => !enemy.boss && !enemy.dead).length, 3, 'pine ambush must spawn three sentinels');
+  await page.screenshot({ path: 'artifacts/shadows-first-mountain-act.png', fullPage: true });
+
   assert.deepEqual(errors, [], 'no uncaught JS errors, console errors, or failed requests');
   console.log(JSON.stringify({
     result: 'PASS',
