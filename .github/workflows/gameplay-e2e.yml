@@ -1,7 +1,7 @@
 name: SHADOWS gameplay browser tests
 on:
   push:
-    branches: [qa/gameplay-e2e]
+    branches: [qa/gameplay-e2e, feature/mountain-progression]
     paths:
       - 'web-rpg/**'
       - '.github/workflows/gameplay-e2e.yml'
