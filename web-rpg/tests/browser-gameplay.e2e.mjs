@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises';
 const baseURL = process.env.SHADOWS_BASE_URL || 'http://127.0.0.1:4173';
 const browser = await chromium.launch({
   headless: true,
-  args: ['--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader']
+  args: ['--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 });
 const errors = [];
 try {
@@ -24,7 +24,14 @@ try {
   page.on('requestfailed', request => { const detail = 'REQUEST FAILED: ' + request.url() + ' ' + request.failure()?.errorText; errors.push(detail); console.error('[BROWSER REQUEST FAILED]', detail); });
 
   await page.goto(baseURL + '/action.html?debug=1&test=1', { waitUntil: 'networkidle' });
-  try {\n    await page.waitForFunction(() => Boolean(window.__SHADOWS_TEST__), null, { timeout: 10000 });\n  } catch (error) {\n    await mkdir('artifacts', { recursive: true });\n    await page.screenshot({ path: 'artifacts/shadows-startup-failure.png', fullPage: true }).catch(() => {});\n    console.error('[STARTUP DIAGNOSTICS]', JSON.stringify({ url: page.url(), title: await page.title(), body: await page.locator('body').innerText().catch(() => ''), scripts: await page.locator('script').evaluateAll(nodes => nodes.map(node => node.src)), errors }, null, 2));\n    throw error;\n  }
+  try {
+    await page.waitForFunction(() => Boolean(window.__SHADOWS_TEST__), null, { timeout: 10000 });
+  } catch (error) {
+    await mkdir('artifacts', { recursive: true });
+    await page.screenshot({ path: 'artifacts/shadows-startup-failure.png', fullPage: true }).catch(() => {});
+    console.error('[STARTUP DIAGNOSTICS]', JSON.stringify({ url: page.url(), title: await page.title(), body: await page.locator('body').innerText().catch(() => ''), scripts: await page.locator('script').evaluateAll(nodes => nodes.map(node => node.src)), errors }, null, 2));
+    throw error;
+  }
   await page.waitForFunction(() => {
     const s = window.__SHADOWS_TEST__.snapshot();
     return s.models.wukong && s.models.cinderWarden;
