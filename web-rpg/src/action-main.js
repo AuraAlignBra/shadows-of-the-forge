@@ -378,6 +378,21 @@ function startAttack(heavy=false){if(!started||!['combat','boss'].includes(phase
 function damage(e,heavy){const reach=heavy?4.2:3.45;const d=hero.position.distanceTo(e.mesh.position);const dir=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));const to=e.mesh.position.clone().sub(hero.position).setY(0).normalize();if(d>reach||dir.dot(to)<-.15)return false;fighterState='strike';hitStop=Math.max(hitStop,.055);const dmg=(heavy?58:28)*(1+(combo-1)*.12)*(1+(combatFX.getSave().stickTier-1)*.18)*(pillarStance>0?1.3:1);e.hp=Math.max(0,e.hp-dmg);combatFX.impact(e.mesh.position,heavy);jinchi?.recordPlayerComboHit(hero.position,heavy);if(e.boss)activeBossAnim?.play(ANIM_STATES.HIT,0.05);e.mode='stagger';e.timer=heavy?.85:.5;e.mesh.position.add(to.multiplyScalar(heavy?.9:.42));focus=Math.min(100,focus+(heavy?19:11));shake=.13;if(e.hp<=0){e.dead=true;combatFX.recordEssence(e.boss?5:2);if(e.boss){activeBossAnim?.dispose?.();activeBossAnim=null;disposeObjectTree(e.mesh);whiteClad=null;jinchi=null;}else removeAndDispose(e.mesh);if(e.boss&&!storyManager.getState().defeatedBosses.includes('cinder_warden')){storyManager.recordBossDefeat('cinder_warden');storyManager.addFavor(chapterAtBoot.deityId,1);}message(e.boss?'THE WARDEN FALLS':'SENTINEL BROKEN');}else message(heavy?'HEAVY IMPACT':'HIT CONFIRMED');return true;}
 function beginBoss(){if(boss||enemies.some(e=>!e.dead))return;combatFX.setCheckpoint('arena');storyManager.setFlag('cinder_warden_encounter_started');boss=spawnEnemy(true,0,-10);locked=boss;phase='boss';$('objective').textContent='CHALLENGE THE CELESTIAL GOD';$('phase').textContent='CELESTIAL GOD · PHASE I';message('THE CELESTIAL GOD DESCENDS');}
 function triggerMultiCloneCombo(){if(phase!=='boss'||!boss||boss.dead||focus<100||finisherActive)return;focus=0;attack=null;finisherActive=staffEchoFinisher.trigger({heroRig:hero,bossRig:boss.mesh,staff,originPos:hero.position.clone()});if(finisherActive){activeHeroAnim?.play(ANIM_STATES.SLAM,0.06);phase='finisher';message('RUYI ECHO · STAFF ASCENSION');}}function action(name){auditNote('PLAYER ACTION: '+name);if(cutsceneLocked)return;if(name==='upgrade'){const tier=combatFX.upgradeStick(3);if(!tier){message('NEED 3 ESSENCE · MAX STAFF TIER IS V');}else{message('RUYI STAFF ASCENDED · TIER '+tier);updateHud();}return;}if(name==='special'){startFinisher();return;}if(name==='pillar'){startPillarStance();return;}if(name==='water'){launchWaterBlade();return;}if(name==='light')startAttack(false);if(name==='heavy')startAttack(true);if(name==='dodge'&&started&&dodge<=0){activeHeroAnim?.play(ANIM_STATES.DODGE,0.04);dodge=.42;invuln=.34;const forward=new THREE.Vector3(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));hero.position.addScaledVector(forward,2.25);clampToArena(hero.position);message('ASH STEP');}if(name==='lock'){locked=locked?null:acquire();message(locked?'TARGET LOCKED':'TARGET RELEASED');}}
+if(urlParams.get('test')==='1'){
+ window.__SHADOWS_TEST__=Object.freeze({
+  snapshot(){
+   const save=combatFX.getSave();
+   return {
+    started,phase,health,focus,fighterState,
+    hero:{x:hero.position.x,y:hero.position.y,z:hero.position.z,rotationY:hero.rotation.y},
+    models:{...modelsReady},
+    enemies:enemies.map(e=>({boss:e.boss,hp:e.hp,max:e.max,dead:e.dead,mode:e.mode,position:{x:e.mesh.position.x,z:e.mesh.position.z}})),
+    save,
+    renderer:{pixelRatio:renderer.getPixelRatio(),triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,contextLost}
+   };
+  }
+ });
+}
 function startFinisher(){return triggerMultiCloneCombo();}
 // Delegate combat input from the stable controls root. Pointer events cover touch, pen and mouse;
 // click remains a keyboard/accessibility fallback without double-firing after a pointer press.
