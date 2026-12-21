@@ -497,6 +497,7 @@ if(urlParams.get('test')==='1'){
     started,phase,health,focus,stamina,maxStamina,guarding,staffReachBonus,dodge,invuln,journey:mountainProgression.getState(),fighterState,
     hero:{x:hero.position.x,y:hero.position.y,z:hero.position.z,rotationY:hero.rotation.y},
     models:{...modelsReady},
+    world:{arenaVisible:arena.visible,skylineVisible:skyline.visible,arenaCenterZ:arena.position.z,pillarInstances:pillars.count,peakInstances:peaks.count},
     enemies:enemies.map(e=>({boss:e.boss,hp:e.hp,max:e.max,dead:e.dead,mode:e.mode,position:{x:e.mesh.position.x,z:e.mesh.position.z}})),
     attack:attack?{t:attack.t,duration:attack.duration,heavy:attack.heavy,hit:attack.hit}:null,
     locked:locked&&!locked.dead?{boss:locked.boss,hp:locked.hp,distance:hero.position.distanceTo(locked.mesh.position),rotationY:hero.rotation.y}:null,
