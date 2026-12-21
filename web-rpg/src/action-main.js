@@ -387,7 +387,7 @@ const cutsceneFSM=createCutsceneFSM({
  onUnlockInput(){cutsceneLocked=false;$('game').classList.remove('cutscene-lock');releaseStick();},
  onSubtitle(line){setSubtitleOverlay(subtitle,line,line?1:0);},
  onComplete(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camYaw=hero.rotation.y;arenaIntroCamera=2.4;camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;},
- onSkip(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;}
+ onSkip(id){setSubtitleOverlay(subtitle,null,0);storyManager.setFlag(id+'_seen');mythicFlight.land();camYaw=hero.rotation.y;camera.fov=54;camera.updateProjectionMatrix();phase='combat';$('game').classList.add('is-playing');$('phase').textContent='CHAPTER I · PROLOGUE';$('objective').textContent=storyManager.getChapter().title;}
 });
 const staffEchoFinisher=createStaffEchoFinisher(scene,{
  onBanner:message,
