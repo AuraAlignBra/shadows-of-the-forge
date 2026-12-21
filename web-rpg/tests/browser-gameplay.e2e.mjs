@@ -129,6 +129,22 @@ try {
   assert.equal(firstAct.enemies.filter(enemy => !enemy.boss && !enemy.dead).length, 3, 'pine ambush must spawn three sentinels');
   await page.screenshot({ path: 'artifacts/shadows-first-mountain-act.png', fullPage: true });
 
+  // The first trail cache is reachable at the encounter boundary; collecting
+  // it should unlock a persistent staff/stamina upgrade.
+  await page.mouse.move(routeStart.x, routeStart.y);
+  await page.mouse.down();
+  await page.mouse.move(routeStart.x, routeStart.y - 44, { steps: 5 });
+  await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().hero.z <= -37, null, { timeout: 12000 });
+  await page.mouse.up();
+  await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().save.essence >= 3, null, { timeout: 5000 });
+  await page.locator('[data-action="upgrade"]').click();
+  await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().save.stickTier >= 2, null, { timeout: 3000 });
+  const upgraded = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+  assert.equal(upgraded.maxStamina, 110, 'first staff upgrade must increase maximum stamina');
+  assert.ok(upgraded.stamina >= 100, 'upgrade restores stamina');
+  assert.ok(upgraded.staffReachBonus > 0, 'staff upgrade must extend melee reach');
+  await page.screenshot({ path: 'artifacts/shadows-first-upgrade.png', fullPage: true });
+
   assert.deepEqual(errors, [], 'no uncaught JS errors, console errors, or failed requests');
   console.log(JSON.stringify({
     result: 'PASS',
