@@ -170,10 +170,7 @@ jobs:
             mkdir -p release/emulator-evidence
             adb exec-out screencap -p > release/emulator-evidence/shadows-emulator.png
             test "$(stat -c '%s' release/emulator-evidence/shadows-emulator.png)" -gt 10000
-            if adb logcat -d -t 4000 | grep -E 'FATAL EXCEPTION|Fatal signal [0-9]+|chromium.*(Aw, Cr|ERROR)' ; then
-              echo 'Android emulator reported a fatal app/WebView error.'
-              exit 1
-            fi
+            if adb logcat -d -t 4000 | grep -Eq 'FATAL EXCEPTION|Fatal signal [0-9]+|chromium.*(Aw, Cr|ERROR)'; then echo 'Android emulator reported a fatal app/WebView error.'; exit 1; else echo 'No fatal Android app/WebView errors detected.'; fi
       - name: Upload Android emulator screenshot
         if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
