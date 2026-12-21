@@ -1,0 +1,81 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+
+const baseURL = process.env.SHADOWS_BASE_URL || 'http://127.0.0.1:4173';
+const browser = await chromium.launch({
+  headless: true,
+  args: ['--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader']
+});
+const errors = [];
+try {
+  const context = await browser.newContext({
+    viewport: { width: 915, height: 412 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+    userAgent: 'Mozilla/5.0 (Linux; Android 12; SM-A5360) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36'
+  });
+  const page = await context.newPage();
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('requestfailed', request => errors.push('REQUEST FAILED: ' + request.url() + ' ' + request.failure()?.errorText));
+
+  await page.goto(baseURL + '/action.html?debug=1&test=1', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => Boolean(window.__SHADOWS_TEST__), null, { timeout: 10000 });
+  await page.waitForFunction(() => {
+    const s = window.__SHADOWS_TEST__.snapshot();
+    return s.models.wukong && s.models.cinderWarden;
+  }, null, { timeout: 45000 });
+
+  const initial = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+  assert.equal(initial.renderer.contextLost, false, 'WebGL context must remain available');
+  assert.ok(initial.renderer.triangles > 0, 'the 3D scene must submit triangles');
+  assert.ok(initial.renderer.drawCalls > 0, 'the 3D scene must issue draw calls');
+  assert.equal(await page.locator('#world').isVisible(), true);
+  assert.equal(await page.locator('#shadows-wukong-title').isVisible(), true);
+  await mkdir('artifacts', { recursive: true });
+  await page.screenshot({ path: 'artifacts/shadows-title.png', fullPage: true });
+
+  await page.locator('#shadows-wukong-title .sw-btn').click();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().phase === 'combat', null, { timeout: 10000 });
+
+  const stick = page.locator('#stick');
+  const stickBox = await stick.boundingBox();
+  assert.ok(stickBox, 'mobile movement stick must be present');
+  const start = { x: stickBox.x + stickBox.width / 2, y: stickBox.y + stickBox.height / 2 };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x, start.y - 44, { steps: 5 });
+  await page.waitForTimeout(1300);
+  await page.mouse.up();
+  const moved = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+  assert.ok(moved.hero.z < initial.hero.z - 1, 'virtual stick must move Wukong forward');
+
+  const beforeHP = moved.enemies.filter(e => !e.dead).reduce((sum, e) => sum + e.hp, 0);
+  await page.locator('[data-action="lock"]').click();
+  await page.locator('[data-action="light"]').click();
+  await page.waitForTimeout(650);
+  const afterAttack = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+  const afterHP = afterAttack.enemies.filter(e => !e.dead).reduce((sum, e) => sum + e.hp, 0);
+  assert.ok(afterHP < beforeHP, 'staff attack must connect and reduce enemy health');
+
+  await page.locator('[data-action="dodge"]').click();
+  await page.waitForFunction(() => document.querySelector('#message')?.textContent === 'ASH STEP', null, { timeout: 3000 });
+  await page.screenshot({ path: 'artifacts/shadows-combat.png', fullPage: true });
+
+  assert.deepEqual(errors, [], 'no uncaught JS errors, console errors, or failed requests');
+  console.log(JSON.stringify({
+    result: 'PASS',
+    initial,
+    moved: { hero: moved.hero, enemyHealth: beforeHP },
+    afterAttack: { phase: afterAttack.phase, enemyHealth: afterHP, focus: afterAttack.focus },
+    final: await page.evaluate(() => window.__SHADOWS_TEST__.snapshot())
+  }, null, 2));
+  await context.close();
+} finally {
+  await browser.close();
+}
