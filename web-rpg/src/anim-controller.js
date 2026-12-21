@@ -138,7 +138,7 @@ export function createCharacterAnimController(root, clips = [], fallbackAction =
         play(stateName) {
           current = stateName;
           runFallback(stateName);
-          return true;
+          return false;
         },
         update(dt) {
           const fallbackState = runFallback('__tick', clampDelta(dt));
