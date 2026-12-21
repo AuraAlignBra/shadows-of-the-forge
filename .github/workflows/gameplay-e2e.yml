@@ -30,7 +30,7 @@ jobs:
         working-directory: web-rpg
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Build production game
         working-directory: web-rpg
         run: npm run build
