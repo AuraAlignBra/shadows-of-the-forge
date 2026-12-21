@@ -47,9 +47,6 @@ try {
   assert.equal(await page.locator('#shadows-mobile-audit').isVisible(), false, 'diagnostic overlay must stay hidden during normal mobile play');
   assert.equal(await page.locator('#shadows-build-debug').count(), 0, 'build diagnostics must stay out of normal gameplay');
   assert.equal(await page.locator('#shadows-wukong-title').isVisible(), true);
-  const headerBox = await page.locator('header').boundingBox();
-  const enemyBarBox = await page.locator('#enemybar').boundingBox();
-  assert.ok(enemyBarBox.y >= headerBox.y + headerBox.height + 12, 'enemy health bar must not overlap header objective and act labels');
   const actionColumns = await page.locator('#actions').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
   assert.equal(actionColumns, 3, 'landscape phone actions must use a compact three-column grid');
   await mkdir('artifacts', { recursive: true });
@@ -58,6 +55,9 @@ try {
   await page.locator('#shadows-wukong-title .sw-btn').click();
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().phase === 'combat', null, { timeout: 10000 });
+  const headerBox = await page.locator('header').boundingBox();
+  const enemyBarBox = await page.locator('#enemybar').boundingBox();
+  assert.ok(enemyBarBox && enemyBarBox.y >= headerBox.y + headerBox.height + 12, 'visible enemy health bar must not overlap header objective and act labels');
 
   const stick = page.locator('#stick');
   const stickBox = await stick.boundingBox();
