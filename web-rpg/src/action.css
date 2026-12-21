@@ -63,3 +63,8 @@ header{top:calc(12px + env(safe-area-inset-top,0px))!important}
 /* Compact three-column combat grid keeps the mountain view clear on phone. */
 #vitals div:nth-child(3) em{background:linear-gradient(90deg,#39785f,#b2e0a4)}
 #actions [data-action=guard]{border-color:#9bc8a8;background:linear-gradient(145deg,#315044,#17231f);color:#e2f0d8}
+
+/* Keep the combat target HUD below the chapter header on compact landscape phones. */
+@media (max-width: 900px) {
+  #game > #enemybar { top: calc(88px + env(safe-area-inset-top, 0px)) !important; }
+}
