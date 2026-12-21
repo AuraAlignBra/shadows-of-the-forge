@@ -387,6 +387,9 @@ if(urlParams.get('test')==='1'){
     hero:{x:hero.position.x,y:hero.position.y,z:hero.position.z,rotationY:hero.rotation.y},
     models:{...modelsReady},
     enemies:enemies.map(e=>({boss:e.boss,hp:e.hp,max:e.max,dead:e.dead,mode:e.mode,position:{x:e.mesh.position.x,z:e.mesh.position.z}})),
+    attack:attack?{t:attack.t,duration:attack.duration,heavy:attack.heavy,hit:attack.hit}:null,
+    locked:locked&&!locked.dead?{boss:locked.boss,hp:locked.hp,distance:hero.position.distanceTo(locked.mesh.position),rotationY:hero.rotation.y}:null,
+    message:$('message')?.textContent||'',
     save,
     renderer:{pixelRatio:renderer.getPixelRatio(),triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,contextLost}
    };
