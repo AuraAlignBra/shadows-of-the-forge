@@ -61,8 +61,5 @@ header{top:calc(12px + env(safe-area-inset-top,0px))!important}
 
 
 /* Compact three-column combat grid keeps the mountain view clear on phone. */
-#actions{grid-template-columns:repeat(3,58px)!important;gap:6px!important}
-#actions button,#actions [data-action=light],#actions [data-action=heavy],#actions [data-action=special],#actions [data-action=lock]{width:58px!important;height:52px!important;font-size:8px}
-#actions [data-action=light]{height:52px!important}
 #vitals div:nth-child(3) em{background:linear-gradient(90deg,#39785f,#b2e0a4)}
 #actions [data-action=guard]{border-color:#9bc8a8;background:linear-gradient(145deg,#315044,#17231f);color:#e2f0d8}
