@@ -286,6 +286,7 @@ const modelLoadTasks = [
     mythicFlight.setCharacterModel('wukong', asset.group);
     activeHeroAnim?.dispose?.();
     activeHeroAnim = asset.anim;
+    activeHeroAnim?.attachWeapon?.(staff);
     modelsReady.wukong = true;
   }).catch(error => {
     setModelDebug({ slot: 'wukong', state: 'ERROR', path: './models/wukong.gltf', error: error?.message || String(error) });
