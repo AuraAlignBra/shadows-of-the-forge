@@ -58,3 +58,13 @@ header{top:calc(12px + env(safe-area-inset-top,0px))!important}
 #vitals .essence-readout b{color:#ffe5a8;font-weight:700}
 #actions [data-action=upgrade]{border-color:#e4bc76;background:linear-gradient(145deg,#70502b,#2b2119);color:#fff0c9}
 #actions [data-action=upgrade]:disabled{opacity:.48;filter:saturate(.35)}
+
+
+/* Mountain-route combat HUD: stamina, guarding and nine compact actions. */
+#vitals div:nth-child(3) em{background:linear-gradient(90deg,#39785f,#b2e0a4)}
+#actions [data-action=guard]{border-color:#9bc8a8;background:linear-gradient(145deg,#315044,#17231f);color:#e2f0d8}
+@media(max-width:900px){
+  #actions{grid-template-columns:repeat(3,58px)!important;gap:6px!important}
+  #actions button,#actions [data-action=light],#actions [data-action=heavy],#actions [data-action=special],#actions [data-action=lock]{width:58px!important;height:52px!important;font-size:8px}
+  #actions [data-action=light]{height:52px!important}
+}
