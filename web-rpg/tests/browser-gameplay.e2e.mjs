@@ -134,7 +134,9 @@ try {
   await page.mouse.move(routeStart.x, routeStart.y - 44, { steps: 5 });
   await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().hero.z <= -37, null, { timeout: 12000 });
   await page.mouse.up();
-  await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().save.essence >= 3, null, { timeout: 5000 });
+  const cacheState = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
+  console.log('[ESSENCE TRACE]', JSON.stringify({ hero: cacheState.hero, essence: cacheState.save.essence, pickups: cacheState.pickups }));
+  assert.ok(cacheState.save.essence >= 3, 'first trail cache should raise essence to the upgrade threshold');
   await page.locator('[data-action="upgrade"]').click();
   await page.waitForFunction(() => window.__SHADOWS_TEST__.snapshot().save.stickTier >= 2, null, { timeout: 3000 });
   const upgraded = await page.evaluate(() => window.__SHADOWS_TEST__.snapshot());
