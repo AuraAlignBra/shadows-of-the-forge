@@ -164,7 +164,7 @@ export function createMobileMythicFlightArena({ scene, camera, hero, watcher, wa
     const a = i * Math.PI * 2 / 7;
     rideTransforms.push({ x: Math.cos(a) * .48, y: Math.sin(i * 1.7) * .06, z: Math.sin(a) * .3, sx: .48, sy: .25, sz: .38 });
   }
-  const ridePuffs = addInstances(rideGeo, cloud, rideTransforms, rideCloud, 'cloud-mount-puffs');
+  addInstances(rideGeo, cloud, rideTransforms, rideCloud, 'cloud-mount-puffs');
   const rideCore = addMesh(new THREE.IcosahedronGeometry(1, 1), cloudShade, rideCloud, 'cloud-mount-core');
   rideCore.scale.set(.88, .3, .62);
   const rideHalo = addMesh(new THREE.TorusGeometry(.8, .025, 6, 28), glow, rideCloud, 'cloud-mount-halo');
@@ -278,17 +278,14 @@ export function createMobileMythicFlightArena({ scene, camera, hero, watcher, wa
         impactGroup.visible = k < 1;
         impactPuffs.material.opacity = 1 - k;
         impactPuffs.material.transparent = true;
-        const transforms = [];
         for (let i = 0; i < 12; i++) {
           const a = i * Math.PI / 6;
-          transforms.push({ x: Math.cos(a) * (1.2 + k * 4.2), y: .2 + Math.sin(k * Math.PI) * 1.2, z: Math.sin(a) * (1.2 + k * 4.2), sx: .42 + k * .5, sy: .2 + k * .2, sz: .35 + k * .4 });
-        }
-        transforms.forEach((t, i) => {
-          dummy.position.set(t.x, t.y, t.z);
-          dummy.scale.set(t.sx, t.sy, t.sz);
+          const radius = 1.2 + k * 4.2;
+          dummy.position.set(Math.cos(a) * radius, .2 + Math.sin(k * Math.PI) * 1.2, Math.sin(a) * radius);
+          dummy.scale.set(.42 + k * .5, .2 + k * .2, .35 + k * .4);
           dummy.updateMatrix();
           impactPuffs.setMatrixAt(i, dummy.matrix);
-        });
+        }
         impactPuffs.instanceMatrix.needsUpdate = true;
         return;
       }
