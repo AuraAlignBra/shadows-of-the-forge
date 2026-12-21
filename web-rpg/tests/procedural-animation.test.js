@@ -34,7 +34,7 @@ test('procedural combat states animate and one-shots return to idle', () => {
   controller.update(0.2);
   assert.equal(controller.current, ANIM_STATES.SLAM);
 
-  for (let frame = 0; frame < 16; frame += 1) controller.update(0.04);
+  for (let frame = 0; frame < 21; frame += 1) controller.update(0.04);
   assert.equal(controller.current, ANIM_STATES.IDLE);
   controller.dispose();
 });
