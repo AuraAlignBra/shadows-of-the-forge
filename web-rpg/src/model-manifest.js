@@ -10,7 +10,11 @@ export const CHARACTER_MODEL_MANIFEST = Object.freeze({
 const loaded = new Map();
 const pending = new Map();
 
-export async function loadCharacterAsset(slot, onStatus = () => {}) {
+export async function loadCharacterAsset(
+  slot,
+  onStatus = () => {},
+  { isMobile = false, LITE_MODE = false } = {}
+) {
   const spec = CHARACTER_MODEL_MANIFEST[slot];
   if (!spec) throw new RangeError(`Unknown character model slot: ${slot}`);
   if (loaded.has(slot)) return loaded.get(slot);
@@ -25,12 +29,10 @@ export async function loadCharacterAsset(slot, onStatus = () => {}) {
       const group = normalizeCharacterModel(gltf.scene, spec.targetHeight, spec.yawOffset);
       group.name = `${slot}-character-model`;
       group.traverse((object) => {
-        if (!object.isMesh) return;
-        object.castShadow = true;
-        object.receiveShadow = true;
-        for (const material of (Array.isArray(object.material) ? object.material : [object.material])) {
-          if (material) material.needsUpdate = true;
-        }
+        if (!object.isMesh && !object.isSkinnedMesh) return;
+        object.frustumCulled = false;
+        object.castShadow = !isMobile && !LITE_MODE;
+        object.receiveShadow = !isMobile && !LITE_MODE;
       });
       const animations = Array.isArray(gltf.animations) ? gltf.animations : [];
       const result = {
