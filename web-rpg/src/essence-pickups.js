@@ -88,6 +88,7 @@ export function createEssencePickups(scene, capacity = 40) {
       ringMesh.instanceMatrix.needsUpdate = true;
       return collected;
     },
+    getState() { return records.filter(record => record.alive).map(record => ({ x: record.x, y: record.y, z: record.z, value: record.value })); },
     dispose() {
       if (disposed) return;
       disposed = true;
