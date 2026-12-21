@@ -151,6 +151,8 @@ jobs:
       - name: Install and launch APK in Android emulator
         if: github.event_name != 'pull_request'
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 31
           target: google_apis
