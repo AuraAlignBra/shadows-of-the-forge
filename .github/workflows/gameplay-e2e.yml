@@ -1,0 +1,57 @@
+name: SHADOWS gameplay browser tests
+on:
+  push:
+    branches: [qa/gameplay-e2e]
+    paths:
+      - 'web-rpg/**'
+      - '.github/workflows/gameplay-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shadows-gameplay-e2e
+  cancel-in-progress: true
+jobs:
+  browser-gameplay:
+    name: Mobile viewport · WebGL · touch controls · combat
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.21.1'
+          cache: npm
+          cache-dependency-path: web-rpg/package.json
+      - name: Install game dependencies
+        working-directory: web-rpg
+        run: npm install
+      - name: Install Playwright Chromium
+        working-directory: web-rpg
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Build production game
+        working-directory: web-rpg
+        run: npm run build
+      - name: Start production preview
+        working-directory: web-rpg
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/shadows-preview.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4173/action.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/shadows-preview.log
+          exit 1
+      - name: Play the game in mobile Chrome emulation
+        working-directory: web-rpg
+        run: node tests/browser-gameplay.e2e.mjs
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadows-browser-gameplay-evidence
+          path: web-rpg/artifacts/
+          if-no-files-found: warn
+          retention-days: 7
