@@ -114,6 +114,7 @@ export function createWorldRuntime(THREE, scene, { mobile = false } = {}) {
   const cloudCount = mobile ? 4 : 8;
   for (let i = 0; i < cloudCount; i++) {
     const cloud = new THREE.Group();
+    cloud.name = 'cloud-bank-atmosphere';
     const lobes = mobile ? 2 : 3;
     for (let j = 0; j < lobes; j++) {
       const lobe = new THREE.Mesh(cloudGeo, cloudMat);
