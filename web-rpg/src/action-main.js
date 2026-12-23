@@ -25,12 +25,24 @@ const DEBUG = urlParams.get('debug') === '1';
 let LITE_MODE =
   urlParams.has('lite') || (isMobile && !urlParams.has('full'));
 
-const renderer=new THREE.WebGLRenderer({
-  canvas,
-  antialias: !isMobile,
-  alpha:false,
-  powerPreference:'high-performance'
-});
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: !isMobile,
+    alpha:false,
+    powerPreference:'high-performance'
+  });
+} catch (error) {
+  const failure = document.createElement('section');
+  failure.id = 'shadows-webgl-failure';
+  failure.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#080a0d;color:#f4e7d1;font:16px/1.5 system-ui,sans-serif;text-align:center';
+  failure.innerHTML = '<div style="max-width:560px"><h1>SHADOWS cannot start its 3D renderer</h1><p>This browser could not create a WebGL 2 graphics context. Try a browser with hardware acceleration enabled, close other 3D tabs, and reload.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffb8a0"></pre></div>';
+  failure.querySelector('pre').textContent = error?.message || String(error);
+  document.body.append(failure);
+  console.error('[SHADOWS WEBGL INITIALIZATION]', error);
+  throw error;
+}
 renderer.setClearColor(0x101820,1);
 renderer.autoClear=true;
 renderer.sortObjects=true;
@@ -136,7 +148,7 @@ if(isMobile||LITE_MODE)trimMobileOverdrawLayers(scene);
 floor.visible=true;arena.visible=true;altar.visible=true;ring.visible=true;
 let activeHeroAnim=null,activeBossAnim=null,modelsReady={wukong:false,cinderWarden:false};
 let heroAssetGroup=null,bossAssetGroup=null;
-let animationFrame=0,contextLost=false;
+let animationFrame=0,contextLost=false,loopFault=null;
 let liteBudgetApplied=false;
 const clock=new THREE.Clock();
 
@@ -485,6 +497,12 @@ resize();
 function loop(time=performance.now()){
  animationFrame=requestAnimationFrame(loop);
  if(contextLost)return;
+ if(loopFault){
+  try{renderer.render(scene,camera);auditFrame(time||performance.now());}
+  catch(renderError){auditState.lastEvent='RENDER FAILED AFTER LOOP ERROR: '+(renderError?.message||String(renderError));}
+  return;
+ }
+ try{
  const rawDt=Math.min(clock.getDelta(),.04);
  const dt=hitStop>0?0:rawDt;
  hitStop=Math.max(0,hitStop-rawDt);
@@ -533,6 +551,17 @@ try{
  auditNote('RENDER ERROR');
  auditSnapshot('RENDER FAILURE');
  message('RENDER ERROR · SEE MOBILE AUDIT');
+ }
+ } catch(loopError) {
+  loopFault=loopError;
+  const detail=document.getElementById('debug-error');
+  if(detail){detail.hidden=false;detail.textContent='GAME LOOP ERROR: '+(loopError?.stack||loopError?.message||String(loopError));}
+  console.error('[SHADOWS GAME LOOP]',loopError);
+  auditState.lastEvent='GAME LOOP ERROR: '+(loopError?.message||String(loopError));
+  auditNote('GAME LOOP ERROR');
+  try{auditSnapshot('GAME LOOP ERROR');}catch(snapshotError){console.error('[SHADOWS AUDIT FAILURE]',snapshotError);}
+  message('GAME UPDATE ERROR · SEE MOBILE AUDIT');
+  try{renderer.render(scene,camera);}catch(renderError){console.error('[SHADOWS RENDER AFTER LOOP ERROR]',renderError);}
  }
 }
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&cutsceneFSM.isBlocking()){e.preventDefault();cutsceneFSM.skip();}});
