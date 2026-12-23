@@ -1,20 +1,26 @@
 import * as THREE from 'three';
+import { normalizeProgression, grantExperience, spendAttributePoint, xpRequired } from './systems/progression-system.js';
 
 export function createCombatEnhancements({scene,camera,hero,game,onDamage,storageKey='shadows-save-v1'}={}) {
   const rings=[],particles=[]; let audio=null,unlocked=false,phase=1,shockwave=0,zoneClock=0,shakePulse=0,shockOrigin=null,shockLastRadius=0,shockHit=false;
-  const save={essence:0,stickTier:1,bestTimeMs:0,checkpoint:'flight'};
+  const save={essence:0,stickTier:1,bestTimeMs:0,checkpoint:'flight',progression:{level:1,xp:0,skillPoints:0,attributes:{vitality:0,focus:0,power:0}}};
   try{Object.assign(save,JSON.parse(localStorage.getItem(storageKey)||'{}'));}catch{}
-  function persist(){try{localStorage.setItem(storageKey,JSON.stringify(save));}catch{}}
+  const progression=normalizeProgression(save.progression);
+  let particleDensity=1;
+  function persist(){save.progression={...progression,attributes:{...progression.attributes}};try{localStorage.setItem(storageKey,JSON.stringify(save));}catch{}}
   function unlock(){if(unlocked)return;try{audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume?.();unlocked=true;}catch{}}
   function tone(freq,duration=.12,type='sine',gain=.035){if(!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);g.gain.setValueAtTime(gain,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration);}catch{}}
   function audioFX(kind){unlock();if(kind==='whoosh')tone(150,.16,'sawtooth',.025);else if(kind==='hit'){tone(95,.13,'triangle',.055);tone(430,.08,'sine',.018);}else tone(760,.24,'sine',.025);}
   function ringAt(pos,color=0x8ed9e7,life=.8,radius=1.2){const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.055,8,36),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.position.copy(pos);mesh.position.y=.08;scene.add(mesh);rings.push({mesh,life,max:life,radius});}
-  function burst(pos,color=0xffc17c,count=12){for(let i=0;i<count&&particles.length<170;i++){const mesh=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),new THREE.MeshBasicMaterial({color,transparent:true}));mesh.position.copy(pos);scene.add(mesh);const v=new THREE.Vector3((Math.random()-.5)*3,Math.random()*2.4+.3,(Math.random()-.5)*3);particles.push({mesh,v,life:.35+Math.random()*.4});}}
+  function burst(pos,color=0xffc17c,count=12){const budget=Math.max(1,Math.round(count*particleDensity));for(let i=0;i<budget&&particles.length<170;i++){const mesh=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),new THREE.MeshBasicMaterial({color,transparent:true}));mesh.position.copy(pos);scene.add(mesh);const v=new THREE.Vector3((Math.random()-.5)*3,Math.random()*2.4+.3,(Math.random()-.5)*3);particles.push({mesh,v,life:.35+Math.random()*.4});}}
   function telegraph(pos,boss=false){ringAt(pos,boss?0x70d9e8:0xff8c53,boss?1.15:.8,boss?2.2:1.25);}
   function impact(pos,heavy=false){audioFX('hit');burst(pos,heavy?0x9cecff:0xffb36a,heavy?22:12);}
   function damageFlash(){if(!game)return;game.classList.remove('damage-flash');void game.offsetWidth;game.classList.add('damage-flash');setTimeout(()=>game.classList.remove('damage-flash'),180);}
   function setCheckpoint(name){save.checkpoint=name;persist();}
   function recordEssence(n=1){save.essence=Math.max(0,save.essence+n);persist();}
+  function addExperience(amount=0){const result=grantExperience(progression,amount);persist();return result;}
+  function spendSkillPoint(attribute='power'){const result=spendAttributePoint(progression,attribute);if(result)persist();return result;}
+  function setParticleDensity(value=1){particleDensity=Math.max(.2,Math.min(1.5,Number(value)||1));}
   function upgradeStick(cost=3){const price=Math.max(1,Math.floor(Number(cost)||3));if(save.stickTier>=5||save.essence<price)return false;save.essence-=price;save.stickTier=Math.min(5,save.stickTier+1);persist();return save.stickTier;}
   function recordTime(ms){if(!save.bestTimeMs||ms<save.bestTimeMs){save.bestTimeMs=ms;persist();}}
   function bossPhase(next,origin){if(next<=phase)return;phase=next;zoneClock=0;shakePulse=.4;audioFX('chime');if(next>=2)bossSlam(origin);}
@@ -25,7 +31,7 @@ export function createCombatEnhancements({scene,camera,hero,game,onDamage,storag
     if(shakePulse>0){shakePulse=Math.max(0,shakePulse-dt);}
   }
   game?.addEventListener('pointerdown',unlock,{once:true});
-  return {audioFX,telegraph,impact,damageFlash,bossPhase,bossSlam,update,setCheckpoint,recordEssence,upgradeStick,recordTime,getSave:()=>({...save}),dispose(){for(const x of rings){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}for(const x of particles){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}rings.length=0;particles.length=0;try{audio?.close();}catch{}}};
+  return {audioFX,telegraph,impact,damageFlash,bossPhase,bossSlam,update,setCheckpoint,recordEssence,grantExperience:addExperience,spendSkillPoint,setParticleDensity,upgradeStick,recordTime,getSave:()=>({...save,progression:{...progression,attributes:{...progression.attributes},nextLevelXp:xpRequired(progression.level)}}),dispose(){for(const x of rings){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}for(const x of particles){scene.remove(x.mesh);x.mesh.geometry.dispose();x.mesh.material.dispose();}rings.length=0;particles.length=0;try{audio?.close();}catch{}}};
 }
 
 
