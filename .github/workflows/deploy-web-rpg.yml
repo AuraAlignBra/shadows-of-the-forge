@@ -33,7 +33,7 @@ jobs:
           node-version: 24
       - name: Install dependencies
         working-directory: web-rpg
-        run: npm ci
+        run: npm install
       - name: Test browser entry and gameplay modules
         working-directory: web-rpg
         run: npm test
