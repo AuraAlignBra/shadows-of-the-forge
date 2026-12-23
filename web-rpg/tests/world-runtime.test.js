@@ -8,7 +8,7 @@ function fakeThree() {
     set(x,y,z){this.x=x;this.y=y;this.z=z;return this;}
   }
   class Group {
-    constructor(){this.children=[];this.position=new Vector3();this.scale={setScalar(){}};this.userData={};this.rotation={y:0};this.name='';}
+    constructor(){this.children=[];this.position=new Vector3();this.scale={set(x,y,z){this.x=x;this.y=y;this.z=z;},setScalar(value){this.x=this.y=this.z=value;}};this.userData={};this.rotation={y:0};this.name='';}
     add(...items){this.children.push(...items);items.forEach(x=>x.parent=this);}
     traverse(fn){fn(this);for(const child of this.children)child.traverse?child.traverse(fn):fn(child);}
   }
@@ -16,7 +16,7 @@ function fakeThree() {
   class Material {constructor(props){Object.assign(this,props);}dispose(){}}
   class Mesh extends Group {constructor(geometry,material){super();this.geometry=geometry;this.material=material;}}
   class InstancedMesh extends Mesh {constructor(g,m,count){super(g,m);this.count=count;this.matrices=[];}setMatrixAt(i,m){this.matrices[i]=m;}}
-  class Object3D {constructor(){this.position=new Vector3();this.scale={setScalar(){}};this.rotation={y:0};this.matrix={};}updateMatrix(){}}
+  class Object3D {constructor(){this.position=new Vector3();this.scale={set(x,y,z){this.x=x;this.y=y;this.z=z;},setScalar(value){this.x=this.y=this.z=value;}};this.rotation={y:0};this.matrix={};}updateMatrix(){}}
   class Float32BufferAttribute {constructor(array,itemSize){this.array=array;this.itemSize=itemSize;}}
   class ColorMaterial extends Material {}
   return {
