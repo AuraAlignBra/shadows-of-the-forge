@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const action = await readFile(new URL('../action.html', import.meta.url), 'utf8');
 const pagesWorkflow = await readFile(new URL('../../.github/workflows/deploy-web-rpg.yml', import.meta.url), 'utf8');
+const actionMain = await readFile(new URL('../src/action-main.js', import.meta.url), 'utf8');
 
 test('browser root routes players into the SHADOWS action game', () => {
   assert.match(index, /url=\.\/action\.html/i);
@@ -25,4 +26,12 @@ test('Pages deploy cannot silently skip upload after configure-pages', () => {
   assert.match(pagesWorkflow, /uses: actions\/upload-pages-artifact@v3/);
   assert.match(pagesWorkflow, /uses: actions\/deploy-pages@v4/);
   assert.doesNotMatch(pagesWorkflow, /steps\.pages\.outcome/);
+});
+
+test('renderer startup and gameplay-loop faults are visible instead of leaving a silent blue canvas', () => {
+  assert.match(actionMain, /shadows-webgl-failure/);
+  assert.match(actionMain, /SHADOWS cannot start its 3D renderer/);
+  assert.match(actionMain, /loopFault=loopError/);
+  assert.match(actionMain, /GAME LOOP ERROR/);
+  assert.match(actionMain, /GAME UPDATE ERROR/);
 });
