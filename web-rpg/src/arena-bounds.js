@@ -3,7 +3,7 @@
  * The arena center is offset along -Z; the margin keeps the hero away from
  * the sloped island rim so touch movement and dodge cannot walk off the edge.
  */
-export function clampToArena(position, { centerX = 0, centerZ = -11, radius = 17.1 } = {}) {
+export function clampToArena(position, { centerX = 0, centerZ = -11, radius = 60 } = {}) {
   if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return false;
   const dx = position.x - centerX;
   const dz = position.z - centerZ;
