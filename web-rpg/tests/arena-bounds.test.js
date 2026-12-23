@@ -9,13 +9,13 @@ test('player remains at the same position while inside the walkable arena', () =
 });
 
 test('movement beyond the world boundary is clamped to the world radius', () => {
-  const position = { x: 0, y: 0, z: 12 };
+  const position = { x: 0, y: 0, z: 55 };
   assert.equal(clampToArena(position), true);
   assert.ok(Math.abs(Math.hypot(position.x, position.z + 11) - 60) < 1e-9);
 });
 
 test('arena clamping preserves direction and handles the arena center', () => {
-  const position = { x: 30, y: 0, z: -11 };
+  const position = { x: 70, y: 0, z: -11 };
   assert.equal(clampToArena(position), true);
   assert.ok(position.x > 0);
   assert.ok(Math.abs(position.z + 11) < 1e-9);
