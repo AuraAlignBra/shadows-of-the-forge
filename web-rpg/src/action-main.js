@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createCombatEnhancements, WhiteCladBoss, ElderJinchiBoss } from './combat-enhancements.js';
+import { stepEncounter, ENCOUNTER_EVENT } from './systems/encounter-director.js';
 import './action.css';
 import { mountWukongEntranceUI } from './wukong-entry.js';
 import { loadCharacterAsset } from './model-manifest.js';
@@ -480,12 +481,13 @@ if(finisherActive){staffEchoFinisher.update(dt);}
 if(attack){attack.t+=dt;if(attack.t>.18&&attack.t<attack.duration*.72&&!attack.hit){attack.hit=true;const target=locked&&!locked.dead?locked:acquire();if(target)damage(target,attack.heavy);}if(attack.t>=attack.duration)attack=null;}
 if(heroStagger>0){heroStagger=Math.max(0,heroStagger-dt);if(heroStagger===0&&fighterState==='stagger')fighterState='idle';}if(dodge>0){dodge=Math.max(0,dodge-dt);fighterState='dodge';}else if(!attack&&fighterState!=='stagger')fighterState=input.lengthSq()>.01?'move':'idle';
 if(phase!=='finisher'&&!attack&&dodge<=0&&fighterState!=='stagger')activeHeroAnim?.play(input.lengthSq()>.01?ANIM_STATES.RUN:ANIM_STATES.IDLE,0.14);if(invuln>0)invuln-=dt;if(pillarStance>0)pillarStance=Math.max(0,pillarStance-dt);if(shockwaveCooldown>0)shockwaveCooldown=Math.max(0,shockwaveCooldown-dt);if(comboClock>0)comboClock-=dt;else combo=0;
-for(const e of enemies){if(e.dead||phase==='finisher')continue;const v=frameEnemyVector.copy(hero.position).sub(e.mesh.position);v.y=0;const dist=v.length();e.mesh.rotation.y=Math.atan2(v.x,v.z);e.timer-=dt;
-if(e.mode==='stagger'){if(e.timer<=0)e.mode='approach';}
-else if(e.mode==='approach'){if(dist>2.5)e.mesh.position.addScaledVector(v.normalize(),dt*(e.boss?1.35:1.65));else{e.mode='windup';e.timer=e.boss?1.15:.82;if(e.boss)whiteClad?.setCombatState('TELEGRAPH');combatFX.telegraph(e.mesh.position,e.boss);combatFX.audioFX('whoosh');message(e.boss?'WARDEN · CRUSHING TELL':'SENTINEL · ATTACK TELL');}}
-else if(e.mode==='windup'&&e.timer<=0){e.mode='strike';e.timer=.24;if(e.boss){whiteClad?.setCombatState('STRIKE');if(e.phase>=2)combatFX.bossSlam(e.mesh.position);}}
-else if(e.mode==='strike'){if(e.timer<=0){if(dist<3.15&&invuln<=0){health=Math.max(0,health-(e.boss?23:12)*(pillarStance>0?.55:1));combatFX.damageFlash();heroStagger=.28;fighterState='stagger';activeHeroAnim?.play(ANIM_STATES.HIT,0.05);message('YOU ARE STRUCK');}else if(dist<3.15&&invuln>0){focus=Math.min(100,focus+16);message('PERFECT ASH STEP · FOCUS +');}e.mode='recover';e.timer=e.boss?.95:.7;}}
-else if(e.mode==='recover'&&e.timer<=0){e.mode='approach';if(e.boss)whiteClad?.setCombatState('ADVANCE');}
+for(const e of enemies){if(e.dead||phase==='finisher')continue;const v=frameEnemyVector.copy(hero.position).sub(e.mesh.position);v.y=0;const dist=v.length();e.mesh.rotation.y=Math.atan2(v.x,v.z);
+const encounterEvent=stepEncounter(e,dt,dist);
+if(encounterEvent&ENCOUNTER_EVENT.MOVE)e.mesh.position.addScaledVector(v.normalize(),dt*(e.boss?1.35:1.65));
+if(encounterEvent&ENCOUNTER_EVENT.TELEGRAPH){if(e.boss)whiteClad?.setCombatState('TELEGRAPH');combatFX.telegraph(e.mesh.position,e.boss);combatFX.audioFX('whoosh');message(e.boss?'WARDEN · CRUSHING TELL':'SENTINEL · ATTACK TELL');}
+if(encounterEvent&ENCOUNTER_EVENT.STRIKE){if(e.boss){whiteClad?.setCombatState('STRIKE');if(e.phase>=2)combatFX.bossSlam(e.mesh.position);}}
+if(encounterEvent&ENCOUNTER_EVENT.CONTACT){if(dist<3.15&&invuln<=0){health=Math.max(0,health-(e.boss?23:12)*(pillarStance>0?.55:1));combatFX.damageFlash();heroStagger=.28;fighterState='stagger';activeHeroAnim?.play(ANIM_STATES.HIT,0.05);message('YOU ARE STRUCK');}else if(dist<3.15&&invuln>0){focus=Math.min(100,focus+16);message('PERFECT ASH STEP · FOCUS +');}}
+if(encounterEvent&ENCOUNTER_EVENT.RECOVERED){if(e.boss)whiteClad?.setCombatState('ADVANCE');}
 if(e.boss&&e.hp<e.max*.66&&e.phase===1){e.phase=2;combatFX.bossPhase(2,e.mesh.position);jinchi?.setWeaponMode('WAND');$('phase').textContent='CELESTIAL GOD · PHASE II';message('THE SOVEREIGN IGNITES');e.mesh.scale.setScalar(1.12);}
 if(e.boss&&e.hp<e.max*.33&&e.phase===2){e.phase=3;combatFX.bossPhase(3,e.mesh.position);$('phase').textContent='CELESTIAL GOD · PHASE III';message('THE HEAVENS BREAK OPEN');}
 }
