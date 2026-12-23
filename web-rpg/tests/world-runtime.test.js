@@ -10,6 +10,7 @@ function fakeThree() {
   class Group {
     constructor(){this.children=[];this.position=new Vector3();this.scale={set(x,y,z){this.x=x;this.y=y;this.z=z;},setScalar(value){this.x=this.y=this.z=value;}};this.userData={};this.rotation={y:0};this.name='';}
     add(...items){this.children.push(...items);items.forEach(x=>x.parent=this);}
+    remove(...items){this.children=this.children.filter(x=>!items.includes(x));items.forEach(x=>{if(x.parent===this)x.parent=null;});}
     traverse(fn){fn(this);for(const child of this.children)child.traverse?child.traverse(fn):fn(child);}
   }
   class Geometry {constructor(){this.attributes={};}setAttribute(k,v){this.attributes[k]=v;}setIndex(v){this.index=v;}computeVertexNormals(){}dispose(){}}
