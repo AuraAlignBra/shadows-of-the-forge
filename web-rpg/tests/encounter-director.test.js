@@ -22,6 +22,8 @@ test('boss uses longer windup and recovery windows', () => {
   const boss = { mode: 'approach', timer: 0, boss: true, dead: false };
   assert.equal(stepEncounter(boss, 0.016, 2), EVENT.TELEGRAPH);
   assert.equal(boss.timer, 1.15);
+  assert.equal(boss.attackKind, 'sweep');
+  assert.equal(boss.attackIndex, 1);
   assert.equal(stepEncounter(boss, 1.15, 2), EVENT.STRIKE);
   assert.equal(stepEncounter(boss, 0.24, 2), EVENT.CONTACT);
   assert.equal(boss.timer, 0.95);
@@ -47,4 +49,22 @@ test('large frame deltas are clamped to a 50ms simulation step', () => {
   const enemy = { mode: 'windup', timer: 1, boss: false, dead: false };
   assert.equal(stepEncounter(enemy, 10, 1), 0);
   assert.equal(enemy.timer, 0.95);
+});
+
+test('boss cycles through distinct sweep, slam and charge patterns', () => {
+  const boss = { mode: 'approach', timer: 0, boss: true, dead: false };
+  const expected = ['sweep', 'slam', 'charge', 'sweep'];
+  for (const pattern of expected) {
+    assert.equal(stepEncounter(boss, 0.016, 2), EVENT.TELEGRAPH);
+    assert.equal(boss.attackKind, pattern);
+    assert.equal(stepEncounter(boss, 1.15, 2), EVENT.STRIKE);
+    assert.equal(stepEncounter(boss, 0.24, 2), EVENT.CONTACT);
+    assert.equal(stepEncounter(boss, 0.95, 2), EVENT.RECOVERED);
+  }
+});
+
+test('debug aggression scales telegraph duration without unbounded timers', () => {
+  const enemy = { mode: 'approach', timer: 0, boss: true, dead: false, windupScale: 0.5 };
+  assert.equal(stepEncounter(enemy, 0.016, 2), EVENT.TELEGRAPH);
+  assert.equal(enemy.timer, 0.575);
 });
