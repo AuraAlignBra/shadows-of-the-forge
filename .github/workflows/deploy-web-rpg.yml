@@ -34,22 +34,35 @@ jobs:
       - name: Install dependencies
         working-directory: web-rpg
         run: npm install
+      - name: Test browser entry and gameplay modules
+        working-directory: web-rpg
+        run: npm test
       - name: Build
         working-directory: web-rpg
         run: npm run build
+      - name: Verify browser entry bundle
+        working-directory: web-rpg
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          test -s dist/action.html
+          test -s dist/models/wukong.gltf
+          test -s dist/models/cinder-warden.gltf
+          grep -q 'action.html' dist/index.html
+          grep -q 'assets/action-' dist/action.html
+          echo "SHADOWS browser entry and required model assets verified"
       - name: Configure Pages
         if: github.event_name != 'pull_request'
         id: pages
-        continue-on-error: true
         uses: actions/configure-pages@v5
         with:
           enablement: true
       - name: Upload artifact
-        if: github.event_name != 'pull_request' && steps.pages.outcome == 'success'
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: web-rpg/dist
       - name: Deploy
-        if: github.event_name != 'pull_request' && steps.pages.outcome == 'success'
+        if: github.event_name != 'pull_request'
         id: deployment
         uses: actions/deploy-pages@v4
