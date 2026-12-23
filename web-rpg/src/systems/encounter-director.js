@@ -48,7 +48,16 @@ export function stepEncounter(enemy, dt, distance) {
   if (enemy.mode === MODE.APPROACH) {
     if (distance > APPROACH_RANGE) return ENCOUNTER_EVENT.MOVE;
     enemy.mode = MODE.WINDUP;
-    enemy.timer = enemy.boss ? BOSS_WINDUP : NORMAL_WINDUP;
+    const windupScale = Math.max(0.45, Math.min(2.5, Number(enemy.windupScale) || 1));
+    enemy.timer = (enemy.boss ? BOSS_WINDUP : NORMAL_WINDUP) * windupScale;
+    if (enemy.boss) {
+      const patterns = ['sweep', 'slam', 'charge'];
+      const index = Math.max(0, Math.floor(Number(enemy.attackIndex) || 0));
+      enemy.attackKind = patterns[index % patterns.length];
+      enemy.attackIndex = index + 1;
+    } else {
+      enemy.attackKind = 'slash';
+    }
     return ENCOUNTER_EVENT.TELEGRAPH;
   }
 
