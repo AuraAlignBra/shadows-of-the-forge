@@ -68,3 +68,12 @@ test('debug aggression scales telegraph duration without unbounded timers', () =
   assert.equal(stepEncounter(enemy, 0.016, 2), EVENT.TELEGRAPH);
   assert.equal(enemy.timer, 0.575);
 });
+
+test('phase two and three alter the boss pattern mix', () => {
+  const phaseTwo = { mode: 'approach', timer: 0, boss: true, dead: false, phase: 2 };
+  assert.equal(stepEncounter(phaseTwo, 0.016, 2), EVENT.TELEGRAPH);
+  assert.equal(phaseTwo.attackKind, 'sweep');
+  const phaseThree = { mode: 'approach', timer: 0, boss: true, dead: false, phase: 3 };
+  assert.equal(stepEncounter(phaseThree, 0.016, 2), EVENT.TELEGRAPH);
+  assert.equal(phaseThree.attackKind, 'charge');
+});
