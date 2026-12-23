@@ -51,7 +51,7 @@ export function stepEncounter(enemy, dt, distance) {
     const windupScale = Math.max(0.45, Math.min(2.5, Number(enemy.windupScale) || 1));
     enemy.timer = (enemy.boss ? BOSS_WINDUP : NORMAL_WINDUP) * windupScale;
     if (enemy.boss) {
-      const patterns = ['sweep', 'slam', 'charge'];
+      const patterns = enemy.phase >= 3 ? ['charge', 'slam', 'charge'] : enemy.phase >= 2 ? ['sweep', 'charge', 'slam'] : ['sweep', 'slam', 'charge'];
       const index = Math.max(0, Math.floor(Number(enemy.attackIndex) || 0));
       enemy.attackKind = patterns[index % patterns.length];
       enemy.attackIndex = index + 1;
