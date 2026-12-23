@@ -8,10 +8,10 @@ test('player remains at the same position while inside the walkable arena', () =
   assert.deepEqual(position, { x: 3, y: 0, z: -4 });
 });
 
-test('movement beyond the arena rim is clamped to the playable radius', () => {
+test('movement beyond the world boundary is clamped to the world radius', () => {
   const position = { x: 0, y: 0, z: 12 };
   assert.equal(clampToArena(position), true);
-  assert.ok(Math.abs(Math.hypot(position.x, position.z + 11) - 17.1) < 1e-9);
+  assert.ok(Math.abs(Math.hypot(position.x, position.z + 11) - 60) < 1e-9);
 });
 
 test('arena clamping preserves direction and handles the arena center', () => {
