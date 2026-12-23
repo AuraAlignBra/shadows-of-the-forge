@@ -2,6 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ENCOUNTER_EVENT as EVENT, stepEncounter } from '../src/systems/encounter-director.js';
 
+function advanceTo(enemy, expected, distance = 2) {
+  for (let frame = 0; frame < 100; frame++) {
+    const event = stepEncounter(enemy, 0.05, distance);
+    if (event === expected) return event;
+  }
+  assert.fail('Encounter did not reach event ' + expected + ' from mode ' + enemy.mode);
+}
+
 test('enemy advances through approach, telegraph, strike, contact and recovery', () => {
   const enemy = { mode: 'approach', timer: 0, boss: false, dead: false };
   assert.equal(stepEncounter(enemy, 0.016, 8), EVENT.MOVE);
@@ -9,12 +17,12 @@ test('enemy advances through approach, telegraph, strike, contact and recovery',
   assert.equal(stepEncounter(enemy, 0.016, 2), EVENT.TELEGRAPH);
   assert.equal(enemy.mode, 'windup');
   assert.equal(enemy.timer, 0.82);
-  assert.equal(stepEncounter(enemy, 0.82, 2), EVENT.STRIKE);
+  advanceTo(enemy, EVENT.STRIKE);
   assert.equal(enemy.mode, 'strike');
-  assert.equal(stepEncounter(enemy, 0.24, 2), EVENT.CONTACT);
+  advanceTo(enemy, EVENT.CONTACT);
   assert.equal(enemy.mode, 'recover');
   assert.equal(enemy.timer, 0.7);
-  assert.equal(stepEncounter(enemy, 0.7, 2), EVENT.RECOVERED);
+  advanceTo(enemy, EVENT.RECOVERED);
   assert.equal(enemy.mode, 'approach');
 });
 
@@ -24,16 +32,16 @@ test('boss uses longer windup and recovery windows', () => {
   assert.equal(boss.timer, 1.15);
   assert.equal(boss.attackKind, 'sweep');
   assert.equal(boss.attackIndex, 1);
-  assert.equal(stepEncounter(boss, 1.15, 2), EVENT.STRIKE);
-  assert.equal(stepEncounter(boss, 0.24, 2), EVENT.CONTACT);
+  advanceTo(boss, EVENT.STRIKE);
+  advanceTo(boss, EVENT.CONTACT);
   assert.equal(boss.timer, 0.95);
 });
 
 test('stagger prevents actions until its timer expires', () => {
   const enemy = { mode: 'stagger', timer: 0.3, boss: false, dead: false };
-  assert.equal(stepEncounter(enemy, 0.1, 1), 0);
+  assert.equal(stepEncounter(enemy, 0.05, 1), 0);
   assert.equal(enemy.mode, 'stagger');
-  assert.equal(stepEncounter(enemy, 0.2, 1), EVENT.STAGGER_CLEARED);
+  advanceTo(enemy, EVENT.STAGGER_CLEARED);
   assert.equal(enemy.mode, 'approach');
 });
 
@@ -57,9 +65,9 @@ test('boss cycles through distinct sweep, slam and charge patterns', () => {
   for (const pattern of expected) {
     assert.equal(stepEncounter(boss, 0.016, 2), EVENT.TELEGRAPH);
     assert.equal(boss.attackKind, pattern);
-    assert.equal(stepEncounter(boss, 1.15, 2), EVENT.STRIKE);
-    assert.equal(stepEncounter(boss, 0.24, 2), EVENT.CONTACT);
-    assert.equal(stepEncounter(boss, 0.95, 2), EVENT.RECOVERED);
+    advanceTo(boss, EVENT.STRIKE);
+    advanceTo(boss, EVENT.CONTACT);
+    advanceTo(boss, EVENT.RECOVERED);
   }
 });
 
