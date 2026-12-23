@@ -5,10 +5,10 @@ import { grantExperience, normalizeProgression, spendAttributePoint, xpRequired 
 test('experience levels up repeatedly and awards one skill point per level', () => {
   const state = normalizeProgression();
   const result = grantExperience(state, 270);
-  assert.equal(result.level, 2);
-  assert.equal(result.levelsGained, 1);
-  assert.equal(result.xp, 170);
-  assert.equal(state.skillPoints, 1);
+  assert.equal(result.level, 3);
+  assert.equal(result.levelsGained, 2);
+  assert.equal(result.xp, 35);
+  assert.equal(state.skillPoints, 2);
   assert.equal(xpRequired(2), 135);
 });
 
