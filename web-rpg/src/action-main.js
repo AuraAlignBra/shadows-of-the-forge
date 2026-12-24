@@ -5,6 +5,7 @@ import { createWorldRuntime } from './systems/world-runtime.js';
 import './action.css';
 import { mountWukongEntranceUI } from './wukong-entry.js';
 import { loadCharacterAsset } from './model-manifest.js';
+import { normalizeCharacterModel } from './wukong-entry.js';
 import { DEITY_REGISTRY, DEITY_MOODS } from './deity-registry.js';
 import { createCutsceneFSM, CUTSCENE_STATES } from './cutscene-fsm.js';
 import { createStoryManager } from './story-manager.js';
