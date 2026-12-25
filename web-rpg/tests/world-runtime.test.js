@@ -65,6 +65,7 @@ test('five collectible essence shards are placed across the mountain route and c
   world.update(0.5);
   assert.notEqual(shard.crystal.rotation.y, before, 'essence crystal should visibly rotate');
   assert.equal(world.interact({ x: shard.position.x, z: shard.position.z }).kind, 'essence');
+  assert.equal(shard.group.visible, false, 'collected shard should disappear from the world');
   assert.equal(world.interact({ x: shard.position.x, z: shard.position.z }), null, 'collected essence cannot be claimed twice');
   world.dispose();
 });
@@ -74,6 +75,7 @@ test('saved landmark state can be restored before the player revisits a collecte
   const THREE = fakeThree(), scene = new THREE.Group();
   const world = createWorldRuntime(THREE, scene, { mobile: true });
   assert.equal(world.markUsed('Cloud Pearl'), true);
+  assert.equal(world.points.find(point => point.name === 'Cloud Pearl').group.visible, false);
   assert.equal(world.nearest({ x: 5, z: -32 }), null);
   assert.equal(world.markUsed('not-a-landmark'), false);
   world.dispose();
