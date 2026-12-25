@@ -146,7 +146,7 @@ camera.position.set(0,13,25);camera.lookAt(0,2,-10);
 const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight});
 if(isMobile||LITE_MODE)trimMobileOverdrawLayers(scene);
 floor.visible=true;arena.visible=true;altar.visible=true;ring.visible=true;
-let activeHeroAnim=null,activeBossAnim=null,bossAnimations=[],bossAnimDisposed=false,nextChapterAvailable=false,modelsReady={wukong:false,cinderWarden:false};
+let activeHeroAnim=null,activeBossAnim=null,bossAnimations=[],bossAnimDisposed=false,nextChapterAvailable=false,lastDefeatedChapterId='ch1_pantheon',modelsReady={wukong:false,cinderWarden:false};
 let heroAssetGroup=null,bossAssetGroup=null;
 let animationFrame=0,contextLost=false,loopFault=null;
 let liteBudgetApplied=false;
@@ -365,7 +365,7 @@ const storyManager=createStoryManager({});
 const savedLandmarkFlags=storyManager.getState().flags;
 for(const point of worldRuntime.points){if(savedLandmarkFlags['landmark_'+point.name])worldRuntime.markUsed(point.name);}
 function retireBossRig(mesh){activeBossAnim?.dispose?.();activeBossAnim=null;bossAnimDisposed=true;whiteClad?.dispose?.();jinchi?.dispose?.();whiteClad=null;jinchi=null;mesh.visible=false;mesh.parent?.remove(mesh);}
-function recordCurrentBossDefeat(){const chapter=storyManager.getChapter();storyManager.recordBossDefeat(chapter.bossId);storyManager.addFavor(chapter.deityId,1);const next=storyManager.getChapter();nextChapterAvailable=!!next.bossId&&!storyManager.getState().defeatedBosses.includes(next.bossId);}
+function recordCurrentBossDefeat(){const chapter=storyManager.getChapter();lastDefeatedChapterId=chapter.id;storyManager.recordBossDefeat(chapter.bossId);storyManager.addFavor(chapter.deityId,1);const next=storyManager.getChapter();nextChapterAvailable=!!next.bossId&&!storyManager.getState().defeatedBosses.includes(next.bossId);}
 const subtitle=document.createElement('div');subtitle.id='story-subtitle';subtitle.setAttribute('role','status');subtitle.setAttribute('aria-live','polite');$('game').appendChild(subtitle);
 const chapterAtBoot=storyManager.getChapter();
 
@@ -382,7 +382,7 @@ const staffEchoFinisher=createStaffEchoFinisher(scene,{
  onShake(value){shake=Math.max(shake,value);hitStop=.12;},
  onImpact(){if(boss&&!boss.dead){boss.hp=0;boss.dead=true;combatFX.grantExperience(350);boss.mode='defeated';retireBossRig(boss.mesh);recordCurrentBossDefeat();mythicFlight.setMood(DEITY_MOODS.FAVOR,1);}},
 
- onComplete(){finisherActive=false;phase='victory';const chapter=storyManager.getChapter();$('objective').textContent=nextChapterAvailable?'NEXT · '+chapter.title.toUpperCase():'THE FORGE REMEMBERS';$('phase').textContent='CHAPTER CLEARED';message(nextChapterAvailable?'THE PATH OPENS · '+chapter.title.toUpperCase():'THE FORGE REMEMBERS');storyManager.setFlag(chapterAtBoot.bossId+'_finisher_complete');}
+ onComplete(){finisherActive=false;phase='victory';const chapter=storyManager.getChapter();$('objective').textContent=nextChapterAvailable?'NEXT · '+chapter.title.toUpperCase():'THE FORGE REMEMBERS';$('phase').textContent='CHAPTER CLEARED';message(nextChapterAvailable?'THE PATH OPENS · '+chapter.title.toUpperCase():'THE FORGE REMEMBERS');storyManager.setFlag(lastDefeatedChapterId+'_finisher_complete');}
 });
 function updateHud(){ const revive=$('actions').querySelector('[data-action=revive]');if(revive)revive.hidden=phase!=='down';const next=$('actions').querySelector('[data-action=continue]');if(next)next.hidden=phase!=='victory'||!nextChapterAvailable; $('health').style.width=health+'%';$('focus').style.width=focus+'%';const save=combatFX.getSave();$('essence').textContent=save.essence;const progression=save.progression;$('level').textContent=progression.level;$('xp').style.width=(progression.xp/progression.nextLevelXp*100)+'%';$('skill-points').textContent=progression.skillPoints;$('staff-tier').textContent=['I','II','III','IV','V'][Math.max(0,Math.min(4,save.stickTier-1))];const upgrade=$('actions').querySelector('[data-action=upgrade]');if(upgrade)upgrade.disabled=save.essence<3||save.stickTier>=5;const e=locked&&!locked.dead?locked:enemies.find(x=>!x.dead);$('enemybar').style.display=e?'block':'none';if(e){$('enemyname').textContent=e.boss?'CELESTIAL GOD · EMBER SOVEREIGN':'ASHEN SENTINEL';$('enemyhealth').style.width=(e.hp/e.max*100)+'%';}}
 function acquire(){let nearest=null,bestDistance=Infinity;for(const enemy of enemies){if(enemy.dead)continue;const distance=hero.position.distanceToSquared(enemy.mesh.position);if(distance<bestDistance){bestDistance=distance;nearest=enemy;}}return nearest;}
