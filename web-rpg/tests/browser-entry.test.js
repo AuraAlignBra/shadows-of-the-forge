@@ -6,6 +6,7 @@ const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const action = await readFile(new URL('../action.html', import.meta.url), 'utf8');
 const pagesWorkflow = await readFile(new URL('../../.github/workflows/deploy-web-rpg.yml', import.meta.url), 'utf8');
 const actionMain = await readFile(new URL('../src/action-main.js', import.meta.url), 'utf8');
+const actionCss = await readFile(new URL('../src/action.css', import.meta.url), 'utf8');
 
 test('browser root routes players into the SHADOWS action game', () => {
   assert.match(index, /url=\.\/action\.html/i);
@@ -86,4 +87,9 @@ test('victory exposes next-chapter progression and reuses the imported Warden ri
 test('action page includes a hidden chapter-advance control for post-boss progression', () => {
   assert.match(action, /data-action="continue" hidden/);
   assert.match(action, /ASCEND · NEXT CHAPTER/);
+});
+
+
+test('chapter advance button spans the mobile action grid and remains readable', () => {
+  assert.ok(actionCss.includes('#actions [data-action=continue]{grid-column:1/-1;width:100%!important;height:38px!important'));
 });
