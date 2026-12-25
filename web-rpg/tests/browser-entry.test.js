@@ -91,5 +91,5 @@ test('action page includes a hidden chapter-advance control for post-boss progre
 
 
 test('chapter advance button spans the mobile action grid and remains readable', () => {
-  assert.match(actionCss, /#actions \\[data-action=continue\\]\\{grid-column:1\\/-1;width:100%!important;height:38px!important/);
+  assert.ok(actionCss.includes('#actions [data-action=continue]{grid-column:1/-1;width:100%!important;height:38px!important'));
 });
