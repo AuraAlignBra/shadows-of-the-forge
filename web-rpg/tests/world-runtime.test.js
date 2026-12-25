@@ -32,7 +32,7 @@ function fakeThree() {
 test('world runtime creates distinct landmarks and deterministic biome regions', () => {
   const scene = new (fakeThree().Group)();
   const world = createWorldRuntime(fakeThree(), scene, { mobile: true });
-  assert.equal(world.points.length, 3);
+  assert.equal(world.points.length, 8);
   assert.equal(world.biomeAt(0), 'ASHEN MOUNTAIN PASS');
   assert.equal(world.biomeAt(-20), 'CLOUDPINE FOREST');
   assert.equal(world.biomeAt(-45), 'JADE TEMPLE APPROACH');
@@ -50,5 +50,21 @@ test('nearest landmark is reachable and one-time interaction is enforced', () =>
   assert.equal(world.interact(position).kind, 'shrine');
   assert.equal(world.nearest(position), null);
   assert.equal(world.interact(position), null);
+  world.dispose();
+});
+
+
+test('five collectible essence shards are placed across the mountain route and can be claimed once', () => {
+  const THREE = fakeThree(), scene = new THREE.Group();
+  const world = createWorldRuntime(THREE, scene, { mobile: true });
+  const shards = world.points.filter(point => point.kind === 'essence');
+  assert.equal(shards.length, 5);
+  assert.deepEqual(shards.map(point => point.name), ['Amber Essence', 'Jade Essence', 'Cloud Pearl', 'Mountain Heart', 'Peak Ember']);
+  const shard = shards[0];
+  const before = shard.crystal.rotation.y;
+  world.update(0.5);
+  assert.notEqual(shard.crystal.rotation.y, before, 'essence crystal should visibly rotate');
+  assert.equal(world.interact({ x: shard.position.x, z: shard.position.z }).kind, 'essence');
+  assert.equal(world.interact({ x: shard.position.x, z: shard.position.z }), null, 'collected essence cannot be claimed twice');
   world.dispose();
 });
