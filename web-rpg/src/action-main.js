@@ -12,6 +12,7 @@ import { createStaffEchoFinisher } from './staff-echo-finisher.js';
 import { createMythicFlightArena } from './mythic-flight-arena.js';
 import { clampToArena } from './arena-bounds.js';
 import { ANIM_STATES, createCharacterAnimController } from './anim-controller.js';
+import { applyChapterBossLook } from './chapter-boss-look.js';
 import { attachAnimDebugHook } from './anim-debug-hook.js';
 import { attachTouchAnimDebugButton } from './touch-anim-debug-button.js';
 const canvas=document.querySelector('#world');
@@ -146,7 +147,7 @@ camera.position.set(0,13,25);camera.lookAt(0,2,-10);
 const mythicFlight=createMythicFlightArena({scene,camera,hero,watcher,watcherLight});
 if(isMobile||LITE_MODE)trimMobileOverdrawLayers(scene);
 floor.visible=true;arena.visible=true;altar.visible=true;ring.visible=true;
-let activeHeroAnim=null,activeBossAnim=null,bossAnimations=[],bossAnimDisposed=false,nextChapterAvailable=false,lastDefeatedChapterId='ch1_pantheon',modelsReady={wukong:false,cinderWarden:false};
+let activeHeroAnim=null,activeBossAnim=null,bossAnimations=[],bossAnimDisposed=false,nextChapterAvailable=false,lastDefeatedChapterId='ch1_pantheon',restoreBossLook=()=>{},modelsReady={wukong:false,cinderWarden:false};
 let heroAssetGroup=null,bossAssetGroup=null;
 let animationFrame=0,contextLost=false,loopFault=null;
 let liteBudgetApplied=false;
@@ -313,6 +314,7 @@ const modelLoadTasks = [
     bossAnimations=asset.animations||[];
     activeBossAnim = asset.anim;
     bossAnimDisposed=false;
+    if(boss&&!boss.dead){restoreBossLook();restoreBossLook=applyChapterBossLook(THREE,bossAssetGroup,storyManager.getChapter().id);}
     modelsReady.cinderWarden = true;
     if (boss && !boss.dead) {
       whiteClad?.dispose();
@@ -347,7 +349,7 @@ let activeBiome='';
 const $=id=>document.getElementById(id);function message(t){$('message').textContent=t;}
 const combatFX=createCombatEnhancements({scene,camera,hero,game:$('game'),onDamage(amount){if(invuln>0||phase==='finisher')return;health=Math.max(0,health-amount);invuln=.55;heroStagger=.28;fighterState='stagger';activeHeroAnim?.play(ANIM_STATES.HIT,0.05);combatFX.damageFlash();message('WATER-BLADE SHOCKWAVE · ASH STEP');}});
 const savedCheckpoint=combatFX.getSave().checkpoint;const savedPoint=worldRuntime.pointByName.get(savedCheckpoint);if(savedPoint)hero.position.set(savedPoint.position.x,0,savedPoint.position.z+2.4);
-function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}else{if(!mesh.parent)scene.add(mesh);mesh.scale.setScalar(1);if(bossAnimDisposed){activeBossAnim=createCharacterAnimController(bossAssetGroup||mesh,bossAnimations);bossAnimDisposed=false;}}mesh.position.set(x,0,z);mesh.rotation.set(0,0,0);mesh.visible=true;const chapter=b?storyManager.getChapter():null;const rank=chapter?.id==='ch3_lineage'?3:chapter?.id==='ch2_covenant'?2:1;const max=b?Math.round(520*tuning.bossHealth*(1+(rank-1)*.22)):115;const e={mesh,boss:b,hp:max,max,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1,attackIndex:0,windupScale:1/Math.max(.5,tuning.enemyAggression)};enemies.push(e);if(b){boss=e;whiteClad=new WhiteCladBoss(mesh);jinchi=new ElderJinchiBoss(mesh);}return e;}
+function spawnEnemy(b=false,x=0,z=-5){const mesh=b?waitingGod:new THREE.Group();const chapter=b?storyManager.getChapter():null;mesh.name=b?'boss':'ash-sentinel-rig-slot';if(!b){mesh.add(warrior(false));mesh.scale.setScalar(1);scene.add(mesh);}else{if(!mesh.parent)scene.add(mesh);mesh.scale.setScalar(1);if(bossAnimDisposed){activeBossAnim=createCharacterAnimController(bossAssetGroup||mesh,bossAnimations);bossAnimDisposed=false;}restoreBossLook();restoreBossLook=applyChapterBossLook(THREE,bossAssetGroup||mesh,chapter.id);}mesh.position.set(x,0,z);mesh.rotation.set(0,0,0);mesh.visible=true;const rank=chapter?.id==='ch3_lineage'?3:chapter?.id==='ch2_covenant'?2:1;const max=b?Math.round(520*tuning.bossHealth*(1+(rank-1)*.22)):115;const e={mesh,boss:b,hp:max,max,mode:'approach',timer:1+Math.random(),hit:false,dead:false,phase:1,attackIndex:0,windupScale:(1/Math.max(.5,tuning.enemyAggression))*(b?1-(rank-1)*.1:1)};enemies.push(e);if(b){boss=e;whiteClad=new WhiteCladBoss(mesh);jinchi=new ElderJinchiBoss(mesh);}return e;}
 function mountDeveloperPanel(){
  if(!DEBUG)return;
  const panel=document.createElement('aside');panel.id='shadows-dev-panel';
@@ -364,7 +366,7 @@ function setSubtitleOverlay(el,line,opacity=1){if(!el)return;if(!line||opacity<=
 const storyManager=createStoryManager({});
 const savedLandmarkFlags=storyManager.getState().flags;
 for(const point of worldRuntime.points){if(savedLandmarkFlags['landmark_'+point.name])worldRuntime.markUsed(point.name);}
-function retireBossRig(mesh){activeBossAnim?.dispose?.();activeBossAnim=null;bossAnimDisposed=true;whiteClad?.dispose?.();jinchi?.dispose?.();whiteClad=null;jinchi=null;mesh.visible=false;mesh.parent?.remove(mesh);}
+function retireBossRig(mesh){restoreBossLook();restoreBossLook=()=>{};activeBossAnim?.dispose?.();activeBossAnim=null;bossAnimDisposed=true;whiteClad?.dispose?.();jinchi?.dispose?.();whiteClad=null;jinchi=null;mesh.visible=false;mesh.parent?.remove(mesh);}
 function recordCurrentBossDefeat(){const chapter=storyManager.getChapter();lastDefeatedChapterId=chapter.id;storyManager.recordBossDefeat(chapter.bossId);storyManager.addFavor(chapter.deityId,1);const next=storyManager.getChapter();nextChapterAvailable=!!next.bossId&&!storyManager.getState().defeatedBosses.includes(next.bossId);}
 const subtitle=document.createElement('div');subtitle.id='story-subtitle';subtitle.setAttribute('role','status');subtitle.setAttribute('aria-live','polite');$('game').appendChild(subtitle);
 const chapterAtBoot=storyManager.getChapter();
@@ -581,6 +583,8 @@ window.addEventListener('pagehide',()=>{
  cleanupAnimDebug();
  activeHeroAnim?.dispose?.();
  activeBossAnim?.dispose?.();
+ restoreBossLook();
+ restoreBossLook=()=>{};
  activeHeroAnim=null;
  activeBossAnim=null;
  staff.parent?.remove(staff);
