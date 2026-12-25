@@ -27,3 +27,15 @@ test('mythic flight scene contains Chinese mountain forest and a floating cloud 
   flight.dispose();
   assert.equal(scene.getObjectByName('celestial-mountains-cloud-realm'), undefined);
 });
+
+
+test('flight frame reuses scratch vectors instead of allocating Three.js vectors per tick', async () => {
+  const source = await (await import('node:fs/promises')).readFile(new URL('../src/mythic-flight-arena.js', import.meta.url), 'utf8');
+  const updateStart = source.indexOf('    update(progress, elapsed = 0) {');
+  const updateEnd = source.indexOf('    land() {', updateStart);
+  assert.ok(updateStart >= 0 && updateEnd > updateStart, 'flight update block should exist');
+  const update = source.slice(updateStart, updateEnd);
+  assert.doesNotMatch(update, /new THREE\\.Vector3|\\.clone\\(\\)|\\.forEach\\(/, 'hot update path should not allocate vectors or callback closures');
+  assert.match(source, /const heroLookTarget = new THREE\\.Vector3\\(\\)/);
+  assert.match(source, /const cameraBackOffset = new THREE\\.Vector3\\(\\)/);
+});
