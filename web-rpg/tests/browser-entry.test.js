@@ -52,3 +52,8 @@ test('staff attacks assist target facing and reach targets without requiring poi
   assert.match(actionMain, /const target=locked&&!locked\.dead\?locked:acquire\(\);if\(target\)\{const dx=target\.mesh\.position\.x-hero\.position\.x,dz=target\.mesh\.position\.z-hero\.position\.z;if\(dx\*dx\+dz\*dz<56\.25\)hero\.rotation\.y=Math\.atan2\(dx,dz\);\}/);
   assert.match(actionMain, /function damage\(e,heavy\)\{const reach=heavy\?5\.2:4\.35;/);
 });
+
+
+test('collecting a mountain essence shard grants one essence and experience', () => {
+  assert.match(actionMain, /else if\(point\.kind==='essence'\)\{combatFX\.recordEssence\(1\);combatFX\.grantExperience\(20\);message\(point\.name\.toUpperCase\(\)\+' · \+1 ESSENCE'\);\}/);
+});
