@@ -35,3 +35,14 @@ test('renderer startup and gameplay-loop faults are visible instead of leaving a
   assert.match(actionMain, /GAME LOOP ERROR/);
   assert.match(actionMain, /GAME UPDATE ERROR/);
 });
+
+
+test('defeat exposes a reachable revive action and restores a safe combat state', () => {
+  assert.match(action, /data-action="revive" hidden>RETURN · REVIVE/);
+  assert.match(actionMain, /if\(revive\)revive\.hidden=phase!=='down'/);
+  assert.match(actionMain, /if\(name==='revive'\)\{if\(phase!=='down'\)return;/);
+  assert.match(actionMain, /health=100;focus=0;hero\.position\.set\(0,0,5\)/);
+  assert.match(actionMain, /heroStagger=0;attack=null;dodge=0;invuln=1\.6;fighterState='idle'/);
+  assert.match(actionMain, /phase=boss&&!boss\.dead\?'boss':'combat'/);
+  assert.match(actionMain, /locked=boss&&!boss\.dead\?boss:acquire\(\)/);
+});
