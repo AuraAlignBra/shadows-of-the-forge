@@ -2,8 +2,8 @@ export const SAVE_KEY='shadows_of_the_forge_save_v1';
 export const RPG_SAVE_KEY='shadows-forge-web-save-v1';
 export const CHAPTER_GRAPH=Object.freeze({
  ch1_pantheon:{id:'ch1_pantheon',title:'Chapter I — Beneath the Watching Peaks',deityId:'dharmic_observer',cutsceneId:'pantheon_to_nimbus',bossId:'cinder_warden',next:'ch2_covenant'},
- ch2_covenant:{id:'ch2_covenant',title:'Chapter II — Scales of Ash',deityId:'abrahamic_judge',cutsceneId:'flight_corridor_judgment',bossId:'cinder_warden',next:'ch3_lineage'},
- ch3_lineage:{id:'ch3_lineage',title:'Chapter III — Echoes of the Soil',deityId:'african_ancestral',cutsceneId:'nimbus_descent_lineage',bossId:'cinder_warden',next:null}
+ ch2_covenant:{id:'ch2_covenant',title:'Chapter II — Scales of Ash',deityId:'abrahamic_judge',cutsceneId:'flight_corridor_judgment',bossId:'covenant_warden',next:'ch3_lineage'},
+ ch3_lineage:{id:'ch3_lineage',title:'Chapter III — Echoes of the Soil',deityId:'african_ancestral',cutsceneId:'nimbus_descent_lineage',bossId:'lineage_guardian',next:null}
 });
 const clone=value=>value&&typeof value==='object'?JSON.parse(JSON.stringify(value)):{};
 export function createStoryManager(existingSave={},storage=globalThis.localStorage){
