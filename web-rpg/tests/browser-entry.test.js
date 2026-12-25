@@ -57,3 +57,9 @@ test('staff attacks assist target facing and reach targets without requiring poi
 test('collecting a mountain essence shard grants one essence and experience', () => {
   assert.match(actionMain, /else if\(point\.kind==='essence'\)\{combatFX\.recordEssence\(1\);combatFX\.grantExperience\(20\);message\(point\.name\.toUpperCase\(\)\+' · \+1 ESSENCE'\);\}/);
 });
+
+
+test('saved landmark flags restore consumed world points on startup', () => {
+  assert.match(actionMain, /const savedLandmarkFlags=storyManager\.getState\(\)\.flags;/);
+  assert.match(actionMain, /for\(const point of worldRuntime\.points\)\{if\(savedLandmarkFlags\['landmark_'\+point\.name\]\)worldRuntime\.markUsed\(point\.name\);\}/);
+});

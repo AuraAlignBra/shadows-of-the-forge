@@ -200,11 +200,17 @@ export function createWorldRuntime(THREE, scene, { mobile = false } = {}) {
     }
     return found;
   }
+  function markUsed(name) {
+    const point = pointByName.get(name);
+    if (!point) return false;
+    point.used = true;
+    point.group.scale.setScalar(1.12);
+    return true;
+  }
   function interact(position) {
     const point = nearest(position);
     if (!point) return null;
-    point.used = true;
-    point.group.scale.setScalar(1.12);
+    markUsed(point.name);
     return point;
   }
   function biomeAt(z) {
@@ -222,5 +228,5 @@ export function createWorldRuntime(THREE, scene, { mobile = false } = {}) {
     });
     scene.remove(root);
   }
-  return { root, points, pointByName, update, nearest, interact, biomeAt, dispose };
+  return { root, points, pointByName, update, nearest, interact, markUsed, biomeAt, dispose };
 }

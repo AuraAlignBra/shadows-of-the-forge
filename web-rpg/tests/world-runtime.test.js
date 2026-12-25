@@ -68,3 +68,13 @@ test('five collectible essence shards are placed across the mountain route and c
   assert.equal(world.interact({ x: shard.position.x, z: shard.position.z }), null, 'collected essence cannot be claimed twice');
   world.dispose();
 });
+
+
+test('saved landmark state can be restored before the player revisits a collected shard', () => {
+  const THREE = fakeThree(), scene = new THREE.Group();
+  const world = createWorldRuntime(THREE, scene, { mobile: true });
+  assert.equal(world.markUsed('Cloud Pearl'), true);
+  assert.equal(world.nearest({ x: 5, z: -32 }), null);
+  assert.equal(world.markUsed('not-a-landmark'), false);
+  world.dispose();
+});

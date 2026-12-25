@@ -360,6 +360,8 @@ mountDeveloperPanel();
 spawnEnemy(false,-3,-5);spawnEnemy(false,3,-7);
 function setSubtitleOverlay(el,line,opacity=1){if(!el)return;if(!line||opacity<=.01){el.style.opacity='0';el.style.pointerEvents='none';el.style.display='none';el.classList.remove('is-visible');return;}el.style.display='block';el.style.pointerEvents='none';el.style.opacity=String(THREE.MathUtils.clamp(opacity,0,1));el.textContent=line.text||'';el.classList.add('is-visible');}
 const storyManager=createStoryManager({});
+const savedLandmarkFlags=storyManager.getState().flags;
+for(const point of worldRuntime.points){if(savedLandmarkFlags['landmark_'+point.name])worldRuntime.markUsed(point.name);}
 const subtitle=document.createElement('div');subtitle.id='story-subtitle';subtitle.setAttribute('role','status');subtitle.setAttribute('aria-live','polite');$('game').appendChild(subtitle);
 const chapterAtBoot=storyManager.getChapter();
 for(const point of worldRuntime.points){if(storyManager.getState().flags['landmark_'+point.name])point.used=true;}
