@@ -204,7 +204,7 @@ export function createWorldRuntime(THREE, scene, { mobile = false } = {}) {
     const point = pointByName.get(name);
     if (!point) return false;
     point.used = true;
-    point.group.scale.setScalar(1.12);
+    point.group.visible = false;
     return true;
   }
   function interact(position) {
