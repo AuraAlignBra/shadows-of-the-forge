@@ -63,3 +63,12 @@ test('saved landmark flags restore consumed world points on startup', () => {
   assert.match(actionMain, /const savedLandmarkFlags=storyManager\.getState\(\)\.flags;/);
   assert.match(actionMain, /for\(const point of worldRuntime\.points\)\{if\(savedLandmarkFlags\['landmark_'\+point\.name\]\)worldRuntime\.markUsed\(point\.name\);\}/);
 });
+
+
+test('mobile hint line teaches controls and changes to boss, revive, and finisher guidance', () => {
+  assert.match(actionMain, /MOVE: LEFT STICK · STAFF: ATTACK · DODGE: ASH STEP/);
+  assert.match(actionMain, /WARDEN TELLS: DODGE THE WIND-UP · STRIKE IN RECOVERY/);
+  assert.match(actionMain, /FALLEN · TAP RETURN · REVIVE/);
+  assert.match(actionMain, /RUYI ECHO · CLONES STRIKE/);
+  assert.match(actionMain, /TAP INTERACT · '\+nearbyLandmark\.name\.toUpperCase\(\)/);
+});
