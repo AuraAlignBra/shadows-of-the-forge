@@ -103,7 +103,9 @@ test('later chapter bosses get distinct model looks and faster wind-up timing', 
 
 
 test('HUD caches progression save snapshots instead of cloning save data every animation frame', () => {
-  const hud = actionMain.match(/function updateHud\\(forceSaveRefresh=false\\)\\{[\\s\\S]*?\\nfunction acquire\\(/)?.[0] || '';
+  const start = actionMain.indexOf('function updateHud(');
+  const end = actionMain.indexOf('function acquire(', start);
+  const hud = actionMain.slice(start, end);
   assert.ok(hud.includes('elapsed-lastHudSaveRefresh>=.2'));
   assert.ok(hud.includes('const save=hudSaveCache'));
   assert.equal(hud.includes('const save=combatFX.getSave()'), false);
