@@ -100,3 +100,14 @@ test('later chapter bosses get distinct model looks and faster wind-up timing', 
   assert.match(actionMain, /windupScale:\(1\/Math\.max\(\.5,tuning\.enemyAggression\)\)\*\(b\?1-\(rank-1\)\*\.1:1\)/);
   assert.match(actionMain, /restoreBossLook\(\);restoreBossLook=\(\)=>\{\};/);
 });
+
+
+test('HUD caches progression save snapshots instead of cloning save data every animation frame', () => {
+  const start = actionMain.indexOf('function updateHud(');
+  const end = actionMain.indexOf('function acquire(', start);
+  const hud = actionMain.slice(start, end);
+  assert.ok(hud.includes('elapsed-lastHudSaveRefresh>=.2'));
+  assert.ok(hud.includes('const save=hudSaveCache'));
+  assert.equal(hud.includes('const save=combatFX.getSave()'), false);
+  assert.match(actionMain, /updateHud\(true\);return;}if\(name==='skill'\)/);
+});
