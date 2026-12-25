@@ -35,7 +35,9 @@ test('flight frame reuses scratch vectors instead of allocating Three.js vectors
   const updateEnd = source.indexOf('    land() {', updateStart);
   assert.ok(updateStart >= 0 && updateEnd > updateStart, 'flight update block should exist');
   const update = source.slice(updateStart, updateEnd);
-  assert.doesNotMatch(update, /new THREE\\.Vector3|\\.clone\\(\\)|\\.forEach\\(/, 'hot update path should not allocate vectors or callback closures');
-  assert.match(source, /const heroLookTarget = new THREE\\.Vector3\\(\\)/);
-  assert.match(source, /const cameraBackOffset = new THREE\\.Vector3\\(\\)/);
+  assert.equal(update.includes('new THREE.Vector3'), false, 'hot update path should not allocate vectors');
+  assert.equal(update.includes('.clone()'), false, 'hot update path should not clone vectors');
+  assert.equal(update.includes('.forEach('), false, 'hot update path should not allocate callback closures');
+  assert.ok(source.includes('const heroLookTarget = new THREE.Vector3()'));
+  assert.ok(source.includes('const cameraBackOffset = new THREE.Vector3()'));
 });
