@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createStoryManager, SAVE_KEY, RPG_SAVE_KEY } from '../src/story-manager.js';
 import { createCutsceneFSM, CUTSCENE_STATES } from '../src/cutscene-fsm.js';
 import { createStaffEchoFinisher } from '../src/staff-echo-finisher.js';
-import { createDeityMoodController, DEITY_MOODS } from '../src/deity-registry.js';
+import { createDeityMoodController, DEITY_MOODS, DEITY_REGISTRY } from '../src/deity-registry.js';
 import { createMythicFlightArena } from '../src/mythic-flight-arena.js';
 import { CHARACTER_MODEL_MANIFEST } from '../src/model-manifest.js';
 import { ANIM_STATES, createCharacterAnimController } from '../src/anim-controller.js';
@@ -144,4 +144,13 @@ test('fallback animation controller is safe without GLB clips',()=>{
  controller.update(.2);
  assert.deepEqual(calls,[[ANIM_STATES.ATTACK],['__tick',.04]]);
  controller.dispose();
+});
+
+
+test('opening deity subtitle uses SHADOWS celestial lore, not the retired Wheel and Lotus label', () => {
+ const opening=DEITY_REGISTRY[0];
+ assert.equal(opening.name,'The Colossus Watches');
+ assert.equal(opening.tradition,'Celestial Myth');
+ assert.equal(opening.title,'The Watcher Beyond Heaven');
+ assert.doesNotMatch(opening.name+' · '+opening.tradition,/Wheel & Lotus|Dharmic \/ Eastern/);
 });

@@ -1,6 +1,6 @@
 export const DEITY_MOODS = Object.freeze({ WATCHING:'WATCHING', JUDGMENT:'JUDGMENT', WRATH:'WRATH', FAVOR:'FAVOR' });
 export const DEITY_REGISTRY = Object.freeze([
- {id:'dharmic_observer',tradition:'Dharmic / Eastern',name:'The Wheel & Lotus',title:'Imperishable Witness',teaching:'Attachment breeds suffering; strike without hatred, act without ego.',palette:{primary:0xffbe4f,rim:0xff9b38,fogTint:0x14110d},peak:{x:0,y:68,z:-260,scale:1.45}},
+ {id:'dharmic_observer',tradition:'Celestial Myth',name:'The Colossus Watches',title:'The Watcher Beyond Heaven',teaching:'The mountain remembers every oath; only the living may break the seal.',palette:{primary:0xffbe4f,rim:0xff9b38,fogTint:0x14110d},peak:{x:0,y:68,z:-260,scale:1.45}},
  {id:'abrahamic_judge',tradition:'Abrahamic',name:'Pillar of Covenant',title:'Keeper of the Measure',teaching:'Justice demands accountability; mercy tempers the edge of law.',palette:{primary:0xf4e4bc,rim:0xc9a24d,fogTint:0x11141c},peak:{x:-115,y:56,z:-235,scale:1.12}},
  {id:'african_ancestral',tradition:'Indigenous African / Ubuntu',name:'Inkosi yezizwe',title:'Root of the Lineage',teaching:'I am because we are; no crown stands unbroken without its soil.',palette:{primary:0xe07a3f,rim:0x9e3b24,fogTint:0x170f0c},peak:{x:115,y:56,z:-235,scale:1.12}},
  {id:'tao_void',tradition:'Taoist / Non-Dual',name:'Wu-Wei Sovereign',title:'Unmoving Pivot',teaching:'Yield to force until it spends itself; the empty vessel holds the sky.',palette:{primary:0x8ecae6,rim:0x4895ef,fogTint:0x0c131a},peak:{x:0,y:82,z:-290,scale:1.25}}
