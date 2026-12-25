@@ -146,10 +146,32 @@ export function createWorldRuntime(THREE, scene, { mobile = false } = {}) {
     return { name, kind, group, position: group.position, used: false };
   }
 
+  function makeEssence(x, z, name) {
+    const group = new THREE.Group();
+    group.name = name;
+    group.position.set(x, 0, z);
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.62, 0.22, 7), rockMat[1]);
+    pedestal.position.y = 0.11;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.055, 7, 20), goldMat);
+    ring.position.y = 0.42;
+    ring.rotation.x = Math.PI / 2;
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 1), jadeMat);
+    crystal.position.y = 0.78;
+    crystal.name = 'floating-jade-essence';
+    group.add(pedestal, ring, crystal);
+    root.add(group);
+    return { name, kind: 'essence', group, position: group.position, crystal, used: false };
+  }
+
   const points = [
     makeShrine(-7.5, 3.5, 'Ashen Waystone', 'shrine'),
+    makeEssence(0, -8, 'Amber Essence'),
+    makeEssence(-4.5, -17, 'Jade Essence'),
     makeShrine(8.5, -24, 'Cloudbreak Cache', 'cache'),
-    makeShrine(-8, -43, 'Old Pilgrim Shrine', 'shrine')
+    makeEssence(5, -32, 'Cloud Pearl'),
+    makeShrine(-8, -43, 'Old Pilgrim Shrine', 'shrine'),
+    makeEssence(2.5, -48, 'Mountain Heart'),
+    makeEssence(-3, -56, 'Peak Ember')
   ];
   const pointByName = new Map(points.map(point => [point.name, point]));
   let worldClock = 0;
@@ -165,6 +187,7 @@ export function createWorldRuntime(THREE, scene, { mobile = false } = {}) {
     for (let i = 0; i < points.length; i++) {
       const point = points[i];
       if (point.kind === 'shrine') point.group.children[3].rotation.y = worldClock * 0.8;
+      else if (point.kind === 'essence') point.crystal.rotation.y = worldClock * 1.1;
     }
   }
   function nearest(position, maxDistance = 3.2) {
