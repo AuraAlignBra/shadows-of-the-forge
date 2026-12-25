@@ -46,3 +46,9 @@ test('defeat exposes a reachable revive action and restores a safe combat state'
   assert.match(actionMain, /phase=boss&&!boss\.dead\?'boss':'combat'/);
   assert.match(actionMain, /locked=boss&&!boss\.dead\?boss:acquire\(\)/);
 });
+
+
+test('staff attacks assist target facing and reach targets without requiring point-blank contact', () => {
+  assert.match(actionMain, /const target=locked&&!locked\.dead\?locked:acquire\(\);if\(target\)\{const dx=target\.mesh\.position\.x-hero\.position\.x,dz=target\.mesh\.position\.z-hero\.position\.z;if\(dx\*dx\+dz\*dz<56\.25\)hero\.rotation\.y=Math\.atan2\(dx,dz\);\}/);
+  assert.match(actionMain, /function damage\(e,heavy\)\{const reach=heavy\?5\.2:4\.35;/);
+});
