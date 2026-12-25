@@ -93,3 +93,10 @@ test('action page includes a hidden chapter-advance control for post-boss progre
 test('chapter advance button spans the mobile action grid and remains readable', () => {
   assert.ok(actionCss.includes('#actions [data-action=continue]{grid-column:1/-1;width:100%!important;height:38px!important'));
 });
+
+
+test('later chapter bosses get distinct model looks and faster wind-up timing', () => {
+  assert.match(actionMain, /applyChapterBossLook\(THREE,bossAssetGroup\|\|mesh,chapter\.id\)/);
+  assert.match(actionMain, /windupScale:\(1\/Math\.max\(\.5,tuning\.enemyAggression\)\)\*\(b\?1-\(rank-1\)\*\.1:1\)/);
+  assert.match(actionMain, /restoreBossLook\(\);restoreBossLook=\(\)=>\{\};/);
+});
