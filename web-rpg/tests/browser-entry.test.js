@@ -37,6 +37,6 @@ test('renderer startup and gameplay-loop faults are visible instead of leaving a
 });
 
 test('action entry imports every character normalizer it invokes', () => {
-  assert.match(actionMain, /import\\s*\\{[^}]*\\bnormalizeCharacterModel\\b[^}]*\\}\\s*from\\s*['"]\\.\\/wukong-entry\\.js['"]/);
+  assert.match(actionMain, /import \\{ mountWukongEntranceUI, normalizeCharacterModel \\} from ['"]\\.\\/wukong-entry\\.js['"]/);
   assert.match(actionMain, /normalizeCharacterModel\\(root,/);
 });
