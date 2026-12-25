@@ -111,3 +111,10 @@ test('HUD caches progression save snapshots instead of cloning save data every a
   assert.equal(hud.includes('const save=combatFX.getSave()'), false);
   assert.match(actionMain, /updateHud\(true\);return;}if\(name==='skill'\)/);
 });
+
+
+test('contextual hint and nearest-landmark lookup are throttled outside every animation frame', () => {
+  assert.ok(actionMain.includes('hintRefreshClock+=rawDt;if(hintRefreshClock>=.15){hintRefreshClock=0;'));
+  assert.ok(actionMain.includes('const nearbyLandmark=worldRuntime.nearest(hero.position)'));
+  assert.ok(actionMain.includes('if(hintText!==lastHintText)'));
+});
