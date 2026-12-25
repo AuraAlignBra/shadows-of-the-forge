@@ -72,3 +72,18 @@ test('mobile hint line teaches controls and changes to boss, revive, and finishe
   assert.match(actionMain, /RUYI ECHO · CLONES STRIKE/);
   assert.match(actionMain, /TAP INTERACT · '\+nearbyLandmark\.name\.toUpperCase\(\)/);
 });
+
+
+test('victory exposes next-chapter progression and reuses the imported Warden rig', () => {
+  assert.match(actionMain, /function startNextChapter\(\)\{if\(phase!=='victory'\|\|!nextChapterAvailable\)return false;/);
+  assert.match(actionMain, /spawnEnemy\(false,-3,-5\);spawnEnemy\(false,3,-7\);/);
+  assert.match(actionMain, /if\(!mesh\.parent\)scene\.add\(mesh\);/);
+  assert.match(actionMain, /function recordCurrentBossDefeat\(\)\{const chapter=storyManager\.getChapter\(\);lastDefeatedChapterId=chapter\.id;storyManager\.recordBossDefeat\(chapter\.bossId\);/);
+  assert.match(actionMain, /if\(name==='continue'\)\{startNextChapter\(\);return;\}/);
+});
+
+
+test('action page includes a hidden chapter-advance control for post-boss progression', () => {
+  assert.match(action, /data-action="continue" hidden/);
+  assert.match(action, /ASCEND · NEXT CHAPTER/);
+});
