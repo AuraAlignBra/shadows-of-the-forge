@@ -154,3 +154,20 @@ test('opening deity subtitle uses SHADOWS celestial lore, not the retired Wheel 
  assert.equal(opening.title,'The Watcher Beyond Heaven');
  assert.doesNotMatch(opening.name+' · '+opening.tradition,/Wheel & Lotus|Dharmic \/ Eastern/);
 });
+
+
+test('three chapter bosses advance independently and stop after the final guardian', () => {
+ const storage=memoryStorage();
+ const manager=createStoryManager({},storage);
+ assert.equal(manager.getChapter().bossId,'cinder_warden');
+ manager.recordBossDefeat(manager.getChapter().bossId);
+ assert.equal(manager.getChapter().id,'ch2_covenant');
+ assert.equal(manager.getChapter().bossId,'covenant_warden');
+ manager.recordBossDefeat(manager.getChapter().bossId);
+ assert.equal(manager.getChapter().id,'ch3_lineage');
+ assert.equal(manager.getChapter().bossId,'lineage_guardian');
+ manager.recordBossDefeat(manager.getChapter().bossId);
+ assert.equal(manager.getChapter().id,'ch3_lineage');
+ assert.equal(manager.getChapter().next,null);
+ assert.deepEqual(manager.getState().defeatedBosses,['cinder_warden','covenant_warden','lineage_guardian']);
+});
