@@ -227,6 +227,10 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
     new THREE.Vector3(0, .65, 5)
   ]);
   const point = new THREE.Vector3(), tangent = new THREE.Vector3(), lookTarget = new THREE.Vector3();
+  const heroLookTarget = new THREE.Vector3();
+  const cameraOffset = new THREE.Vector3(0, 3.1, 0);
+  const rideOffset = new THREE.Vector3(0, -.35, 0);
+  const cameraBackOffset = new THREE.Vector3();
   let started = false, landed = false, disposed = false, flightElapsed = 0, heroVisual = null;
   const mountPuffs = rideCloud.children.filter(o => o.isMesh).map(mesh => ({ mesh, base: mesh.scale.clone() }));
   const mistLayers = [];
@@ -287,15 +291,17 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
         impactRing.scale.setScalar(.4 + k * 7.5);
         impactRing.material.opacity = 1 - k;
         impactRing.material.transparent = true;
-        impactPuffs.forEach((puff, i) => {
+        const puffLift = Math.sin(k * Math.PI);
+        for (let i = 0; i < impactPuffs.length; i++) {
+          const puff = impactPuffs[i];
           const a = i * Math.PI / 8;
           puff.position.x = Math.cos(a) * (1.2 + k * 4.8);
           puff.position.z = Math.sin(a) * (1.2 + k * 4.8);
-          puff.position.y = .18 + Math.sin(k * Math.PI) * (1.3 + (i % 3) * .25);
-          puff.scale.setScalar(.45 + Math.sin(k * Math.PI) * .7);
+          puff.position.y = .18 + puffLift * (1.3 + (i % 3) * .25);
+          puff.scale.setScalar(.45 + puffLift * .7);
           puff.material.opacity = 1 - k;
           puff.material.transparent = true;
-        });
+        }
         impactGroup.visible = k < 1;
         return;
       }
@@ -305,17 +311,21 @@ export function createMythicFlightArena({ scene, camera, hero, watcher, watcherL
       curve.getPointAt(p, point);
       curve.getTangentAt(p, tangent).normalize();
       hero.position.copy(point);
-      hero.lookAt(point.clone().add(tangent));
-      rideCloud.position.copy(point).add(new THREE.Vector3(0, -.35 + Math.sin(elapsed * 4) * .07, 0));
+      heroLookTarget.copy(point).add(tangent);
+      hero.lookAt(heroLookTarget);
+      rideOffset.y = -.35 + Math.sin(elapsed * 4) * .07;
+      rideCloud.position.copy(point).add(rideOffset);
       rideCloud.rotation.y = Math.atan2(tangent.x, tangent.z);
       rideCloud.rotation.z = Math.sin(elapsed * 2.1) * .035;
-      mountPuffs.forEach(({ mesh, base }, i) => {
+      for (let i = 0; i < mountPuffs.length; i++) {
+        const { mesh, base } = mountPuffs[i];
         const pulse = 1 + Math.sin(elapsed * 3.8 + i * .8) * .045;
         mesh.scale.set(base.x * pulse, base.y * pulse, base.z * pulse);
         mesh.rotation.z = Math.sin(elapsed * 2.4 + i) * .035;
-      });
+      }
       lookTarget.copy(point).addScaledVector(tangent, 12);
-      camera.position.copy(point).addScaledVector(tangent, -8.5).add(new THREE.Vector3(0, 3.1, 0));
+      cameraBackOffset.copy(point).addScaledVector(tangent, -8.5).add(cameraOffset);
+      camera.position.copy(cameraBackOffset);
       camera.lookAt(lookTarget);
       camera.fov = THREE.MathUtils.lerp(57, 66, Math.min(1, p * 1.5));
       camera.updateProjectionMatrix();
