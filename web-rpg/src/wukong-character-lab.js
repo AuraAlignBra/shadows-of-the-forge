@@ -64,6 +64,20 @@ function seededTexture(kind, base, shade, detail) {
       ctx.lineWidth = 1 + rand() * 1.4;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rand() - 0.5) * 5, y + 4 + rand() * 14); ctx.stroke();
     }
+  } else if (detail === 'tiger') {
+    for (let i = 0; i < 90; i++) {
+      const x = rand() * 512;
+      ctx.globalAlpha = 0.52 + rand() * 0.25;
+      ctx.strokeStyle = i % 2 ? '#2a160d' : '#4b2414';
+      ctx.lineWidth = 5 + rand() * 13;
+      ctx.beginPath();
+      ctx.moveTo(x, -20);
+      ctx.bezierCurveTo(x - 55, 130, x + 55, 300, x + (rand() - 0.5) * 90, 540);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = '#fff0c8';
+    for (let i = 0; i < 300; i++) ctx.fillRect(rand() * 512, rand() * 512, 2, 2);
   } else {
     for (let i = 0; i < 1700; i++) {
       const x = rand() * 512, y = rand() * 512;
@@ -98,6 +112,7 @@ const mats = {
   dark: new THREE.MeshStandardMaterial({ map: seededTexture('iron', '#343a40', '#080d13', 'iron'), metalness: 0.72, roughness: 0.32 }),
   jade: new THREE.MeshStandardMaterial({ map: seededTexture('jade', '#3a9b83', '#092c2b', 'stone'), metalness: 0.48, roughness: 0.24 }),
   ivory: new THREE.MeshStandardMaterial({ map: seededTexture('ivory', '#e8d5ad', '#766344', 'stone'), roughness: 0.62 }),
+  tiger: new THREE.MeshStandardMaterial({ map: seededTexture('tiger', '#d9a85f', '#704322', 'tiger'), roughness: 0.88 }),
   black: new THREE.MeshStandardMaterial({ color: 0x120e0c, roughness: 0.92 }),
   eye: new THREE.MeshStandardMaterial({ color: 0xffbd45, emissive: 0x7a2600, emissiveIntensity: 1.1, roughness: 0.2 })
 };
@@ -277,6 +292,8 @@ function addArmor(rig) {
   torso.add(belt);
   mesh(belt, new THREE.CylinderGeometry(W * 0.19, W * 0.2, H * 0.055, 32, 1, true), mats.gold, 'Waist belt');
   mesh(belt, new THREE.BoxGeometry(W * 0.15, H * 0.075, 0.055), mats.jade, 'Jade belt buckle', new THREE.Vector3(0, 0, D * 0.68));
+  const tigerKilt = mesh(belt, new THREE.CylinderGeometry(W * 0.245, W * 0.29, H * 0.2, 32, 1, true), mats.tiger, 'Tiger skin warrior kilt', new THREE.Vector3(0, -H * 0.13, 0));
+  tigerKilt.material.side = THREE.DoubleSide;
   for (let i = 0; i < 7; i++) {
     const angle = (i / 7) * Math.PI * 2;
     const plate = mesh(belt, new THREE.BoxGeometry(W * 0.105, H * 0.16, 0.035), i % 2 ? mats.bronze : mats.gold, 'Hanging waist lamella ' + i);
@@ -336,7 +353,7 @@ function addArmor(rig) {
     const boot = new THREE.Group();
     boot.name = 'Armoured boot ' + side;
     foot.add(boot);
-    mesh(boot, new THREE.SphereGeometry(0.09, 20, 14), mats.dark, 'Boot body', new THREE.Vector3(0, -H * 0.015, H * 0.045), null, new THREE.Vector3(W * 0.12, H * 0.045, H * 0.1));
+    mesh(boot, new THREE.SphereGeometry(0.09, 20, 14), mats.ivory, 'Lotus root cloud-treading boot', new THREE.Vector3(0, -H * 0.015, H * 0.045), null, new THREE.Vector3(W * 0.12, H * 0.045, H * 0.1));
     mesh(boot, new THREE.BoxGeometry(W * 0.17, H * 0.025, H * 0.13), mats.gold, 'Boot toe cap', new THREE.Vector3(0, -H * 0.025, H * 0.105));
   }
 
@@ -352,6 +369,17 @@ function addArmor(rig) {
   }
   const plume = mesh(crown, new THREE.ConeGeometry(W * 0.055, H * 0.24, 12), mats.red, 'Red crown plume', new THREE.Vector3(0, H * 0.18, -H * 0.015));
   plume.rotation.z = -0.16;
+  for (const side of [-1, 1]) {
+    const points = [new THREE.Vector3(side * W * 0.07, H * 0.11, -H * 0.02), new THREE.Vector3(side * W * 0.18, H * 0.22, -H * 0.025), new THREE.Vector3(side * W * 0.26, H * 0.30, -H * 0.03), new THREE.Vector3(side * W * 0.31, H * 0.38, -H * 0.035)];
+    const curve = new THREE.CatmullRomCurve3(points);
+    mesh(crown, new THREE.TubeGeometry(curve, 28, H * 0.009, 8, false), mats.red, 'Phoenix feather shaft');
+    const feather = mesh(crown, new THREE.SphereGeometry(1, 16, 12), mats.red, 'Phoenix feather vane', points[3], null, new THREE.Vector3(W * 0.045, H * 0.11, H * 0.012));
+    feather.rotation.z = side * -0.55;
+  }
+  for (const side of [-1, 1]) {
+    const ear = mesh(b.Head, new THREE.SphereGeometry(1, 20, 16), mats.fur, 'Long monkey ear lobe ' + side, new THREE.Vector3(side * W * 0.16, -H * 0.045, H * 0.005), null, new THREE.Vector3(W * 0.055, H * 0.105, H * 0.026));
+    ear.rotation.z = side * -0.12;
+  }
   for (let i = 0; i < 2; i++) {
     const feather = mesh(crown, new THREE.ConeGeometry(W * 0.022, H * 0.19, 8), mats.gold, 'Side crown feather ' + i, new THREE.Vector3((i ? 1 : -1) * W * 0.12, H * 0.12, -H * 0.02));
     feather.rotation.z = (i ? -1 : 1) * 0.58;
@@ -362,7 +390,18 @@ function makeStaff(hand, rig) {
   const H = rig.size.y, W = rig.size.x;
   const staff = new THREE.Group();
   staff.name = 'Ruyi_Jingu_Bang';
-  const shaftMat = new THREE.MeshStandardMaterial({ map: seededTexture('staff-red', '#8c242a', '#27080e', 'silk'), metalness: 0.72, roughness: 0.24 });
+  const inscription = document.createElement('canvas');
+  inscription.width = 512; inscription.height = 256;
+  const ink = inscription.getContext('2d');
+  const metalGradient = ink.createLinearGradient(0, 0, 512, 0);
+  metalGradient.addColorStop(0, '#080a0e'); metalGradient.addColorStop(0.5, '#45484b'); metalGradient.addColorStop(1, '#090b10');
+  ink.fillStyle = metalGradient; ink.fillRect(0, 0, 512, 256);
+  ink.fillStyle = '#e5bd68'; ink.font = 'bold 46px serif'; ink.textAlign = 'center';
+  ink.fillText('如意金箍棒', 256, 132);
+  ink.globalAlpha = 0.3; ink.strokeStyle = '#f4d48e'; ink.lineWidth = 2;
+  for (let y = 12; y < 256; y += 28) { ink.beginPath(); ink.moveTo(0, y); ink.lineTo(512, y); ink.stroke(); }
+  const staffMap = new THREE.CanvasTexture(inscription); staffMap.colorSpace = THREE.SRGBColorSpace;
+  const shaftMat = new THREE.MeshStandardMaterial({ map: staffMap, metalness: 0.88, roughness: 0.22 });
   const shaft = mesh(staff, new THREE.CylinderGeometry(H * 0.012, H * 0.012, H * 0.92, 24, 1), shaftMat, 'Crimson iron staff shaft');
   const goldMat = mats.gold, jadeMat = mats.jade;
   for (const side of [-1, 1]) {
