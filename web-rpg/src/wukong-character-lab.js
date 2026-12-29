@@ -493,6 +493,12 @@ function makeStaff(hand, rig) {
   const shaft = mesh(staff, new THREE.CylinderGeometry(H * 0.015, H * 0.015, H * 1.08, 32, 1), shaftMat, 'Black iron Ruyi Jingu Bang shaft');
   shaft.rotation.z = Math.PI / 2;
   const goldMat = mats.gold, jadeMat = mats.jade;
+  const grip = mesh(staff, new THREE.CylinderGeometry(H * 0.018, H * 0.018, H * 0.12, 24), mats.red, 'Crimson wrapped hand grip');
+  grip.rotation.z = Math.PI / 2;
+  for (const x of [-H * 0.065, H * 0.065]) {
+    const wrapRim = mesh(staff, new THREE.TorusGeometry(H * 0.019, H * 0.0035, 8, 24), goldMat, 'Grip gold wrap ferrule', new THREE.Vector3(x, 0, 0));
+    wrapRim.rotation.y = Math.PI / 2;
+  }
   for (const side of [-1, 1]) {
     const x = side * H * 0.51;
     const collar = mesh(staff, new THREE.CylinderGeometry(H * 0.022, H * 0.022, H * 0.09, 24), goldMat, 'Gold end collar', new THREE.Vector3(x, 0, 0));
