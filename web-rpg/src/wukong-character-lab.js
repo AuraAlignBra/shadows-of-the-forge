@@ -191,6 +191,7 @@ function makeRig(root, bounds) {
   addBone(bones, 'Tail_03', tail2, new THREE.Vector3(0, -H * 0.02, -size.z * 0.17));
 
   const skeleton = new THREE.Skeleton(Object.values(bones).filter(b => b.isBone));
+  root.updateMatrixWorld(true);
   const inverseRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const meshList = [];
   root.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) meshList.push(o); });
@@ -445,6 +446,36 @@ function animateCharacter(t) {
     b.UpperArm_R.rotation.z = -0.55;
     b.UpperArm_L.rotation.z = 0.55;
     if (p >= 1) { action = 'idle'; character.position.y = rig.restY; }
+  } else if (action === 'walk' || action === 'run') {
+    const speed = action === 'run' ? 11 : 6;
+    const stride = action === 'run' ? 0.72 : 0.42;
+    const gait = Math.sin(t * speed);
+    b.Thigh_L.rotation.z = stride * gait;
+    b.Thigh_R.rotation.z = -stride * gait;
+    b.Shin_L.rotation.z = Math.max(0, -gait) * stride * 0.9;
+    b.Shin_R.rotation.z = Math.max(0, gait) * stride * 0.9;
+    b.UpperArm_L.rotation.z = -stride * gait * 0.72;
+    b.UpperArm_R.rotation.z = stride * gait * 0.72;
+    b.Forearm_L.rotation.z = -0.12;
+    b.Forearm_R.rotation.z = -0.12;
+    b.Spine.rotation.z = 0.035 * Math.sin(t * speed * 2);
+  } else if (action === 'guard') {
+    b.UpperArm_R.rotation.z = -0.62;
+    b.Forearm_R.rotation.z = -0.72;
+    b.UpperArm_L.rotation.z = 0.62;
+    b.Forearm_L.rotation.z = -0.42;
+    b.Spine.rotation.z = -0.06;
+  } else if (action === 'heavy') {
+    const p = Math.min(1, phase / actionDuration);
+    const windup = THREE.MathUtils.smoothstep(p, 0.05, 0.42);
+    const strike = THREE.MathUtils.smoothstep(p, 0.42, 0.72);
+    b.Spine.rotation.y = -0.45 * windup + 0.8 * strike;
+    b.Spine.rotation.z = -0.22 * windup + 0.3 * strike;
+    b.UpperArm_R.rotation.z = -1.15 + 1.5 * strike;
+    b.Forearm_R.rotation.z = -0.95 + 0.9 * strike;
+    b.UpperArm_L.rotation.z = 0.75 * strike;
+    b.Forearm_L.rotation.z = 0.35 * strike;
+    if (p >= 1) action = 'idle';
   }
   if (action !== 'jump') character.position.y = rig.restY;
 }
@@ -461,6 +492,12 @@ function bindControls() {
   jump.textContent = 'JUMP';
   jump.onclick = () => setAction('jump');
   controlsEl.appendChild(jump);
+  for (const item of [['WALK', 'walk'], ['RUN', 'run'], ['GUARD', 'guard'], ['HEAVY', 'heavy']]) {
+    const button = document.createElement('button');
+    button.textContent = item[0];
+    button.onclick = () => setAction(item[1]);
+    controlsEl.appendChild(button);
+  }
 }
 new GLTFLoader().load('./models/wukong.gltf', gltf => {
   character = gltf.scene;
