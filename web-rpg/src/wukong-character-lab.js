@@ -466,14 +466,16 @@ function makeStaff(hand, rig) {
   for (let y = 12; y < 256; y += 28) { ink.beginPath(); ink.moveTo(0, y); ink.lineTo(512, y); ink.stroke(); }
   const staffMap = new THREE.CanvasTexture(inscription); staffMap.colorSpace = THREE.SRGBColorSpace;
   const shaftMat = new THREE.MeshStandardMaterial({ map: staffMap, metalness: 0.88, roughness: 0.22 });
-  const shaft = mesh(staff, new THREE.CylinderGeometry(H * 0.012, H * 0.012, H * 0.92, 24, 1), shaftMat, 'Crimson iron staff shaft');
+  const shaft = mesh(staff, new THREE.CylinderGeometry(H * 0.015, H * 0.015, H * 1.08, 32, 1), shaftMat, 'Black iron Ruyi Jingu Bang shaft');
   const goldMat = mats.gold, jadeMat = mats.jade;
   for (const side of [-1, 1]) {
-    const x = side * H * 0.43;
+    const x = side * H * 0.51;
     const collar = mesh(staff, new THREE.CylinderGeometry(H * 0.022, H * 0.022, H * 0.09, 24), goldMat, 'Gold end collar', new THREE.Vector3(x, 0, 0));
     collar.rotation.z = Math.PI / 2;
-    const cap = mesh(staff, new THREE.SphereGeometry(H * 0.027, 20, 14), goldMat, 'Gold end cap', new THREE.Vector3(side * H * 0.49, 0, 0));
-    const jewel = mesh(staff, new THREE.SphereGeometry(H * 0.016, 16, 12), jadeMat, 'Jade end jewel', new THREE.Vector3(side * H * 0.505, 0, 0));
+    const cap = mesh(staff, new THREE.SphereGeometry(H * 0.027, 20, 14), goldMat, 'Gold end cap', new THREE.Vector3(side * H * 0.56, 0, 0));
+    const jewel = mesh(staff, new THREE.SphereGeometry(H * 0.016, 16, 12), jadeMat, 'Jade end jewel', new THREE.Vector3(side * H * 0.575, 0, 0));
+    const endHoop = mesh(staff, new THREE.TorusGeometry(H * 0.021, H * 0.005, 10, 28), goldMat, 'Golden hoop at staff end', new THREE.Vector3(side * H * 0.49, 0, 0));
+    endHoop.rotation.x = Math.PI / 2;
   }
   for (const x of [-H * 0.31, H * 0.31]) {
     const ring = mesh(staff, new THREE.TorusGeometry(H * 0.015, H * 0.004, 8, 24), goldMat, 'Staff engraved ring', new THREE.Vector3(x, 0, 0));
@@ -484,7 +486,7 @@ function makeStaff(hand, rig) {
   grip.position.set(0, -H * 0.018, H * 0.025);
   hand.add(grip);
   staff.rotation.z = Math.PI / 2;
-  staff.scale.setScalar(0.82);
+  staff.scale.setScalar(1);
   grip.add(staff);
   return { root: staff, grip };
 }
