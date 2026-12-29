@@ -403,6 +403,20 @@ function addArmor(rig) {
     mesh(boot, new THREE.BoxGeometry(W * 0.17, H * 0.025, H * 0.13), mats.gold, 'Boot toe cap', new THREE.Vector3(0, -H * 0.025, H * 0.105));
   }
 
+  const tailSegments = [
+    ['Tail_01', size.z * 0.17, H * 0.018],
+    ['Tail_02', size.z * 0.17, H * 0.014],
+    ['Tail_03', size.z * 0.15, H * 0.011]
+  ];
+  for (const spec of tailSegments) {
+    const tailBone = b[spec[0]];
+    mesh(tailBone, new THREE.CylinderGeometry(spec[2] * 0.62, spec[2], spec[1], 14, 1), mats.fur, spec[0] + ' articulated fur');
+    const segment = tailBone.children[tailBone.children.length - 1];
+    segment.rotation.x = -Math.PI / 2;
+    segment.position.z = -spec[1] * 0.5;
+  }
+  const tailTip = mesh(b.Tail_03, new THREE.SphereGeometry(H * 0.025, 16, 12), mats.fur, 'Tail brush tip', new THREE.Vector3(0, 0, -size.z * 0.13), null, new THREE.Vector3(1, 0.9, 1.35));
+
   const crown = new THREE.Group();
   crown.name = 'Phoenix crown';
   b.Head.add(crown);
@@ -492,6 +506,7 @@ function animateCharacter(t) {
   b.Tail_01.rotation.x = 0.12 * wave;
   b.Tail_02.rotation.x = 0.18 * Math.sin(t * 2.5 - 0.4);
   b.Tail_03.rotation.x = 0.2 * Math.sin(t * 2.7 - 0.8);
+  if (rig.cape) { rig.cape.rotation.y = 0.035 * Math.sin(t * 1.35); rig.cape.rotation.x = 0.018 * Math.sin(t * 1.8); }
   for (const side of ['L', 'R']) {
     b['UpperArm_' + side].rotation.set(0, 0, side === 'R' ? 0.04 : -0.04);
     b['Forearm_' + side].rotation.set(0, 0, 0);
