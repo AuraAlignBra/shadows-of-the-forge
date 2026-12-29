@@ -105,6 +105,7 @@ const mats = {
 function materialForName(name) {
   const n = (name || '').toLowerCase();
   if (n.includes('fur') || n.includes('hair')) return mats.fur;
+  if (n.includes('amber') || n.includes('eye')) return mats.eye;
   if (n.includes('gold')) return mats.gold;
   if (n.includes('crimson') || n.includes('red') || n.includes('sash')) return mats.red;
   if (n.includes('jade')) return mats.jade;
@@ -363,7 +364,6 @@ function makeStaff(hand, rig) {
   staff.name = 'Ruyi_Jingu_Bang';
   const shaftMat = new THREE.MeshStandardMaterial({ map: seededTexture('staff-red', '#8c242a', '#27080e', 'silk'), metalness: 0.72, roughness: 0.24 });
   const shaft = mesh(staff, new THREE.CylinderGeometry(H * 0.012, H * 0.012, H * 0.92, 24, 1), shaftMat, 'Crimson iron staff shaft');
-  shaft.rotation.z = Math.PI / 2;
   const goldMat = mats.gold, jadeMat = mats.jade;
   for (const side of [-1, 1]) {
     const x = side * H * 0.43;
