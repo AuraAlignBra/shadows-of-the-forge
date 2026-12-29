@@ -64,6 +64,25 @@ function seededTexture(kind, base, shade, detail) {
       ctx.lineWidth = 1 + rand() * 1.4;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rand() - 0.5) * 5, y + 4 + rand() * 14); ctx.stroke();
     }
+  } else if (detail === 'chain') {
+    ctx.fillStyle = '#9d743c';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = '#f0cc7c';
+    ctx.lineWidth = 3;
+    for (let y = 8; y < 512; y += 18) {
+      for (let x = 8 + ((y / 18) % 2) * 9; x < 512; x += 18) {
+        ctx.beginPath(); ctx.ellipse(x, y, 8, 5, 0.55, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 0.45;
+    ctx.strokeStyle = '#382311';
+    ctx.lineWidth = 1.5;
+    for (let y = 17; y < 512; y += 18) {
+      for (let x = 17 + ((y / 18) % 2) * 9; x < 512; x += 18) {
+        ctx.beginPath(); ctx.ellipse(x, y, 8, 5, -0.55, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
   } else if (detail === 'tiger') {
     for (let i = 0; i < 90; i++) {
       const x = rand() * 512;
@@ -107,6 +126,7 @@ function seededTexture(kind, base, shade, detail) {
 const mats = {
   fur: new THREE.MeshStandardMaterial({ map: seededTexture('fur', '#725039', '#24160f', 'fur'), roughness: 0.92 }),
   bronze: new THREE.MeshStandardMaterial({ map: seededTexture('bronze', '#986638', '#302016', 'scale'), metalness: 0.78, roughness: 0.36 }),
+  chain: new THREE.MeshStandardMaterial({ map: seededTexture('chainmail', '#c39b56', '#62421f', 'chain'), metalness: 0.84, roughness: 0.3 }),
   gold: new THREE.MeshStandardMaterial({ map: seededTexture('gold', '#f0c36c', '#70451e', 'gold'), metalness: 0.9, roughness: 0.22 }),
   red: new THREE.MeshStandardMaterial({ map: seededTexture('silk', '#9c202c', '#350b15', 'silk'), roughness: 0.68 }),
   dark: new THREE.MeshStandardMaterial({ map: seededTexture('iron', '#343a40', '#080d13', 'iron'), metalness: 0.72, roughness: 0.32 }),
@@ -278,7 +298,7 @@ function addArmor(rig) {
   torso.name = 'Wukong_Armour_Torso';
   torso.position.set(0, H * 0.10, 0);
   b.Chest.add(torso);
-  mesh(torso, new THREE.SphereGeometry(0.245, 32, 24), mats.bronze, 'Scale cuirass', new THREE.Vector3(0, 0, 0), null, new THREE.Vector3(W * 1.1, H * 0.115, Math.max(D * 0.75, 0.11)));
+  mesh(torso, new THREE.SphereGeometry(0.245, 32, 24), mats.chain, 'Golden interlocking chainmail cuirass', new THREE.Vector3(0, 0, 0), null, new THREE.Vector3(W * 1.1, H * 0.115, Math.max(D * 0.75, 0.11)));
   mesh(torso, new THREE.SphereGeometry(0.19, 24, 18), mats.gold, 'Sun crest chest boss', new THREE.Vector3(0, H * 0.012, D * 0.56), null, new THREE.Vector3(W * 0.25, H * 0.09, 0.035));
   for (let row = 0; row < 4; row++) {
     const y = -H * 0.045 + row * H * 0.028;
@@ -302,6 +322,31 @@ function addArmor(rig) {
     plate.rotation.y = angle;
     plate.rotation.x = -0.12;
   }
+  const cape = new THREE.Group();
+  cape.name = 'Flowing crimson battle mantle';
+  cape.position.set(0, -H * 0.035, -D * 0.56);
+  b.Chest.add(cape);
+  const capeGeometry = new THREE.PlaneGeometry(W * 0.92, H * 0.54, 18, 24);
+  const capePositions = capeGeometry.getAttribute('position');
+  for (let i = 0; i < capePositions.count; i++) {
+    const x = capePositions.getX(i), y = capePositions.getY(i);
+    const fall = THREE.MathUtils.smoothstep(-y, -H * 0.04, H * 0.26);
+    capePositions.setZ(i, -fall * (0.045 + 0.06 * Math.sin(x * 18 / Math.max(W, 0.01)) + 0.025 * Math.cos(y * 12 / H)));
+  }
+  capeGeometry.computeVertexNormals();
+  const capeMaterial = mats.red.clone();
+  capeMaterial.side = THREE.DoubleSide;
+  const capeMesh = mesh(cape, capeGeometry, capeMaterial, 'Woven crimson cape');
+  const capeEdgePoints = [];
+  for (let i = 0; i <= 12; i++) {
+    const y = H * 0.27 - i * H * 0.045;
+    capeEdgePoints.push(new THREE.Vector3(-W * 0.46, y, -0.02));
+  }
+  mesh(cape, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(capeEdgePoints), 32, H * 0.004, 6, false), mats.gold, 'Cape left gold piping');
+  const rightEdge = capeEdgePoints.map(p => new THREE.Vector3(-p.x, p.y, p.z));
+  mesh(cape, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightEdge), 32, H * 0.004, 6, false), mats.gold, 'Cape right gold piping');
+  rig.cape = cape;
+
   const sash = new THREE.Group();
   sash.name = 'Crimson silk sash';
   sash.position.set(-W * 0.12, -H * 0.12, D * 0.3);
