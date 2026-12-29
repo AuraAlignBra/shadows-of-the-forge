@@ -131,14 +131,15 @@ function materialForName(name) {
 function upgradeImportedMaterials(root) {
   root.traverse(o => {
     if (!o.isMesh) return;
-    const old = Array.isArray(o.material) ? o.material : [o.material];
-    o.material = old.map(m => {
+    const wasArray = Array.isArray(o.material);
+    const old = wasArray ? o.material : [o.material];
+    const upgraded = old.map(m => {
       const chosen = materialForName(m && m.name);
       const clone = chosen.clone();
       clone.name = (m && m.name ? m.name : 'Wukong') + '_PBR';
       return clone;
     });
-    if (!Array.isArray(o.material)) o.material = o.material[0];
+    o.material = wasArray ? upgraded : upgraded[0];
     o.castShadow = true;
     o.receiveShadow = true;
   });
@@ -413,7 +414,7 @@ function makeStaff(hand, rig) {
   }
   for (const x of [-H * 0.31, H * 0.31]) {
     const ring = mesh(staff, new THREE.TorusGeometry(H * 0.015, H * 0.004, 8, 24), goldMat, 'Staff engraved ring', new THREE.Vector3(x, 0, 0));
-    ring.rotation.y = Math.PI / 2;
+    ring.rotation.x = Math.PI / 2;
   }
   const grip = new THREE.Group();
   grip.name = 'Right hand grip position';
