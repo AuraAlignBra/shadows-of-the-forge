@@ -33,7 +33,7 @@ function makeMaterialMaps(kind){
  const grad=ctx.createLinearGradient(0,0,512,512);grad.addColorStop(0,p[0]);grad.addColorStop(1,p[1]);ctx.fillStyle=grad;ctx.fillRect(0,0,512,512);
  let seed=kind.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0);
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- for(let i=0;i<kind==='fur'?1800:1200;i++){const x=rand()*512,y=rand()*512;ctx.globalAlpha=.08+rand()*.18;ctx.strokeStyle=rand()>.5?'#fff1c5':'#090909';ctx.lineWidth=kind==='fur'?1.4:2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rand()-.5)*8,y+(rand()-.5)*18);ctx.stroke();}
+ for(let i=0;i<(kind==='fur'?1800:1200);i++){const x=rand()*512,y=rand()*512;ctx.globalAlpha=.08+rand()*.18;ctx.strokeStyle=rand()>.5?'#fff1c5':'#090909';ctx.lineWidth=kind==='fur'?1.4:2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rand()-.5)*8,y+(rand()-.5)*18);ctx.stroke();}
  if(kind==='bronze'||kind==='gold'){ctx.globalAlpha=.28;ctx.strokeStyle='#f4cf86';ctx.lineWidth=2;for(let y=12;y<512;y+=22){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(512,y);ctx.stroke();}for(let x=12;x<512;x+=22){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,512);ctx.stroke();}}
  ctx.globalAlpha=1;const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=renderer.capabilities.getMaxAnisotropy();
  const r=document.createElement('canvas');r.width=r.height=256;const rc=r.getContext('2d');rc.fillStyle=kind==='gold'?'#777':'#b9b9b9';rc.fillRect(0,0,256,256);for(let i=0;i<1800;i++){rc.fillStyle=rand()>.5?'#eee':'#555';rc.globalAlpha=.15;rc.fillRect(rand()*256,rand()*256,2,2);}rc.globalAlpha=1;const rough=new THREE.CanvasTexture(r);
@@ -65,11 +65,7 @@ function addArmature(root){
  }
  return {bones,skeleton};
 }
-function createStaff(hand){
- const root=new THREE.Group();root.name='Ruyi_Jingu_Bang';const length=1.62;
- const shaftMat=new THREE.MeshStandardMaterial({color:0x6b2024,metalness:.68,roughness:.28});
- const goldMat=new THREE.MeshStandardMaterial({color:0xe5b85d,metalness:.9,roughness:.2});
- const jadeMat=new THREE.MeshStandardMaterial({color:0x17665c,metalness:.62,roughness:.22,emissive:0x06231f});
+function staffSurface(base,accent,metalness,roughness){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,accent);g.addColorStop(.45,base);g.addColorStop(1,'#090b10');x.fillStyle=g;x.fillRect(0,0,512,128);for(let i=0;i<180;i++){x.globalAlpha=.12;x.fillStyle=i%2?'#fff0c2':'#050505';x.fillRect((i*73)%512,(i*37)%128,2+(i%4),128);}x.globalAlpha=1;const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=renderer.capabilities.getMaxAnisotropy();return new THREE.MeshStandardMaterial({color:0xffffff,map,metalness,roughness});}\nfunction createStaff(hand){\n const root=new THREE.Group();root.name='Ruyi_Jingu_Bang';const length=1.62;\n const shaftMat=staffSurface('#6b2024','#c35b35',.78,.26);\n const goldMat=staffSurface('#b77b32','#ffe09a',.92,.2);\n const jadeMat=staffSurface('#17665c','#62c7a1',.7,.22);
  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,length,24,1),shaftMat);root.add(shaft);
  for(const y of [-.72,.72]){const collar=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.16,24),goldMat);collar.position.y=y;root.add(collar);const cap=new THREE.Mesh(new THREE.SphereGeometry(.066,20,12),goldMat);cap.position.y=y+(y>0?.1:-.1);root.add(cap);}
  for(const y of [-.53,.53]){const band=new THREE.Mesh(new THREE.TorusGeometry(.041,.009,8,24),goldMat);band.rotation.x=Math.PI/2;band.position.y=y;root.add(band);}
