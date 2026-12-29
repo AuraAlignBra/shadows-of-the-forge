@@ -244,9 +244,13 @@ function makeRig(root, bounds) {
       const yn = (y - bounds.min.y) / H;
       let pair;
       let blend;
-      if (yn < 0.43) {
-        pair = x < center.x ? ['Thigh_L', 'Shin_L'] : ['Thigh_R', 'Shin_R'];
+      if (yn < 0.43 && Math.abs(x - center.x) > W * 0.11) {
+        const side = x < center.x ? 'L' : 'R';
+        pair = ['Thigh_' + side, 'Shin_' + side];
         blend = THREE.MathUtils.smoothstep(yn, 0.25, 0.44);
+      } else if (yn < 0.43) {
+        pair = ['Hips', 'Spine'];
+        blend = THREE.MathUtils.smoothstep(yn, 0.3, 0.48);
       } else if (yn > 0.82) {
         pair = ['Neck', 'Head'];
         blend = THREE.MathUtils.smoothstep(yn, 0.82, 0.94);
