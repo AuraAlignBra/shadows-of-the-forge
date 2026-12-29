@@ -298,6 +298,10 @@ function mesh(parent, geometry, material, name, position, rotation, scale) {
 }
 function addArmor(rig) {
   const b = rig.bones, H = rig.size.y, W = rig.size.x, D = rig.size.z;
+  const neckCollar = mesh(b.Neck, new THREE.TorusGeometry(W * 0.15, H * 0.012, 10, 40), mats.gold, 'Gilded neck torque', new THREE.Vector3(0, -H * 0.025, 0));
+  neckCollar.rotation.x = Math.PI / 2;
+  mesh(b.Neck, new THREE.SphereGeometry(H * 0.025, 18, 14), mats.jade, 'Neck torque central jade', new THREE.Vector3(0, -H * 0.035, H * 0.12));
+
   const torso = new THREE.Group();
   torso.name = 'Wukong_Armour_Torso';
   torso.position.set(0, H * 0.10, 0);
@@ -383,6 +387,11 @@ function addArmor(rig) {
     mesh(bracer, new THREE.BoxGeometry(W * 0.07, H * 0.1, 0.025), mats.jade, 'Bracer jade inset', new THREE.Vector3(0, 0, D * 0.1));
     const glove = b['Hand_' + side];
     mesh(glove, new THREE.SphereGeometry(0.06, 16, 12), mats.dark, 'Armoured palm', new THREE.Vector3(0, -H * 0.01, H * 0.025), null, new THREE.Vector3(W * 0.09, H * 0.035, H * 0.04));
+    for (let fingerIndex = 1; fingerIndex <= 4; fingerIndex++) {
+      const fingerBone = b['Finger' + fingerIndex + '_01_' + side];
+      mesh(fingerBone, new THREE.SphereGeometry(1, 12, 10), mats.gold, 'Finger knuckle armour ' + fingerIndex + ' ' + side, new THREE.Vector3(0, -H * 0.004, H * 0.012), null, new THREE.Vector3(W * 0.018, H * 0.009, H * 0.012));
+    }
+    mesh(b['Thumb_01_' + side], new THREE.SphereGeometry(1, 12, 10), mats.gold, 'Thumb knuckle armour ' + side, new THREE.Vector3(0, 0, H * 0.012), null, new THREE.Vector3(W * 0.022, H * 0.01, H * 0.012));
 
     const thigh = b['Thigh_' + side];
     const tasset = new THREE.Group();
@@ -405,6 +414,14 @@ function addArmor(rig) {
     foot.add(boot);
     mesh(boot, new THREE.SphereGeometry(0.09, 20, 14), mats.ivory, 'Lotus root cloud-treading boot', new THREE.Vector3(0, -H * 0.015, H * 0.045), null, new THREE.Vector3(W * 0.12, H * 0.045, H * 0.1));
     mesh(boot, new THREE.BoxGeometry(W * 0.17, H * 0.025, H * 0.13), mats.gold, 'Boot toe cap', new THREE.Vector3(0, -H * 0.025, H * 0.105));
+    const cloudPoints = [
+      new THREE.Vector3(-W * 0.05, H * 0.005, H * 0.09),
+      new THREE.Vector3(-W * 0.1, H * 0.04, H * 0.11),
+      new THREE.Vector3(-W * 0.04, H * 0.065, H * 0.12),
+      new THREE.Vector3(W * 0.01, H * 0.04, H * 0.12),
+      new THREE.Vector3(W * 0.07, H * 0.055, H * 0.09)
+    ];
+    mesh(boot, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cloudPoints), 24, H * 0.004, 6, false), mats.gold, 'Cloud scroll boot embroidery');
   }
 
   const tailSegments = [
